@@ -66,3 +66,5 @@ Research records distinguish verified facts, estimates, hypotheses, interpretati
 - 実データがない項目は未確認/未計測とし、仮説と事実を分離。施策実行・支出・公開は人間承認必須。
 
 - `app/research-intelligence.html` — Research Case / Source / Claim / Market / Customer Insightに加え、Strategy & Experiments（課題パターン、ポジショニング、施策、KPI/検証計画）を端末内で管理。JSON/CSV/Markdown出力に対応。
+
+- Strategy & Experimentsに、顧客価値・根拠強度・実行可能性・戦略適合度・リスクを用いた説明可能な優先度スコアを追加（未評価項目がある場合はスコアを出さない）。
