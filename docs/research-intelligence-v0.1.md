@@ -29,6 +29,14 @@ Research Operations v1で定義したResearch Case、Source Ledger、Claim Ledge
 - APIキー、認証情報、秘密情報は入力しない。
 - データの真偽、法務判断、調査品質、公開承認は自動保証しない。
 
+## 追加実装・簡易検証（2026-12-08）
+
+- 出典ID `SRC-YYYYMMDD-連番`、主張ID `CLM-連番` の自動採番を追加。
+- 主張の支持/反証/限定/背景出典を複数選択UIに変更。同一案件の出典のみを選択候補に表示。
+- 保存時に出典IDの存在と案件一致を検証。参照中の出典削除はブロック。
+- JavaScript構文検査：PASS（GitHubから取得したHTML内scriptをV8コンパイル）。ID採番ヘルパー簡易テスト：SRC-20261208-0003, CLM-000005 を確認。
+- ブラウザDOM操作・IndexedDB実保存・iPhone Safari実機テストは未実施。
+
 ## 未検証
 
 - iPhone Safari実機での入力、保存、復元、ファイル共有/ダウンロード。
