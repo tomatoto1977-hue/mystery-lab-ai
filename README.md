@@ -58,3 +58,9 @@ Research case management and claim-level evidence traceability are the first cor
 - `templates/claim-ledger.csv` — claim-to-evidence starter
 
 Research records distinguish verified facts, estimates, hypotheses, interpretations and recommendations. Search snippets and AI summaries are discovery leads, not final evidence. Key claims should be traceable to the original material and its exact page/table/section.
+
+
+## Marketing Intelligence & Strategy Planning v0.4
+
+- `docs/marketing-intelligence-strategy-planning-v0.4.md` — 顧客課題パターン、セグメント別ニーズ、競合差別化、ポジショニング仮説、施策カード、KPI/実験計画、優先順位付けの運用仕様。
+- 実データがない項目は未確認/未計測とし、仮説と事実を分離。施策実行・支出・公開は人間承認必須。
