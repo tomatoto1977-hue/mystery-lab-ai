@@ -375,10 +375,16 @@
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <button id="exportMarkdownBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-[#5c4a3e] text-xs font-bold border border-[#e6d5c1] transition">
-                <i data-lucide="download" class="w-4 h-4"></i>
-                <span>台本・企画一式をMD出力</span>
-              </button>
+              <div class="flex flex-wrap gap-2">
+                <button id="exportMarkdownBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-[#5c4a3e] text-xs font-bold border border-[#e6d5c1] transition">
+                  <i data-lucide="download" class="w-4 h-4"></i>
+                  <span>台本・企画一式をMD出力</span>
+                </button>
+                <button id="exportCheckpointBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-[#5c4a3e] text-xs font-bold border border-[#e6d5c1] transition">バックアップ保存</button>
+                <button id="importCheckpointBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-[#5c4a3e] text-xs font-bold border border-[#e6d5c1] transition">バックアップ読込</button>
+                <input id="checkpointFileInput" type="file" accept="application/json,.json" class="hidden" />
+              </div>
+              <span id="checkpointStatus" class="w-full text-[11px] text-[#8c7a6b]" aria-live="polite">保存状態：この端末に未保存</span>
               <button id="approvePublishBtn" type="button" disabled class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-200 text-emerald-700/60 text-xs sm:text-sm font-extrabold cursor-not-allowed transition">
                 <i data-lucide="rocket" class="w-4 h-4"></i>
                 <span>最終承認してアーカイブに保存</span>
@@ -667,6 +673,93 @@
       try { localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val)); } catch (e) {}
     }
 
+    const CHECKPOINT_KEY = 'mystery_lab_checkpoint_v1';
+    let checkpointTimer = null;
+
+    function buildCheckpoint() {
+      return {
+        app: 'Mystery Lab AI', version: 1, savedAt: new Date().toISOString(),
+        topic: document.getElementById('topicInput')?.value || '',
+        region: document.getElementById('regionSelect')?.value || '',
+        humanMemo: document.getElementById('humanMemoInput')?.value || '',
+        selectedStepIndex: state.selectedStepIndex,
+        stepResults: state.stepResults
+      };
+    }
+
+    function saveCheckpoint(showMessage = false) {
+      try {
+        localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(buildCheckpoint()));
+        const status = document.getElementById('checkpointStatus');
+        if (status) status.textContent = `保存状態：この端末に自動保存済み（${new Date().toLocaleTimeString('ja-JP')}）`;
+        if (showMessage) showToast('制作途中のデータをこの端末に保存しました。');
+        return true;
+      } catch (err) {
+        const status = document.getElementById('checkpointStatus');
+        if (status) status.textContent = '保存状態：端末容量またはブラウザ設定により保存できません。バックアップ保存をお試しください。';
+        if (showMessage) showToast('端末内保存に失敗しました。バックアップ保存をお試しください。');
+        return false;
+      }
+    }
+
+    function scheduleCheckpoint() {
+      clearTimeout(checkpointTimer);
+      checkpointTimer = setTimeout(() => saveCheckpoint(false), 350);
+    }
+
+    function applyCheckpoint(data, announce = true) {
+      if (!data || data.app !== 'Mystery Lab AI' || data.version !== 1 || typeof data.stepResults !== 'object' || !data.stepResults) {
+        throw new Error('このバックアップ形式には対応していません。');
+      }
+      const allowedIds = new Set(state.departments.map(d => d.id));
+      const safeResults = {};
+      Object.entries(data.stepResults).forEach(([id, result]) => {
+        if (!allowedIds.has(id) || !result || typeof result !== 'object') return;
+        safeResults[id] = {
+          status: ['done', 'error', 'idle'].includes(result.status) ? result.status : 'idle',
+          content: typeof result.content === 'string' ? result.content.slice(0, 120000) : '',
+          passed: false,
+          updatedAt: typeof result.updatedAt === 'string' ? result.updatedAt : ''
+        };
+      });
+      state.stepResults = safeResults;
+      state.selectedStepIndex = Number.isInteger(data.selectedStepIndex) ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
+      state.selectedRoom = state.selectedStepIndex;
+      document.getElementById('topicInput').value = typeof data.topic === 'string' ? data.topic.slice(0, 300) : '';
+      if (typeof data.region === 'string' && [...document.getElementById('regionSelect').options].some(o => o.value === data.region)) document.getElementById('regionSelect').value = data.region;
+      document.getElementById('humanMemoInput').value = typeof data.humanMemo === 'string' ? data.humanMemo.slice(0, 3000) : '';
+      renderAllViews();
+      saveCheckpoint(false);
+      if (announce) showToast('制作データを復元しました。法務・品質判定はHOLDのままです。');
+    }
+
+    function restoreCheckpoint() {
+      try {
+        const raw = localStorage.getItem(CHECKPOINT_KEY);
+        if (!raw) return false;
+        const data = JSON.parse(raw);
+        applyCheckpoint(data, false);
+        const status = document.getElementById('checkpointStatus');
+        if (status) status.textContent = `保存状態：前回データを復元（${new Date(data.savedAt).toLocaleString('ja-JP')}）`;
+        return true;
+      } catch (err) {
+        const status = document.getElementById('checkpointStatus');
+        if (status) status.textContent = '保存状態：前回データを読み込めませんでした。バックアップから復元してください。';
+        return false;
+      }
+    }
+
+    function exportCheckpoint() {
+      const blob = new Blob([JSON.stringify(buildCheckpoint(), null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mystery_lab_checkpoint_${Date.now()}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('制作データのバックアップを書き出しました。');
+    }
+
     function generateDemoOutput(dept, topic, region) {
       const safeTopic = topic || '未解決ミステリー';
       const demoNotice = '【デモ用サンプル：実測値・一次情報・事実確認結果ではありません】\n\n';
@@ -736,6 +829,7 @@
       state.selectedStepIndex = index;
       state.selectedRoom = index;
       state.stepResults[dept.id] = { status: 'running', content: 'AI社員が作業中です...', passed: false };
+      saveCheckpoint(false);
       renderAllViews();
 
       try {
@@ -759,6 +853,7 @@
           passed: false,
           updatedAt: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })
         };
+        saveCheckpoint(false);
         renderAllViews();
         return true;
       } catch (err) {
@@ -767,6 +862,7 @@
           content: `エラー：${err.message}\n※これはデモ処理です。実際の調査・動画生成は行っていません。`,
           passed: false
         };
+        saveCheckpoint(false);
         renderAllViews();
         showToast('エラーが発生しました。');
         return false;
@@ -853,6 +949,7 @@
       state.selectedRoom = 'ceo';
       document.getElementById('humanMemoInput').value = '';
       document.getElementById('autoPilotStatusText').textContent = '';
+      saveCheckpoint(false);
       renderAllViews();
       showToast('リセットしました。');
     }
@@ -871,8 +968,8 @@
       if (!container) return;
 
       const doneCount = state.departments.filter(d => state.stepResults[d.id]?.status === 'done').length;
-      const legalPassed = state.stepResults.legal?.status === 'done' && state.stepResults.legal?.passed;
-      const qaPassed = state.stepResults.qa?.status === 'done' && state.stepResults.qa?.passed;
+      const legalPassed = false; // Demo build cannot issue legal approval.
+      const qaPassed = false; // Demo build cannot issue factual/quality approval.
       const allDone = doneCount === 9 && legalPassed && qaPassed;
 
       const ceoSelected = state.selectedRoom === 'ceo';
@@ -901,100 +998,3 @@
         if (isRunning) {
           borderCls = 'border-[#f06292] ring-2 ring-[#f48fb1]/50 shadow-lg bg-[#fff9fb]';
           badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-[#f06292] text-white text-[9px] font-extrabold shadow animate-pulse">${d.workBubble}</span>`;
-          animCls = 'avatar-working';
-        } else if (isFail) {
-          badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold">要修正</span>`;
-        } else if (isDone) {
-          badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] font-extrabold">完了 ✓</span>`;
-        }
-
-        return `
-          <button type="button" data-vnode-idx="${idx}" class="vnode-btn relative text-center p-2 rounded-2xl border-2 transition bg-white flex flex-col items-center justify-between ${borderCls}">
-            ${badge}
-            <div class="w-full aspect-square rounded-xl overflow-hidden bg-[#faf3e8] mb-1.5">
-              <img src="${d.avatar}" alt="${d.fullName}" class="w-full h-full object-cover ${animCls}" />
-            </div>
-            <div class="text-[10px] font-bold text-[#8c7a6b] truncate w-full leading-tight">${d.dept}</div>
-            <div class="text-xs sm:text-sm font-extrabold text-[#4a3b32] truncate w-full leading-tight mt-0.5">${d.aiName}</div>
-          </button>
-        `;
-      }).join('');
-
-      container.innerHTML = ceoCard + deptCards;
-
-      container.querySelector('[data-room="ceo"]')?.addEventListener('click', () => {
-        state.selectedRoom = 'ceo';
-        renderCharacterCards();
-        renderRoomPanel();
-      });
-
-      container.querySelectorAll('.vnode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.vnodeIdx);
-          state.selectedStepIndex = idx;
-          state.selectedRoom = idx;
-          renderAllViews();
-          if (window.innerWidth < 1024) {
-            document.getElementById('stepDetailPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        });
-      });
-    }
-
-    function renderRoomPanel() {
-      const runningIdx = state.departments.findIndex(d => state.stepResults[d.id]?.status === 'running');
-      const doneDepts = state.departments.filter(d => state.stepResults[d.id]?.status === 'done');
-      const todoDepts = state.departments.filter(d => !state.stepResults[d.id] || state.stepResults[d.id].status === 'idle');
-
-      const titleEl = document.getElementById('roomTitleName');
-      const badgeEl = document.getElementById('roomRoleBadge');
-      const descEl = document.getElementById('roomSubDesc');
-      const schedEl = document.getElementById('roomScheduleList');
-      const pendEl = document.getElementById('roomPendingList');
-      const doingEl = document.getElementById('kanbanDoing');
-      const todoEl = document.getElementById('kanbanTodo');
-      const consultEl = document.getElementById('kanbanConsult');
-
-      if (state.selectedRoom === 'ceo') {
-        badgeEl.textContent = '工程 10・最終承認';
-        titleEl.textContent = '社長室';
-        descEl.textContent = '10万回再生ラインの司令塔';
-        schedEl.innerHTML = `
-          <li>・テーマ：「${escapeHtml((document.getElementById('topicInput')?.value || '未設定').slice(0, 18))}」進行</li>
-          <li>・9部署の成果物チェック（${doneDepts.length}/9 完了）</li>
-        `;
-        pendEl.innerHTML = state.stepResults.legal?.passed && state.stepResults.qa?.passed
-          ? '<li class="text-emerald-700 font-bold">・全ゲート通過！承認ボタンを押せます</li><li>・サムネ3案から最終選定</li>'
-          : '<li>・リーガルチェック通過待ち</li><li>・タイトル・サムネ3案の確認</li>';
-      } else {
-        const d = state.departments[state.selectedRoom];
-        badgeEl.textContent = `工程 ${d.step}・担当：${d.fullName}`;
-        titleEl.textContent = d.dept;
-        descEl.textContent = d.deliverables;
-        schedEl.innerHTML = d.duties.map(x => `<li>・${escapeHtml(x)}</li>`).join('');
-        const st = state.stepResults[d.id]?.status;
-        pendEl.innerHTML = st === 'done'
-          ? '<li class="text-emerald-700 font-bold">・出力完了！下の詳細パネルで確認可能</li>'
-          : (st === 'running' ? '<li class="text-[#f06292] font-bold">・ただいま作業中…</li>' : '<li>・前工程からの引き継ぎ待ち</li>');
-      }
-
-      if (runningIdx >= 0) {
-        const rd = state.departments[runningIdx];
-        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#f48fb1] text-xs font-extrabold text-[#d85a87] animate-pulse">${rd.dept}：${rd.workBubble}</span>`;
-      } else if (doneDepts.length === 9) {
-        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-emerald-300 text-xs font-extrabold text-emerald-700">社長室：最終確認OK</span>`;
-      } else {
-        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#e6d5c1] text-xs font-bold text-[#4a3b32]">企画・テーマ待機中</span>`;
-      }
-
-      todoEl.innerHTML = todoDepts.length
-        ? todoDepts.slice(0, 3).map(d => `<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">${d.dept}</span>`).join('')
-        : '<span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">全部署完了！</span>';
-
-      consultEl.innerHTML = `
-        <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">来週の10万回企画</span>
-        <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">サムネCTR改善</span>
-      `;
-    }
-
-    function renderMiniBarsAndRadar() {
