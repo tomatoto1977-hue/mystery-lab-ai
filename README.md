@@ -21,6 +21,7 @@ Mystery Lab AIは動画をレンダリングする工場ではありません。
 ## Research Intelligence（ローカル運用版）
 
 - `app/research-intelligence.html` — iPhone向けの調査案件・出典台帳・主張台帳の入力/編集、案件別Markdownレポート、JSONバックアップ/復元、CSV出力。IndexedDB優先・localStorageフォールバック。ブラウザ内保存のみでクラウド同期ではありません。
+- 同画面に市場・競合観測と顧客インサイト記録を追加。顧客の悩み、発生状況、望む結果、不安、代替手段を出典と紐付けて記録し、案件別レポート/CSVへ出力できます。
 - 使い方と制約：`docs/research-intelligence-v0.1.md`
 
 ## 登録済みファイル
