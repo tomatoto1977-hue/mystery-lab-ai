@@ -63,3 +63,15 @@ Research Operations v1で定義したResearch Case、Source Ledger、Claim Ledge
 - Apple Developer, Importing data exported from Safari: https://developer.apple.com/documentation/safariservices/importing-data-exported-from-safari
 
 参考資料はブラウザ保存が無制限・永続保証ではない点を踏まえた設計判断の背景。iPhone実機検証の代替ではない。
+
+
+## 市場・競合観測の追加（2026-12-08）
+
+- Research Case単位で競合企業/商品、顧客セグメント、地域、価格・数値、通貨/単位、期間/条件、販売/集客チャネル、観測日、同一案件の出典ID、メモを登録・編集・削除できる。
+- 競合観測の出典IDは既存Source Ledgerから複数選択し、保存時に存在と案件一致を検証。参照中の出典削除をブロックする。
+- 比較可能性チェックは地域、顧客セグメント、通貨/単位、期間/条件の入力一致と未記録を警告する簡易点検。数値の自動順位付け・市場事実の認定は行わない。指標定義、調査方法、対象範囲の同等性は人間が確認する。
+- CSV一括出力に `market-observations.csv` を追加。案件別Markdownレポートにも競合観測を含める。
+- 旧JSONバックアップは `market_observations` がなくても読めるよう初期値を補う。
+- 検証：埋め込みJavaScriptをV8でコンパイルし構文PASS。主要UI/保存/CSV/レポート/旧データ移行/同一案件出典検証の実装存在を確認。
+- 未検証：iPhone Safari実機操作、DOMイベント、IndexedDB実保存/再起動後復元、NumbersでのCSV表示、実案件での比較品質。
+- GitHub Actions、デプロイ、課金、外部API、自動投稿、マージは未実施。PR #1はDraftのまま。
