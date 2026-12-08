@@ -131,3 +131,15 @@ Research Operations v1で定義したResearch Case、Source Ledger、Claim Ledge
 - 旧JSONに `kpi_results` がない場合は空配列へ移行。既存データを消さない。
 - 検証：GitHubから再取得した埋め込みJavaScriptのV8構文PASS。フォーム、同一案件出典検証、期間検証、CSV/Markdown/JSON連携、削除保護のコード経路を静的確認。
 - 未検証：iPhone Safari実機のDOM操作、IndexedDBの実保存/再起動後復元、NumbersでのCSV表示、実データの分析妥当性。
+
+
+## Production Handoff & Performance Learning v0.7 — 2026-12-08
+
+- 新しい「制作引き渡し・学習」タブを追加。動画編集/生成は行わず、外部制作担当向けのブリーフを案件に紐づくStrategyカードから作成・編集・削除できる。
+- ブリーフ項目：タイトル、形式/尺/比率、冒頭フック、構成/台本要点、シーン/差し込み絵、素材/権利確認、ナレーション、字幕、CTA、タイトル/説明文/タグ、QA、引き渡し状態。
+- 各ブリーフをMarkdownファイルとして個別出力。引き渡し済みは手動記録であり、外部送信や公開はしない。
+- Performance & Learning：KPI実測結果に紐づけて観測事実、解釈/仮説、別の説明/反証、次の実験、判断、再評価日を保存・編集・削除。
+- 学習記録は事実と解釈を別フィールドに保持し、自動で成功要因を断定しない。KPI実測結果を削除する前に参照中の学習記録を確認するよう保護。
+- 案件/施策の削除保護を拡張。CSV一括出力に `production-handoffs.csv` と `learning-records.csv` を追加。案件別Markdownにも引き渡しと学習履歴を追加。JSONバックアップに両配列を含み、旧JSONでは空配列へ移行。
+- 検証：埋め込みJavaScriptのV8構文PASS。フォーム/入力ID、イベントハンドラ、ローカル保存データ配列、Markdown/CSV出力、旧JSONフォールバック移行、参照保護を静的確認。
+- 未検証：iPhone Safari実機の表示/操作、IndexedDBの実保存・再起動後復元、ファイルダウンロード挙動、実案件のKPI分析妥当性。
