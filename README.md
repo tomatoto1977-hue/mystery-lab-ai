@@ -18,6 +18,11 @@ Mystery Lab AIは動画をレンダリングする工場ではありません。
 4. **Production Handoff** — 外部制作向けの企画書、構成/台本、シーン/素材指示、CTA、タイトル/説明文/タグ案、品質チェックリスト。
 5. **Performance & Learning** — 公開後の実測値を取り込み、仮説との差、勝ち/負け要因、次の実験を整理する。
 
+## Research Intelligence（ローカル運用版）
+
+- `app/research-intelligence.html` — iPhone向けの調査案件・出典台帳・主張台帳の入力/編集、案件別Markdownレポート、JSONバックアップ/復元、CSV出力。IndexedDB優先・localStorageフォールバック。ブラウザ内保存のみでクラウド同期ではありません。
+- 使い方と制約：`docs/research-intelligence-v0.1.md`
+
 ## 登録済みファイル
 
 - `app/Mystery_Lab_AI_safe-demo_v1.1.html` — 安全化したAIオフィスのデモ
