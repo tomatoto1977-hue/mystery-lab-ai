@@ -70,3 +70,5 @@ Research records distinguish verified facts, estimates, hypotheses, interpretati
 - Strategy & Experimentsに、顧客価値・根拠強度・実行可能性・戦略適合度・リスクを用いた説明可能な優先度スコアを追加（未評価項目がある場合はスコアを出さない）。
 
 - Strategy & ExperimentsでKPI実測履歴を記録（実測値・単位/定義・測定期間・同一案件の出典・判断・限界）。案件別Markdown、JSONバックアップ、`kpi-actual-results.csv`へ出力。旧JSONは `kpi_results` を空配列として移行。
+
+- 「制作引き渡し・学習」タブで、Strategyカードに紐づく外部制作ブリーフを作成しMarkdown出力。KPI実測結果に紐づく観測事実・解釈・反証・次の実験を学習記録として保存。動画制作/公開/外部送信は行わない。CSV一括出力と案件別Markdownに両履歴を含む。
