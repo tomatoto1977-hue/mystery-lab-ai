@@ -72,3 +72,11 @@ Research records distinguish verified facts, estimates, hypotheses, interpretati
 - Strategy & ExperimentsでKPI実測履歴を記録（実測値・単位/定義・測定期間・同一案件の出典・判断・限界）。案件別Markdown、JSONバックアップ、`kpi-actual-results.csv`へ出力。旧JSONは `kpi_results` を空配列として移行。
 
 - 「制作引き渡し・学習」タブで、Strategyカードに紐づく外部制作ブリーフを作成しMarkdown出力。KPI実測結果に紐づく観測事実・解釈・反証・次の実験を学習記録として保存。動画制作/公開/外部送信は行わない。CSV一括出力と案件別Markdownに両履歴を含む。
+
+
+## Acceptance hardening — 2026-12-08
+
+- Fixed the missing navigation registration for the Production Handoff & Learning tab.
+- Added an IndexedDB transaction-abort fallback to localStorage/memory handling.
+- Latest static verification: embedded JavaScript V8 syntax PASS; 179 HTML IDs with no duplicates; no missing static element references; all eight navigation tabs match their sections; priority-score fixtures 60/100/null as expected.
+- iPhone Safari end-to-end interaction, IndexedDB persistence/restart recovery, and file download/share behavior remain unverified. PR #1 remains Draft and unmerged.
