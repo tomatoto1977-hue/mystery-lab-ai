@@ -143,3 +143,14 @@ Research Operations v1で定義したResearch Case、Source Ledger、Claim Ledge
 - 案件/施策の削除保護を拡張。CSV一括出力に `production-handoffs.csv` と `learning-records.csv` を追加。案件別Markdownにも引き渡しと学習履歴を追加。JSONバックアップに両配列を含み、旧JSONでは空配列へ移行。
 - 検証：埋め込みJavaScriptのV8構文PASS。フォーム/入力ID、イベントハンドラ、ローカル保存データ配列、Markdown/CSV出力、旧JSONフォールバック移行、参照保護を静的確認。
 - 未検証：iPhone Safari実機の表示/操作、IndexedDBの実保存・再起動後復元、ファイルダウンロード挙動、実案件のKPI分析妥当性。
+
+
+## 受け入れ前コード監査・修正（2026-12-08）
+
+- 画面遷移を再点検し、「制作引き渡し・学習」タブのナビゲーション配列への登録漏れを発見。タブを選択しても画面が表示されない不具合を修正。
+- IndexedDB保存処理でトランザクションがabortした場合のフォールバック処理を追加。localStorageへの退避とPromise完了を行う。
+- 最新アプリコミット：`e4e1c2691b23b109259c24f49465f76f309fe871`。
+- 再取得検証：V8構文PASS。HTML ID 179件に重複なし。JSから参照する静的DOM ID欠落なし。8個のナビゲーション値と8個のセクションが一致。Handoffタブ登録、IndexedDB abort fallback、Markdown/CSV/案件別レポート、旧JSON移行、KPI削除時の参照保護を静的確認。
+- 優先度計算fixture：5項目すべて3で60、価値/根拠/実行可能性/適合度5・リスク1で100、未評価項目ありはnull。
+- ネットワークAPI呼び出し（fetch/XMLHttpRequest/WebSocket）はアプリの埋め込みJSに存在しないことを静的確認。
+- 未検証：iPhone Safariの実画面・タップ操作、IndexedDB実書込み/abort・再起動後復元、ファイル保存/共有UI、実データを用いた業務受け入れ。構文・静的検査を実機E2Eと同等とは扱わない。
