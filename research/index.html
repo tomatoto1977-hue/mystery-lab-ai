@@ -184,5 +184,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 });
 
 init();
+const requestedTab=new URLSearchParams(location.search).get('tab');
+if(['cases','sources','claims','market','insights','strategy','handoff','report'].includes(requestedTab)){const target=document.querySelector('nav button[data-tab="'+requestedTab+'"]');if(target)target.click()}
 })();
 </script></body></html>
