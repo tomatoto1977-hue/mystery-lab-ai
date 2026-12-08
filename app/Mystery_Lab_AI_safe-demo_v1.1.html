@@ -998,3 +998,647 @@
         if (isRunning) {
           borderCls = 'border-[#f06292] ring-2 ring-[#f48fb1]/50 shadow-lg bg-[#fff9fb]';
           badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-[#f06292] text-white text-[9px] font-extrabold shadow animate-pulse">${d.workBubble}</span>`;
+          animCls = 'avatar-working';
+        } else if (isFail) {
+          badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold">要修正</span>`;
+        } else if (isDone) {
+          badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-emerald-500 text-white text-[9px] font-extrabold">完了 ✓</span>`;
+        }
+
+        return `
+          <button type="button" data-vnode-idx="${idx}" class="vnode-btn relative text-center p-2 rounded-2xl border-2 transition bg-white flex flex-col items-center justify-between ${borderCls}">
+            ${badge}
+            <div class="w-full aspect-square rounded-xl overflow-hidden bg-[#faf3e8] mb-1.5">
+              <img src="${d.avatar}" alt="${d.fullName}" class="w-full h-full object-cover ${animCls}" />
+            </div>
+            <div class="text-[10px] font-bold text-[#8c7a6b] truncate w-full leading-tight">${d.dept}</div>
+            <div class="text-xs sm:text-sm font-extrabold text-[#4a3b32] truncate w-full leading-tight mt-0.5">${d.aiName}</div>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = ceoCard + deptCards;
+
+      container.querySelector('[data-room="ceo"]')?.addEventListener('click', () => {
+        state.selectedRoom = 'ceo';
+        renderCharacterCards();
+        renderRoomPanel();
+      });
+
+      container.querySelectorAll('.vnode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.vnodeIdx);
+          state.selectedStepIndex = idx;
+          state.selectedRoom = idx;
+          renderAllViews();
+          if (window.innerWidth < 1024) {
+            document.getElementById('stepDetailPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    }
+
+    function renderRoomPanel() {
+      const runningIdx = state.departments.findIndex(d => state.stepResults[d.id]?.status === 'running');
+      const doneDepts = state.departments.filter(d => state.stepResults[d.id]?.status === 'done');
+      const todoDepts = state.departments.filter(d => !state.stepResults[d.id] || state.stepResults[d.id].status === 'idle');
+
+      const titleEl = document.getElementById('roomTitleName');
+      const badgeEl = document.getElementById('roomRoleBadge');
+      const descEl = document.getElementById('roomSubDesc');
+      const schedEl = document.getElementById('roomScheduleList');
+      const pendEl = document.getElementById('roomPendingList');
+      const doingEl = document.getElementById('kanbanDoing');
+      const todoEl = document.getElementById('kanbanTodo');
+      const consultEl = document.getElementById('kanbanConsult');
+
+      if (state.selectedRoom === 'ceo') {
+        badgeEl.textContent = '工程 10・最終承認';
+        titleEl.textContent = '社長室';
+        descEl.textContent = '10万回再生ラインの司令塔';
+        schedEl.innerHTML = `
+          <li>・テーマ：「${escapeHtml((document.getElementById('topicInput')?.value || '未設定').slice(0, 18))}」進行</li>
+          <li>・9部署の成果物チェック（${doneDepts.length}/9 完了）</li>
+        `;
+        pendEl.innerHTML = state.stepResults.legal?.passed && state.stepResults.qa?.passed
+          ? '<li class="text-emerald-700 font-bold">・全ゲート通過！承認ボタンを押せます</li><li>・サムネ3案から最終選定</li>'
+          : '<li>・リーガルチェック通過待ち</li><li>・タイトル・サムネ3案の確認</li>';
+      } else {
+        const d = state.departments[state.selectedRoom];
+        badgeEl.textContent = `工程 ${d.step}・担当：${d.fullName}`;
+        titleEl.textContent = d.dept;
+        descEl.textContent = d.deliverables;
+        schedEl.innerHTML = d.duties.map(x => `<li>・${escapeHtml(x)}</li>`).join('');
+        const st = state.stepResults[d.id]?.status;
+        pendEl.innerHTML = st === 'done'
+          ? '<li class="text-emerald-700 font-bold">・出力完了！下の詳細パネルで確認可能</li>'
+          : (st === 'running' ? '<li class="text-[#f06292] font-bold">・ただいま作業中…</li>' : '<li>・前工程からの引き継ぎ待ち</li>');
+      }
+
+      if (runningIdx >= 0) {
+        const rd = state.departments[runningIdx];
+        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#f48fb1] text-xs font-extrabold text-[#d85a87] animate-pulse">${rd.dept}：${rd.workBubble}</span>`;
+      } else if (doneDepts.length === 9) {
+        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-emerald-300 text-xs font-extrabold text-emerald-700">社長室：最終確認OK</span>`;
+      } else {
+        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#e6d5c1] text-xs font-bold text-[#4a3b32]">企画・テーマ待機中</span>`;
+      }
+
+      todoEl.innerHTML = todoDepts.length
+        ? todoDepts.slice(0, 3).map(d => `<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">${d.dept}</span>`).join('')
+        : '<span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">全部署完了！</span>';
+
+      consultEl.innerHTML = `
+        <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">来週の10万回企画</span>
+        <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">サムネCTR改善</span>
+      `;
+    }
+
+    function renderMiniBarsAndRadar() {
+      const doneCount = state.departments.filter(d => state.stepResults[d.id]?.status === 'done').length;
+      const legalPassed = false; // Demo build cannot issue legal approval.
+      const qaPassed = false; // Demo build cannot issue factual/quality approval.
+      const runningDept = state.departments.find(d => state.stepResults[d.id]?.status === 'running');
+
+      const sMystery = (state.stepResults.planning?.status === 'done' ? 50 : 0) + (state.stepResults.script?.status === 'done' ? 45 : 0);
+      const sSeo = (state.stepResults.research?.status === 'done' ? 35 : 0) + (state.stepResults.seo?.status === 'done' ? 58 : 0);
+      const sCtr = (state.stepResults.thumbnail?.status === 'done' ? 94 : (state.stepResults.planning?.status === 'done' ? 30 : 0));
+      const sRetention = (state.stepResults.script?.status === 'done' ? 45 : 0) + (state.stepResults.direction?.status === 'done' ? 48 : 0);
+      const sSafety = (legalPassed ? 50 : 0) + (state.stepResults.material?.status === 'done' ? 25 : 0) + (qaPassed ? 25 : 0);
+      const totalScore = Math.round((sMystery + sSeo + sCtr + sRetention + sSafety) / 5);
+
+      document.getElementById('kpiScore').innerHTML = `${totalScore} <span class="text-[10px]">/ 100</span>`;
+      document.getElementById('kpiMystery').textContent = sMystery ? `${sMystery}点` : '待機中';
+      document.getElementById('kpiSeo').textContent = sSeo ? `${sSeo}点` : '待機中';
+      document.getElementById('kpiActiveDept').textContent = runningDept ? runningDept.dept : (doneCount === 9 ? '全完了' : '待機中');
+      document.getElementById('kpiCompletedCount').innerHTML = `${state.archive.length} <span class="text-[10px]">本</span>`;
+
+      const setBars = (prefix, pct) => {
+        const base = Math.max(18, Math.round(pct * 0.72));
+        document.getElementById(`${prefix}a`).style.height = `${Math.max(14, Math.round(base * 0.65))}px`;
+        document.getElementById(`${prefix}b`).style.height = `${Math.max(22, base)}px`;
+        document.getElementById(`${prefix}c`).style.height = `${Math.max(16, Math.round(base * 0.8))}px`;
+      };
+      setBars('bar1', totalScore);
+      setBars('bar2', sMystery);
+      setBars('bar3', sSeo);
+      setBars('bar4', Math.round((sCtr + sRetention) / 2));
+      setBars('bar5', Math.min(100, 25 + state.archive.length * 18));
+
+      const radarEl = document.getElementById('radarChart');
+      if (!radarEl) return;
+      const radarData = [sMystery, sSeo, sCtr, sRetention, sSafety];
+      if (radarChartInstance) {
+        radarChartInstance.data.datasets[0].data = radarData;
+        radarChartInstance.update();
+      } else {
+        radarChartInstance = new Chart(radarEl.getContext('2d'), {
+          type: 'radar',
+          data: {
+            labels: ['未解決感', '検索KW', 'CTR設計', '冒頭15秒', '安全性'],
+            datasets: [{
+              label: 'スコア',
+              data: radarData,
+              backgroundColor: 'rgba(244, 143, 177, 0.25)',
+              borderColor: '#ec709a',
+              pointBackgroundColor: '#ec709a',
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              r: {
+                min: 0, max: 100,
+                ticks: { display: false, stepSize: 25 },
+                grid: { color: 'rgba(139, 108, 76, 0.14)' },
+                angleLines: { color: 'rgba(139, 108, 76, 0.14)' },
+                pointLabels: { color: '#5c4a3e', font: { size: 11, weight: 'bold' } }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function renderPipelineSteps() {
+      const container = document.getElementById('pipelineStepsList');
+      container.innerHTML = state.departments.map((d, idx) => {
+        const res = state.stepResults[d.id];
+        const isSelected = idx === state.selectedStepIndex;
+        let badge = '<span class="text-[11px] px-2 py-0.5 rounded-full bg-[#f5ede0] text-[#8c7a6b] font-bold">待機</span>';
+        if (res?.status === 'running') badge = '<span class="text-[11px] px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 font-bold animate-pulse">作業中</span>';
+        else if (res?.status === 'done') badge = res.passed === false ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">要修正</span>' : '<span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">完了</span>';
+
+        return `
+          <button type="button" data-step-idx="${idx}" class="step-select-btn w-full text-left p-2.5 rounded-2xl border-2 transition flex items-center justify-between gap-2 ${isSelected ? 'bg-white border-[#f48fb1] shadow-sm' : 'bg-[#fdfaf2] border-[#e6d5c1] hover:bg-white'}">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${d.avatar}" alt="${d.aiName}" class="w-8 h-8 rounded-xl object-cover shrink-0 border border-[#e6d5c1]" />
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-[#4a3b32] truncate">0${d.step} ${d.dept}</div>
+                <div class="text-[11px] text-[#8c7a6b] truncate">${d.fullName}</div>
+              </div>
+            </div>
+            <div class="shrink-0">${badge}</div>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.step-select-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.stepIdx);
+          state.selectedStepIndex = idx;
+          state.selectedRoom = idx;
+          renderAllViews();
+        });
+      });
+    }
+
+    function renderStepDetail() {
+      const panel = document.getElementById('stepDetailPanel');
+      const d = state.departments[state.selectedStepIndex];
+      const res = state.stepResults[d.id];
+
+      panel.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e6d5c1] pb-3.5">
+          <div class="flex items-center gap-3">
+            <img src="${d.avatar}" alt="${d.fullName}" class="w-12 h-12 rounded-2xl object-cover border border-[#e6d5c1]" />
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e]">工程 ${d.step}</span>
+                <h3 class="text-base font-extrabold text-[#4a3b32]">${d.dept} — ${d.fullName}</h3>
+              </div>
+              <p class="text-xs text-[#8c7a6b] mt-0.5">担当：${d.duties.join(' / ')}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="runCurrentStepBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#f48fb1] hover:bg-[#ec709a] text-white text-xs font-extrabold transition">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+              <span>この部署だけ実行</span>
+            </button>
+            ${res?.status === 'done' ? `
+              <button id="copyStepOutputBtn" type="button" class="inline-flex items-center gap-1 px-3 py-2 rounded-2xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-[#5c4a3e] text-xs font-bold border border-[#e6d5c1] transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>コピー</span>
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold text-[#7a6859]">
+            <span>出力物（${d.deliverables}）</span>
+            ${res?.updatedAt ? `<span>更新: ${res.updatedAt}</span>` : ''}
+          </div>
+          ${res?.content ? `
+            <textarea id="stepOutputTextarea" rows="11" class="w-full p-3.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] leading-relaxed focus:outline-none focus:border-[#f48fb1]">${escapeHtml(res.content)}</textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#8c7a6b]">
+              <span>※ 直接編集して微調整できます。</span>
+              ${d.id === 'legal' ? '<span class="font-bold text-rose-700">判定：HOLD（デモからPASSへ変更できません）</span>' : ''}
+            </div>
+          ` : `
+            <div class="p-8 rounded-2xl bg-[#fdfaf2] border-2 border-dashed border-[#e6d5c1] text-center space-y-2">
+              <p class="text-sm font-bold text-[#8c7a6b]">まだ出力がありません。「おまかせデモ」または「全工程を実行」を押してください。</p>
+            </div>
+          `}
+        </div>
+      `;
+
+      document.getElementById('runCurrentStepBtn')?.addEventListener('click', () => runSingleStep(state.selectedStepIndex));
+      document.getElementById('copyStepOutputBtn')?.addEventListener('click', () => copyText(res.content));
+      document.getElementById('stepOutputTextarea')?.addEventListener('input', (e) => {
+        if (state.stepResults[d.id]) { state.stepResults[d.id].content = e.target.value; scheduleCheckpoint(); }
+      });
+      lucide.createIcons();
+    }
+
+    function updateProgressAndGates() {
+      const doneCount = state.departments.filter(d => state.stepResults[d.id]?.status === 'done').length;
+      const legalPassed = false; // Demo build cannot issue legal approval.
+      const thumbDone = state.stepResults.thumbnail?.status === 'done';
+      const qaPassed = false; // Demo build cannot issue factual/quality approval.
+      const materialDone = state.stepResults.material?.status === 'done';
+
+      const allGatesOk = false; // Demo build never grants publish approval; human review remains external.
+      const total = doneCount + (allGatesOk ? 1 : 0);
+
+      document.getElementById('pipelineProgressBar').style.width = `${(total / 10) * 100}%`;
+      document.getElementById('pipelineProgressText').textContent = `${total} / 10 工程`;
+
+      const setGate = (elId, textId, ok, okMsg, ngMsg) => {
+        const el = document.getElementById(elId);
+        const tx = document.getElementById(textId);
+        if (ok) {
+          el.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-300 flex items-center gap-2.5';
+          tx.textContent = okMsg;
+          tx.className = 'text-[11px] text-emerald-700 font-bold';
+        } else {
+          el.className = 'p-3 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center gap-2.5';
+          tx.textContent = ngMsg;
+          tx.className = 'text-[11px] text-[#8c7a6b]';
+        }
+      };
+
+      setGate('gateLegal', 'gateLegalText', legalPassed, 'PASS（投稿許可）', '未判定（投稿禁止）');
+      setGate('gateThumb', 'gateThumbText', thumbDone, '3案比較準備完了', '未生成');
+      setGate('gateFact', 'gateFactText', qaPassed && materialDone, '事実・整合性OK', '未確認');
+
+      const approveBtn = document.getElementById('approvePublishBtn');
+      const badge = document.getElementById('approvalStatusBadge');
+      if (allGatesOk) {
+        approveBtn.disabled = false;
+        approveBtn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer transition';
+        badge.textContent = '承認可能';
+        badge.className = 'shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else {
+        approveBtn.disabled = true;
+        approveBtn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-200 text-emerald-700/60 text-xs sm:text-sm font-extrabold cursor-not-allowed transition';
+        badge.textContent = '条件未達';
+        badge.className = 'shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-[#f5ede0] text-[#7a6859]';
+      }
+    }
+
+    function renderOrgCards() {
+      const grid = document.getElementById('orgCardsGrid');
+      grid.innerHTML = state.departments.map(d => `
+        <div class="cozy-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <img src="${d.avatar}" alt="${d.fullName}" class="w-12 h-12 rounded-2xl object-cover border border-[#e6d5c1]" />
+                <div>
+                  <div class="text-xs font-bold text-[#8c7a6b]">${d.dept}</div>
+                  <div class="text-sm font-extrabold text-[#4a3b32]">${d.fullName}</div>
+                </div>
+              </div>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e] font-bold">工程 ${d.step}</span>
+            </div>
+            <ul class="space-y-1 text-xs text-[#5c4a3e]">
+              ${d.duties.map(item => `<li>・${item}</li>`).join('')}
+            </ul>
+            <div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs text-[#7a6859]">
+              <strong>出力物：</strong>${d.deliverables}
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-[#7a6859]">AI社員プロンプト</label>
+                <button type="button" data-copy-prompt="${d.id}" class="text-[11px] font-bold text-[#d85a87]">コピー</button>
+              </div>
+              <textarea data-edit-prompt="${d.id}" rows="4" class="w-full p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-xs text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]">${escapeHtml(d.prompt)}</textarea>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-copy-prompt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = state.departments.find(x => x.id === btn.dataset.copyPrompt);
+          if (d) copyText(d.prompt);
+        });
+      });
+      grid.querySelectorAll('[data-edit-prompt]').forEach(ta => {
+        ta.addEventListener('input', () => {
+          const d = state.departments.find(x => x.id === ta.dataset.editPrompt);
+          if (d) {
+            d.prompt = ta.value;
+            const promptMap = {};
+            state.departments.forEach(x => promptMap[x.id] = x.prompt);
+            saveLocal('mystery_lab_prompts', promptMap);
+          }
+        });
+      });
+    }
+
+    function renderWeeklyAnalytics() {
+      const over100k = state.weeklyVideos.filter(v => v.views >= 10);
+      const under100k = state.weeklyVideos.filter(v => v.views < 10);
+      const avg = (arr, key) => arr.length ? (arr.reduce((s, x) => s + x[key], 0) / arr.length) : 0;
+      const overViews = avg(over100k, 'views'), underViews = avg(under100k, 'views');
+      const overCtr = avg(over100k, 'ctr'), underCtr = avg(under100k, 'ctr');
+      const overRet = avg(over100k, 'retention'), underRet = avg(under100k, 'retention');
+
+      document.getElementById('weeklyAvgBadge').textContent = `達成 ${over100k.length}本 / 未達 ${under100k.length}本`;
+      document.getElementById('weeklyInsightBox').innerHTML = `
+        <strong>リサーチャー・アイの週次分析：</strong>
+        10万回達成動画（平均 ${overViews.toFixed(1)}万回）は未達動画（平均 ${underViews.toFixed(1)}万回）より
+        <strong>CTRが +${(overCtr - underCtr).toFixed(1)}%</strong>、<strong>維持率が +${(overRet - underRet).toFixed(1)}%</strong> 高い結果です。
+      `;
+
+      const ctx = document.getElementById('weeklyChart').getContext('2d');
+      if (weeklyChartInstance) weeklyChartInstance.destroy();
+      weeklyChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['平均再生数(万)', '平均CTR(%)', '平均維持率(%)'],
+          datasets: [
+            { label: '10万回超え', data: [Number(overViews.toFixed(1)), Number(overCtr.toFixed(1)), Number(overRet.toFixed(1))], backgroundColor: '#f48fb1', borderRadius: 8 },
+            { label: '10万回未満', data: [Number(underViews.toFixed(1)), Number(underCtr.toFixed(1)), Number(underRet.toFixed(1))], backgroundColor: '#cbd5e1', borderRadius: 8 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#4a3b32' } } },
+          scales: {
+            x: { ticks: { color: '#7a6859' }, grid: { display: false } },
+            y: { ticks: { color: '#7a6859' }, grid: { color: 'rgba(139,108,76,0.1)' }, beginAtZero: true }
+          }
+        }
+      });
+
+      document.getElementById('weeklyVideoList').innerHTML = state.weeklyVideos.map(v => `
+        <div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-[#4a3b32] truncate">${escapeHtml(v.title)}</div>
+            <div class="text-[11px] text-[#8c7a6b]">CTR ${v.ctr}% ・ 維持率 ${v.retention}%</div>
+          </div>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold ${v.views >= 10 ? 'bg-emerald-100 text-emerald-800' : 'bg-[#f5ede0] text-[#7a6859]'}">${v.views}万回</span>
+        </div>
+      `).join('');
+    }
+
+    function renderArchive() {
+      document.getElementById('archiveCountBadge').textContent = state.archive.length;
+      const container = document.getElementById('archiveListContainer');
+      if (!state.archive.length) {
+        container.innerHTML = `<div class="cozy-card rounded-3xl p-10 text-center text-sm font-bold text-[#8c7a6b]">まだ承認済みの案件はありません。</div>`;
+        return;
+      }
+      container.innerHTML = state.archive.map(item => `
+        <div class="cozy-card rounded-3xl p-5 space-y-2.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 text-xs">
+                <span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">承認済み</span>
+                <span class="text-[#8c7a6b]">${item.createdAt}</span>
+              </div>
+              <h3 class="text-base font-extrabold text-[#4a3b32] mt-1">${escapeHtml(item.topic)}</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-download-archive="${item.id}" class="px-3 py-1.5 rounded-xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-xs font-bold text-[#5c4a3e] border border-[#e6d5c1]">MD保存</button>
+              <button type="button" data-delete-archive="${item.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 border border-rose-200">削除</button>
+            </div>
+          </div>
+          ${item.humanMemo ? `<div class="text-xs p-2.5 rounded-2xl bg-[#fef8d4] border border-[#ebd99f] text-[#5c4a3e]">メモ：${escapeHtml(item.humanMemo)}</div>` : ''}
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-download-archive]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.archive.find(a => String(a.id) === btn.dataset.downloadArchive);
+          if (item) downloadMarkdown(item.topic, item.region, item.results, item.humanMemo);
+        });
+      });
+      container.querySelectorAll('[data-delete-archive]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.archive = state.archive.filter(a => String(a.id) !== btn.dataset.deleteArchive);
+          saveLocal('mystery_lab_archive', state.archive);
+          renderArchive();
+          renderMiniBarsAndRadar();
+          showToast('削除しました。');
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('コピーしました。')).catch(() => fallbackCopy(text));
+      } else fallbackCopy(text);
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('コピーしました。'); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function downloadMarkdown(topic, region, resultsMap, memo) {
+      const sections = state.departments.map(d => `## 工程${d.step}：${d.dept}（${d.fullName}）\n\n${resultsMap[d.id]?.content || '（未生成）'}\n`).join('\n---\n\n');
+      const md = `# Mystery Lab AI 制作パッケージ\n\n- **テーマ**: ${topic}\n- **ジャンル**: ${region}\n- **メモ**: ${memo || 'なし'}\n\n---\n\n${sections}`;
+      const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mystery_lab_${Date.now()}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Markdownを保存しました。');
+    }
+
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = state.apiKey;
+      document.getElementById('modelSelect').value = state.model;
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+
+    function setMode(mode) {
+      if (mode !== 'demo') { state.mode = 'demo'; showToast('安全デモ版ではAPI接続できません。'); mode = 'demo'; }
+      state.mode = mode;
+      const demoBtn = document.getElementById('modeDemoBtn');
+      const apiBtn = document.getElementById('modeApiBtn');
+      if (mode === 'demo') {
+        demoBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition bg-emerald-500 text-white shadow-sm';
+        apiBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition text-[#7a6859] hover:text-[#4a3b32]';
+      } else {
+        apiBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition bg-[#f48fb1] text-white shadow-sm';
+        demoBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition text-[#7a6859] hover:text-[#4a3b32]';
+      }
+    }
+
+    function switchTab(target) {
+      state.activeTab = target;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const m = b.dataset.tab === target;
+        b.classList.toggle('active', m);
+        b.classList.toggle('text-[#7a6859]', !m);
+      });
+      document.querySelectorAll('.mobile-tab-btn').forEach(b => {
+        const m = b.dataset.mobileTab === target;
+        b.classList.toggle('text-[#d85a87]', m);
+        b.classList.toggle('bg-pink-50', m);
+        b.classList.toggle('text-[#8c7a6b]', !m);
+      });
+      ['workflow', 'org', 'weekly', 'archive'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+      });
+      if (target === 'weekly') renderWeeklyAnalytics();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    document.querySelectorAll('.mobile-tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.mobileTab)));
+    document.getElementById('modeDemoBtn').addEventListener('click', () => { setMode('demo'); showToast('デモモードです。実データ・実動画の生成ではありません。'); });
+    document.getElementById('modeApiBtn').addEventListener('click', () => showToast('API接続は安全確認まで停止中です。'));
+    document.getElementById('openApiModalBtn').addEventListener('click', openApiModal);
+    document.getElementById('closeApiModalBtn').addEventListener('click', () => document.getElementById('apiModal').classList.add('hidden'));
+    document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
+      state.apiKey = '';
+      state.model = document.getElementById('modelSelect').value;
+      saveLocal('mystery_lab_model', state.model);
+      setMode('demo');
+      document.getElementById('apiModal').classList.add('hidden');
+      showToast('API設定を保存しました。');
+    });
+    document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
+      state.apiKey = ''; document.getElementById('apiKeyInput').value = '';
+      localStorage.removeItem('mystery_lab_api_key'); setMode('demo');
+      showToast('クリアしました。');
+    });
+
+    document.getElementById('presetBtn1').addEventListener('click', () => {
+      document.getElementById('topicInput').value = 'ヴォイニッチ手稿の最新AI解読と残された謎';
+      document.getElementById('regionSelect').value = '海外ミステリー・歴史暗号';
+    });
+    document.getElementById('presetBtn2').addEventListener('click', () => {
+      document.getElementById('topicInput').value = 'ディアトロフ峠事件：最新雪崩シミュレーションが暴いた真実';
+      document.getElementById('regionSelect').value = '海外ミステリー・歴史暗号';
+    });
+    document.getElementById('presetBtn3').addEventListener('click', () => {
+      document.getElementById('topicInput').value = '太平洋で記録された謎の巨大音「ブループ」の正体';
+      document.getElementById('regionSelect').value = '科学・深海・宇宙の怪異';
+    });
+
+    document.getElementById('runAllBtn').addEventListener('click', runAllSteps);
+    document.getElementById('resetFlowBtn').addEventListener('click', resetPipeline);
+    ['topicInput', 'regionSelect', 'humanMemoInput'].forEach(id => {
+      document.getElementById(id)?.addEventListener('input', scheduleCheckpoint);
+      document.getElementById(id)?.addEventListener('change', scheduleCheckpoint);
+    });
+    document.getElementById('exportCheckpointBtn')?.addEventListener('click', exportCheckpoint);
+    document.getElementById('importCheckpointBtn')?.addEventListener('click', () => document.getElementById('checkpointFileInput')?.click());
+    document.getElementById('checkpointFileInput')?.addEventListener('change', async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        if (file.size > 2 * 1024 * 1024) throw new Error('ファイルサイズが2MBを超えています。');
+        const data = JSON.parse(await file.text());
+        applyCheckpoint(data, true);
+      } catch (err) { showToast(`バックアップを読み込めません：${err.message}`); }
+      event.target.value = '';
+    });
+    window.addEventListener('beforeunload', () => saveCheckpoint(false));
+    document.getElementById('autoPilotBtn').addEventListener('click', () => runAutoPilot(true, 1));
+    document.getElementById('autoBatchBtn').addEventListener('click', () => runAutoPilot(true, 3));
+
+    document.getElementById('exportMarkdownBtn').addEventListener('click', () => {
+      downloadMarkdown(
+        document.getElementById('topicInput').value.trim() || '無題',
+        document.getElementById('regionSelect').value,
+        state.stepResults,
+        document.getElementById('humanMemoInput').value.trim()
+      );
+    });
+
+    document.getElementById('approvePublishBtn').addEventListener('click', () => {
+      state.archive.unshift({
+        id: Date.now(),
+        topic: document.getElementById('topicInput').value.trim(),
+        region: document.getElementById('regionSelect').value,
+        humanMemo: document.getElementById('humanMemoInput').value.trim(),
+        createdAt: new Date().toLocaleString('ja-JP'),
+        results: JSON.parse(JSON.stringify(state.stepResults))
+      });
+      saveLocal('mystery_lab_archive', state.archive);
+      renderArchive();
+      renderMiniBarsAndRadar();
+      showToast('最終承認してアーカイブに保存しました！');
+    });
+
+    document.getElementById('resetPromptsBtn').addEventListener('click', () => {
+      state.departments = JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS));
+      saveLocal('mystery_lab_prompts', {});
+      renderOrgCards();
+      showToast('プロンプトを初期値に戻しました。');
+    });
+
+    document.getElementById('addWeeklyVideoForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('wvTitle').value.trim();
+      const views = parseFloat(document.getElementById('wvViews').value);
+      const ctr = parseFloat(document.getElementById('wvCtr').value);
+      const retention = parseFloat(document.getElementById('wvRetention').value);
+      if (!title || isNaN(views) || isNaN(ctr) || isNaN(retention)) return;
+      state.weeklyVideos.unshift({ id: Date.now(), title, views, ctr, retention });
+      saveLocal('mystery_lab_weekly', state.weeklyVideos);
+      e.target.reset();
+      renderWeeklyAnalytics();
+      showToast('実績を追加しました。');
+    });
+
+    document.getElementById('exportArchiveJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state.archive, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mystery_lab_archive_${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSONを書き出しました。');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      restoreCheckpoint();
+      renderAllViews();
+      renderOrgCards();
+      renderArchive();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
