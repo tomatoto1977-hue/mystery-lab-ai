@@ -64,3 +64,5 @@ Research records distinguish verified facts, estimates, hypotheses, interpretati
 
 - `docs/marketing-intelligence-strategy-planning-v0.4.md` — 顧客課題パターン、セグメント別ニーズ、競合差別化、ポジショニング仮説、施策カード、KPI/実験計画、優先順位付けの運用仕様。
 - 実データがない項目は未確認/未計測とし、仮説と事実を分離。施策実行・支出・公開は人間承認必須。
+
+- `app/research-intelligence.html` — Research Case / Source / Claim / Market / Customer Insightに加え、Strategy & Experiments（課題パターン、ポジショニング、施策、KPI/検証計画）を端末内で管理。JSON/CSV/Markdown出力に対応。
