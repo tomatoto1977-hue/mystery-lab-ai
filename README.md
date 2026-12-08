@@ -41,3 +41,14 @@ Mystery Lab AIは動画をレンダリングする工場ではありません。
 - ブラウザのlocalStorageへAPIキーを保存しない。
 - 課金、有料プラン、認証情報利用、自動投稿、デプロイ、GitHub Actions、マージは明示承認なしに実行しない。
 - 無料枠で24時間365日の無停止稼働を保証しない。停止後の再開可能性を優先する。
+
+
+## Research Operations v1
+
+Research case management and claim-level evidence traceability are the first core capability. The operating model records source provenance, publication/access dates, exact locators, methodology, limitations, independence groups, claims, supporting/contradicting/qualifying evidence, confidence, and review triggers.
+
+- `docs/research-operations-v1.md` — research workflow, source/claim ledger fields, quality gates, market research fields and report format
+- `templates/source-ledger.csv` — source register starter
+- `templates/claim-ledger.csv` — claim-to-evidence starter
+
+Research records distinguish verified facts, estimates, hypotheses, interpretations and recommendations. Search snippets and AI summaries are discovery leads, not final evidence. Key claims should be traceable to the original material and its exact page/table/section.
