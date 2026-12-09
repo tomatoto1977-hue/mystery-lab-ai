@@ -102,3 +102,13 @@ The probes use unique temporary keys and do not replace the real workspace recor
 - The home screen links to `app/research-intelligence.html` for Research Case, Source Ledger, and Claim Ledger workflows.
 - Open `app/index.html` first; use the Research Intelligence link when entering the research workspace. The two tools remain separate pages and their local browser data is not automatically synchronized.
 - This is a development-branch entry point. It has not been merged or published; iPhone Safari end-to-end navigation remains to be tested.
+
+## Safety and recovery hardening — 2026-12-09
+
+- Both app/index.html (iPhone entry point) and app/Mystery_Lab_AI_safe-demo_v1.1.html now remove the disabled Gemini API credential/model controls. External API access remains off; legacy cleanup code is retained, and no credentials are used.
+- Both AI Office pages now validate and persist a candidate checkpoint before changing the visible workspace. If local storage fails, the current screen state remains unchanged. Checkpoint autosave also verifies the value by reading it back.
+- Both AI Office pages hard-lock the approval action in the event handler as well as keeping the button disabled. The safe demo cannot mark a case approved or add it to the approved archive.
+- Research Intelligence CSV export prefixes formula-leading user values with a text marker to reduce spreadsheet formula injection risk. Backup imports retain strict collection validation and storage readback checks; failed persistence does not switch the active workspace.
+- Verified after fresh GitHub fetch: embedded JavaScript syntax PASS in all three HTML apps; duplicate HTML IDs = 0; API credential controls absent from both AI Office pages; approval handlers hard-locked; checkpoint success/failure fixture checks PASS; CSV formula-neutralization fixture PASS.
+- These are source-level and isolated-function checks, not iPhone Safari acceptance. IndexedDB transaction behavior, iOS file downloads/imports, browser restart recovery, CDN/offline behavior, and a real research-to-strategy case remain unverified.
+- Branch: feat/checkpoint-resume-v1; PR #1 remains Draft and unmerged. No deploy, GitHub Actions, paid API, credentials, auto-post, or public release performed.
