@@ -957,17 +957,7 @@
           if (!ok) break;
         }
 
-        if (state.mode !== 'demo' && state.stepResults.legal?.passed && state.stepResults.qa?.passed) {
-          state.archive.unshift({
-            id: Date.now() + b,
-            topic: document.getElementById('topicInput').value.trim(),
-            region: document.getElementById('regionSelect').value,
-            humanMemo: '【全自動承認】全9部署とリーガル・品質ゲートを通過しました。',
-            createdAt: new Date().toLocaleString('ja-JP'),
-            results: JSON.parse(JSON.stringify(state.stepResults))
-          });
-          saveLocal('mystery_lab_archive', state.archive);
-        }
+        // 自動承認・自動アーカイブは禁止。人間レビュー記録は明示操作のみ。
       }
 
       state.selectedRoom = 'ceo';
