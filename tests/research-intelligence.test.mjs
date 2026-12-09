@@ -66,6 +66,48 @@ test('claim evidence IDs are split, trimmed and empty values removed', () => {
   assert.deepEqual(Array.from(ids({ evidence_for: ' SRC-1, ,SRC-2 ' }, 'evidence_for')), ['SRC-1', 'SRC-2']);
 });
 
+
+test('evidence links accept only existing sources from the same case', () => {
+  const alerts = [];
+  const data = { sources: [{ id: 'SRC-1', case_id: 'CASE-A' }, { id: 'SRC-2', case_id: 'CASE-B' }] };
+  const validate = load('validateEvidence', { data, alert: message => alerts.push(message) }).fn;
+  assert.equal(validate('CASE-A', { 'support': ['SRC-1'] }), true);
+  assert.equal(validate('CASE-A', { 'support': ['SRC-2'] }), false);
+  assert.match(alerts[0], /別案件/);
+  assert.equal(validate('CASE-A', { 'support': ['SRC-MISSING'] }), false);
+});
+
+test('evidence audit reports broken cross-case links and unlinked claims', () => {
+  const data = {
+    claims: [
+      { id: 'CLM-1', case_id: 'CASE-A', evidence_for: 'SRC-1' },
+      { id: 'CLM-2', case_id: 'CASE-A', evidence_for: '' }
+    ],
+    sources: [{ id: 'SRC-1', case_id: 'CASE-B', verification: 'unverified' }]
+  };
+  const output = { innerHTML: '' };
+  const globals = {
+    data,
+    evidenceIds: load('evidenceIds').fn,
+    esc: value => String(value),
+    $: () => output
+  };
+  load('auditEvidence', globals).fn();
+  assert.match(output.innerHTML, /参照エラー 1 件/);
+  assert.match(output.innerHTML, /根拠未登録 1 件/);
+});
+
+test('ledger IDs remain unique and follow the expected prefixes', () => {
+  const data = { sources: [], claims: [] };
+  const makeId = load('makeLedgerId', { data }).fn;
+  const first = makeId('SRC');
+  data.sources.push({ id: first });
+  const second = makeId('SRC');
+  assert.match(first, /^SRC-\\d{8}-\\d{4}$/);
+  assert.notEqual(first, second);
+  assert.match(second, /^SRC-\\d{8}-\\d{4}$/);
+});
+
 test('CSV export quotes cells and neutralizes spreadsheet formulas', () => {
   const csvStart = script.indexOf('function csv(rows,cols){');
   const csvEnd = script.indexOf("\n$('exportCsv')", csvStart);
