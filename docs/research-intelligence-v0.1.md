@@ -154,3 +154,12 @@ Research Operations v1で定義したResearch Case、Source Ledger、Claim Ledge
 - 優先度計算fixture：5項目すべて3で60、価値/根拠/実行可能性/適合度5・リスク1で100、未評価項目ありはnull。
 - ネットワークAPI呼び出し（fetch/XMLHttpRequest/WebSocket）はアプリの埋め込みJSに存在しないことを静的確認。
 - 未検証：iPhone Safariの実画面・タップ操作、IndexedDB実書込み/abort・再起動後復元、ファイル保存/共有UI、実データを用いた業務受け入れ。構文・静的検査を実機E2Eと同等とは扱わない。
+
+
+## Experiment Design Fields v0.8 — 2026-12-09
+
+- Strategy cards now include structured fields for experiment-specific planning: falsifiable question, changed element / independent variable, comparison or control condition, and target sample / period / exclusion rules.
+- Fields are optional so incomplete ideas can remain drafts. The UI explicitly warns that the app does not infer causality or statistical significance.
+- New fields persist on the existing `strategy_items` records, populate when editing an existing card, appear in the strategy-card list, and are included in `strategy-items.csv` and the existing JSON backup. No new schema version or migration is required; older records display these fields as unset.
+- Implementation commits: `f820c235d58de21bf38475ce27deac14e154b023` (form, persistence, edit mapping, list display), `94390262f168cd1de0e3923c7dc0c9fbba82abca` (CSV export).
+- Static read-back confirmed all four fields are present in the form, save mapping, edit mapping, card list, and CSV columns; HTML IDs remain unique. iPhone Safari runtime behavior and actual CSV opening remain unverified.
