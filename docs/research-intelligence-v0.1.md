@@ -163,3 +163,15 @@ Research Operations v1で定義したResearch Case、Source Ledger、Claim Ledge
 - New fields persist on the existing `strategy_items` records, populate when editing an existing card, appear in the strategy-card list, and are included in `strategy-items.csv` and the existing JSON backup. No new schema version or migration is required; older records display these fields as unset.
 - Implementation commits: `f820c235d58de21bf38475ce27deac14e154b023` (form, persistence, edit mapping, list display), `94390262f168cd1de0e3923c7dc0c9fbba82abca` (CSV export).
 - Static read-back confirmed all four fields are present in the form, save mapping, edit mapping, card list, and CSV columns; HTML IDs remain unique. iPhone Safari runtime behavior and actual CSV opening remain unverified.
+
+
+## Non-destructive Storage Diagnostics v0.9 — 2026-12-09
+
+- Added a user-triggered 「保存機能セルフテスト」 panel to the Research Intelligence toolbar for iPhone Safari acceptance checks.
+- Checks: legacy schema-v1 JSON compatibility using a synthetic fixture; current collection-array shape; temporary IndexedDB put/get/delete round-trip when the app's database is initialized; temporary localStorage set/get/remove round-trip.
+- The IndexedDB probe uses a unique temporary key in the existing object store and deletes it in the same transaction. It does not read, overwrite, or delete the real `main` workspace record. The localStorage probe similarly uses and removes a unique temporary key.
+- Added `normalizeCollections` so older schema-v1 backups missing later optional arrays are consistently normalized during IndexedDB load, localStorage load, and JSON import. Existing required arrays and schema version remain unchanged.
+- The diagnostic panel reports PASS / FAIL / SKIP and explicitly states that it does not prove backup integrity, cross-device sync, or restore after a full browser restart. It is not a replacement for exporting a JSON backup.
+- GitHub app commit: `409d91d5352e521ada32a1f0c3eba589d53ae1fd`. App blob SHA after read-back: `06439b5ccf06ef7586b922137f6279137ea2ccdb`.
+- Static verification: embedded JavaScript V8 syntax PASS; 205 HTML IDs with no duplicates; no missing static DOM references; diagnostic test uses temporary storage keys and does not write to the `main` data key. These are code-level checks, not iPhone runtime test results.
+- Not yet verified: run the diagnostic on an actual iPhone Safari session, observe real IndexedDB/localStorage outcomes, export/import an actual backup, and confirm restoration after closing/reopening Safari. No deploy, merge, GitHub Actions run, paid API, or external data transfer.
