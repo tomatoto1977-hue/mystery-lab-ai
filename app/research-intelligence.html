@@ -195,26 +195,29 @@ $('importJson').onclick=()=>$('fileInput').click();
 async function persistImportedWorkspace(candidate){
  const raw=JSON.stringify(candidate);
  if(db){
-  await new Promise((resolve,reject)=>{
-   let tx,mismatch=false;
-   try{
-    tx=db.transaction('workspace','readwrite');
-    const store=tx.objectStore('workspace');
-    store.put(candidate,'main');
-    const check=store.get('main');
-    check.onsuccess=()=>{if(JSON.stringify(check.result)!==raw){mismatch=true;try{tx.abort()}catch(err){}}};
-    check.onerror=()=>{try{tx.abort()}catch(err){}};
-    tx.oncomplete=resolve;
-    tx.onerror=()=>reject(tx.error||new Error('IndexedDB transaction error'));
-    tx.onabort=()=>reject(tx.error||new Error(mismatch?'IndexedDB readback mismatch':'IndexedDB transaction aborted'));
-   }catch(err){reject(err)}
-  });
-  return 'IndexedDB';
+  try{
+   await new Promise((resolve,reject)=>{
+    let tx,mismatch=false;
+    try{
+     tx=db.transaction('workspace','readwrite');
+     const store=tx.objectStore('workspace');
+     store.put(candidate,'main');
+     const check=store.get('main');
+     check.onsuccess=()=>{if(JSON.stringify(check.result)!==raw){mismatch=true;try{tx.abort()}catch(err){}}};
+     check.onerror=()=>{try{tx.abort()}catch(err){}};
+     tx.oncomplete=resolve;
+     tx.onerror=()=>reject(tx.error||new Error('IndexedDB transaction error'));
+     tx.onabort=()=>reject(tx.error||new Error(mismatch?'IndexedDB readback mismatch':'IndexedDB transaction aborted'));
+    }catch(err){reject(err)}
+   });
+   return 'IndexedDB';
+  }catch(indexedDbError){
+   if(fallbackSave(raw)){db=null;return 'localStorage (IndexedDB fallback)'}
+   throw new Error('IndexedDB import failed and localStorage fallback was not verified: '+(indexedDbError?.message||'unknown error'));
+  }
  }
- localStorage.setItem('mystery-lab-research-v1',raw);
- const check=localStorage.getItem('mystery-lab-research-v1');
- if(check!==raw)throw new Error('localStorage readback mismatch');
- return 'localStorage';
+ if(fallbackSave(raw))return 'localStorage';
+ throw new Error('localStorage import write/readback failed');
 }
 $('fileInput').onchange=async e=>{
  const input=e.target,f=input.files[0];if(!f)return;

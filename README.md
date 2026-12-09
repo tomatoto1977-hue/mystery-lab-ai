@@ -1,5 +1,17 @@
 # Mystery Lab AI
 
+## Current release and acceptance status — 2026-12-09
+
+- The office home page and Research Intelligence v0.9 are merged to `main` and synchronized to the `gh-pages` branch after user approval.
+- Public entry: https://tomatoto1977-hue.github.io/mystery-lab-ai/
+- Research workspace: https://tomatoto1977-hue.github.io/mystery-lab-ai/research-intelligence.html
+- The CEO portrait update is live and was visually confirmed by the user on iPhone.
+- Browser-local data is not cloud-synchronized. Export JSON backups regularly. No claim of 24/7 uptime or cross-device recovery.
+- iPhone acceptance remains a required human test: create/edit a disposable case, verify evidence links, run strategy/KPI/handoff/learning flow, export/import JSON, open CSV/Markdown in Files/Numbers, and restart Safari to verify recovery. Full steps: `docs/iphone-acceptance-v1.md`.
+- Focused source tests: `node --test tests/research-intelligence.test.mjs`. These cover schema validation, legacy collection normalization, priority scoring, evidence ID parsing, CSV formula neutralization, and verified localStorage backup-import fallback. They do not replace iPhone Safari end-to-end acceptance.
+- Any changes on a follow-up development branch require review before merging or updating the public Pages branch. Do not run GitHub Actions or paid/external services without explicit approval.
+
+
 **Research・Marketing・Strategy Planning Company — iPhone-first, free-first**
 
 Mystery Lab AIは動画をレンダリングする工場ではありません。市場・顧客・競合・トレンドを調査し、事業/コンテンツ戦略とマーケティング施策を企画し、外部の制作環境へ実行可能なブリーフを渡し、実績を分析して次の意思決定につなげるAI戦略会社です。
