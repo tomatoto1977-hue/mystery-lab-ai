@@ -94,3 +94,11 @@ The Research Intelligence screen includes a 「保存機能セルフテスト」
 The probes use unique temporary keys and do not replace the real workspace record. Results are shown as PASS / FAIL / SKIP. This is a diagnostic, not a backup or proof of cross-device sync / browser-restart recovery. Export a JSON backup before importing or replacing any real data.
 
 **Release status:** v0.9 diagnostics are on `feat/checkpoint-resume-v1` and PR #1 remains Draft/unmerged. The `gh-pages` preview branch has not been updated with this build, so the public preview does not yet expose this control. Publishing the preview requires explicit human approval.
+
+
+## iPhone-first app entry point
+
+- `app/index.html` is the AI Office home screen, matching the intended office dashboard with CEO room, nine AI employee cards, today's schedule, approval queue, and work-status columns.
+- The home screen links to `app/research-intelligence.html` for Research Case, Source Ledger, and Claim Ledger workflows.
+- Open `app/index.html` first; use the Research Intelligence link when entering the research workspace. The two tools remain separate pages and their local browser data is not automatically synchronized.
+- This is a development-branch entry point. It has not been merged or published; iPhone Safari end-to-end navigation remains to be tested.
