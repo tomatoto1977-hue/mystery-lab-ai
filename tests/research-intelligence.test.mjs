@@ -76,6 +76,30 @@ test('CSV export quotes cells and neutralizes spreadsheet formulas', () => {
   assert.match(out, /"a,""b"""/);
 });
 
+
+test('backup import confirms IndexedDB write and readback before reporting success', async () => {
+  const candidate = { schema_version: 1, cases: [], sources: [], claims: [] };
+  let request;
+  const tx = {
+    objectStore() {
+      return {
+        put() {},
+        get() { request = {}; return request; }
+      };
+    }
+  };
+  const db = { transaction() {
+    setTimeout(() => {
+      request.result = candidate;
+      request.onsuccess?.();
+      tx.oncomplete?.();
+    }, 0);
+    return tx;
+  } };
+  const { fn: persist } = load('persistImportedWorkspace', { db, localStorage: {}, fallbackSave: () => false });
+  assert.equal(await persist(candidate), 'IndexedDB');
+});
+
 test('backup import uses verified localStorage fallback when IndexedDB is unavailable', async () => {
   const values = new Map();
   const localStorage = { setItem(k, v) { values.set(k, String(v)); }, getItem(k) { return values.get(k) ?? null; } };
