@@ -340,6 +340,7 @@
           <button type="submit" class="sm:col-span-2 w-full py-2.5 rounded-xl bg-[#5c4a3e] text-white text-sm font-bold">出典を台帳に登録</button>
         </form>
         <p class="text-[11px] text-[#8c7a6b]">登録は資料の真正性や内容の正しさを保証しません。原資料の閲覧・該当箇所の照合は別途必要です。</p>
+        <div id="sourceEvidenceSummary" class="rounded-2xl border border-[#e6d5c1] bg-[#fffaf0] p-3 space-y-2" aria-live="polite"></div>
         <div id="sourceLedgerList" class="space-y-2"></div>
       </section>
 
@@ -1012,20 +1013,70 @@
       showToast('リセットしました。');
     }
 
+    function normalizeSourceUrl(value) {
+      try {
+        const parsed = new URL(String(value || '').trim());
+        parsed.hash = '';
+        parsed.hostname = parsed.hostname.toLowerCase();
+        if ((parsed.protocol === 'https:' && parsed.port === '443') || (parsed.protocol === 'http:' && parsed.port === '80')) parsed.port = '';
+        if (parsed.pathname.length > 1) parsed.pathname = parsed.pathname.replace(/\\/+$/, '');
+        return parsed.toString();
+      } catch (e) { return String(value || '').trim(); }
+    }
+
+    function normalizeClaim(value) {
+      return String(value || '').trim().toLocaleLowerCase().replace(/\\s+/g, ' ');
+    }
+
+    function renderSourceEvidenceSummary() {
+      const panel = document.getElementById('sourceEvidenceSummary');
+      if (!panel) return;
+      const groups = new Map();
+      let unlinked = 0;
+      state.sourceLedger.forEach(source => {
+        const key = normalizeClaim(source.claim);
+        if (!key) { unlinked++; return; }
+        if (!groups.has(key)) groups.set(key, { claim: source.claim.trim(), supports: 0, contradicts: 0, limits: 0, context: 0, unknown: 0, total: 0 });
+        const group = groups.get(key);
+        group.total++;
+        if (Object.prototype.hasOwnProperty.call(group, source.relation)) group[source.relation]++;
+        else group.unknown++;
+      });
+      if (!state.sourceLedger.length) {
+        panel.innerHTML = '<p class="text-xs font-bold text-[#4a3b32]">主張別・根拠バランス</p><p class="text-xs text-[#8c7a6b]">出典登録後、同じ主張に紐づく支持・反証・限定資料を集計します。</p>';
+        return;
+      }
+      const rows = Array.from(groups.values()).map(group => {
+        const warnings = [];
+        if (group.supports && !group.contradicts) warnings.push('反証資料の探索状況を確認');
+        if (group.contradicts && !group.supports) warnings.push('支持資料の探索状況を確認');
+        if (!group.supports && !group.contradicts) warnings.push('支持・反証の直接根拠が未登録');
+        if (group.unknown) warnings.push('関係未判定あり');
+        if (group.limits) warnings.push('適用範囲・条件の確認が必要');
+        const status = group.supports && group.contradicts ? '支持・反証が併存' : warnings.length ? '追加確認が必要' : '登録分類上の偏りなし';
+        return `<div class="rounded-xl border border-[#e6d5c1] bg-white/70 p-2.5 space-y-1"><div class="text-xs font-bold text-[#4a3b32]">${escapeHtml(group.claim)}</div><div class="text-[11px] text-[#7a6859]">支持 ${group.supports} ・ 反証 ${group.contradicts} ・ 限定 ${group.limits} ・ 背景 ${group.context} ・ 未判定 ${group.unknown}</div><div class="text-[11px] font-bold ${group.supports && group.contradicts ? 'text-amber-800' : 'text-rose-700'}">${status}</div>${warnings.length ? `<p class="text-[10px] text-[#8c7a6b]">${warnings.map(escapeHtml).join('／')}</p>` : ''}<p class="text-[10px] text-[#8c7a6b]">件数集計のみ。資料の独立性・品質・内容の真偽・根拠の十分性は未判定。</p></div>`;
+      }).join('');
+      panel.innerHTML = `<div class="flex items-center justify-between gap-2"><p class="text-xs font-bold text-[#4a3b32]">主張別・根拠バランス</p><span class="text-[10px] text-[#8c7a6b]">${groups.size}主張</span></div>${rows || ''}${unlinked ? `<p class="text-[11px] text-amber-800">主張未記入の出典：${unlinked}件。具体的な主張に紐づけると比較できます。</p>` : ''}`;
+    }
+
     function renderSourceLedger() {
       const list = document.getElementById('sourceLedgerList');
       const count = document.getElementById('sourceLedgerCount');
       if (!list || !count) return;
       count.textContent = `${state.sourceLedger.length}件`;
+      renderSourceEvidenceSummary();
       if (!state.sourceLedger.length) {
         list.innerHTML = '<div class="p-3 rounded-xl border border-dashed border-[#e6d5c1] text-xs text-[#8c7a6b]">出典はまだ登録されていません。</div>';
         return;
       }
       const labels = { supports: '支持', contradicts: '反証', limits: '限定', context: '背景', unknown: '未判定' };
+      const duplicateCounts = new Map();
+      state.sourceLedger.forEach(x => { const key = normalizeSourceUrl(x.url); duplicateCounts.set(key, (duplicateCounts.get(key) || 0) + 1); });
       list.innerHTML = state.sourceLedger.map(x => `
         <article class="p-3 rounded-xl border border-[#e6d5c1] bg-[#fdfaf2] space-y-1">
           <div class="flex items-start justify-between gap-2"><strong class="text-xs text-[#4a3b32]">${escapeHtml(x.title)}</strong><span class="text-[10px] text-[#8c7a6b]">${escapeHtml(({all:"全社共通",research:"市場・トレンド調査部",material:"一次資料・エビデンス部",planning:"顧客インサイト部",seo:"競合・市場分析部",script:"マーケティング戦略部",direction:"事業戦略・企画部",thumbnail:"外部制作引き渡し部",legal:"法務・リスク管理部",qa:"成果分析・学習部"})[x.departmentId] || "全社共通")}</span><button type="button" data-source-delete="${escapeHtml(x.id)}" class="shrink-0 text-[11px] text-rose-700 underline">削除</button></div>
           <a class="block text-[11px] text-blue-700 break-all underline" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.url)}</a>
+          ${duplicateCounts.get(normalizeSourceUrl(x.url)) > 1 ? '<p class="text-[10px] font-bold text-amber-800">同一URLの重複登録あり（正規化比較）</p>' : ''}
           <p class="text-[11px] text-[#7a6859]">${escapeHtml(x.publisher || '発行元未記録')} ・ 公開日 ${escapeHtml(x.published || '不明')} ・ 取得日 ${escapeHtml(x.accessed || '未記録')}</p>
           <p class="text-[11px] text-[#7a6859]">該当箇所：${escapeHtml(x.locator || '未記録')} ／ 関係：${labels[x.relation] || '未判定'}</p>
           <p class="text-xs text-[#4a3b32] whitespace-pre-wrap">${escapeHtml(x.claim || '関連主張未記録')}</p>
@@ -1592,6 +1643,9 @@
       const url = document.getElementById('sourceUrl').value.trim();
       try { const parsed = new URL(url); if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error(); }
       catch (e) { showToast('http(s)の原資料URLを入力してください。'); return; }
+      const canonicalUrl = normalizeSourceUrl(url);
+      const duplicate = state.sourceLedger.find(source => normalizeSourceUrl(source.url) === canonicalUrl);
+      if (duplicate && !window.confirm(`同じURL（末尾スラッシュ・URLフラグメント等を正規化して比較）が既に登録されています。\\n既存：${duplicate.title}\\n重複として追加しますか？`)) return;
       const id = `src_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
       state.sourceLedger.unshift({
         id, departmentId: document.getElementById('sourceDepartment').value, title: document.getElementById('sourceTitle').value.trim(), url,
