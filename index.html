@@ -743,7 +743,15 @@
     } catch (e) {}
 
     function saveLocal(key, val) {
-      try { localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val)); } catch (e) {}
+      const raw = typeof val === 'string' ? val : JSON.stringify(val);
+      try {
+        localStorage.setItem(key, raw);
+        if (localStorage.getItem(key) !== raw) throw new Error('保存内容の読戻しが一致しません。');
+        return true;
+      } catch (e) {
+        showToast('端末内保存に失敗しました。JSONバックアップを保存してください。');
+        return false;
+      }
     }
 
     const CHECKPOINT_KEY = 'mystery_lab_checkpoint_v1';
@@ -763,9 +771,11 @@
 
     function saveCheckpoint(showMessage = false) {
       try {
-        localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(buildCheckpoint()));
+        const raw = JSON.stringify(buildCheckpoint());
+        localStorage.setItem(CHECKPOINT_KEY, raw);
+        if (localStorage.getItem(CHECKPOINT_KEY) !== raw) throw new Error('保存内容の読戻しが一致しません。');
         const status = document.getElementById('checkpointStatus');
-        if (status) status.textContent = `保存状態：この端末に自動保存済み（${new Date().toLocaleTimeString('ja-JP')}）`;
+        if (status) status.textContent = `保存状態：この端末に保存・読戻し確認済み（${new Date().toLocaleTimeString('ja-JP')}）`;
         if (showMessage) showToast('制作途中のデータをこの端末に保存しました。');
         return true;
       } catch (err) {
@@ -1032,7 +1042,7 @@
     }
 
     function normalizeClaim(value) {
-      return String(value || '').trim().toLocaleLowerCase().replace(/\\s+/g, ' ');
+      return String(value || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
     }
 
     function renderSourceEvidenceSummary() {
