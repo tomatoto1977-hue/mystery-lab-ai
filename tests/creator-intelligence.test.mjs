@@ -4,11 +4,11 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../app/creator-intelligence.html', import.meta.url), 'utf8');
-const script = html.match(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/i)?.[1];
+const script = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1];
 assert.ok(script, 'inline application script exists');
 
 function boot() {
-  const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]);
+  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
   const elements = new Map(ids.map(id => [id, {
     id, value: '', innerHTML: '', textContent: '', dataset: {}, files: [],
     listeners: {}, selectedOptions: [], classList: { toggle() {} },
@@ -30,9 +30,9 @@ function boot() {
 
 test('Creator Intelligence JavaScript parses and HTML IDs/references are consistent', () => {
   assert.doesNotThrow(() => new vm.Script(script));
-  const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(m => m[1]);
+  const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length, 'no duplicate IDs');
-  const refs = [...script.matchAll(/\\$\\(['"]([^'"]+)['"]\\)/g)].map(m => m[1]);
+  const refs = [...script.matchAll(/\$\(['"]([^'"]+)['"]\)/g)].map(m => m[1]);
   for (const id of new Set(refs)) assert.ok(ids.includes(id), 'missing element: ' + id);
 });
 
@@ -57,15 +57,10 @@ test('30M threshold requires creator-provided Analytics, not a third-party estim
 test('an editing recipe generates an original prompt from abstracted observations', () => {
   const { elements } = boot();
   const set = (id, value) => { elements.get(id).value = String(value); };
-  elements.get('channelForm').listeners.submit({ preventDefault() {} });
   set('channelName', 'Sample Channel'); set('channelUrl', 'https://www.youtube.com/@sample');
   set('channelNiche', 'Mystery'); set('monthlyViews', 30000000); set('metricPeriod', '2026-11');
   set('metricSource', 'Owner analytics'); set('metricKind', 'owner_analytics'); set('metricDate', '2026-12-09');
   elements.get('channelForm').listeners.submit({ preventDefault() {} });
-  const channel = JSON.parse(elements.get('channelList').innerHTML ? '[]' : '[]');
-  const saved = JSON.parse([...elements.values()].find(x=>x.id==='channelList') ? '[]' : '[]');
-  const storeRaw = JSON.parse(elements.get('channelList').innerHTML === '' ? 'null' : 'null');
-  const data = JSON.parse(elements.get('promptRecipe').innerHTML === '' ? 'null' : 'null');
   // Use the saved browser workspace to obtain the generated channel ID.
   const raw = [...(elements.get('channelList').innerHTML.matchAll(/data-edit-channel="([^"]+)"/g))][0]?.[1];
   assert.ok(raw);
