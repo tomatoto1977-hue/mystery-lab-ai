@@ -67,7 +67,10 @@ test('claim evidence IDs are split, trimmed and empty values removed', () => {
 });
 
 test('CSV export quotes cells and neutralizes spreadsheet formulas', () => {
-  const { fn: csv } = load('csv');
+  const csvStart = script.indexOf('function csv(rows,cols){');
+  const csvEnd = script.indexOf("\n$('exportCsv')", csvStart);
+  assert.ok(csvStart >= 0 && csvEnd > csvStart, 'CSV helper source exists');
+  const csv = vm.runInNewContext('(' + script.slice(csvStart, csvEnd) + ')');
   const out = csv([{ title: '=1+1', note: 'a,"b"' }], ['title', 'note']);
   assert.match(out, /"'=1\+1"/);
   assert.match(out, /"a,""b"""/);
@@ -89,6 +92,27 @@ test('backup import uses verified localStorage fallback when IndexedDB is unavai
   assert.equal(await persist(candidate), 'localStorage');
   assert.equal(values.get('mystery-lab-research-v1'), JSON.stringify(candidate));
   assert.equal(values.get('mystery-lab-research-storage-mode'), 'localStorage');
+});
+
+
+test('backup import falls back to verified localStorage when IndexedDB transaction fails', async () => {
+  const values = new Map();
+  const localStorage = { setItem(k, v) { values.set(k, String(v)); }, getItem(k) { return values.get(k) ?? null; } };
+  const fallbackSave = raw => {
+    try {
+      localStorage.setItem('mystery-lab-research-v1', raw);
+      if (localStorage.getItem('mystery-lab-research-v1') !== raw) return false;
+      localStorage.setItem('mystery-lab-research-storage-mode', 'localStorage');
+      return localStorage.getItem('mystery-lab-research-storage-mode') === 'localStorage';
+    } catch { return false; }
+  };
+  const tx = { objectStore() { return { put() {}, get() { return {}; } }; }, abort() {} };
+  const db = { transaction() { setTimeout(() => tx.onerror?.(), 0); return tx; } };
+  const { fn: persist, context } = load('persistImportedWorkspace', { db, localStorage, fallbackSave });
+  const candidate = { schema_version: 1, cases: [], sources: [], claims: [] };
+  assert.equal(await persist(candidate), 'localStorage (IndexedDB fallback)');
+  assert.equal(context.db, null);
+  assert.equal(values.get('mystery-lab-research-v1'), JSON.stringify(candidate));
 });
 
 test('backup import refuses to switch when localStorage write/readback fails', async () => {
