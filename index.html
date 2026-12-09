@@ -1531,8 +1531,8 @@
     document.getElementById('runAllBtn').addEventListener('click', runAllSteps);
     document.getElementById('resetFlowBtn').addEventListener('click', resetPipeline);
     ['topicInput', 'regionSelect', 'humanMemoInput'].forEach(id => {
-      document.getElementById(id)?.addEventListener('input', scheduleCheckpoint);
-      document.getElementById(id)?.addEventListener('change', scheduleCheckpoint);
+      document.getElementById(id)?.addEventListener('input', () => { scheduleCheckpoint(); updateProgressAndGates(); });
+      document.getElementById(id)?.addEventListener('change', () => { scheduleCheckpoint(); updateProgressAndGates(); });
     });
     document.getElementById('exportCheckpointBtn')?.addEventListener('click', exportCheckpoint);
     document.getElementById('importCheckpointBtn')?.addEventListener('click', () => document.getElementById('checkpointFileInput')?.click());
