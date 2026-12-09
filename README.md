@@ -1,5 +1,16 @@
 # Mystery Lab AI
 
+
+## Creator Intelligence v1 (development branch)
+
+- iPhone-first research module: `app/creator-intelligence.html`.
+- Record YouTube channel candidates and monthly views with period, source URL, checked date, and metric type.
+- Distinguish creator-provided Analytics from third-party estimates. The confirmed 30M+ badge is reserved for owner-provided Analytics; estimates remain candidates.
+- Capture representative-video editing observations and generate original video-production prompts from abstracted principles.
+- JSON backup/import and CSV export are local-only. No YouTube API, scraping, paid service, automatic generation, upload, or posting.
+- Specification: `docs/creator-intelligence-v1.md`.
+- This module is in a development branch and is not yet published to GitHub Pages. iPhone Safari acceptance is pending.
+
 ## Current release and acceptance status — 2026-12-09
 
 - The office home page and Research Intelligence v0.9 are merged to `main` and synchronized to the `gh-pages` branch after user approval.
