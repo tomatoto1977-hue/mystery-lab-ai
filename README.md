@@ -1,28 +1,114 @@
 # Mystery Lab AI
 
-iPhone優先・無料運用を基本方針とする、調査から動画制作・品質確認までを支援するAI動画工場プロジェクトです。
+**Research・Marketing・Strategy Planning Company — iPhone-first, free-first**
+
+Mystery Lab AIは動画をレンダリングする工場ではありません。市場・顧客・競合・トレンドを調査し、事業/コンテンツ戦略とマーケティング施策を企画し、外部の制作環境へ実行可能なブリーフを渡し、実績を分析して次の意思決定につなげるAI戦略会社です。
+
+## 役割分担
+
+- **Mystery Lab AI（本体）**：Research、マーケット/競合分析、顧客理解、ポジショニング、事業/コンテンツ戦略、キャンペーン企画、KPI設計、成果分析、改善提案。
+- **外部の動画制作環境**：撮影、画像/動画生成、ナレーション、BGM、字幕、編集、レンダリング、書き出し。
+- **連携方法**：Mystery Lab AIが制作ブリーフ、台本/構成案、素材要件、字幕/CTA案、投稿メタデータ、検証指標をまとめ、外部制作環境へ引き渡す。制作結果と公開後の実測値を受け取り、学習・改善に使う。
+
+## 中核機能（開発優先順）
+
+1. **Research Intelligence** — 市場規模/需要の兆候、検索トレンド、顧客課題、競合、代替手段、一次資料・出典台帳。
+2. **Marketing Intelligence** — 顧客セグメント、ペルソナ仮説、顧客導線、チャネル特性、ポジショニング、メッセージ、キャンペーン案。
+3. **Strategy & Planning** — 機会評価、優先順位、事業モデル仮説、コンテンツポートフォリオ、編集計画、KPI/実験計画、リスクと資源配分。
+4. **Production Handoff** — 外部制作向けの企画書、構成/台本、シーン/素材指示、CTA、タイトル/説明文/タグ案、品質チェックリスト。
+5. **Performance & Learning** — 公開後の実測値を取り込み、仮説との差、勝ち/負け要因、次の実験を整理する。
+
+## Research Intelligence（ローカル運用版）
+
+- `app/research-intelligence.html` — iPhone向けの調査案件・出典台帳・主張台帳の入力/編集、案件別Markdownレポート、JSONバックアップ/復元、CSV出力。IndexedDB優先・localStorageフォールバック。ブラウザ内保存のみでクラウド同期ではありません。
+- 同画面に市場・競合観測と顧客インサイト記録を追加。顧客の悩み、発生状況、望む結果、不安、代替手段を出典と紐付けて記録し、案件別レポート/CSVへ出力できます。
+- 使い方と制約：`docs/research-intelligence-v0.1.md`
 
 ## 登録済みファイル
 
-- `app/Mystery_Lab_AI_safe-demo_v1.1.html` — ユーザー提供の安全デモ版 v1.1
-- `docs/audit-and-implementation-plan.md` — 初回監査と実装計画
+- `app/Mystery_Lab_AI_safe-demo_v1.1.html` — 安全化したAIオフィスのデモ
+- `app/video-studio.html` — 初期検討時の動画編集プロトタイプ。動画生成は別環境で行うため、Mystery Lab AI本体の中核開発対象ではありません。
+- `docs/strategy-company-blueprint.md` — 正式な事業/製品コンセプトと機能設計
+- `docs/audit-and-implementation-plan.md` — 初回監査と方針更新
+- `docs/checkpoint-resume-v1.md` — 保存・復元機能の仕様
 
-## デモの制限
+## Research品質ルール
 
-- デモ文章の生成・画面操作を確認するためのHTMLです。実際の調査、出典照合、法務判断、動画ファイル生成、24時間バックグラウンド稼働は未実装です。
-- API接続とAPIキー保存は停止されています。デモ出力を実測値や承認結果として扱わないでください。
-- iPhone Safari実機テストは未実施です。
+- 事実、推定、仮説、提案を明確に分ける。
+- 数値には出典、取得日、対象期間、定義を付ける。確認できない数値を作らない。
+- 重要な結論は複数の独立した根拠で照合し、一次資料を優先する。
+- 競合分析では比較条件を揃え、観測できない情報は不明と記録する。
+- 施策には対象顧客、目的、仮説、KPI、期間、必要資源、リスクを含める。
+- 公開・支出・外部操作は人間承認を必須にする。
 
 ## 安全・運用方針
 
-- APIキー、トークン、パスワード、個人情報をこのPublicリポジトリに登録しない
-- ブラウザのlocalStorageへAPIキーを保存しない
-- 課金、有料プラン、認証情報利用、自動投稿、デプロイ、GitHub Actions、マージは明示承認なしに実行しない
-- 公開前の最終確認は人間が行う
-- 無料枠で24時間365日の無停止稼働を保証しない。停止後の再開可能性を優先する
+- iPhone優先、無料-first。APIキー、トークン、パスワード、個人情報をPublicリポジトリに登録しない。
+- ブラウザのlocalStorageへAPIキーを保存しない。
+- 課金、有料プラン、認証情報利用、自動投稿、デプロイ、GitHub Actions、マージは明示承認なしに実行しない。
+- 無料枠で24時間365日の無停止稼働を保証しない。停止後の再開可能性を優先する。
 
-## 次の作業
 
-1. 実動画生成・音声・字幕・BGM・QA工程を段階的に実装する
-2. iPhone Safariで実機検証する
-3. 無料枠の制限を測定し、停止・再開手順を検証する
+## Research Operations v1
+
+Research case management and claim-level evidence traceability are the first core capability. The operating model records source provenance, publication/access dates, exact locators, methodology, limitations, independence groups, claims, supporting/contradicting/qualifying evidence, confidence, and review triggers.
+
+- `docs/research-operations-v1.md` — research workflow, source/claim ledger fields, quality gates, market research fields and report format
+- `templates/source-ledger.csv` — source register starter
+- `templates/claim-ledger.csv` — claim-to-evidence starter
+
+Research records distinguish verified facts, estimates, hypotheses, interpretations and recommendations. Search snippets and AI summaries are discovery leads, not final evidence. Key claims should be traceable to the original material and its exact page/table/section.
+
+
+## Marketing Intelligence & Strategy Planning v0.4
+
+- `docs/marketing-intelligence-strategy-planning-v0.4.md` — 顧客課題パターン、セグメント別ニーズ、競合差別化、ポジショニング仮説、施策カード、KPI/実験計画、優先順位付けの運用仕様。
+- 実データがない項目は未確認/未計測とし、仮説と事実を分離。施策実行・支出・公開は人間承認必須。
+
+- `app/research-intelligence.html` — Research Case / Source / Claim / Market / Customer Insightに加え、Strategy & Experiments（課題パターン、ポジショニング、施策、KPI/検証計画）を端末内で管理。JSON/CSV/Markdown出力に対応。
+
+- Strategy & Experimentsに、顧客価値・根拠強度・実行可能性・戦略適合度・リスクを用いた説明可能な優先度スコアを追加（未評価項目がある場合はスコアを出さない）。
+
+- Strategy & ExperimentsでKPI実測履歴を記録（実測値・単位/定義・測定期間・同一案件の出典・判断・限界）。案件別Markdown、JSONバックアップ、`kpi-actual-results.csv`へ出力。旧JSONは `kpi_results` を空配列として移行。
+
+- 「制作引き渡し・学習」タブで、Strategyカードに紐づく外部制作ブリーフを作成しMarkdown出力。KPI実測結果に紐づく観測事実・解釈・反証・次の実験を学習記録として保存。動画制作/公開/外部送信は行わない。CSV一括出力と案件別Markdownに両履歴を含む。
+
+
+## Acceptance hardening — 2026-12-08
+
+- Fixed the missing navigation registration for the Production Handoff & Learning tab.
+- Added an IndexedDB transaction-abort fallback to localStorage/memory handling.
+- Latest static verification: embedded JavaScript V8 syntax PASS; 179 HTML IDs with no duplicates; no missing static element references; all eight navigation tabs match their sections; priority-score fixtures 60/100/null as expected.
+- iPhone Safari end-to-end interaction, IndexedDB persistence/restart recovery, and file download/share behavior remain unverified. PR #1 remains Draft and unmerged.
+
+
+## Storage diagnostics (v0.9)
+
+The Research Intelligence screen includes a 「保存機能セルフテスト」 control. When running the v0.9 app build in a browser, it checks:
+
+- schema-v1 compatibility for older JSON backups that do not contain newer optional collections;
+- the current in-memory collection structure;
+- a temporary IndexedDB write/read/delete transaction, if IndexedDB initialized;
+- a temporary localStorage write/read/delete operation.
+
+The probes use unique temporary keys and do not replace the real workspace record. Results are shown as PASS / FAIL / SKIP. This is a diagnostic, not a backup or proof of cross-device sync / browser-restart recovery. Export a JSON backup before importing or replacing any real data.
+
+**Release status (checked 2026-12-09):** v0.9 diagnostics are present on `feat/checkpoint-resume-v1` and in `gh-pages/research/index.html` (matching app blob SHA `efcdba8b4b5c04b77847391f61cf7c43360e1b81`). PR #1 remains Draft/unmerged. The GitHub branch content is verified; CDN delivery and iPhone Safari operation are not yet verified. Do not treat the diagnostic as proof of backup, cross-device sync, or browser-restart recovery.
+
+
+## iPhone-first app entry point
+
+- `app/index.html` is the AI Office home screen, matching the intended office dashboard with CEO room, nine AI employee cards, today's schedule, approval queue, and work-status columns.
+- The home screen links to `app/research-intelligence.html` for Research Case, Source Ledger, and Claim Ledger workflows.
+- Open `app/index.html` first; use the Research Intelligence link when entering the research workspace. The two tools remain separate pages and their local browser data is not automatically synchronized.
+- This is a development-branch entry point. It has not been merged or published; iPhone Safari end-to-end navigation remains to be tested.
+
+## Safety and recovery hardening — 2026-12-09
+
+- Both app/index.html (iPhone entry point) and app/Mystery_Lab_AI_safe-demo_v1.1.html now remove the disabled Gemini API credential/model controls. External API access remains off; legacy cleanup code is retained, and no credentials are used.
+- Both AI Office pages now validate and persist a candidate checkpoint before changing the visible workspace. If local storage fails, the current screen state remains unchanged. Checkpoint autosave also verifies the value by reading it back.
+- Both AI Office pages hard-lock the approval action in the event handler as well as keeping the button disabled. The safe demo cannot mark a case approved or add it to the approved archive.
+- Research Intelligence CSV export prefixes formula-leading user values with a text marker to reduce spreadsheet formula injection risk. Backup imports retain strict collection validation and storage readback checks; failed persistence does not switch the active workspace.
+- Verified after fresh GitHub fetch: embedded JavaScript syntax PASS in all three HTML apps; duplicate HTML IDs = 0; API credential controls absent from both AI Office pages; approval handlers hard-locked; checkpoint success/failure fixture checks PASS; CSV formula-neutralization fixture PASS.
+- These are source-level and isolated-function checks, not iPhone Safari acceptance. IndexedDB transaction behavior, iOS file downloads/imports, browser restart recovery, CDN/offline behavior, and a real research-to-strategy case remain unverified.
+- Branch: feat/checkpoint-resume-v1; PR #1 remains Draft and unmerged. No deploy, GitHub Actions, paid API, credentials, auto-post, or public release performed.
