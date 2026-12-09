@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(here, '../app/research-intelligence.html'), 'utf8');
-const script = (html.match(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/i) || [])[1];
+const script = (html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i) || [])[1];
 if (!script) throw new Error('Research Intelligence inline script not found');
 
 function extractFunction(name) {
@@ -17,17 +17,17 @@ function extractFunction(name) {
   let depth = 0, quote = null, escaped = false, lineComment = false, blockComment = false;
   for (let i = start; i < script.length; i++) {
     const c = script[i], next = script[i + 1];
-    if (lineComment) { if (c === '\\n') lineComment = false; continue; }
+    if (lineComment) { if (c === '\n') lineComment = false; continue; }
     if (blockComment) { if (c === '*' && next === '/') { blockComment = false; i++; } continue; }
     if (quote) {
       if (escaped) escaped = false;
-      else if (c === '\\\\') escaped = true;
+      else if (c === '\\') escaped = true;
       else if (c === quote) quote = null;
       continue;
     }
     if (c === '/' && next === '/') { lineComment = true; i++; continue; }
     if (c === '/' && next === '*') { blockComment = true; i++; continue; }
-    if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
+    if (c === "'" || c === '"' || c === '\`') { quote = c; continue; }
     if (c === '{') depth++;
     if (c === '}' && --depth === 0) return script.slice(match.index, i + 1);
   }
