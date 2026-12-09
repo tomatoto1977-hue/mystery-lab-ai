@@ -713,6 +713,7 @@
       isRunning: false,
       stepResults: {},
       weeklyVideos: [], // No fabricated performance data
+      sourceLedger: [],
       archive: []
     };
 
@@ -748,7 +749,8 @@
         region: document.getElementById('regionSelect')?.value || '',
         humanMemo: document.getElementById('humanMemoInput')?.value || '',
         selectedStepIndex: state.selectedStepIndex,
-        stepResults: state.stepResults
+        stepResults: state.stepResults,
+        sourceLedger: state.sourceLedger
       };
     }
 
@@ -1041,6 +1043,7 @@
       renderPipelineSteps();
       renderStepDetail();
       updateProgressAndGates();
+      renderSourceLedger();
     }
 
     function renderCharacterCards() {
