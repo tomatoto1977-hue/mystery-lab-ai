@@ -695,13 +695,14 @@
     }
 
     function applyCheckpoint(data, announce = true) {
-      if (!data || data.app !== 'Mystery Lab AI' || data.version !== 1 || typeof data.stepResults !== 'object' || !data.stepResults) {
+      if (!data || data.app !== 'Mystery Lab AI' || data.version !== 1 ||
+          !data.stepResults || typeof data.stepResults !== 'object' || Array.isArray(data.stepResults)) {
         throw new Error('このバックアップ形式には対応していません。');
       }
       const allowedIds = new Set(state.departments.map(d => d.id));
       const safeResults = {};
       Object.entries(data.stepResults).forEach(([id, result]) => {
-        if (!allowedIds.has(id) || !result || typeof result !== 'object') return;
+        if (!allowedIds.has(id) || !result || typeof result !== 'object' || Array.isArray(result)) return;
         safeResults[id] = {
           status: ['done', 'error', 'idle'].includes(result.status) ? result.status : 'idle',
           content: typeof result.content === 'string' ? result.content.slice(0, 120000) : '',
@@ -709,17 +710,38 @@
           updatedAt: typeof result.updatedAt === 'string' ? result.updatedAt : ''
         };
       });
+      const nextIndex = Number.isInteger(data.selectedStepIndex)
+        ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
+      const regionSelect = document.getElementById('regionSelect');
+      const nextRegion = typeof data.region === 'string' && [...regionSelect.options].some(o => o.value === data.region)
+        ? data.region : regionSelect.value;
+      const checkpoint = {
+        app: 'Mystery Lab AI', version: 1,
+        savedAt: typeof data.savedAt === 'string' && !Number.isNaN(Date.parse(data.savedAt)) ? data.savedAt : new Date().toISOString(),
+        topic: typeof data.topic === 'string' ? data.topic.slice(0, 300) : '',
+        region: nextRegion,
+        humanMemo: typeof data.humanMemo === 'string' ? data.humanMemo.slice(0, 3000) : '',
+        selectedStepIndex: nextIndex,
+        stepResults: safeResults
+      };
+      // Persist the validated candidate before changing the visible application state.
+      try {
+        localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(checkpoint));
+      } catch (err) {
+        throw new Error('端末内保存に失敗したため、現在の作業状態は変更していません。空き容量を確認してください。');
+      }
       state.stepResults = safeResults;
-      state.selectedStepIndex = Number.isInteger(data.selectedStepIndex) ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
-      state.selectedRoom = state.selectedStepIndex;
-      document.getElementById('topicInput').value = typeof data.topic === 'string' ? data.topic.slice(0, 300) : '';
-      if (typeof data.region === 'string' && [...document.getElementById('regionSelect').options].some(o => o.value === data.region)) document.getElementById('regionSelect').value = data.region;
-      document.getElementById('humanMemoInput').value = typeof data.humanMemo === 'string' ? data.humanMemo.slice(0, 3000) : '';
+      state.selectedStepIndex = nextIndex;
+      state.selectedRoom = nextIndex;
+      document.getElementById('topicInput').value = checkpoint.topic;
+      regionSelect.value = nextRegion;
+      document.getElementById('humanMemoInput').value = checkpoint.humanMemo;
       renderAllViews();
-      saveCheckpoint(false);
+      const status = document.getElementById('checkpointStatus');
+      if (status) status.textContent = '保存状態：バックアップを検証・保存し、画面へ反映しました。';
       if (announce) showToast('制作データを復元しました。法務・品質判定はHOLDのままです。');
+      return true;
     }
-
     function restoreCheckpoint() {
       try {
         const raw = localStorage.getItem(CHECKPOINT_KEY);
@@ -1558,18 +1580,9 @@
     });
 
     document.getElementById('approvePublishBtn').addEventListener('click', () => {
-      state.archive.unshift({
-        id: Date.now(),
-        topic: document.getElementById('topicInput').value.trim(),
-        region: document.getElementById('regionSelect').value,
-        humanMemo: document.getElementById('humanMemoInput').value.trim(),
-        createdAt: new Date().toLocaleString('ja-JP'),
-        results: JSON.parse(JSON.stringify(state.stepResults))
-      });
-      saveLocal('mystery_lab_archive', state.archive);
-      renderArchive();
-      renderMiniBarsAndRadar();
-      showToast('最終承認してアーカイブに保存しました！');
+      // Defense in depth: this safe demo must never grant approval or archive as approved.
+      showToast('安全デモ版では最終承認・公開・承認済みアーカイブ保存はできません。人間による別途確認が必要です。');
+      return;
     });
 
     document.getElementById('resetPromptsBtn').addEventListener('click', () => {
