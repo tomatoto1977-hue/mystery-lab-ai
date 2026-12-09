@@ -877,6 +877,7 @@
           status: 'done',
           content: outputText,
           passed: false,
+          provenance: { mode: state.mode, topic, region, sourceRefs: [], sourceStatus: 'not_collected', evidenceStatus: 'unverified_template', dependsOn: state.departments.slice(0, index).map(d => d.id).filter(id => state.stepResults[id]?.status === 'done'), generatedAt: new Date().toISOString() },
           updatedAt: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })
         };
         saveCheckpoint(false);
@@ -898,7 +899,7 @@
     async function runAllSteps() {
       if (state.isRunning) return;
       const topic = document.getElementById('topicInput').value.trim();
-      if (!topic) { showToast('動画テーマを入力してください。'); return; }
+      if (!topic) { showToast('調査テーマを入力してください。'); return; }
       state.isRunning = true;
       const runBtn = document.getElementById('runAllBtn');
       runBtn.disabled = true;
@@ -1443,16 +1444,20 @@
     }
 
     function downloadMarkdown(topic, region, resultsMap, memo) {
-      const sections = state.departments.map(d => `## 工程${d.step}：${d.dept}（${d.fullName}）\n\n${resultsMap[d.id]?.content || '（未生成）'}\n`).join('\n---\n\n');
-      const md = `# Mystery Lab AI 制作パッケージ\n\n- **テーマ**: ${topic}\n- **ジャンル**: ${region}\n- **メモ**: ${memo || 'なし'}\n\n---\n\n${sections}`;
+      const sections = state.departments.map(d => {
+        const r = resultsMap[d.id] || {};
+        const p = r.provenance || {};
+        return \`## 工程\${d.step}：\${d.dept}（\${d.fullName}）\n\n- 状態: \${r.status || '未生成'}\n- 出典状態: \${p.sourceStatus || '未記録'}\n- 根拠状態: \${p.evidenceStatus || '未記録'}\n- 依存工程: \${(p.dependsOn || []).join(', ') || 'なし'}\n- 生成日時: \${p.generatedAt || '未記録'}\n\n\${r.content || '（未生成）'}\n\`;
+      }).join('\n---\n\n');
+      const md = \`# Mystery Lab AI 調査・戦略案件パッケージ\n\n- **テーマ**: \${topic}\n- **領域**: \${region}\n- **人間レビュー記録**: \${memo || '未記入'}\n- **公開承認**: 未承認\n- **出典登録**: 未登録の出力は未検証として扱う\n\n---\n\n\${sections}\`;
       const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mystery_lab_${Date.now()}.md`;
+      a.download = \`mystery_lab_\${Date.now()}.md\`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Markdownを保存しました。');
+      showToast('案件パッケージを保存しました。');
     }
 
     function openApiModal() {
