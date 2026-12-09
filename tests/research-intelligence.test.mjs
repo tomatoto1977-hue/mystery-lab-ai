@@ -1,0 +1,97 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(new URL('../app/research-intelligence.html', import.meta.url), 'utf8');
+const script = (html.match(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/i) || [])[1];
+if (!script) throw new Error('Research Intelligence inline script not found');
+
+function extractFunction(name) {
+  const match = new RegExp('(?:async\\s+)?function\\s+' + name + '\\s*\\(').exec(script);
+  if (!match) throw new Error('Function not found: ' + name);
+  const start = script.indexOf('{', match.index);
+  let depth = 0, quote = null, escaped = false, lineComment = false, blockComment = false;
+  for (let i = start; i < script.length; i++) {
+    const c = script[i], next = script[i + 1];
+    if (lineComment) { if (c === '\\n') lineComment = false; continue; }
+    if (blockComment) { if (c === '*' && next === '/') { blockComment = false; i++; } continue; }
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (c === '\\\\') escaped = true;
+      else if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '/' && next === '/') { lineComment = true; i++; continue; }
+    if (c === '/' && next === '*') { blockComment = true; i++; continue; }
+    if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
+    if (c === '{') depth++;
+    if (c === '}' && --depth === 0) return script.slice(match.index, i + 1);
+  }
+  throw new Error('Unclosed function: ' + name);
+}
+
+function load(name, globals = {}) {
+  const context = vm.createContext(globals);
+  return { fn: vm.runInContext('(' + extractFunction(name) + ')', context), context };
+}
+
+test('schema-v1 accepts a valid minimal backup and rejects malformed core collections', () => {
+  const { fn: valid } = load('valid');
+  assert.equal(valid({ schema_version: 1, cases: [], sources: [], claims: [] }), true);
+  assert.equal(valid({ schema_version: 2, cases: [], sources: [], claims: [] }), false);
+  assert.equal(valid({ schema_version: 1, cases: [], sources: [], claims: 'bad' }), false);
+});
+
+test('legacy optional collections are added without overwriting existing arrays', () => {
+  const { fn: normalize } = load('normalizeCollections');
+  const out = normalize({ schema_version: 1, cases: [], sources: [], claims: [], strategy_items: [{ id: 'ST-1' }] });
+  assert.deepEqual(Array.from(out.handoffs), []);
+  assert.equal(out.strategy_items.length, 1);
+  assert.throws(() => normalize({ cases: [], sources: [], claims: [], handoffs: {} }), /Invalid collection/);
+});
+
+test('priority score is explainable and hidden when any rating is missing', () => {
+  const { fn: score } = load('priorityScore');
+  assert.equal(score({ priority_value: 3, priority_evidence: 3, priority_feasibility: 3, priority_fit: 3, priority_risk: 3 }), 60);
+  assert.equal(score({ priority_value: 5, priority_evidence: 5, priority_feasibility: 5, priority_fit: 5, priority_risk: 1 }), 100);
+  assert.equal(score({ priority_value: 5, priority_evidence: 5, priority_feasibility: 5, priority_fit: 5 }), null);
+});
+
+test('claim evidence IDs are split, trimmed and empty values removed', () => {
+  const { fn: ids } = load('evidenceIds');
+  assert.deepEqual(Array.from(ids({ evidence_for: ' SRC-1, ,SRC-2 ' }, 'evidence_for')), ['SRC-1', 'SRC-2']);
+});
+
+test('CSV export quotes cells and neutralizes spreadsheet formulas', () => {
+  const { fn: csv } = load('csv');
+  const out = csv([{ title: '=1+1', note: 'a,"b"' }], ['title', 'note']);
+  assert.match(out, /"'=1\+1"/);
+  assert.match(out, /"a,""b"""/);
+});
+
+test('backup import uses verified localStorage fallback when IndexedDB is unavailable', async () => {
+  const values = new Map();
+  const localStorage = { setItem(k, v) { values.set(k, String(v)); }, getItem(k) { return values.get(k) ?? null; } };
+  const fallbackSave = raw => {
+    try {
+      localStorage.setItem('mystery-lab-research-v1', raw);
+      if (localStorage.getItem('mystery-lab-research-v1') !== raw) return false;
+      localStorage.setItem('mystery-lab-research-storage-mode', 'localStorage');
+      return localStorage.getItem('mystery-lab-research-storage-mode') === 'localStorage';
+    } catch { return false; }
+  };
+  const { fn: persist } = load('persistImportedWorkspace', { db: null, localStorage, fallbackSave });
+  const candidate = { schema_version: 1, cases: [], sources: [], claims: [] };
+  assert.equal(await persist(candidate), 'localStorage');
+  assert.equal(values.get('mystery-lab-research-v1'), JSON.stringify(candidate));
+  assert.equal(values.get('mystery-lab-research-storage-mode'), 'localStorage');
+});
+
+test('backup import refuses to switch when localStorage write/readback fails', async () => {
+  const localStorage = { setItem() { throw new Error('quota'); }, getItem() { return null; } };
+  const fallbackSave = () => false;
+  const { fn: persist } = load('persistImportedWorkspace', { db: null, localStorage, fallbackSave });
+  await assert.rejects(() => persist({ schema_version: 1, cases: [], sources: [], claims: [] }), /localStorage import write\/readback failed/);
+});
