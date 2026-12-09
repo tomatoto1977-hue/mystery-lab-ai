@@ -756,6 +756,16 @@
           status: ['done', 'error', 'idle'].includes(result.status) ? result.status : 'idle',
           content: typeof result.content === 'string' ? result.content.slice(0, 120000) : '',
           passed: false,
+          provenance: result.provenance && typeof result.provenance === 'object' ? {
+            mode: result.provenance.mode === 'demo' ? 'demo' : 'unknown',
+            topic: typeof result.provenance.topic === 'string' ? result.provenance.topic.slice(0, 300) : '',
+            region: typeof result.provenance.region === 'string' ? result.provenance.region.slice(0, 120) : '',
+            sourceRefs: Array.isArray(result.provenance.sourceRefs) ? result.provenance.sourceRefs.filter(v => typeof v === 'string').slice(0, 50) : [],
+            sourceStatus: typeof result.provenance.sourceStatus === 'string' ? result.provenance.sourceStatus : 'not_recorded',
+            evidenceStatus: typeof result.provenance.evidenceStatus === 'string' ? result.provenance.evidenceStatus : 'not_recorded',
+            dependsOn: Array.isArray(result.provenance.dependsOn) ? result.provenance.dependsOn.filter(v => allowedIds.has(v)).slice(0, 9) : [],
+            generatedAt: typeof result.provenance.generatedAt === 'string' ? result.provenance.generatedAt.slice(0, 40) : ''
+          } : undefined,
           updatedAt: typeof result.updatedAt === 'string' ? result.updatedAt : ''
         };
       });
