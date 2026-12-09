@@ -1056,8 +1056,16 @@
         if (!group.supports && !group.contradicts) warnings.push('支持・反証の直接根拠が未登録');
         if (group.unknown) warnings.push('関係未判定あり');
         if (group.limits) warnings.push('適用範囲・条件の確認が必要');
+        const linked = state.sourceLedger.filter(source => normalizeClaim(source.claim) === normalizeClaim(group.claim));
+        const primaryCount = linked.filter(source => source.sourceType === 'primary').length;
+        const checkedCount = linked.filter(source => source.locatorStatus === 'checked').length;
+        const groupNames = new Set(linked.map(source => String(source.independenceGroup || '').trim().toLowerCase()).filter(Boolean));
+        const ungroupedCount = linked.filter(source => !String(source.independenceGroup || '').trim()).length;
+        if (!primaryCount) warnings.push('一次資料が未登録');
+        if (ungroupedCount) warnings.push('独立性グループ未分類あり');
+        if (checkedCount < linked.length) warnings.push('該当箇所の目視確認が未完了');
         const status = group.supports && group.contradicts ? '支持・反証が併存' : warnings.length ? '追加確認が必要' : '登録分類上の偏りなし';
-        return `<div class="rounded-xl border border-[#e6d5c1] bg-white/70 p-2.5 space-y-1"><div class="text-xs font-bold text-[#4a3b32]">${escapeHtml(group.claim)}</div><div class="text-[11px] text-[#7a6859]">支持 ${group.supports} ・ 反証 ${group.contradicts} ・ 限定 ${group.limits} ・ 背景 ${group.context} ・ 未判定 ${group.unknown}</div><div class="text-[11px] font-bold ${group.supports && group.contradicts ? 'text-amber-800' : 'text-rose-700'}">${status}</div>${warnings.length ? `<p class="text-[10px] text-[#8c7a6b]">${warnings.map(escapeHtml).join('／')}</p>` : ''}<p class="text-[10px] text-[#8c7a6b]">件数集計のみ。資料の独立性・品質・内容の真偽・根拠の十分性は未判定。</p></div>`;
+        return `<div class="rounded-xl border border-[#e6d5c1] bg-white/70 p-2.5 space-y-1"><div class="text-xs font-bold text-[#4a3b32]">${escapeHtml(group.claim)}</div><div class="text-[11px] text-[#7a6859]">支持 ${group.supports} ・ 反証 ${group.contradicts} ・ 限定 ${group.limits} ・ 背景 ${group.context} ・ 未判定 ${group.unknown}</div><div class="text-[11px] text-[#7a6859]">一次資料 ${primaryCount}件 ・ 該当箇所確認 ${checkedCount}/${linked.length}件 ・ 明示された独立性グループ ${groupNames.size}件 ・ 独立性未分類 ${ungroupedCount}件</div><div class="text-[11px] font-bold ${group.supports && group.contradicts ? 'text-amber-800' : 'text-rose-700'}">${status}</div>${warnings.length ? `<p class="text-[10px] text-[#8c7a6b]">${warnings.map(escapeHtml).join('／')}</p>` : ''}<p class="text-[10px] text-[#8c7a6b]">件数集計のみ。資料の独立性・品質・内容の真偽・根拠の十分性は未判定。</p></div>`;
       }).join('');
       panel.innerHTML = `<div class="flex items-center justify-between gap-2"><p class="text-xs font-bold text-[#4a3b32]">主張別・根拠バランス</p><span class="text-[10px] text-[#8c7a6b]">${groups.size}主張</span></div>${rows || ''}${unlinked ? `<p class="text-[11px] text-amber-800">主張未記入の出典：${unlinked}件。具体的な主張に紐づけると比較できます。</p>` : ''}`;
     }
