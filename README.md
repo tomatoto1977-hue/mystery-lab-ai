@@ -80,3 +80,17 @@ Research records distinguish verified facts, estimates, hypotheses, interpretati
 - Added an IndexedDB transaction-abort fallback to localStorage/memory handling.
 - Latest static verification: embedded JavaScript V8 syntax PASS; 179 HTML IDs with no duplicates; no missing static element references; all eight navigation tabs match their sections; priority-score fixtures 60/100/null as expected.
 - iPhone Safari end-to-end interaction, IndexedDB persistence/restart recovery, and file download/share behavior remain unverified. PR #1 remains Draft and unmerged.
+
+
+## Storage diagnostics (v0.9)
+
+The Research Intelligence screen includes a 「保存機能セルフテスト」 control. When running the v0.9 app build in a browser, it checks:
+
+- schema-v1 compatibility for older JSON backups that do not contain newer optional collections;
+- the current in-memory collection structure;
+- a temporary IndexedDB write/read/delete transaction, if IndexedDB initialized;
+- a temporary localStorage write/read/delete operation.
+
+The probes use unique temporary keys and do not replace the real workspace record. Results are shown as PASS / FAIL / SKIP. This is a diagnostic, not a backup or proof of cross-device sync / browser-restart recovery. Export a JSON backup before importing or replacing any real data.
+
+**Release status:** v0.9 diagnostics are on `feat/checkpoint-resume-v1` and PR #1 remains Draft/unmerged. The `gh-pages` preview branch has not been updated with this build, so the public preview does not yet expose this control. Publishing the preview requires explicit human approval.
