@@ -79,9 +79,9 @@
 const $=id=>document.getElementById(id), now=()=>new Date().toISOString(), uid=p=>p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
 let data={schema_version:1,updated_at:now(),cases:[],sources:[],claims:[],market_observations:[],customer_insights:[],strategy_items:[],kpi_results:[],handoffs:[],learning_records:[]},db=null,storageMode='memory',activeTab='cases';
 const fields=(ids)=>Object.fromEntries(ids.map(id=>[id,$(id).value.trim()]));
-function persist(){data.updated_at=now();const raw=JSON.stringify(data);if(db){return new Promise(resolve=>{let settled=false;const fallback=()=>{if(settled)return;settled=true;db=null;resolve(fallbackSave(raw))};try{const tx=db.transaction('workspace','readwrite');tx.objectStore('workspace').put(data,'main');tx.oncomplete=()=>{if(!settled){settled=true;storageMode='IndexedDB';resolve(true)}};tx.onerror=fallback;tx.onabort=fallback}catch(e){fallback()}})}return Promise.resolve(fallbackSave(raw))}
-function fallbackSave(raw){try{localStorage.setItem('mystery-lab-research-v1',raw);if(localStorage.getItem('mystery-lab-research-v1')!==raw)throw new Error('localStorage readback mismatch');storageMode='localStorage';return true}catch(e){storageMode='memory';alert('ブラウザ内保存に失敗しました。JSONバックアップをすぐに書き出してください。');return false}}
-async function init(){if('indexedDB'in window){try{db=await new Promise((res,rej)=>{const r=indexedDB.open('MysteryLabResearch',1);r.onupgradeneeded=()=>r.result.createObjectStore('workspace');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});const saved=await new Promise((res,rej)=>{const r=db.transaction('workspace').objectStore('workspace').get('main');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(saved&&valid(saved)){data=normalizeCollections(saved)}storageMode='IndexedDB'}catch(e){db=null;loadFallback()}}else loadFallback();render()}
+function persist(){data.updated_at=now();const raw=JSON.stringify(data);if(db){return new Promise(resolve=>{let settled=false;const fallback=()=>{if(settled)return;settled=true;db=null;resolve(fallbackSave(raw))};try{const tx=db.transaction('workspace','readwrite');tx.objectStore('workspace').put(data,'main');tx.oncomplete=()=>{if(!settled){settled=true;try{localStorage.removeItem('mystery-lab-research-storage-mode')}catch(e){}storageMode='IndexedDB';resolve(true)}};tx.onerror=fallback;tx.onabort=fallback}catch(e){fallback()}})}return Promise.resolve(fallbackSave(raw))}
+function fallbackSave(raw){try{localStorage.setItem('mystery-lab-research-v1',raw);if(localStorage.getItem('mystery-lab-research-v1')!==raw)throw new Error('localStorage readback mismatch');localStorage.setItem('mystery-lab-research-storage-mode','localStorage');if(localStorage.getItem('mystery-lab-research-storage-mode')!=='localStorage')throw new Error('storage mode marker mismatch');storageMode='localStorage';return true}catch(e){storageMode='memory';alert('ブラウザ内保存に失敗しました。JSONバックアップをすぐに書き出してください。');return false}}
+async function init(){try{if(localStorage.getItem('mystery-lab-research-storage-mode')==='localStorage'){db=null;loadFallback();render();return}}catch(e){}if('indexedDB'in window){try{db=await new Promise((res,rej)=>{const r=indexedDB.open('MysteryLabResearch',1);r.onupgradeneeded=()=>r.result.createObjectStore('workspace');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});const saved=await new Promise((res,rej)=>{const r=db.transaction('workspace').objectStore('workspace').get('main');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(saved&&valid(saved)){data=normalizeCollections(saved)}storageMode='IndexedDB'}catch(e){db=null;loadFallback()}}else loadFallback();render()}
 function loadFallback(){try{const raw=localStorage.getItem('mystery-lab-research-v1');if(raw){const v=JSON.parse(raw);if(valid(v)){data=normalizeCollections(v)}}storageMode='localStorage'}catch(e){storageMode='memory'}}
 function valid(v){return v&&v.schema_version===1&&Array.isArray(v.cases)&&Array.isArray(v.sources)&&Array.isArray(v.claims)&&v.sources.length<10000&&v.claims.length<10000&&v.cases.length<3000}
 function normalizeCollections(v){const out={...v};["market_observations","customer_insights","strategy_items","kpi_results","handoffs","learning_records"].forEach(k=>{if(!Array.isArray(out[k]))out[k]=[]});return out}
@@ -180,11 +180,14 @@ async function persistImportedWorkspace(candidate){
     tx.onabort=()=>reject(tx.error||new Error(mismatch?'IndexedDB readback mismatch':'IndexedDB transaction aborted'));
    }catch(err){reject(err)}
   });
+  try{localStorage.removeItem('mystery-lab-research-storage-mode')}catch(e){}
   return 'IndexedDB';
  }
  localStorage.setItem('mystery-lab-research-v1',raw);
  const check=localStorage.getItem('mystery-lab-research-v1');
  if(check!==raw)throw new Error('localStorage readback mismatch');
+ localStorage.setItem('mystery-lab-research-storage-mode','localStorage');
+ if(localStorage.getItem('mystery-lab-research-storage-mode')!=='localStorage')throw new Error('storage mode marker mismatch');
  return 'localStorage';
 }
 $('fileInput').onchange=async e=>{
