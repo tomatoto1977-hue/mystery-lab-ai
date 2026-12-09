@@ -103,9 +103,9 @@ test('ledger IDs remain unique and follow the expected prefixes', () => {
   const first = makeId('SRC');
   data.sources.push({ id: first });
   const second = makeId('SRC');
-  assert.match(first, /^SRC-\\d{8}-\\d{4}$/);
+  assert.match(first, /^SRC-\d{8}-\d{4}$/);
   assert.notEqual(first, second);
-  assert.match(second, /^SRC-\\d{8}-\\d{4}$/);
+  assert.match(second, /^SRC-\d{8}-\d{4}$/);
 });
 
 test('CSV export quotes cells and neutralizes spreadsheet formulas', () => {
