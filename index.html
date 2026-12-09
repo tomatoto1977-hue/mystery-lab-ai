@@ -816,14 +816,44 @@
           updatedAt: typeof result.updatedAt === 'string' ? result.updatedAt : ''
         };
       });
+      const safeSourceLedger = Array.isArray(data.sourceLedger) ? data.sourceLedger.filter(x => x && typeof x === 'object').slice(0, 500).map(x => ({ id: String(x.id || '').slice(0, 60), departmentId: ['all','research','material','planning','seo','script','direction','thumbnail','legal','qa'].includes(x.departmentId) ? x.departmentId : 'all', title: String(x.title || '').slice(0,180), url: (() => { try { const u = new URL(String(x.url || '').trim()); return ['http:','https:'].includes(u.protocol) ? u.toString().slice(0,1200) : ''; } catch (e) { return ''; } })(), publisher: String(x.publisher || '').slice(0,180), published: String(x.published || '').slice(0,10), accessed: String(x.accessed || '').slice(0,10), locator: String(x.locator || '').slice(0,300), sourceType: ['primary','secondary','discovery','unknown'].includes(x.sourceType) ? x.sourceType : 'unknown', independenceGroup: String(x.independenceGroup || '').slice(0,180), locatorStatus: ['checked','unchecked','unavailable'].includes(x.locatorStatus) ? x.locatorStatus : 'unchecked', relation: ['supports','contradicts','limits','context','unknown'].includes(x.relation) ? x.relation : 'unknown', claim: String(x.claim || '').slice(0,1000), registeredAt: String(x.registeredAt || '').slice(0,40) }))  : [];
+      const safeSelectedStepIndex = Number.isInteger(data.selectedStepIndex) ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
+      const safeTopic = typeof data.topic === 'string' ? data.topic.slice(0, 300) : '';
+      const regionSelect = document.getElementById('regionSelect');
+      const safeRegion = typeof data.region === 'string' && [...regionSelect.options].some(o => o.value === data.region) ? data.region : regionSelect.value;
+      const safeHumanMemo = typeof data.humanMemo === 'string' ? data.humanMemo.slice(0, 3000) : '';
+      const stagedCheckpoint = {
+        app: 'Mystery Lab AI', version: 1, savedAt: new Date().toISOString(),
+        topic: safeTopic, region: safeRegion, humanMemo: safeHumanMemo,
+        seStepIndex, stepResults: safeResults, sourceLedger: safeSourceLedger
+      };
+      const stagedCheckpointRaw = JSON.stringify(stagedCheckpoint);
+      const stagedSourceRaw = JSON.stringify(safeSourceLedger);
+      const previousCheckpointRaw = localStorage.getItem(CHECKPOINT_KEY);
+      const previousSourceRaw = localStorage.getItem('mystery_lab_sources');
+      try {
+        localStorage.setItem('mystery_lab_sources', stagedSourceRaw);
+        if (localStorage.getItem('mystery_lab_sources') !== stagedSourceRaw) throw new Error('出典台帳の保存確認に失敗しました。');
+        localStorage.setItem(CHECKPOINT_KEY, stagedCheckpointRaw);
+        if (localStorage.getItem(CHECKPOINT_KEY) !== stagedCheckpointRaw) throw new Error('チェックポイントの保存確認に失敗しました。');
+      } catch (storageError) {
+        try {
+          if (previousSourceRaw === null) localStorage.removeItem('mystery_lab_sources');
+          else localStorage.setItem('mystery_lab_sources', previousSourceRaw);
+          if (previousCheckpointRaw === null) localStorage.removeItem(CHECKPOINT_KEY);
+          else localStorage.setItem(CHECKPOINT_KEY, previousCheckpointRaw);
+        } catch (rollbackError) {
+          throw new Error('保存に失敗し、以前の保存状態への復元も確認できませんでした。元データを確認してください。');
+        }
+        throw new Error('保存容量またはブラウザ設定により復元データを保存できませんでした。既存データは維持するよう処理を中止しました。');
+      }
       state.stepResults = safeResults;
-      state.sourceLedger = Array.isArray(data.sourceLedger) ? data.sourceLedger.filter(x => x && typeof x === 'object').slice(0, 500).map(x => ({ id: String(x.id || '').slice(0, 60), departmentId: ['all','research','material','planning','seo','script','direction','thumbnail','legal','qa'].includes(x.departmentId) ? x.departmentId : 'all', title: String(x.title || '').slice(0,180), url: (() => { try { const u = new URL(String(x.url || '').trim()); return ['http:','https:'].includes(u.protocol) ? u.toString().slice(0,1200) : ''; } catch (e) { return ''; } })(), publisher: String(x.publisher || '').slice(0,180), published: String(x.published || '').slice(0,10), accessed: String(x.accessed || '').slice(0,10), locator: String(x.locator || '').slice(0,300), sourceType: ['primary','secondary','discovery','unknown'].includes(x.sourceType) ? x.sourceType : 'unknown', independenceGroup: String(x.independenceGroup || '').slice(0,180), locatorStatus: ['checked','unchecked','unavailable'].includes(x.locatorStatus) ? x.locatorStatus : 'unchecked', relation: ['supports','contradicts','limits','context','unknown'].includes(x.relation) ? x.relation : 'unknown', claim: String(x.claim || '').slice(0,1000), registeredAt: String(x.registeredAt || '').slice(0,40) }))  : [];
-      saveLocal('mystery_lab_sources', state.sourceLedger);
+      state.sourceLedger = safeSourceLedger;
       state.selectedStepIndex = Number.isInteger(data.selectedStepIndex) ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
       state.selectedRoom = state.selectedStepIndex;
-      document.getElementById('topicInput').value = typeof data.topic === 'string' ? data.topic.slice(0, 300) : '';
-      if (typeof data.region === 'string' && [...document.getElementById('regionSelect').options].some(o => o.value === data.region)) document.getElementById('regionSelect').value = data.region;
-      document.getElementById('humanMemoInput').value = typeof data.humanMemo === 'string' ? data.humanMemo.slice(0, 3000) : '';
+      document.getElementById('topicInput').value = safeTopic;
+      regionSelect.value = safeRegion;
+      document.getElementById('humanMemoInput').value = safeHumanMemo;
       renderAllViews();
       saveCheckpoint(false);
       if (announce) showToast('制作データを復元しました。法務・品質判定はHOLDのままです。');
