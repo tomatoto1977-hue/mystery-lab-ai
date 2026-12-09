@@ -1366,53 +1366,77 @@
     }
 
     function renderWeeklyAnalytics() {
-      const over100k = state.weeklyVideos.filter(v => v.views >= 10);
-      const under100k = state.weeklyVideos.filter(v => v.views < 10);
-      const avg = (arr, key) => arr.length ? (arr.reduce((s, x) => s + x[key], 0) / arr.length) : 0;
+      const records = Array.isArray(state.weeklyVideos) ? state.weeklyVideos : [];
+      const listEl = document.getElementById('weeklyVideoList');
+      const badgeEl = document.getElementById('weeklyAvgBadge');
+      const insightEl = document.getElementById('weeklyInsightBox');
+      const canvas = document.getElementById('weeklyChart');
+      if (weeklyChartInstance) {
+        weeklyChartInstance.destroy();
+        weeklyChartInstance = null;
+      }
+
+      if (!records.length) {
+        badgeEl.textContent = '実測データ未入力';
+        insightEl.innerHTML = '<strong>分析待ち：</strong>実測データがまだ登録されていません。比較結果・改善提案・達成率は表示しません。';
+        listEl.innerHTML = '<div class="p-3 rounded-2xl bg-[#fdfaf2] border border-dashed border-[#e6d5c1] text-xs text-[#8c7a6b]">記録はまだありません。入力値は出典・取得日時・対象期間・指標定義の確認が済むまで未検証として扱います。</div>';
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        return;
+      }
+
+      const over100k = records.filter(v => Number(v.views) >= 10);
+      const under100k = records.filter(v => Number(v.views) < 10);
+      const avg = (arr, key) => arr.length ? arr.reduce((sum, item) => sum + Number(item[key] || 0), 0) / arr.length : null;
       const overViews = avg(over100k, 'views'), underViews = avg(under100k, 'views');
       const overCtr = avg(over100k, 'ctr'), underCtr = avg(under100k, 'ctr');
       const overRet = avg(over100k, 'retention'), underRet = avg(under100k, 'retention');
 
-      document.getElementById('weeklyAvgBadge').textContent = `達成 ${over100k.length}本 / 未達 ${under100k.length}本`;
-      document.getElementById('weeklyInsightBox').innerHTML = `
-        <strong>リサーチャー・アイの週次分析：</strong>
-        10万回達成動画（平均 ${overViews.toFixed(1)}万回）は未達動画（平均 ${underViews.toFixed(1)}万回）より
-        <strong>CTRが +${(overCtr - underCtr).toFixed(1)}%</strong>、<strong>維持率が +${(overRet - underRet).toFixed(1)}%</strong> 高い結果です。
-      `;
+      badgeEl.textContent = `記録 ${records.length}件 / 10万回以上 ${over100k.length}件`;
+      if (over100k.length && under100k.length) {
+        insightEl.innerHTML = '<strong>比較状態：</strong>10万回以上と未満の両グループに記録があります。以下は手入力データの単純平均であり、出典・期間・定義の照合前は検証済みの結論ではありません。';
+      } else {
+        insightEl.innerHTML = '<strong>比較保留：</strong>比較には10万回以上・未満の両グループが必要です。現時点では傾向や因果関係を結論づけません。';
+      }
 
-      const ctx = document.getElementById('weeklyChart').getContext('2d');
-      if (weeklyChartInstance) weeklyChartInstance.destroy();
-      weeklyChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: ['平均再生数(万)', '平均CTR(%)', '平均維持率(%)'],
-          datasets: [
-            { label: '10万回超え', data: [Number(overViews.toFixed(1)), Number(overCtr.toFixed(1)), Number(overRet.toFixed(1))], backgroundColor: '#f48fb1', borderRadius: 8 },
-            { label: '10万回未満', data: [Number(underViews.toFixed(1)), Number(underCtr.toFixed(1)), Number(underRet.toFixed(1))], backgroundColor: '#cbd5e1', borderRadius: 8 }
-          ]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#4a3b32' } } },
-          scales: {
-            x: { ticks: { color: '#7a6859' }, grid: { display: false } },
-            y: { ticks: { color: '#7a6859' }, grid: { color: 'rgba(139,108,76,0.1)' }, beginAtZero: true }
+      if (canvas && over100k.length && under100k.length) {
+        weeklyChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['平均再生数(万)', '平均CTR(%)', '平均維持率(%)'],
+            datasets: [
+              { label: '10万回以上（手入力）', data: [Number(overViews.toFixed(1)), Number(overCtr.toFixed(1)), Number(overRet.toFixed(1))], backgroundColor: '#f48fb1', borderRadius: 8 },
+              { label: '10万回未満（手入力）', data: [Number(underViews.toFixed(1)), Number(underCtr.toFixed(1)), Number(underRet.toFixed(1))], backgroundColor: '#cbd5e1', borderRadius: 8 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#4a3b32' } } },
+            scales: {
+              x: { ticks: { color: '#7a6859' }, grid: { display: false } },
+              y: { ticks: { color: '#7a6859' }, grid: { color: 'rgba(139,108,76,0.1)' }, beginAtZero: true }
+            }
           }
-        }
-      });
+        });
+      } else if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
 
-      document.getElementById('weeklyVideoList').innerHTML = state.weeklyVideos.map(v => `
+      listEl.innerHTML = records.map(v => `
         <div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
-            <div class="font-bold text-[#4a3b32] truncate">${escapeHtml(v.title)}</div>
-            <div class="text-[11px] text-[#8c7a6b]">CTR ${v.ctr}% ・ 維持率 ${v.retention}%</div>
+            <div class="font-bold text-[#4a3b32] truncate">${escapeHtml(v.title || '名称未入力')}</div>
+            <div class="text-[11px] text-[#8c7a6b]">CTR ${Number(v.ctr || 0)}% ・ 維持率 ${Number(v.retention || 0)}% ・ 未検証</div>
           </div>
-          <span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold ${v.views >= 10 ? 'bg-emerald-100 text-emerald-800' : 'bg-[#f5ede0] text-[#7a6859]'}">${v.views}万回</span>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold bg-[#f5ede0] text-[#7a6859]">${Number(v.views || 0)}万回</span>
         </div>
       `).join('');
     }
 
-    function renderArchive() {
+        function renderArchive() {
       document.getElementById('archiveCountBadge').textContent = state.archive.length;
       const container = document.getElementById('archiveListContainer');
       if (!state.archive.length) {
