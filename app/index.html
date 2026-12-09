@@ -513,22 +513,9 @@
       <p class="text-xs text-[#7a6859] leading-relaxed">
         現在はデモ専用です。表示される文章・数値はサンプルであり、実際の調査・事実確認・動画生成ではありません。外部API接続は安全確認が終わるまで停止しています。
       </p>
-      <div class="space-y-3">
-        <div>
-          <label for="apiKeyInput" class="block text-xs font-bold text-[#7a6859] mb-1">Gemini API Key</label>
-          <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]" />
-        </div>
-        <div>
-          <label for="modelSelect" class="block text-xs font-bold text-[#7a6859] mb-1">使用モデル</label>
-          <select id="modelSelect" class="w-full px-3 py-2 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]">
-            <option value="gemini-2.5-flash">gemini-2.5-flash（高速・推奨）</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro（高精度）</option>
-          </select>
-        </div>
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button id="clearApiKeyBtn" type="button" class="px-3 py-2 rounded-2xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-xs font-bold text-[#7a6859]">クリア</button>
-        <button id="saveApiKeyBtn" type="button" class="px-4 py-2 rounded-2xl bg-[#f48fb1] hover:bg-[#ec709a] text-xs font-extrabold text-white">保存して閉じる</button>
+      <div class="rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] p-4 text-sm text-[#7a6859] leading-relaxed">
+        <strong class="block text-[#4a3b32] mb-1">外部AI接続：停止中</strong>
+        この安全デモ版ではAPIキーの入力・保存・利用はできません。調査・生成機能はサンプル表示です。外部接続の再開には、無料枠・課金条件・安全なキー管理方式の確認と別途承認が必要です。
       </div>
     </div>
   </div>
@@ -718,7 +705,9 @@
 
     function saveCheckpoint(showMessage = false) {
       try {
-        localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(buildCheckpoint()));
+        const raw = JSON.stringify(buildCheckpoint());
+        localStorage.setItem(CHECKPOINT_KEY, raw);
+        if (localStorage.getItem(CHECKPOINT_KEY) !== raw) throw new Error('checkpoint readback mismatch');
         const status = document.getElementById('checkpointStatus');
         if (status) status.textContent = `保存状態：この端末に自動保存済み（${new Date().toLocaleTimeString('ja-JP')}）`;
         if (showMessage) showToast('制作途中のデータをこの端末に保存しました。');
@@ -737,13 +726,14 @@
     }
 
     function applyCheckpoint(data, announce = true) {
-      if (!data || data.app !== 'Mystery Lab AI' || data.version !== 1 || typeof data.stepResults !== 'object' || !data.stepResults) {
+      if (!data || data.app !== 'Mystery Lab AI' || data.version !== 1 ||
+          !data.stepResults || typeof data.stepResults !== 'object' || Array.isArray(data.stepResults)) {
         throw new Error('このバックアップ形式には対応していません。');
       }
       const allowedIds = new Set(state.departments.map(d => d.id));
       const safeResults = {};
       Object.entries(data.stepResults).forEach(([id, result]) => {
-        if (!allowedIds.has(id) || !result || typeof result !== 'object') return;
+        if (!allowedIds.has(id) || !result || typeof result !== 'object' || Array.isArray(result)) return;
         safeResults[id] = {
           status: ['done', 'error', 'idle'].includes(result.status) ? result.status : 'idle',
           content: typeof result.content === 'string' ? result.content.slice(0, 120000) : '',
@@ -751,17 +741,38 @@
           updatedAt: typeof result.updatedAt === 'string' ? result.updatedAt : ''
         };
       });
+      const nextIndex = Number.isInteger(data.selectedStepIndex)
+        ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
+      const regionSelect = document.getElementById('regionSelect');
+      const nextRegion = typeof data.region === 'string' && [...regionSelect.options].some(o => o.value === data.region)
+        ? data.region : regionSelect.value;
+      const checkpoint = {
+        app: 'Mystery Lab AI', version: 1,
+        savedAt: typeof data.savedAt === 'string' && !Number.isNaN(Date.parse(data.savedAt)) ? data.savedAt : new Date().toISOString(),
+        topic: typeof data.topic === 'string' ? data.topic.slice(0, 300) : '',
+        region: nextRegion,
+        humanMemo: typeof data.humanMemo === 'string' ? data.humanMemo.slice(0, 3000) : '',
+        selectedStepIndex: nextIndex,
+        stepResults: safeResults
+      };
+      try {
+        localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(checkpoint));
+        if (localStorage.getItem(CHECKPOINT_KEY) !== JSON.stringify(checkpoint)) throw new Error('checkpoint readback mismatch');
+      } catch (err) {
+        throw new Error('端末内保存に失敗したため、現在の作業状態は変更していません。空き容量を確認してください。');
+      }
       state.stepResults = safeResults;
-      state.selectedStepIndex = Number.isInteger(data.selectedStepIndex) ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
-      state.selectedRoom = state.selectedStepIndex;
-      document.getElementById('topicInput').value = typeof data.topic === 'string' ? data.topic.slice(0, 300) : '';
-      if (typeof data.region === 'string' && [...document.getElementById('regionSelect').options].some(o => o.value === data.region)) document.getElementById('regionSelect').value = data.region;
-      document.getElementById('humanMemoInput').value = typeof data.humanMemo === 'string' ? data.humanMemo.slice(0, 3000) : '';
+      state.selectedStepIndex = nextIndex;
+      state.selectedRoom = nextIndex;
+      document.getElementById('topicInput').value = checkpoint.topic;
+      regionSelect.value = nextRegion;
+      document.getElementById('humanMemoInput').value = checkpoint.humanMemo;
       renderAllViews();
-      saveCheckpoint(false);
+      const status = document.getElementById('checkpointStatus');
+      if (status) status.textContent = '保存状態：バックアップを検証・保存し、画面へ反映しました。';
       if (announce) showToast('制作データを復元しました。法務・品質判定はHOLDのままです。');
+      return true;
     }
-
     function restoreCheckpoint() {
       try {
         const raw = localStorage.getItem(CHECKPOINT_KEY);
@@ -1520,8 +1531,6 @@
     }
 
     function openApiModal() {
-      document.getElementById('apiKeyInput').value = state.apiKey;
-      document.getElementById('modelSelect').value = state.model;
       document.getElementById('apiModal').classList.remove('hidden');
     }
 
@@ -1565,19 +1574,6 @@
     document.getElementById('modeApiBtn').addEventListener('click', () => showToast('API接続は安全確認まで停止中です。'));
     document.getElementById('openApiModalBtn').addEventListener('click', openApiModal);
     document.getElementById('closeApiModalBtn').addEventListener('click', () => document.getElementById('apiModal').classList.add('hidden'));
-    document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
-      state.apiKey = '';
-      state.model = document.getElementById('modelSelect').value;
-      saveLocal('mystery_lab_model', state.model);
-      setMode('demo');
-      document.getElementById('apiModal').classList.add('hidden');
-      showToast('API設定を保存しました。');
-    });
-    document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
-      state.apiKey = ''; document.getElementById('apiKeyInput').value = '';
-      localStorage.removeItem('mystery_lab_api_key'); setMode('demo');
-      showToast('クリアしました。');
-    });
 
     document.getElementById('presetBtn1').addEventListener('click', () => {
       document.getElementById('topicInput').value = 'ヴォイニッチ手稿の最新AI解読と残された謎';
@@ -1624,18 +1620,9 @@
     });
 
     document.getElementById('approvePublishBtn').addEventListener('click', () => {
-      state.archive.unshift({
-        id: Date.now(),
-        topic: document.getElementById('topicInput').value.trim(),
-        region: document.getElementById('regionSelect').value,
-        humanMemo: document.getElementById('humanMemoInput').value.trim(),
-        createdAt: new Date().toLocaleString('ja-JP'),
-        results: JSON.parse(JSON.stringify(state.stepResults))
-      });
-      saveLocal('mystery_lab_archive', state.archive);
-      renderArchive();
-      renderMiniBarsAndRadar();
-      showToast('最終承認してアーカイブに保存しました！');
+      // Defense in depth: this safe demo must never grant approval or archive as approved.
+      showToast('安全デモ版では最終承認・公開・承認済みアーカイブ保存はできません。人間による別途確認が必要です。');
+      return;
     });
 
     document.getElementById('closeEmployeeDetailBtn').addEventListener('click', closeEmployeeDetail);
