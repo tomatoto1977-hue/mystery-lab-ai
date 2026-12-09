@@ -93,7 +93,7 @@ The Research Intelligence screen includes a 「保存機能セルフテスト」
 
 The probes use unique temporary keys and do not replace the real workspace record. Results are shown as PASS / FAIL / SKIP. This is a diagnostic, not a backup or proof of cross-device sync / browser-restart recovery. Export a JSON backup before importing or replacing any real data.
 
-**Release status:** v0.9 diagnostics are on `feat/checkpoint-resume-v1` and PR #1 remains Draft/unmerged. The `gh-pages` preview branch has not been updated with this build, so the public preview does not yet expose this control. Publishing the preview requires explicit human approval.
+**Release status (checked 2026-12-09):** v0.9 diagnostics are present on `feat/checkpoint-resume-v1` and in `gh-pages/research/index.html` (matching app blob SHA `efcdba8b4b5c04b77847391f61cf7c43360e1b81`). PR #1 remains Draft/unmerged. The GitHub branch content is verified; CDN delivery and iPhone Safari operation are not yet verified. Do not treat the diagnostic as proof of backup, cross-device sync, or browser-restart recovery.
 
 
 ## iPhone-first app entry point
