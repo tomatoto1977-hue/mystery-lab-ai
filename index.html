@@ -314,6 +314,34 @@
         </div>
       </div>
 
+      <!-- Evidence source ledger -->
+      <section class="cozy-card rounded-3xl p-4 sm:p-6 space-y-3" aria-labelledby="sourceLedgerHeading">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 id="sourceLedgerHeading" class="text-base font-extrabold text-[#4a3b32]">一次資料・出典台帳</h3>
+            <p class="text-xs text-[#8c7a6b] mt-1">URL・発行元・公開日・取得日・該当箇所・主張との関係を案件ごとに保存します。</p>
+          </div>
+          <span id="sourceLedgerCount" class="shrink-0 text-xs font-bold text-[#7a6859]">0件</span>
+        </div>
+        <form id="sourceLedgerForm" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="sourceTitle" required maxlength="180" placeholder="資料名・ページタイトル" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base text-[#4a3b32]" />
+          <input id="sourceUrl" required type="url" maxlength="1200" placeholder="https:// 原資料URL" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base text-[#4a3b32]" />
+          <input id="sourcePublisher" maxlength="180" placeholder="発行元・著者" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base text-[#4a3b32]" />
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-[11px] text-[#7a6859]">公開日<input id="sourcePublished" type="date" class="mt-1 w-full min-w-0 px-2 py-2 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm text-[#4a3b32]" /></label>
+            <label class="text-[11px] text-[#7a6859]">取得日<input id="sourceAccessed" type="date" class="mt-1 w-full min-w-0 px-2 py-2 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm text-[#4a3b32]" /></label>
+          </div>
+          <input id="sourceLocator" maxlength="300" placeholder="該当箇所（ページ・章・段落・表番号）" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base text-[#4a3b32]" />
+          <select id="sourceRelation" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm text-[#4a3b32]">
+            <option value="supports">主張を支持</option><option value="contradicts">主張に反証</option><option value="limits">主張を限定</option><option value="context">背景情報</option><option value="unknown">関係未判定</option>
+          </select>
+          <textarea id="sourceClaim" maxlength="1000" rows="2" placeholder="この資料が支持・反証する具体的な主張（未確認なら未確認と記入）" class="sm:col-span-2 w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base text-[#4a3b32]"></textarea>
+          <button type="submit" class="sm:col-span-2 w-full py-2.5 rounded-xl bg-[#5c4a3e] text-white text-sm font-bold">出典を台帳に登録</button>
+        </form>
+        <p class="text-[11px] text-[#8c7a6b]">登録は資料の真正性や内容の正しさを保証しません。原資料の閲覧・該当箇所の照合は別途必要です。</p>
+        <div id="sourceLedgerList" class="space-y-2"></div>
+      </section>
+
       <!-- 5. DETAILED OUTPUT & RADAR + APPROVAL GATE -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-4 space-y-4">
@@ -695,7 +723,7 @@
       const savedModel = localStorage.getItem('mystery_lab_model');
       const savedPrompts = localStorage.getItem('mystery_lab_prompts');
       const savedArchive = localStorage.getItem('mystery_lab_archive');
-      const savedWeekly = localStorage.getItem('mystery_lab_weekly');
+      const savedWeekly = localStorage.getItem('mystery_lab_weekly');\n      const savedSources = localStorage.getItem('mystery_lab_sources');
       if (savedModel) state.model = savedModel;
       try { localStorage.removeItem('mystery_lab_api_key'); } catch (e) {}
       if (savedPrompts) {
@@ -703,7 +731,7 @@
         state.departments.forEach(d => { if (parsed[d.id]) d.prompt = parsed[d.id]; });
       }
       if (savedArchive) state.archive = JSON.parse(savedArchive);
-      if (savedWeekly) state.weeklyVideos = JSON.parse(savedWeekly);
+      if (savedWeekly) state.weeklyVideos = JSON.parse(savedWeekly);\n      if (savedSources) state.sourceLedger = JSON.parse(savedSources);
     } catch (e) {}
 
     function saveLocal(key, val) {
@@ -769,7 +797,7 @@
           updatedAt: typeof result.updatedAt === 'string' ? result.updatedAt : ''
         };
       });
-      state.stepResults = safeResults;
+      state.stepResults = safeResults;\n      state.sourceLedger = Array.isArray(data.sourceLedger) ? data.sourceLedger.filter(x => x && typeof x === 'object').slice(0, 500).map(x => ({ id: String(x.id || '').slice(0, 60), title: String(x.title || '').slice(0,180), url: String(x.url || '').slice(0,1200), publisher: String(x.publisher || '').slice(0,180), published: String(x.published || '').slice(0,10), accessed: String(x.accessed || '').slice(0,10), locator: String(x.locator || '').slice(0,300), relation: ['supports','contradicts','limits','context','unknown'].includes(x.relation) ? x.relation : 'unknown', claim: String(x.claim || '').slice(0,1000), registeredAt: String(x.registeredAt || '').slice(0,40) })) : [];\n      saveLocal('mystery_lab_sources', state.sourceLedger);
       state.selectedStepIndex = Number.isInteger(data.selectedStepIndex) ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
       state.selectedRoom = state.selectedStepIndex;
       document.getElementById('topicInput').value = typeof data.topic === 'string' ? data.topic.slice(0, 300) : '';
@@ -979,6 +1007,31 @@
       saveCheckpoint(false);
       renderAllViews();
       showToast('リセットしました。');
+    }
+
+    function renderSourceLedger() {
+      const list = document.getElementById('sourceLedgerList');
+      const count = document.getElementById('sourceLedgerCount');
+      if (!list || !count) return;
+      count.textContent = `${state.sourceLedger.length}件`;
+      if (!state.sourceLedger.length) {
+        list.innerHTML = '<div class="p-3 rounded-xl border border-dashed border-[#e6d5c1] text-xs text-[#8c7a6b]">出典はまだ登録されていません。</div>';
+        return;
+      }
+      const labels = { supports: '支持', contradicts: '反証', limits: '限定', context: '背景', unknown: '未判定' };
+      list.innerHTML = state.sourceLedger.map(x => `
+        <article class="p-3 rounded-xl border border-[#e6d5c1] bg-[#fdfaf2] space-y-1">
+          <div class="flex items-start justify-between gap-2"><strong class="text-xs text-[#4a3b32]">${escapeHtml(x.title)}</strong><button type="button" data-source-delete="${escapeHtml(x.id)}" class="shrink-0 text-[11px] text-rose-700 underline">削除</button></div>
+          <a class="block text-[11px] text-blue-700 break-all underline" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.url)}</a>
+          <p class="text-[11px] text-[#7a6859]">${escapeHtml(x.publisher || '発行元未記録')} ・ 公開日 ${escapeHtml(x.published || '不明')} ・ 取得日 ${escapeHtml(x.accessed || '未記録')}</p>
+          <p class="text-[11px] text-[#7a6859]">該当箇所：${escapeHtml(x.locator || '未記録')} ／ 関係：${labels[x.relation] || '未判定'}</p>
+          <p class="text-xs text-[#4a3b32] whitespace-pre-wrap">${escapeHtml(x.claim || '関連主張未記録')}</p>
+          <p class="text-[10px] text-[#8c7a6b]">登録記録のみ・内容検証は未完了</p>
+        </article>`).join('');
+      list.querySelectorAll('[data-source-delete]').forEach(btn => btn.addEventListener('click', () => {
+        state.sourceLedger = state.sourceLedger.filter(x => x.id !== btn.dataset.sourceDelete);
+        saveLocal('mystery_lab_sources', state.sourceLedger); scheduleCheckpoint(); renderSourceLedger();
+      }));
     }
 
     function renderAllViews() {
@@ -1531,6 +1584,27 @@
     document.getElementById('presetBtn3').addEventListener('click', () => {
       document.getElementById('topicInput').value = '太平洋で記録された謎の巨大音「ブループ」の正体';
       document.getElementById('regionSelect').value = '科学・深海・宇宙の怪異';
+    });
+
+    document.getElementById('sourceLedgerForm')?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const url = document.getElementById('sourceUrl').value.trim();
+      try { const parsed = new URL(url); if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error(); }
+      catch (e) { showToast('http(s)の原資料URLを入力してください。'); return; }
+      const id = `src_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
+      state.sourceLedger.unshift({
+        id, title: document.getElementById('sourceTitle').value.trim(), url,
+        publisher: document.getElementById('sourcePublisher').value.trim(),
+        published: document.getElementById('sourcePublished').value,
+        accessed: document.getElementById('sourceAccessed').value,
+        locator: document.getElementById('sourceLocator').value.trim(),
+        relation: document.getElementById('sourceRelation').value,
+        claim: document.getElementById('sourceClaim').value.trim(),
+        registeredAt: new Date().toISOString()
+      });
+      saveLocal('mystery_lab_sources', state.sourceLedger); scheduleCheckpoint();
+      event.target.reset(); renderSourceLedger();
+      showToast('出典を登録しました。内容の正しさは未検証です。');
     });
 
     document.getElementById('runAllBtn').addEventListener('click', runAllSteps);
