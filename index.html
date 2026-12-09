@@ -1609,12 +1609,13 @@
     }
 
     function downloadMarkdown(topic, region, resultsMap, memo) {
-      const escapeMarkdown = value => String(value ?? '').replace(/[\\\\`*_{}\\[\\]<>#+.!|()-]/g, '\\\\$&').replace(/\\r?\\n/g, ' ');
+      const special = "`*_{}[]<>#+.!|()-";
+      const escapeMarkdown = value => String(value ?? '').replaceAll('\\\\', '\\\\\\\\').replaceAll('\\n', ' ').replaceAll('\\r', ' ').split('').map(ch => special.includes(ch) ? '\\\\' + ch : ch).join('');
       const safeUrl = value => {
         try {
           const u = new URL(String(value || '').trim());
           if (!['http:', 'https:'].includes(u.protocol)) return '';
-          return u.toString().replace(/\\(/g, '%28').replace(/\\)/g, '%29');
+          return u.toString().split('(').join('%28').split(')').join('%29');
         } catch (e) { return ''; }
       };
       const sections = state.departments.map(d => {
@@ -1623,18 +1624,17 @@
         const refs = linked.length ? linked.map(x => {
           const title = escapeMarkdown(x.title || '資料名未記録');
           const url = safeUrl(x.url);
-          const label = url ? `[${title}](${url})` : title + '（有効なHTTP(S) URLなし）';
-          return `- ${label} — 発行元:${escapeMarkdown(x.publisher || '未記録')} / 公開日:${escapeMarkdown(x.published || '不明')} / 取得日:${escapeMarkdown(x.accessed || '未記録')} / 該当箇所:${escapeMarkdown(x.locator || '未記録')} / 資料種別:${escapeMarkdown(({primary:'一次資料',secondary:'二次資料',discovery:'発見用・参考資料',unknown:'種別未確認'})[x.sourceType] || '旧データ・未分類')} / 独立性グループ:${escapeMarkdown(x.independenceGroup || '未分類')} / 該当箇所確認:${escapeMarkdown(({checked:'目視確認済み',unchecked:'未確認',unavailable:'確認できず'})[x.locatorStatus] || '旧データ・未記録')} / 関係:${escapeMarkdown(x.relation || '未判定')} / 主張:${escapeMarkdown(x.claim || '未記録')} / 内容検証:未完了`;
-        }).join('\\n') : '- 紐づく出典なし';
-        return `## 工程${d.step}：${escapeMarkdown(d.dept)}（${escapeMarkdown(d.fullName)}）\\n\\n- 状態: ${escapeMarkdown(r.status || '未生成')}\\n- 出典状態: ${escapeMarkdown(p.sourceStatus || '未記録')}\\n- 根拠状態: ${escapeMarkdown(p.evidenceStatus || '未記録')}\\n- 依存工程: ${escapeMarkdown((p.dependsOn || []).join(', ') || 'なし')}\\n- 生成日時: ${escapeMarkdown(p.generatedAt || '未記録')}\\n\\n### 関連出典\\n${refs}\\n\\n${escapeMarkdown(r.content || '（未生成）')}\\n`;
-      }).join('\\n---\\n\\n');
-      const md = `# Mystery Lab AI 調査・戦略案件パッケージ\\n\\n- **テーマ**: ${escapeMarkdown(topic)}\\n- **領域**: ${escapeMarkdown(region)}\\n- **人間レビュー記録**: ${escapeMarkdown(memo || '未記入')}\\n- **公開承認**: 未承認\\n- **出典登録**: 未登録の出力は未検証として扱う\\n\\n---\\n\\n${sections}`;
+          const label = url ? '[' + title + '](' + url + ')' : title + '（有効なHTTP(S) URLなし）';
+          return '- ' + label + ' — 発行元:' + escapeMarkdown(x.publisher || '未記録') + ' / 公開日:' + escapeMarkdown(x.published || '不明') + ' / 取得日:' + escapeMarkdown(x.accessed || '未記録') + ' / 該当箇所:' + escapeMarkdown(x.locator || '未記録') + ' / 資料種別:' + escapeMarkdown(({primary:'一次資料',secondary:'二次資料',discovery:'発見用・参考資料',unknown:'種別未確認'})[x.sourceType] || '旧データ・未分類') + ' / 独立性グループ:' + escapeMarkdown(x.independenceGroup || '未分類') + ' / 該当箇所確認:' + escapeMarkdown(({checked:'目視確認済み',unchecked:'未確認',unavailable:'確認できず'})[x.locatorStatus] || '旧データ・未記録') + ' / 関係:' + escapeMarkdown(x.relation || '未判定') + ' / 主張:' + escapeMarkdown(x.claim || '未記録') + ' / 内容検証:未完了';
+        }).join('\n') : '- 紐づく出典なし';
+        return '## 工程' + d.step + '：' + escapeMarkdown(d.dept) + '（' + escapeMarkdown(d.fullName) + '）\n\n- 状態: ' + escapeMarkdown(r.status || '未生成') + '\n- 出典状態: ' + escapeMarkdown(p.sourceStatus || '未記録') + '\n- 根拠状態: ' + escapeMarkdown(p.evidenceStatus || '未記録') + '\n- 依存工程: ' + escapeMarkdown((p.dependsOn || []).join(', ') || 'なし') + '\n- 生成日時: ' + escapeMarkdown(p.generatedAt || '未記録') + '\n\n### 関連出典\n' + refs + '\n\n' + escapeMarkdown(r.content || '（未生成）') + '\n';
+      }).join('\n---\n\n');
+      const md = '# Mystery Lab AI 調査・戦略案件パッケージ\n\n- **テーマ**: ' + escapeMarkdown(topic) + '\n- **領域**: ' + escapeMarkdown(region) + '\n- **人間レビュー記録**: ' + escapeMarkdown(memo || '未記入') + '\n- **公開承認**: 未承認\n- **出典登録**: 未登録の出力は未検証として扱う\n\n---\n\n' + sections;
       const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
       const url = URL.createObjectURL(blob); const a = document.createElement('a');
-      a.href = url; a.download = `mystery_lab_${Date.now()}.md`; a.click(); URL.revokeObjectURL(url);
-      showToast('案件パッケージを保存しました。');
+      a.href = url; a.download = 'mystery_lab_' + Date.now() + '.md'; a.click(); URL.revokeObjectURL(url);
+      showToast('案件パッケージを保存しました.');
     }
-
     function openApiModal() {
       document.getElementById('apiKeyInput').value = state.apiKey;
       document.getElementById('modelSelect').value = state.model;
