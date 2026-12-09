@@ -1,0 +1,34 @@
+# iPhone Acceptance & Recovery Checklist v1
+
+This checklist is the release gate for the local-first Research Intelligence workspace and the Mystery Lab AI office entry point. Source-level checks do not replace these real-device checks.
+
+## Preconditions
+
+- Open the published app in iPhone Safari: https://tomatoto1977-hue.github.io/mystery-lab-ai/
+- Open Research Intelligence from the office entry page.
+- Use a disposable test case only. Do not import over real records without exporting a backup first.
+- Keep the test browser tab open during the sequence; record iOS/Safari version and date with results.
+
+## Acceptance sequence
+
+1. **Navigation:** Open the office home page, open an employee card, open Research Intelligence, and return to the home page. Confirm no clipped controls or horizontal overflow at normal iPhone zoom.
+2. **Create a disposable case:** Add one research case, one source, and one claim. Attach the source to the claim using the selector. Save, leave the tab, return, and confirm the records remain.
+3. **Evidence integrity:** Run the evidence-link audit. Confirm a claim linked to a source in the same case is not reported as broken. Confirm an unlinked test claim is reported as unlinked. Do not interpret a clean reference audit as proof that the source supports the claim.
+4. **Marketing/strategy:** Add a customer insight and market observation. Create a strategy/experiment item and link only same-case records. Leave one priority rating blank and confirm no priority score is shown; fill all five ratings and confirm a score appears.
+5. **KPI → handoff → learning:** Add a KPI actual result with definition, period and source. Create a production handoff linked to the strategy. Add a learning record linked to the KPI result. Confirm all three appear in the case report.
+6. **JSON backup round trip:** Export a JSON backup to Files. Confirm the file exists. Import it into a disposable empty workspace or a second browser profile only after safeguarding any real records. Confirm counts and links survive.
+7. **CSV/Markdown:** Export CSV files and the case Markdown report. Open them in Files/Numbers and check Japanese text, commas, quotes, line breaks and formula-like text (for example `=1+1`) remain safe.
+8. **Recovery path:** With a test backup, exercise import while IndexedDB is unavailable or blocked if a safe test profile is available. Confirm the verified localStorage fallback is reported. If both storage paths fail, confirm the current workspace remains unchanged and an error is shown.
+9. **Restart recovery:** Close Safari fully, reopen the same URL, and confirm test records restore. Repeat after iOS restart only if convenient. Export a fresh JSON backup after acceptance.
+10. **Safety:** Confirm no API-key input, no external API execution, no automatic approval, no automatic posting, and no spend/deploy controls are active.
+
+## Result record
+
+Record each item as PASS / FAIL / BLOCKED with evidence (screen recording or screenshots only if the user chooses to retain them). Note that Safari storage may be evicted; a JSON backup is still required. This checklist does not assert cross-device sync, cloud persistence, 24/7 uptime, source-truth validation, or production publishing.
+
+## Current known limits
+
+- Research and office data are stored in the browser on that device; there is no cloud sync.
+- Public sources are not automatically ingested or independently verified by the app.
+- Production video rendering and posting remain external workflows.
+- Human review is required for legal/quality decisions and public release.
