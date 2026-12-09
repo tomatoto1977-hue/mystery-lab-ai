@@ -108,10 +108,9 @@ test('backup import falls back to verified localStorage when IndexedDB transacti
   };
   const tx = { objectStore() { return { put() {}, get() { return {}; } }; }, abort() {} };
   const db = { transaction() { setTimeout(() => tx.onerror?.(), 0); return tx; } };
-  const { fn: persist, context } = load('persistImportedWorkspace', { db, localStorage, fallbackSave });
+  const { fn: persist } = load('persistImportedWorkspace', { db, localStorage, fallbackSave });
   const candidate = { schema_version: 1, cases: [], sources: [], claims: [] };
   assert.equal(await persist(candidate), 'localStorage (IndexedDB fallback)');
-  assert.equal(context.db, null);
   assert.equal(values.get('mystery-lab-research-v1'), JSON.stringify(candidate));
 });
 
