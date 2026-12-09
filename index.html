@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mystery Lab AI" />
-  <title>Mystery Lab AI｜かわいい未来のAIオフィス</title>
+  <title>Mystery Lab AI｜Research・Marketing・Strategy Office</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -71,7 +71,7 @@
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-bold">目標 10万回再生+</span>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">無料デモ / 実運用未完成</span>
           </div>
-          <p class="text-[11px] text-[#8c7a6b] hidden sm:block">Research・Marketing・Strategyを担う、9部署のAI社員オフィス</p>
+          <p class="text-[11px] text-[#8c7a6b] hidden sm:block">調査・顧客理解・事業戦略を支援する9部署のAI社員オフィス</p>
         </div>
       </div>
 
@@ -168,8 +168,8 @@
                 <span>今日の予定</span>
               </div>
               <ul id="roomScheduleList" class="space-y-1.5 text-xs sm:text-sm text-[#5c4a3e]">
-                <li>・最新ミステリー動画の企画立ち上げ</li>
-                <li>・9部署AI社員のパイプライン稼働チェック</li>
+                <li>・新規ミステリー調査案件の受付・論点整理</li>
+                <li>・9部署の担当状況・未完了タスクの確認</li>
               </ul>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-[#e6d5c1]">
@@ -178,8 +178,8 @@
                 <span>承認待ち</span>
               </div>
               <ul id="roomPendingList" class="space-y-1.5 text-xs sm:text-sm text-[#5c4a3e]">
-                <li>・リーガルチェック通過判定の確認</li>
-                <li>・サムネ・タイトル3案の比較選定</li>
+                <li>・法務リスク確認の依頼（未承認）</li>
+                <li>・根拠資料と戦略案の人間レビュー</li>
               </ul>
             </div>
 
@@ -210,10 +210,10 @@
         </div>
       </div>
 
-      <!-- 3. BOTTOM ROW: 5 COLORFUL MINI BAR CHART CARDS (EXACTLY LIKE REFERENCE) -->
+      <!-- 3. MANAGEMENT STATUS CARDS -->
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="miniBarCards">
         <div class="cozy-card rounded-3xl p-4 flex flex-col items-center justify-between">
-          <div class="text-sm font-extrabold text-[#4a3b32]">10万回予測</div>
+          <div class="text-sm font-extrabold text-[#4a3b32]">案件進捗</div>
           <div class="h-24 flex items-end gap-2.5 pt-3">
             <div id="bar1a" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height: 22px"></div>
             <div id="bar1b" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height: 36px"></div>
@@ -223,7 +223,7 @@
         </div>
 
         <div class="cozy-card rounded-3xl p-4 flex flex-col items-center justify-between">
-          <div class="text-sm font-extrabold text-[#4a3b32]">未解決感</div>
+          <div class="text-sm font-extrabold text-[#4a3b32]">一次資料</div>
           <div class="h-24 flex items-end gap-2.5 pt-3">
             <div id="bar2a" class="w-4 rounded-t-lg bg-[#4fd1c5] bar-anim" style="height: 20px"></div>
             <div id="bar2b" class="w-4 rounded-t-lg bg-[#4fd1c5] bar-anim" style="height: 32px"></div>
@@ -233,7 +233,7 @@
         </div>
 
         <div class="cozy-card rounded-3xl p-4 flex flex-col items-center justify-between">
-          <div class="text-sm font-extrabold text-[#4a3b32]">検索需要KW</div>
+          <div class="text-sm font-extrabold text-[#4a3b32]">顧客分析</div>
           <div class="h-24 flex items-end gap-2.5 pt-3">
             <div id="bar3a" class="w-4 rounded-t-lg bg-[#f6c445] bar-anim" style="height: 18px"></div>
             <div id="bar3b" class="w-4 rounded-t-lg bg-[#f6c445] bar-anim" style="height: 30px"></div>
@@ -243,7 +243,7 @@
         </div>
 
         <div class="cozy-card rounded-3xl p-4 flex flex-col items-center justify-between">
-          <div class="text-sm font-extrabold text-[#4a3b32]">CTR・維持率</div>
+          <div class="text-sm font-extrabold text-[#4a3b32]">戦略レビュー</div>
           <div class="h-24 flex items-end gap-2.5 pt-3">
             <div id="bar4a" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height: 20px"></div>
             <div id="bar4b" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height: 34px"></div>
@@ -253,7 +253,7 @@
         </div>
 
         <div class="cozy-card rounded-3xl p-4 flex flex-col items-center justify-between col-span-2 sm:col-span-1">
-          <div class="text-sm font-extrabold text-[#4a3b32]">完成アーカイブ</div>
+          <div class="text-sm font-extrabold text-[#4a3b32]">保存案件</div>
           <div class="h-24 flex items-end gap-2.5 pt-3">
             <div id="bar5a" class="w-4 rounded-t-lg bg-[#9f7aea] bar-anim" style="height: 20px"></div>
             <div id="bar5b" class="w-4 rounded-t-lg bg-[#9f7aea] bar-anim" style="height: 34px"></div>
@@ -263,15 +263,15 @@
         </div>
       </div>
 
-      <!-- 4. PRODUCTION INPUT & STEP CONTROLS -->
+      <!-- 4. RESEARCH CASE INTAKE & STEP CONTROLS -->
       <div class="cozy-card rounded-3xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-extrabold text-[#4a3b32] flex items-center gap-2">
               <i data-lucide="clapperboard" class="w-5 h-5 text-[#f06292]"></i>
-              <span>制作テーマを指定して実行</span>
+              <span>調査・戦略案件を登録して実行</span>
             </h3>
-            <p class="text-xs text-[#8c7a6b]">テーマを選んで「全工程を実行」を押すと、上のAI社員たちが順番に働き始めます。</p>
+            <p class="text-xs text-[#8c7a6b]">案件テーマを入力して「全工程を実行」を押すと、9部署のデモ担当者が順番に作業します。</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button id="presetBtn1" type="button" class="text-xs px-3 py-1.5 rounded-full bg-[#fdfaf2] hover:bg-[#f5ede0] text-[#5c4a3e] border border-[#e6d5c1] font-bold transition">ヴォイニッチ手稿</button>
@@ -282,7 +282,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div class="md:col-span-6">
-            <label for="topicInput" class="block text-xs font-bold text-[#7a6859] mb-1">動画テーマ / ミステリー題材</label>
+            <label for="topicInput" class="block text-xs font-bold text-[#7a6859] mb-1">調査テーマ / 案件名</label>
             <input id="topicInput" type="text" value="ヴォイニッチ手稿の最新AI解読と残された謎" placeholder="例：バミューダトライアングル消失事件の真相" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] placeholder-[#b5a393] focus:outline-none focus:border-[#f48fb1]" />
           </div>
           <div class="md:col-span-3">
@@ -845,7 +845,7 @@
       const topic = document.getElementById('topicInput').value.trim();
       const region = document.getElementById('regionSelect').value;
 
-      if (!topic) { showToast('動画テーマを入力してください。'); return false; }
+      if (!topic) { showToast('調査テーマを入力してください。'); return false; }
       if (state.mode === 'api' && !state.apiKey.trim()) {
         showToast('API設定からキーを入力してください。');
         openApiModal();
@@ -1110,69 +1110,40 @@
 
     function renderMiniBarsAndRadar() {
       const doneCount = state.departments.filter(d => state.stepResults[d.id]?.status === 'done').length;
-      const legalPassed = false; // Demo build cannot issue legal approval.
-      const qaPassed = false; // Demo build cannot issue factual/quality approval.
       const runningDept = state.departments.find(d => state.stepResults[d.id]?.status === 'running');
+      const sourceCount = state.stepResults.sources?.status === 'done' ? 1 : 0;
+      const customerCount = state.stepResults.customer?.status === 'done' ? 1 : 0;
+      const strategyCount = state.stepResults.strategy?.status === 'done' ? 1 : 0;
 
-      const sMystery = (state.stepResults.planning?.status === 'done' ? 50 : 0) + (state.stepResults.script?.status === 'done' ? 45 : 0);
-      const sSeo = (state.stepResults.research?.status === 'done' ? 35 : 0) + (state.stepResults.seo?.status === 'done' ? 58 : 0);
-      const sCtr = (state.stepResults.thumbnail?.status === 'done' ? 94 : (state.stepResults.planning?.status === 'done' ? 30 : 0));
-      const sRetention = (state.stepResults.script?.status === 'done' ? 45 : 0) + (state.stepResults.direction?.status === 'done' ? 48 : 0);
-      const sSafety = (legalPassed ? 50 : 0) + (state.stepResults.material?.status === 'done' ? 25 : 0) + (qaPassed ? 25 : 0);
-      const totalScore = Math.round((sMystery + sSeo + sCtr + sRetention + sSafety) / 5);
-
-      document.getElementById('kpiScore').innerHTML = `${totalScore} <span class="text-[10px]">/ 100</span>`;
-      document.getElementById('kpiMystery').textContent = sMystery ? `${sMystery}点` : '待機中';
-      document.getElementById('kpiSeo').textContent = sSeo ? `${sSeo}点` : '待機中';
-      document.getElementById('kpiActiveDept').textContent = runningDept ? runningDept.dept : (doneCount === 9 ? '全完了' : '待機中');
-      document.getElementById('kpiCompletedCount').innerHTML = `${state.archive.length} <span class="text-[10px]">本</span>`;
+      document.getElementById('kpiScore').textContent = `${doneCount} / 9 部署`;
+      document.getElementById('kpiMystery').textContent = sourceCount ? 'デモ出力あり' : '未確認';
+      document.getElementById('kpiSeo').textContent = customerCount ? 'デモ出力あり' : '未確認';
+      document.getElementById('kpiActiveDept').textContent = runningDept ? runningDept.dept : (strategyCount ? 'デモ出力あり' : '未確認');
+      document.getElementById('kpiCompletedCount').textContent = `${state.archive.length} 件`;
 
       const setBars = (prefix, pct) => {
-        const base = Math.max(18, Math.round(pct * 0.72));
-        document.getElementById(`${prefix}a`).style.height = `${Math.max(14, Math.round(base * 0.65))}px`;
-        document.getElementById(`${prefix}b`).style.height = `${Math.max(22, base)}px`;
-        document.getElementById(`${prefix}c`).style.height = `${Math.max(16, Math.round(base * 0.8))}px`;
+        const base = Math.max(14, Math.round(Math.max(0, Math.min(100, pct)) * 0.72));
+        document.getElementById(`${prefix}a`).style.height = `${Math.max(12, Math.round(base * 0.65))}px`;
+        document.getElementById(`${prefix}b`).style.height = `${Math.max(14, base)}px`;
+        document.getElementById(`${prefix}c`).style.height = `${Math.max(12, Math.round(base * 0.8))}px`;
       };
-      setBars('bar1', totalScore);
-      setBars('bar2', sMystery);
-      setBars('bar3', sSeo);
-      setBars('bar4', Math.round((sCtr + sRetention) / 2));
-      setBars('bar5', Math.min(100, 25 + state.archive.length * 18));
+      setBars('bar1', doneCount / 9 * 100);
+      setBars('bar2', sourceCount * 100);
+      setBars('bar3', customerCount * 100);
+      setBars('bar4', strategyCount * 100);
+      setBars('bar5', state.archive.length ? 100 : 0);
 
       const radarEl = document.getElementById('radarChart');
       if (!radarEl) return;
-      const radarData = [sMystery, sSeo, sCtr, sRetention, sSafety];
+      const radarData = [doneCount, sourceCount, customerCount, strategyCount, 0];
       if (radarChartInstance) {
         radarChartInstance.data.datasets[0].data = radarData;
         radarChartInstance.update();
-      } else {
+      } else if (window.Chart) {
         radarChartInstance = new Chart(radarEl.getContext('2d'), {
           type: 'radar',
-          data: {
-            labels: ['未解決感', '検索KW', 'CTR設計', '冒頭15秒', '安全性'],
-            datasets: [{
-              label: 'スコア',
-              data: radarData,
-              backgroundColor: 'rgba(244, 143, 177, 0.25)',
-              borderColor: '#ec709a',
-              pointBackgroundColor: '#ec709a',
-              borderWidth: 2
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              r: {
-                min: 0, max: 100,
-                ticks: { display: false, stepSize: 25 },
-                grid: { color: 'rgba(139, 108, 76, 0.14)' },
-                angleLines: { color: 'rgba(139, 108, 76, 0.14)' },
-                pointLabels: { color: '#5c4a3e', font: { size: 11, weight: 'bold' } }
-              }
-            }
-          }
+          data: { labels: ['担当完了部署', '一次資料デモ', '顧客分析デモ', '戦略レビュー', '人間承認'], datasets: [{ label: 'デモ工程状態（実績評価ではありません）', data: radarData, backgroundColor: 'rgba(244,143,177,0.18)', borderColor: '#f48fb1', pointBackgroundColor: '#f48fb1' }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 9, ticks: { display: false } } }, plugins: { legend: { labels: { color: '#4a3b32' } } } }
         });
       }
     }
