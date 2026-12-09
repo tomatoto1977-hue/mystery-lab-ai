@@ -331,6 +331,7 @@
             <label class="text-[11px] text-[#7a6859]">公開日<input id="sourcePublished" type="date" class="mt-1 w-full min-w-0 px-2 py-2 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm text-[#4a3b32]" /></label>
             <label class="text-[11px] text-[#7a6859]">取得日<input id="sourceAccessed" type="date" class="mt-1 w-full min-w-0 px-2 py-2 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm text-[#4a3b32]" /></label>
           </div>
+          <select id="sourceDepartment" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm text-[#4a3b32]"><option value="all">全社共通</option><option value="research">市場・トレンド調査部</option><option value="material">一次資料・エビデンス部</option><option value="planning">顧客インサイト部</option><option value="seo">競合・市場分析部</option><option value="script">マーケティング戦略部</option><option value="direction">事業戦略・企画部</option><option value="thumbnail">外部制作引き渡し部</option><option value="legal">法務・リスク管理部</option><option value="qa">成果分析・学習部</option></select>
           <input id="sourceLocator" maxlength="300" placeholder="該当箇所（ページ・章・段落・表番号）" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base text-[#4a3b32]" />
           <select id="sourceRelation" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm text-[#4a3b32]">
             <option value="supports">主張を支持</option><option value="contradicts">主張に反証</option><option value="limits">主張を限定</option><option value="context">背景情報</option><option value="unknown">関係未判定</option>
@@ -799,7 +800,7 @@
           updatedAt: typeof result.updatedAt === 'string' ? result.updatedAt : ''
         };
       });
-      state.stepResults = safeResults;\n      state.sourceLedger = Array.isArray(data.sourceLedger) ? data.sourceLedger.filter(x => x && typeof x === 'object').slice(0, 500).map(x => ({ id: String(x.id || '').slice(0, 60), title: String(x.title || '').slice(0,180), url: String(x.url || '').slice(0,1200), publisher: String(x.publisher || '').slice(0,180), published: String(x.published || '').slice(0,10), accessed: String(x.accessed || '').slice(0,10), locator: String(x.locator || '').slice(0,300), relation: ['supports','contradicts','limits','context','unknown'].includes(x.relation) ? x.relation : 'unknown', claim: String(x.claim || '').slice(0,1000), registeredAt: String(x.registeredAt || '').slice(0,40) })) : [];\n      saveLocal('mystery_lab_sources', state.sourceLedger);
+      state.stepResults = safeResults;\n      state.sourceLedger = Array.isArray(data.sourceLedger) ? data.sourceLedger.filter(x => x && typeof x === 'object').slice(0, 500).map(x => ({ id: String(x.id || '').slice(0, 60), departmentId: ['all','research','material','planning','seo','script','direction','thumbnail','legal','qa'].includes(x.departmentId) ? x.departmentId : 'all', title: String(x.title || '').slice(0,180), url: String(x.url || '').slice(0,1200), publisher: String(x.publisher || '').slice(0,180), published: String(x.published || '').slice(0,10), accessed: String(x.accessed || '').slice(0,10), locator: String(x.locator || '').slice(0,300), relation: ['supports','contradicts','limits','context','unknown'].includes(x.relation) ? x.relation : 'unknown', claim: String(x.claim || '').slice(0,1000), registeredAt: String(x.registeredAt || '').slice(0,40) })) : [];\n      saveLocal('mystery_lab_sources', state.sourceLedger);
       state.selectedStepIndex = Number.isInteger(data.selectedStepIndex) ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
       state.selectedRoom = state.selectedStepIndex;
       document.getElementById('topicInput').value = typeof data.topic === 'string' ? data.topic.slice(0, 300) : '';
@@ -917,7 +918,7 @@
           status: 'done',
           content: outputText,
           passed: false,
-          provenance: { mode: state.mode, topic, region, sourceRefs: [], sourceStatus: 'not_collected', evidenceStatus: 'unverified_template', dependsOn: state.departments.slice(0, index).map(d => d.id).filter(id => state.stepResults[id]?.status === 'done'), generatedAt: new Date().toISOString() },
+          provenance: { mode: state.mode, topic, region, sourceRefs: state.sourceLedger.filter(x => x.departmentId === 'all' || x.departmentId === dept.id).map(x => x.id), sourceStatus: state.sourceLedger.some(x => x.departmentId === 'all' || x.departmentId === dept.id) ? 'registered_unverified' : 'not_collected', evidenceStatus: 'unverified_template', dependsOn: state.departments.slice(0, index).map(d => d.id).filter(id => state.stepResults[id]?.status === 'done'), generatedAt: new Date().toISOString() },
           updatedAt: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })
         };
         saveCheckpoint(false);
@@ -1023,7 +1024,7 @@
       const labels = { supports: '支持', contradicts: '反証', limits: '限定', context: '背景', unknown: '未判定' };
       list.innerHTML = state.sourceLedger.map(x => `
         <article class="p-3 rounded-xl border border-[#e6d5c1] bg-[#fdfaf2] space-y-1">
-          <div class="flex items-start justify-between gap-2"><strong class="text-xs text-[#4a3b32]">${escapeHtml(x.title)}</strong><button type="button" data-source-delete="${escapeHtml(x.id)}" class="shrink-0 text-[11px] text-rose-700 underline">削除</button></div>
+          <div class="flex items-start justify-between gap-2"><strong class="text-xs text-[#4a3b32]">${escapeHtml(x.title)}</strong><span class="text-[10px] text-[#8c7a6b]">${escapeHtml(({all:"全社共通",research:"市場・トレンド調査部",material:"一次資料・エビデンス部",planning:"顧客インサイト部",seo:"競合・市場分析部",script:"マーケティング戦略部",direction:"事業戦略・企画部",thumbnail:"外部制作引き渡し部",legal:"法務・リスク管理部",qa:"成果分析・学習部"})[x.departmentId] || "全社共通")}</span><button type="button" data-source-delete="${escapeHtml(x.id)}" class="shrink-0 text-[11px] text-rose-700 underline">削除</button></div>
           <a class="block text-[11px] text-blue-700 break-all underline" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.url)}</a>
           <p class="text-[11px] text-[#7a6859]">${escapeHtml(x.publisher || '発行元未記録')} ・ 公開日 ${escapeHtml(x.published || '不明')} ・ 取得日 ${escapeHtml(x.accessed || '未記録')}</p>
           <p class="text-[11px] text-[#7a6859]">該当箇所：${escapeHtml(x.locator || '未記録')} ／ 関係：${labels[x.relation] || '未判定'}</p>
@@ -1596,7 +1597,7 @@
       catch (e) { showToast('http(s)の原資料URLを入力してください。'); return; }
       const id = `src_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
       state.sourceLedger.unshift({
-        id, title: document.getElementById('sourceTitle').value.trim(), url,
+        id, departmentId: document.getElementById('sourceDepartment').value, title: document.getElementById('sourceTitle').value.trim(), url,
         publisher: document.getElementById('sourcePublisher').value.trim(),
         published: document.getElementById('sourcePublished').value,
         accessed: document.getElementById('sourceAccessed').value,
