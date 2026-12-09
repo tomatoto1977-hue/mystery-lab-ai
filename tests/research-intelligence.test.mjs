@@ -1,10 +1,12 @@
-'use strict';
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const html = fs.readFileSync(new URL('../app/research-intelligence.html', import.meta.url), 'utf8');
+const here = path.dirname(fileURLToPath(import.meta.url));
+const html = fs.readFileSync(path.join(here, '../app/research-intelligence.html'), 'utf8');
 const script = (html.match(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/i) || [])[1];
 if (!script) throw new Error('Research Intelligence inline script not found');
 
