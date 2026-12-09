@@ -825,7 +825,7 @@
       const stagedCheckpoint = {
         app: 'Mystery Lab AI', version: 1, savedAt: new Date().toISOString(),
         topic: safeTopic, region: safeRegion, humanMemo: safeHumanMemo,
-        seStepIndex, stepResults: safeResults, sourceLedger: safeSourceLedger
+        selectedStepIndex: safeSelectedStepIndex, stepResults: safeResults, sourceLedger: safeSourceLedger
       };
       const stagedCheckpointRaw = JSON.stringify(stagedCheckpoint);
       const stagedSourceRaw = JSON.stringify(safeSourceLedger);
@@ -855,7 +855,6 @@
       regionSelect.value = safeRegion;
       document.getElementById('humanMemoInput').value = safeHumanMemo;
       renderAllViews();
-      saveCheckpoint(false);
       if (announce) showToast('制作データを復元しました。法務・品質判定はHOLDのままです。');
     }
 
