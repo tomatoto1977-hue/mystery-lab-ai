@@ -1082,6 +1082,9 @@
           ${duplicateCounts.get(normalizeSourceUrl(x.url)) > 1 ? '<p class="text-[10px] font-bold text-amber-800">同一URLの重複登録あり（正規化比較）</p>' : ''}
           <p class="text-[11px] text-[#7a6859]">${escapeHtml(x.publisher || '発行元未記録')} ・ 公開日 ${escapeHtml(x.published || '不明')} ・ 取得日 ${escapeHtml(x.accessed || '未記録')}</p>
           <p class="text-[11px] text-[#7a6859]">該当箇所：${escapeHtml(x.locator || '未記録')} ／ 関係：${labels[x.relation] || '未判定'}</p>
+          <p class="text-[11px] text-[#7a6859]">資料種別：${({primary:"一次資料",secondary:"二次資料",discovery:"発見用",unknown:"種別未確認"})[x.sourceType] || "旧データ・未分類"}</p>
+          <p class="text-[11px] text-[#7a6859]">独立性グループ：${escapeHtml(x.independenceGroup || "未分類（独立性は未評価）")}</p>
+          <p class="text-[11px] text-[#7a6859]">該当箇所確認：${({checked:"目視確認済み",unchecked:"未確認",unavailable:"確認できず"})[x.locatorStatus] || "旧データ・未記録"}</p>
           <p class="text-xs text-[#4a3b32] whitespace-pre-wrap">${escapeHtml(x.claim || '関連主張未記録')}</p>
           <p class="text-[10px] text-[#8c7a6b]">登録記録のみ・内容検証は未完了</p>
         </article>`).join('');
