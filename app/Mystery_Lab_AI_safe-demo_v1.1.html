@@ -533,22 +533,9 @@
       <p class="text-xs text-[#7a6859] leading-relaxed">
         現在はデモ専用です。表示される文章・数値はサンプルであり、実際の調査・事実確認・動画生成ではありません。外部API接続は安全確認が終わるまで停止しています。
       </p>
-      <div class="space-y-3">
-        <div>
-          <label for="apiKeyInput" class="block text-xs font-bold text-[#7a6859] mb-1">Gemini API Key</label>
-          <input id="apiKeyInput" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]" />
-        </div>
-        <div>
-          <label for="modelSelect" class="block text-xs font-bold text-[#7a6859] mb-1">使用モデル</label>
-          <select id="modelSelect" class="w-full px-3 py-2 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]">
-            <option value="gemini-2.5-flash">gemini-2.5-flash（高速・推奨）</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro（高精度）</option>
-          </select>
-        </div>
-      </div>
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button id="clearApiKeyBtn" type="button" class="px-3 py-2 rounded-2xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-xs font-bold text-[#7a6859]">クリア</button>
-        <button id="saveApiKeyBtn" type="button" class="px-4 py-2 rounded-2xl bg-[#f48fb1] hover:bg-[#ec709a] text-xs font-extrabold text-white">保存して閉じる</button>
+      <div class="rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] p-4 text-sm text-[#7a6859] leading-relaxed">
+        <strong class="block text-[#4a3b32] mb-1">外部AI接続：停止中</strong>
+        この安全デモ版ではAPIキーの入力・保存・利用はできません。調査・生成機能はサンプル表示です。外部接続の再開には、無料枠・課金条件・安全なキー管理方式の確認と別途承認が必要です。
       </div>
     </div>
   </div>
@@ -1482,8 +1469,6 @@
     }
 
     function openApiModal() {
-      document.getElementById('apiKeyInput').value = state.apiKey;
-      document.getElementById('modelSelect').value = state.model;
       document.getElementById('apiModal').classList.remove('hidden');
     }
 
@@ -1527,19 +1512,6 @@
     document.getElementById('modeApiBtn').addEventListener('click', () => showToast('API接続は安全確認まで停止中です。'));
     document.getElementById('openApiModalBtn').addEventListener('click', openApiModal);
     document.getElementById('closeApiModalBtn').addEventListener('click', () => document.getElementById('apiModal').classList.add('hidden'));
-    document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
-      state.apiKey = '';
-      state.model = document.getElementById('modelSelect').value;
-      saveLocal('mystery_lab_model', state.model);
-      setMode('demo');
-      document.getElementById('apiModal').classList.add('hidden');
-      showToast('API設定を保存しました。');
-    });
-    document.getElementById('clearApiKeyBtn').addEventListener('click', () => {
-      state.apiKey = ''; document.getElementById('apiKeyInput').value = '';
-      localStorage.removeItem('mystery_lab_api_key'); setMode('demo');
-      showToast('クリアしました。');
-    });
 
     document.getElementById('presetBtn1').addEventListener('click', () => {
       document.getElementById('topicInput').value = 'ヴォイニッチ手稿の最新AI解読と残された謎';
