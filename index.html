@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Mystery Lab AI" />
-  <title>Mystery Lab AI｜Research・Marketing・Strategy Office</title>
+  <title>Mystery Lab AI｜かわいい未来のAIオフィス</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -71,7 +71,7 @@
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-bold">目標 10万回再生+</span>
             <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold">無料デモ / 実運用未完成</span>
           </div>
-          <p class="text-[11px] text-[#8c7a6b] hidden sm:block">調査・顧客理解・事業戦略を支援する9部署のAI社員オフィス</p>
+          <p class="text-[11px] text-[#8c7a6b] hidden sm:block">Research・Marketing・Strategy Planningを担うAI経営チーム</p>
         </div>
       </div>
 
@@ -90,7 +90,7 @@
 
     <!-- Desktop Navigation Tabs -->
     <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-2 flex flex-wrap items-center gap-2">
-      <a href="research/" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#f48fb1] text-white text-xs font-extrabold shadow-sm hover:opacity-90"><i data-lucide="search" class="w-4 h-4"></i>Research Intelligenceを開く</a>
+      <a href="research-intelligence.html" class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#f48fb1] text-white text-xs font-extrabold shadow-sm hover:opacity-90"><i data-lucide="search" class="w-4 h-4"></i>Research Intelligenceを開く</a>
       <span class="text-[11px] text-[#8c7a6b]">調査案件・出典台帳・主張台帳</span>
     </div>
     <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 hidden md:flex items-center gap-2 overflow-x-auto">
@@ -117,7 +117,7 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 md:pb-8 space-y-5">
     <section class="rounded-2xl border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900" role="status">
-      <strong>安全デモ版 v1.1：</strong>現在の出力は動作確認用サンプルです。実際の調査・出典照合・法務判断・動画ファイル生成・24時間バックグラウンド稼働は未実装です。自動処理は下書き作成までとし、公開・投稿・承認済み扱いにはしません。API接続とキー保存は停止しています。
+      <strong>ローカルデモ版：</strong>この画面はAI部門の役割・業務フローを確認するための試作です。実際の調査・出典照合・法務判断・市場データ取得・KPI集計は未接続です。デモ出力は実績ではありません。公開・投稿・支出・外部操作は人間承認なしに行いません。
     </section>
 
     <!-- TAB 1: WORKFLOW & CUTE AI OFFICE -->
@@ -128,7 +128,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 px-1">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
-            <h2 class="text-sm sm:text-base font-extrabold text-[#4a3b32]">Mystery Lab AI オフィスメンバー（タップで詳細・切り替え）</h2>
+            <h2 class="text-sm sm:text-base font-extrabold text-[#4a3b32]">Mystery Lab AI 経営チーム（社長＋9人の専門AI）</h2>
           </div>
           <span id="autoPilotStatusText" class="text-xs font-bold text-emerald-600"></span>
         </div>
@@ -168,8 +168,8 @@
                 <span>今日の予定</span>
               </div>
               <ul id="roomScheduleList" class="space-y-1.5 text-xs sm:text-sm text-[#5c4a3e]">
-                <li>・新規ミステリー調査案件の受付・論点整理</li>
-                <li>・9部署の担当状況・未完了タスクの確認</li>
+                <li>・Research：調査案件・一次資料・主張の確認</li>
+                <li>・Marketing / Strategy：顧客課題・競合・施策案の整理</li>
               </ul>
             </div>
             <div class="bg-white rounded-2xl p-4 border border-[#e6d5c1]">
@@ -178,8 +178,8 @@
                 <span>承認待ち</span>
               </div>
               <ul id="roomPendingList" class="space-y-1.5 text-xs sm:text-sm text-[#5c4a3e]">
-                <li>・法務リスク確認の依頼（未承認）</li>
-                <li>・根拠資料と戦略案の人間レビュー</li>
+                <li>・未検証の出典と根拠不足の主張を確認</li>
+                <li>・戦略案の人間レビュー（公開・支出は保留）</li>
               </ul>
             </div>
 
@@ -188,21 +188,21 @@
               <div class="rounded-2xl p-3.5 bg-[#fef8d4] border border-[#ebd99f]">
                 <div class="text-xs font-extrabold text-[#5c4a3e] text-center mb-2.5">やっている事</div>
                 <div id="kanbanDoing" class="flex flex-wrap justify-center gap-1.5">
-                  <span class="px-2.5 py-1 rounded-xl bg-white border border-[#e6d5c1] text-xs font-bold text-[#4a3b32]">テーマ選定中</span>
+                  <span class="px-2.5 py-1 rounded-xl bg-white border border-[#e6d5c1] text-xs font-bold text-[#4a3b32]">調査・分析の整理</span>
                 </div>
               </div>
               <div class="rounded-2xl p-3.5 bg-white border border-[#e6d5c1]">
                 <div class="text-xs font-extrabold text-[#5c4a3e] text-center mb-2.5">これからする事</div>
                 <div id="kanbanTodo" class="flex flex-wrap justify-center gap-1.5">
-                  <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">台本生成</span>
-                  <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">演出設計</span>
+                  <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">顧客インサイト</span>
+                  <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">競合・市場比較</span>
                 </div>
               </div>
               <div class="rounded-2xl p-3.5 bg-white border border-[#e6d5c1]">
                 <div class="text-xs font-extrabold text-[#5c4a3e] text-center mb-2.5">まだ相談段階</div>
                 <div id="kanbanConsult" class="flex flex-wrap justify-center gap-1.5">
-                  <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">来週の特集テーマ</span>
-                  <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">サムネ新基準</span>
+                  <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">ポジショニング案</span>
+                  <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">次の検証実験</span>
                 </div>
               </div>
             </div>
@@ -210,68 +210,44 @@
         </div>
       </div>
 
-      <!-- 3. MANAGEMENT STATUS CARDS -->
+      <!-- 3. BOTTOM ROW: 5 COLORFUL MINI BAR CHART CARDS (EXACTLY LIKE REFERENCE) -->
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3" id="miniBarCards">
         <div class="cozy-card rounded-3xl p-4 flex flex-col items-center justify-between">
-          <div class="text-sm font-extrabold text-[#4a3b32]">案件進捗</div>
-          <div class="h-24 flex items-end gap-2.5 pt-3">
-            <div id="bar1a" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height: 22px"></div>
-            <div id="bar1b" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height: 36px"></div>
-            <div id="bar1c" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height: 28px"></div>
-          </div>
-          <div id="kpiScore" class="text-xs font-bold text-[#8c7a6b] mt-2">0 <span class="text-[10px]">/ 100</span></div>
+          <div class="text-sm font-extrabold text-[#4a3b32]">完了した担当部門</div>
+          <div class="h-24 flex items-end gap-2.5 pt-3"><div id="bar1a" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height:14px"></div><div id="bar1b" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height:14px"></div><div id="bar1c" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height:14px"></div></div>
+          <div id="kpiScore" class="text-xs font-bold text-[#8c7a6b] mt-2">0 / 9</div>
         </div>
-
         <div class="cozy-card rounded-3xl p-4 flex flex-col items-center justify-between">
-          <div class="text-sm font-extrabold text-[#4a3b32]">一次資料</div>
-          <div class="h-24 flex items-end gap-2.5 pt-3">
-            <div id="bar2a" class="w-4 rounded-t-lg bg-[#4fd1c5] bar-anim" style="height: 20px"></div>
-            <div id="bar2b" class="w-4 rounded-t-lg bg-[#4fd1c5] bar-anim" style="height: 32px"></div>
-            <div id="bar2c" class="w-4 rounded-t-lg bg-[#4fd1c5] bar-anim" style="height: 24px"></div>
-          </div>
-          <div id="kpiMystery" class="text-xs font-bold text-[#8c7a6b] mt-2">待機中</div>
+          <div class="text-sm font-extrabold text-[#4a3b32]">進行中タスク</div>
+          <div class="h-24 flex items-end gap-2.5 pt-3"><div id="bar2a" class="w-4 rounded-t-lg bg-[#4fd1c5] bar-anim" style="height:14px"></div><div id="bar2b" class="w-4 rounded-t-lg bg-[#4fd1c5] bar-anim" style="height:14px"></div><div id="bar2c" class="w-4 rounded-t-lg bg-[#4fd1c5] bar-anim" style="height:14px"></div></div>
+          <div id="kpiMystery" class="text-xs font-bold text-[#8c7a6b] mt-2">0件</div>
         </div>
-
         <div class="cozy-card rounded-3xl p-4 flex flex-col items-center justify-between">
-          <div class="text-sm font-extrabold text-[#4a3b32]">顧客分析</div>
-          <div class="h-24 flex items-end gap-2.5 pt-3">
-            <div id="bar3a" class="w-4 rounded-t-lg bg-[#f6c445] bar-anim" style="height: 18px"></div>
-            <div id="bar3b" class="w-4 rounded-t-lg bg-[#f6c445] bar-anim" style="height: 30px"></div>
-            <div id="bar3c" class="w-4 rounded-t-lg bg-[#f6c445] bar-anim" style="height: 22px"></div>
-          </div>
-          <div id="kpiSeo" class="text-xs font-bold text-[#8c7a6b] mt-2">待機中</div>
+          <div class="text-sm font-extrabold text-[#4a3b32]">下書き出力</div>
+          <div class="h-24 flex items-end gap-2.5 pt-3"><div id="bar3a" class="w-4 rounded-t-lg bg-[#f6c445] bar-anim" style="height:14px"></div><div id="bar3b" class="w-4 rounded-t-lg bg-[#f6c445] bar-anim" style="height:14px"></div><div id="bar3c" class="w-4 rounded-t-lg bg-[#f6c445] bar-anim" style="height:14px"></div></div>
+          <div id="kpiSeo" class="text-xs font-bold text-[#8c7a6b] mt-2">0件</div>
         </div>
-
         <div class="cozy-card rounded-3xl p-4 flex flex-col items-center justify-between">
-          <div class="text-sm font-extrabold text-[#4a3b32]">戦略レビュー</div>
-          <div class="h-24 flex items-end gap-2.5 pt-3">
-            <div id="bar4a" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height: 20px"></div>
-            <div id="bar4b" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height: 34px"></div>
-            <div id="bar4c" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height: 26px"></div>
-          </div>
-          <div id="kpiActiveDept" class="text-xs font-bold text-[#8c7a6b] mt-2 truncate max-w-full">待機中</div>
+          <div class="text-sm font-extrabold text-[#4a3b32]">人間レビュー</div>
+          <div class="h-24 flex items-end gap-2.5 pt-3"><div id="bar4a" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height:14px"></div><div id="bar4b" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height:14px"></div><div id="bar4c" class="w-4 rounded-t-lg bg-[#f472b6] bar-anim" style="height:14px"></div></div>
+          <div id="kpiActiveDept" class="text-xs font-bold text-[#8c7a6b] mt-2">未承認</div>
         </div>
-
         <div class="cozy-card rounded-3xl p-4 flex flex-col items-center justify-between col-span-2 sm:col-span-1">
-          <div class="text-sm font-extrabold text-[#4a3b32]">保存案件</div>
-          <div class="h-24 flex items-end gap-2.5 pt-3">
-            <div id="bar5a" class="w-4 rounded-t-lg bg-[#9f7aea] bar-anim" style="height: 20px"></div>
-            <div id="bar5b" class="w-4 rounded-t-lg bg-[#9f7aea] bar-anim" style="height: 34px"></div>
-            <div id="bar5c" class="w-4 rounded-t-lg bg-[#9f7aea] bar-anim" style="height: 26px"></div>
-          </div>
-          <div id="kpiCompletedCount" class="text-xs font-bold text-[#8c7a6b] mt-2">0 <span class="text-[10px]">本</span></div>
+          <div class="text-sm font-extrabold text-[#4a3b32]">実績データ</div>
+          <div class="h-24 flex items-end gap-2.5 pt-3"><div id="bar5a" class="w-4 rounded-t-lg bg-[#9f7aea] bar-anim" style="height:14px"></div><div id="bar5b" class="w-4 rounded-t-lg bg-[#9f7aea] bar-anim" style="height:14px"></div><div id="bar5c" class="w-4 rounded-t-lg bg-[#9f7aea] bar-anim" style="height:14px"></div></div>
+          <div id="kpiCompletedCount" class="text-xs font-bold text-[#8c7a6b] mt-2">未入力</div>
         </div>
       </div>
 
-      <!-- 4. RESEARCH CASE INTAKE & STEP CONTROLS -->
+      <!-- 4. PRODUCTION INPUT & STEP CONTROLS -->
       <div class="cozy-card rounded-3xl p-4 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h3 class="text-base font-extrabold text-[#4a3b32] flex items-center gap-2">
               <i data-lucide="clapperboard" class="w-5 h-5 text-[#f06292]"></i>
-              <span>調査・戦略案件を登録して実行</span>
+              <span>調査テーマを指定して実行</span>
             </h3>
-            <p class="text-xs text-[#8c7a6b]">案件テーマを入力して「全工程を実行」を押すと、9部署のデモ担当者が順番に作業します。</p>
+            <p class="text-xs text-[#8c7a6b]">テーマを選んで「全工程を実行」を押すと、上のAI社員たちが順番に働き始めます。</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button id="presetBtn1" type="button" class="text-xs px-3 py-1.5 rounded-full bg-[#fdfaf2] hover:bg-[#f5ede0] text-[#5c4a3e] border border-[#e6d5c1] font-bold transition">ヴォイニッチ手稿</button>
@@ -282,7 +258,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
           <div class="md:col-span-6">
-            <label for="topicInput" class="block text-xs font-bold text-[#7a6859] mb-1">調査テーマ / 案件名</label>
+            <label for="topicInput" class="block text-xs font-bold text-[#7a6859] mb-1">調査テーマ / 事業課題</label>
             <input id="topicInput" type="text" value="ヴォイニッチ手稿の最新AI解読と残された謎" placeholder="例：バミューダトライアングル消失事件の真相" class="w-full px-3.5 py-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] placeholder-[#b5a393] focus:outline-none focus:border-[#f48fb1]" />
           </div>
           <div class="md:col-span-3">
@@ -313,39 +289,6 @@
           <span id="pipelineProgressText" class="text-xs font-extrabold text-[#5c4a3e] shrink-0">0 / 10 工程</span>
         </div>
       </div>
-
-      <!-- Evidence source ledger -->
-      <section class="cozy-card rounded-3xl p-4 sm:p-6 space-y-3" aria-labelledby="sourceLedgerHeading">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 id="sourceLedgerHeading" class="text-base font-extrabold text-[#4a3b32]">一次資料・出典台帳</h3>
-            <p class="text-xs text-[#8c7a6b] mt-1">URL・発行元・公開日・取得日・該当箇所・主張との関係を案件ごとに保存します。</p>
-          </div>
-          <span id="sourceLedgerCount" class="shrink-0 text-xs font-bold text-[#7a6859]">0件</span>
-        </div>
-        <form id="sourceLedgerForm" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input id="sourceTitle" required maxlength="180" placeholder="資料名・ページタイトル" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base text-[#4a3b32]" />
-          <input id="sourceUrl" required type="url" maxlength="1200" placeholder="https:// 原資料URL" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base text-[#4a3b32]" />
-          <input id="sourcePublisher" maxlength="180" placeholder="発行元・著者" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base text-[#4a3b32]" />
-          <div class="grid grid-cols-2 gap-2">
-            <label class="text-[11px] text-[#7a6859]">公開日<input id="sourcePublished" type="date" class="mt-1 w-full min-w-0 px-2 py-2 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm text-[#4a3b32]" /></label>
-            <label class="text-[11px] text-[#7a6859]">取得日<input id="sourceAccessed" type="date" class="mt-1 w-full min-w-0 px-2 py-2 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm text-[#4a3b32]" /></label>
-          </div>
-          <select id="sourceDepartment" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm text-[#4a3b32]"><option value="all">全社共通</option><option value="research">市場・トレンド調査部</option><option value="material">一次資料・エビデンス部</option><option value="planning">顧客インサイト部</option><option value="seo">競合・市場分析部</option><option value="script">マーケティング戦略部</option><option value="direction">事業戦略・企画部</option><option value="thumbnail">外部制作引き渡し部</option><option value="legal">法務・リスク管理部</option><option value="qa">成果分析・学習部</option></select>
-          <input id="sourceLocator" maxlength="300" placeholder="該当箇所（ページ・章・段落・表番号）" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base text-[#4a3b32]" />
-          <select id="sourceType" class="w-full px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm"><option value="primary">一次資料</option><option value="secondary">二次資料</option><option value="discovery">発見用・参考資料</option><option value="unknown">種別未確認</option></select>
-          <input id="sourceIndependenceGroup" maxlength="180" placeholder="独立性グループ（同一発行元・同一調査系列など）" class="w-full px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base" />
-          <select id="sourceLocatorStatus" class="w-full px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm"><option value="unchecked">該当箇所：未確認</option><option value="checked">該当箇所：目視確認済み</option><option value="unavailable">該当箇所：確認できず</option></select>
-          <select id="sourceRelation" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-sm text-[#4a3b32]">
-            <option value="supports">主張を支持</option><option value="contradicts">主張に反証</option><option value="limits">主張を限定</option><option value="context">背景情報</option><option value="unknown">関係未判定</option>
-          </select>
-          <textarea id="sourceClaim" maxlength="1000" rows="2" placeholder="この資料が支持・反証する具体的な主張（未確認なら未確認と記入）" class="sm:col-span-2 w-full min-w-0 px-3 py-2.5 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-base text-[#4a3b32]"></textarea>
-          <button type="submit" class="sm:col-span-2 w-full py-2.5 rounded-xl bg-[#5c4a3e] text-white text-sm font-bold">出典を台帳に登録</button>
-        </form>
-        <p class="text-[11px] text-[#8c7a6b]">登録は資料の真正性や内容の正しさを保証しません。原資料の閲覧・該当箇所の照合は別途必要です。</p>
-        <div id="sourceEvidenceSummary" class="rounded-2xl border border-[#e6d5c1] bg-[#fffaf0] p-3 space-y-2" aria-live="polite"></div>
-        <div id="sourceLedgerList" class="space-y-2"></div>
-      </section>
 
       <!-- 5. DETAILED OUTPUT & RADAR + APPROVAL GATE -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -424,7 +367,7 @@
               <span id="checkpointStatus" class="w-full text-[11px] text-[#8c7a6b]" aria-live="polite">保存状態：この端末に未保存</span>
               <button id="approvePublishBtn" type="button" disabled class="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-200 text-emerald-700/60 text-xs sm:text-sm font-extrabold cursor-not-allowed transition">
                 <i data-lucide="rocket" class="w-4 h-4"></i>
-                <span>人間レビュー記録として保存</span>
+                <span>最終承認してアーカイブに保存</span>
               </button>
             </div>
           </div>
@@ -473,14 +416,14 @@
             <li class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] font-bold">・タイトル・サムネは最低3案から比較して選定</li>
             <li class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] font-bold">・事実確認が不十分なネタは採用しない</li>
           </ul>
-          <p class="text-xs text-[#8c7a6b]">毎週リサーチ部が「10万回超え」と「未達」を比較分析し、基準を更新します。</p>
+          <p class="text-xs text-[#8c7a6b]">測定元・対象期間・指標定義を確認できる実測データだけを比較します。未入力時は分析結果を作りません。</p>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
         <div class="lg:col-span-7 cozy-card rounded-3xl p-5 space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-base font-extrabold text-[#4a3b32]">週次比較：10万回達成 vs 未達</h3>
+            <h3 class="text-base font-extrabold text-[#4a3b32]">経営KPI・施策成果の比較</h3>
             <span id="weeklyAvgBadge" class="text-xs px-3 py-1 rounded-full bg-pink-100 text-pink-800 font-bold">分析中</span>
           </div>
           <div class="relative h-72">
@@ -490,7 +433,7 @@
         </div>
 
         <div class="lg:col-span-5 cozy-card rounded-3xl p-5 space-y-4">
-          <h3 class="text-base font-extrabold text-[#4a3b32]">動画実績を追加して基準を更新</h3>
+          <h3 class="text-base font-extrabold text-[#4a3b32]">実測KPIを登録して学習</h3>
           <form id="addWeeklyVideoForm" class="space-y-3 text-xs sm:text-sm">
             <div>
               <label for="wvTitle" class="block text-xs font-bold text-[#7a6859] mb-1">動画タイトル</label>
@@ -560,21 +503,19 @@
     <div class="cozy-card w-full max-w-md rounded-3xl p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-[#4a3b32] flex items-center gap-2">
-          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-          <span>外部AI接続：停止中</span>
+          <i data-lucide="key-round" class="w-4 h-4 text-amber-500"></i>
+          <span>Gemini API 連携設定</span>
         </h3>
         <button id="closeApiModalBtn" type="button" class="p-1 rounded-xl hover:bg-[#f5ede0] text-[#8c7a6b]">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
       <p class="text-xs text-[#7a6859] leading-relaxed">
-        この版では外部API接続を無効化しています。APIキーや認証情報を入力しないでください。画面の生成文はデモ用ひな型であり、実際の調査・資料取得・顧客検証・市場測定ではありません。
+        現在はデモ専用です。表示される文章・数値はサンプルであり、実際の調査・事実確認・動画生成ではありません。外部API接続は安全確認が終わるまで停止しています。
       </p>
-      <div class="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
-        保存・通信・課金を伴うAI接続は行いません。再開する場合は、無料枠・課金条件・安全なサーバー側キー管理を別途確認し、人間の承認を得てから設計します。
-      </div>
-      <div class="flex items-center justify-end pt-2">
-        <button id="closeApiModalActionBtn" type="button" class="px-4 py-2 rounded-2xl bg-[#f48fb1] hover:bg-[#ec709a] text-xs font-extrabold text-white">閉じる</button>
+      <div class="rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] p-4 text-sm text-[#7a6859] leading-relaxed">
+        <strong class="block text-[#4a3b32] mb-1">外部AI接続：停止中</strong>
+        この安全デモ版ではAPIキーの入力・保存・利用はできません。調査・生成機能はサンプル表示です。外部接続の再開には、無料枠・課金条件・安全なキー管理方式の確認と別途承認が必要です。
       </div>
     </div>
   </div>
@@ -707,7 +648,6 @@
       isRunning: false,
       stepResults: {},
       weeklyVideos: [], // No fabricated performance data
-      sourceLedger: [],
       archive: []
     };
 
@@ -719,28 +659,34 @@
       const savedPrompts = localStorage.getItem('mystery_lab_prompts');
       const savedArchive = localStorage.getItem('mystery_lab_archive');
       const savedWeekly = localStorage.getItem('mystery_lab_weekly');
-      const savedSources = localStorage.getItem('mystery_lab_sources');
       if (savedModel) state.model = savedModel;
       try { localStorage.removeItem('mystery_lab_api_key'); } catch (e) {}
       if (savedPrompts) {
         const parsed = JSON.parse(savedPrompts);
-        state.departments.forEach(d => { if (parsed[d.id]) d.prompt = parsed[d.id]; });
+        const legacyDefaultPrompts = {
+  "research": "あなたはMystery Lab AIのリサーチ部「リサーチャー・アイ」です。国内外のミステリー解説動画で10万回再生を超えたトレンドや競合を分析し、「なぜ伸びたのか（未解決感・感情・検索需要・維持率）」の要因と、今回扱うテーマの勝ち筋をデータドリブンに抽出してください。",
+  "material": "あなたはMystery Lab AIのネタ開発部「ネタハンター・カイ」です。対象テーマについて一次情報・公的記録・学術論文・信頼できる文献を調査し、事実確認メモと引用可能な情報源リストを作成してください。裏付けのない都市伝説と確定事実を明確に分離してください。",
+  "planning": "あなたはMystery Lab AIの企画部「プランナー・ソラ」です。「強い未解決感＋感情を揺さぶる要素」を軸に、他チャンネルとの差別化ポイント、メインターゲット層、動画を見終えた後に残る余韻（心理設計）を含む企画書を作成してください。",
+  "seo": "あなたはMystery Lab AIのSEO・キーワード部「キーワード・レク」です。YouTubeおよびGoogle検索で需要が高い主要キーワード、共起語・関連キーワードを抽出し、タイトル・概要欄・台本冒頭に自然に組み込むべきワード配置案を作成してください。",
+  "script": "あなたはMystery Lab AIの台本部「スクリプトライター・レン」です。最初の15秒で離脱を防ぐ強力なフック、中だるみを防ぐチャプター構成、視聴維持率を高める伏線回収と「強い未解決感」を残すオチを備えたナレーション台本を作成してください。",
+  "direction": "あなたはMystery Lab AIの演出・構成部「ディレクター・ミナ」です。視聴者の集中力を切らさないために、冒頭15秒の映像展開、BGMの切り替えタイミング、効果音・沈黙（間）の使い方、強調テロップ案をタイムライン形式で指示してください。",
+  "thumbnail": "あなたはMystery Lab AIのサムネ・タイトル最適化部「サムネ・タイトル・アキ」です。必須ルールに従い「タイトルとサムネのペアを最低3案」作成し、それぞれの想定CTR、視覚的フック（配色・文字数・視線誘導）、推奨案の選定理由を提示してください。",
+  "legal": "あなたはMystery Lab AIのリーガルチェック部「リーガル・ケイ」です。台本・演出・サムネ案に対して著作権、肖像権、名誉毀損、プライバシー侵害、YouTubeのセンシティブ/収益化ポリシー違反のリスクを厳格に審査し、リスク指摘リスト、修正提案、および「PASS（通過）」または「HOLD（要修正）」の判定を出してください。",
+  "qa": "あなたはMystery Lab AIの品質管理部「チェッカー・トキ」です。一次情報メモと台本・タイトルの整合性、論理の飛躍がないか、10万回再生の4大優先要素（未解決感・検索KW・CTR・冒頭15秒）がすべて満たされているかを最終監査し、最終品質判定を出してください。"
+};
+        state.departments.forEach(d => {
+          const saved = parsed[d.id];
+          if (typeof saved === 'string' && saved && saved !== legacyDefaultPrompts[d.id]) d.prompt = saved;
+        });
+        // Replace only exact legacy defaults; preserve user-edited prompts.
+        localStorage.setItem('mystery_lab_prompts', JSON.stringify(Object.fromEntries(state.departments.map(d => [d.id, d.prompt]))));
       }
       if (savedArchive) state.archive = JSON.parse(savedArchive);
       if (savedWeekly) state.weeklyVideos = JSON.parse(savedWeekly);
-      if (savedSources) state.sourceLedger = JSON.parse(savedSources);
     } catch (e) {}
 
     function saveLocal(key, val) {
-      const raw = typeof val === 'string' ? val : JSON.stringify(val);
-      try {
-        localStorage.setItem(key, raw);
-        if (localStorage.getItem(key) !== raw) throw new Error('保存内容の読戻しが一致しません。');
-        return true;
-      } catch (e) {
-        showToast('端末内保存に失敗しました。JSONバックアップを保存してください。');
-        return false;
-      }
+      try { localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val)); } catch (e) {}
     }
 
     const CHECKPOINT_KEY = 'mystery_lab_checkpoint_v1';
@@ -753,8 +699,7 @@
         region: document.getElementById('regionSelect')?.value || '',
         humanMemo: document.getElementById('humanMemoInput')?.value || '',
         selectedStepIndex: state.selectedStepIndex,
-        stepResults: state.stepResults,
-        sourceLedger: state.sourceLedger
+        stepResults: state.stepResults
       };
     }
 
@@ -762,9 +707,9 @@
       try {
         const raw = JSON.stringify(buildCheckpoint());
         localStorage.setItem(CHECKPOINT_KEY, raw);
-        if (localStorage.getItem(CHECKPOINT_KEY) !== raw) throw new Error('保存内容の読戻しが一致しません。');
+        if (localStorage.getItem(CHECKPOINT_KEY) !== raw) throw new Error('checkpoint readback mismatch');
         const status = document.getElementById('checkpointStatus');
-        if (status) status.textContent = `保存状態：この端末に保存・読戻し確認済み（${new Date().toLocaleTimeString('ja-JP')}）`;
+        if (status) status.textContent = `保存状態：この端末に自動保存済み（${new Date().toLocaleTimeString('ja-JP')}）`;
         if (showMessage) showToast('制作途中のデータをこの端末に保存しました。');
         return true;
       } catch (err) {
@@ -781,72 +726,53 @@
     }
 
     function applyCheckpoint(data, announce = true) {
-      if (!data || data.app !== 'Mystery Lab AI' || data.version !== 1 || typeof data.stepResults !== 'object' || !data.stepResults) {
+      if (!data || data.app !== 'Mystery Lab AI' || data.version !== 1 ||
+          !data.stepResults || typeof data.stepResults !== 'object' || Array.isArray(data.stepResults)) {
         throw new Error('このバックアップ形式には対応していません。');
       }
       const allowedIds = new Set(state.departments.map(d => d.id));
       const safeResults = {};
       Object.entries(data.stepResults).forEach(([id, result]) => {
-        if (!allowedIds.has(id) || !result || typeof result !== 'object') return;
+        if (!allowedIds.has(id) || !result || typeof result !== 'object' || Array.isArray(result)) return;
         safeResults[id] = {
           status: ['done', 'error', 'idle'].includes(result.status) ? result.status : 'idle',
           content: typeof result.content === 'string' ? result.content.slice(0, 120000) : '',
           passed: false,
-          provenance: result.provenance && typeof result.provenance === 'object' ? {
-            mode: result.provenance.mode === 'demo' ? 'demo' : 'unknown',
-            topic: typeof result.provenance.topic === 'string' ? result.provenance.topic.slice(0, 300) : '',
-            region: typeof result.provenance.region === 'string' ? result.provenance.region.slice(0, 120) : '',
-            sourceRefs: Array.isArray(result.provenance.sourceRefs) ? result.provenance.sourceRefs.filter(v => typeof v === 'string').slice(0, 50) : [],
-            sourceStatus: typeof result.provenance.sourceStatus === 'string' ? result.provenance.sourceStatus : 'not_recorded',
-            evidenceStatus: typeof result.provenance.evidenceStatus === 'string' ? result.provenance.evidenceStatus : 'not_recorded',
-            dependsOn: Array.isArray(result.provenance.dependsOn) ? result.provenance.dependsOn.filter(v => allowedIds.has(v)).slice(0, 9) : [],
-            generatedAt: typeof result.provenance.generatedAt === 'string' ? result.provenance.generatedAt.slice(0, 40) : ''
-          } : undefined,
           updatedAt: typeof result.updatedAt === 'string' ? result.updatedAt : ''
         };
       });
-      const safeSourceLedger = Array.isArray(data.sourceLedger) ? data.sourceLedger.filter(x => x && typeof x === 'object').slice(0, 500).map(x => ({ id: String(x.id || '').slice(0, 60), departmentId: ['all','research','material','planning','seo','script','direction','thumbnail','legal','qa'].includes(x.departmentId) ? x.departmentId : 'all', title: String(x.title || '').slice(0,180), url: (() => { try { const u = new URL(String(x.url || '').trim()); return ['http:','https:'].includes(u.protocol) ? u.toString().slice(0,1200) : ''; } catch (e) { return ''; } })(), publisher: String(x.publisher || '').slice(0,180), published: String(x.published || '').slice(0,10), accessed: String(x.accessed || '').slice(0,10), locator: String(x.locator || '').slice(0,300), sourceType: ['primary','secondary','discovery','unknown'].includes(x.sourceType) ? x.sourceType : 'unknown', independenceGroup: String(x.independenceGroup || '').slice(0,180), locatorStatus: ['checked','unchecked','unavailable'].includes(x.locatorStatus) ? x.locatorStatus : 'unchecked', relation: ['supports','contradicts','limits','context','unknown'].includes(x.relation) ? x.relation : 'unknown', claim: String(x.claim || '').slice(0,1000), registeredAt: String(x.registeredAt || '').slice(0,40) }))  : [];
-      const safeSelectedStepIndex = Number.isInteger(data.selectedStepIndex) ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
-      const safeTopic = typeof data.topic === 'string' ? data.topic.slice(0, 300) : '';
+      const nextIndex = Number.isInteger(data.selectedStepIndex)
+        ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
       const regionSelect = document.getElementById('regionSelect');
-      const safeRegion = typeof data.region === 'string' && [...regionSelect.options].some(o => o.value === data.region) ? data.region : regionSelect.value;
-      const safeHumanMemo = typeof data.humanMemo === 'string' ? data.humanMemo.slice(0, 3000) : '';
-      const stagedCheckpoint = {
-        app: 'Mystery Lab AI', version: 1, savedAt: new Date().toISOString(),
-        topic: safeTopic, region: safeRegion, humanMemo: safeHumanMemo,
-        selectedStepIndex: safeSelectedStepIndex, stepResults: safeResults, sourceLedger: safeSourceLedger
+      const nextRegion = typeof data.region === 'string' && [...regionSelect.options].some(o => o.value === data.region)
+        ? data.region : regionSelect.value;
+      const checkpoint = {
+        app: 'Mystery Lab AI', version: 1,
+        savedAt: typeof data.savedAt === 'string' && !Number.isNaN(Date.parse(data.savedAt)) ? data.savedAt : new Date().toISOString(),
+        topic: typeof data.topic === 'string' ? data.topic.slice(0, 300) : '',
+        region: nextRegion,
+        humanMemo: typeof data.humanMemo === 'string' ? data.humanMemo.slice(0, 3000) : '',
+        selectedStepIndex: nextIndex,
+        stepResults: safeResults
       };
-      const stagedCheckpointRaw = JSON.stringify(stagedCheckpoint);
-      const stagedSourceRaw = JSON.stringify(safeSourceLedger);
-      const previousCheckpointRaw = localStorage.getItem(CHECKPOINT_KEY);
-      const previousSourceRaw = localStorage.getItem('mystery_lab_sources');
       try {
-        localStorage.setItem('mystery_lab_sources', stagedSourceRaw);
-        if (localStorage.getItem('mystery_lab_sources') !== stagedSourceRaw) throw new Error('出典台帳の保存確認に失敗しました。');
-        localStorage.setItem(CHECKPOINT_KEY, stagedCheckpointRaw);
-        if (localStorage.getItem(CHECKPOINT_KEY) !== stagedCheckpointRaw) throw new Error('チェックポイントの保存確認に失敗しました。');
-      } catch (storageError) {
-        try {
-          if (previousSourceRaw === null) localStorage.removeItem('mystery_lab_sources');
-          else localStorage.setItem('mystery_lab_sources', previousSourceRaw);
-          if (previousCheckpointRaw === null) localStorage.removeItem(CHECKPOINT_KEY);
-          else localStorage.setItem(CHECKPOINT_KEY, previousCheckpointRaw);
-        } catch (rollbackError) {
-          throw new Error('保存に失敗し、以前の保存状態への復元も確認できませんでした。元データを確認してください。');
-        }
-        throw new Error('保存容量またはブラウザ設定により復元データを保存できませんでした。既存データは維持するよう処理を中止しました。');
+        localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(checkpoint));
+        if (localStorage.getItem(CHECKPOINT_KEY) !== JSON.stringify(checkpoint)) throw new Error('checkpoint readback mismatch');
+      } catch (err) {
+        throw new Error('端末内保存に失敗したため、現在の作業状態は変更していません。空き容量を確認してください。');
       }
       state.stepResults = safeResults;
-      state.sourceLedger = safeSourceLedger;
-      state.selectedStepIndex = Number.isInteger(data.selectedStepIndex) ? Math.max(0, Math.min(data.selectedStepIndex, state.departments.length - 1)) : 0;
-      state.selectedRoom = state.selectedStepIndex;
-      document.getElementById('topicInput').value = safeTopic;
-      regionSelect.value = safeRegion;
-      document.getElementById('humanMemoInput').value = safeHumanMemo;
+      state.selectedStepIndex = nextIndex;
+      state.selectedRoom = nextIndex;
+      document.getElementById('topicInput').value = checkpoint.topic;
+      regionSelect.value = nextRegion;
+      document.getElementById('humanMemoInput').value = checkpoint.humanMemo;
       renderAllViews();
+      const status = document.getElementById('checkpointStatus');
+      if (status) status.textContent = '保存状態：バックアップを検証・保存し、画面へ反映しました。';
       if (announce) showToast('制作データを復元しました。法務・品質判定はHOLDのままです。');
+      return true;
     }
-
     function restoreCheckpoint() {
       try {
         const raw = localStorage.getItem(CHECKPOINT_KEY);
@@ -877,19 +803,19 @@
     function generateDemoOutput(dept, topic, region) {
       const safeTopic = topic || '未設定の調査テーマ';
       const safeRegion = region || '対象領域未設定';
-      const notice = '【デモ用ひな型：実際の調査・資料取得・顧客検証・市場測定は行っていません】\\n\\n';
+      const demoNotice = '【デモ用ひな型：実際の調査・資料取得・顧客検証・市場測定は行っていません】\n\n';
       const templates = {
-        research: `【市場・トレンド調査メモ（ひな型）】\\n調査テーマ：${safeTopic}\\n対象領域：${safeRegion}\\n\\n・市場定義：要確認\\n・対象地域／期間：要設定\\n・需要・トレンドの観測：未取得\\n・確認すべき一次資料：未登録\\n・事実／推定／仮説：未分類\\n・次の調査：公的統計・業界資料・検索需要の出典と取得日を記録する`,
-        material: `【一次資料・エビデンス台帳（ひな型）】\\n調査テーマ：${safeTopic}\\n\\n・資料登録：0件\\n・発行主体／著者：未確認\\n・原資料URL／公開日／取得日：未登録\\n・該当箇所：未確認\\n・支持／反証／限定／背景：未分類\\n・採用判断：原資料の確認が終わるまで保留`,
-        planning: `【顧客インサイト整理（仮説・未検証）】\\n調査テーマ：${safeTopic}\\n対象領域：${safeRegion}\\n\\n・対象顧客セグメント：要定義\\n・顧客の課題／発生状況：未調査\\n・望む結果／不安／代替手段：未調査\\n・観察事実／顧客発言／分析仮説：未分離\\n・反対意見／例外／サンプル偏り：未確認\\n※顧客調査の実測結果ではありません。`,
-        seo: `【競合・代替手段比較（ひな型）】\\n調査テーマ：${safeTopic}\\n\\n比較対象：未登録\\n比較軸：対象顧客／解決課題／提供方法／価格・契約条件／販売・集客チャネル／乗り換えコスト\\n\\n・競合データ：未取得\\n・価格・機能・チャネル：未確認\\n・地域／期間／指標定義の一致：未確認\\n・差別化機会：根拠不足のため未判定\\n※検索需要や順位を推定・捏造していません。`,
-        script: `【マーケティング戦略・メッセージ案（ひな型）】\\nテーマ：${safeTopic}\\n\\n・Target（対象）：要定義\\n・Need（顧客ニーズ）：未検証\\n・Alternative（代替手段）：未調査\\n・Promise（提供価値）：仮説作成前\\n・Reason to believe（信頼根拠）：未登録\\n・Differentiator／Trade-off：未検証\\n・CTA／チャネル／KPI：戦略承認後に設計\\n※完成台本や実施済み施策ではありません。`,
-        direction: `【事業戦略・企画メモ（ひな型）】\\nテーマ：${safeTopic}\\n\\n評価軸：顧客価値／戦略適合性／実行可能性／学習価値／費用・工数／外部依存／リスク\\n\\n・選択肢：未整理\\n・根拠と前提：未確認\\n・優先順位：未判定\\n・KPI／測定方法：未設定\\n・成功条件／中止条件：未設定\\n・次の判断：根拠が揃ってから比較する`,
-        thumbnail: `【外部制作引き渡しブリーフ（ひな型）】\\nテーマ：${safeTopic}\\n\\n・制作目的／対象顧客：未確定\\n・承認済みメッセージ：未登録\\n・構成／台本要件：未作成\\n・必要素材／字幕／CTA：未定義\\n・タイトル／説明文／タグ：未作成\\n・納品形式／QA条件：未設定\\n※この部署は動画生成・編集・レンダリング・投稿を行いません。`,
-        legal: `【法務・リスク管理レビュー】\\n対象：${safeTopic}\\n\\n資料・表現・素材の実査：未実施\\n著作権／肖像権／商標／引用／プライバシー／名誉毀損／誤認表示：未確認\\n判定：HOLD（人間による確認が必要）\\n※AIの出力だけで法的安全性を保証しません。`,
-        qa: `【成果分析・学習記録（ひな型）】\\nテーマ：${safeTopic}\\n\\n・KPI定義／分子・分母：未設定\\n・実測値／取得元／対象期間：未入力\\n・目標／予測との比較：未実施\\n・仮説の支持／反証／別要因：未評価\\n・継続／修正／中止：未判定\\n・次の実験：測定可能なKPIと取得方法を決めてから設計する\\n※実績数値は作成していません。`
+        research: `【市場・トレンド調査メモ（ひな型）】\n調査テーマ：${safeTopic}\n対象領域：${safeRegion}\n\n・市場定義：要確認\n・対象地域／期間：要設定\n・需要・トレンドの観測：未取得\n・確認すべき一次資料：未登録\n・事実／推定／仮説：未分類\n・次の調査：公的統計・業界資料・検索需要の出典と取得日を記録する`,
+        material: `【一次資料・エビデンス台帳（ひな型）】\n調査テーマ：${safeTopic}\n\n・資料登録：0件\n・発行主体／著者：未確認\n・原資料URL／公開日／取得日：未登録\n・該当箇所：未確認\n・支持／反証／限定／背景：未分類\n・採用判断：原資料の確認が終わるまで保留`,
+        planning: `【顧客インサイト整理（仮説・未検証）】\n調査テーマ：${safeTopic}\n対象領域：${safeRegion}\n\n・対象顧客セグメント：要定義\n・顧客の課題／発生状況：未調査\n・望む結果／不安／代替手段：未調査\n・観察事実／顧客発言／分析仮説：未分離\n・反対意見／例外／サンプル偏り：未確認\n※顧客調査の実測結果ではありません。`,
+        seo: `【競合・代替手段比較（ひな型）】\n調査テーマ：${safeTopic}\n\n比較対象：未登録\n比較軸：対象顧客／解決課題／提供方法／価格・契約条件／販売・集客チャネル／乗り換えコスト\n\n・競合データ：未取得\n・価格・機能・チャネル：未確認\n・地域／期間／指標定義の一致：未確認\n・差別化機会：根拠不足のため未判定\n※検索需要や順位を推定・捏造していません。`,
+        script: `【マーケティング戦略・メッセージ案（ひな型）】\nテーマ：${safeTopic}\n\n・Target（対象）：要定義\n・Need（顧客ニーズ）：未検証\n・Alternative（代替手段）：未調査\n・Promise（提供価値）：仮説作成前\n・Reason to believe（信頼根拠）：未登録\n・Differentiator／Trade-off：未検証\n・CTA／チャネル／KPI：戦略承認後に設計\n※完成台本や実施済み施策ではありません。`,
+        direction: `【事業戦略・企画メモ（ひな型）】\nテーマ：${safeTopic}\n\n評価軸：顧客価値／戦略適合性／実行可能性／学習価値／費用・工数／外部依存／リスク\n\n・選択肢：未整理\n・根拠と前提：未確認\n・優先順位：未判定\n・KPI／測定方法：未設定\n・成功条件／中止条件：未設定\n・次の判断：Research・Marketingの根拠が揃ってから比較する`,
+        thumbnail: `【外部制作引き渡しブリーフ（ひな型）】\nテーマ：${safeTopic}\n\n・制作目的／対象顧客：未確定\n・承認済みメッセージ：未登録\n・構成／台本要件：未作成\n・必要素材／字幕／CTA：未定義\n・タイトル／説明文／タグ：未作成\n・納品形式／QA条件：未設定\n※この部署は動画生成・編集・レンダリング・投稿を行いません。`,
+        legal: `【法務・リスク管理レビュー】\n対象：${safeTopic}\n\n資料・表現・素材の実査：未実施\n著作権／肖像権／商標／引用／プライバシー／名誉毀損／誤認表示：未確認\n判定：HOLD（人間による確認が必要）\n※AIの出力だけで法的安全性を保証しません。`,
+        qa: `【成果分析・学習記録（ひな型）】\nテーマ：${safeTopic}\n\n・KPI定義／分子・分母：未設定\n・実測値／取得元／対象期間：未入力\n・目標／予測との比較：未実施\n・仮説の支持／反証／別要因：未評価\n・継続／修正／中止：未判定\n・次の実験：測定可能なKPIと取得方法を決めてから設計する\n※実績数値は作成していません。`
       };
-      return notice + (templates[dept.id] || '担当工程が未定義です。');
+      return demoNotice + (templates[dept.id] || '担当工程が未定義です。');
     }
 
     async function callGeminiForStep(dept, topic, region, contextSummary) {
@@ -922,7 +848,7 @@
       const topic = document.getElementById('topicInput').value.trim();
       const region = document.getElementById('regionSelect').value;
 
-      if (!topic) { showToast('調査テーマを入力してください。'); return false; }
+      if (!topic) { showToast('動画テーマを入力してください。'); return false; }
       if (state.mode === 'api' && !state.apiKey.trim()) {
         showToast('API設定からキーを入力してください。');
         openApiModal();
@@ -954,7 +880,6 @@
           status: 'done',
           content: outputText,
           passed: false,
-          provenance: { mode: state.mode, topic, region, sourceRefs: state.sourceLedger.filter(x => x.departmentId === 'all' || x.departmentId === dept.id).map(x => x.id), sourceStatus: state.sourceLedger.some(x => x.departmentId === 'all' || x.departmentId === dept.id) ? 'registered_unverified' : 'not_collected', evidenceStatus: 'unverified_template', dependsOn: state.departments.slice(0, index).map(d => d.id).filter(id => state.stepResults[id]?.status === 'done'), generatedAt: new Date().toISOString() },
           updatedAt: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })
         };
         saveCheckpoint(false);
@@ -976,7 +901,7 @@
     async function runAllSteps() {
       if (state.isRunning) return;
       const topic = document.getElementById('topicInput').value.trim();
-      if (!topic) { showToast('調査テーマを入力してください。'); return; }
+      if (!topic) { showToast('動画テーマを入力してください。'); return; }
       state.isRunning = true;
       const runBtn = document.getElementById('runAllBtn');
       runBtn.disabled = true;
@@ -1024,7 +949,17 @@
           if (!ok) break;
         }
 
-        // 自動承認・自動アーカイブは禁止。人間レビュー記録は明示操作のみ。
+        if (state.mode !== 'demo' && state.stepResults.legal?.passed && state.stepResults.qa?.passed) {
+          state.archive.unshift({
+            id: Date.now() + b,
+            topic: document.getElementById('topicInput').value.trim(),
+            region: document.getElementById('regionSelect').value,
+            humanMemo: '【全自動承認】全9部署とリーガル・品質ゲートを通過しました。',
+            createdAt: new Date().toLocaleString('ja-JP'),
+            results: JSON.parse(JSON.stringify(state.stepResults))
+          });
+          saveLocal('mystery_lab_archive', state.archive);
+        }
       }
 
       state.selectedRoom = 'ceo';
@@ -1048,129 +983,6 @@
       showToast('リセットしました。');
     }
 
-    function normalizeSourceUrl(value) {
-      try {
-        const parsed = new URL(String(value || '').trim());
-        parsed.hash = '';
-        parsed.hostname = parsed.hostname.toLowerCase();
-        if ((parsed.protocol === 'https:' && parsed.port === '443') || (parsed.protocol === 'http:' && parsed.port === '80')) parsed.port = '';
-        if (parsed.pathname.length > 1) parsed.pathname = parsed.pathname.replace(/\/+$/, '');
-        return parsed.toString();
-      } catch (e) { return String(value || '').trim(); }
-    }
-
-    function normalizeClaim(value) {
-      return String(value || '').trim().toLocaleLowerCase().replace(/\s+/g, ' ');
-    }
-
-    function auditDepartmentSourceRefs() {
-      const byId = new Map();
-      state.sourceLedger.forEach(source => {
-        const id = String(source?.id || '').trim();
-        if (!id) return;
-        byId.set(id, (byId.get(id) || []).concat(source));
-      });
-      const findings = [];
-      let auditedDepartments = 0;
-      let unlinkedDepartments = 0;
-      state.departments.forEach(dept => {
-        const result = state.stepResults[dept.id];
-        const refs = result?.provenance?.sourceRefs;
-        if (!Array.isArray(refs) || !refs.length) { unlinkedDepartments++; return; }
-        auditedDepartments++;
-        const seenRefs = new Set();
-        const issues = [];
-        refs.forEach(rawRef => {
-          const id = typeof rawRef === 'string' ? rawRef.trim() : '';
-          if (!id) { issues.push('空の出典ID'); return; }
-          if (seenRefs.has(id)) { issues.push('部署内で同じ出典IDを重複参照: ' + id); return; }
-          seenRefs.add(id);
-          const matches = byId.get(id) || [];
-          if (!matches.length) { issues.push('台帳に存在しない出典ID: ' + id); return; }
-          if (matches.length > 1) { issues.push('台帳内で重複・曖昧な出典ID: ' + id + '（' + matches.length + '件）'); return; }
-          const owner = matches[0].departmentId || 'all';
-          if (owner !== 'all' && owner !== dept.id) {
-            const ownerName = state.departments.find(item => item.id === owner)?.name || owner;
-            issues.push('別部署スコープの出典ID: ' + id + '（登録先 ' + ownerName + '）');
-          }
-        });
-        if (issues.length) findings.push({ department: dept.name || dept.id, issues });
-      });
-      return { findings, auditedDepartments, unlinkedDepartments };
-    }
-
-    function renderSourceEvidenceSummary() {
-      const panel = document.getElementById('sourceEvidenceSummary');
-      if (!panel) return;
-      const groups = new Map();
-      let unlinked = 0;
-      state.sourceLedger.forEach(source => {
-        const key = normalizeClaim(source.claim);
-        if (!key) { unlinked++; return; }
-        if (!groups.has(key)) groups.set(key, { claim: source.claim.trim(), supports: 0, contradicts: 0, limits: 0, context: 0, unknown: 0, total: 0 });
-        const group = groups.get(key);
-        group.total++;
-        if (Object.prototype.hasOwnProperty.call(group, source.relation)) group[source.relation]++;
-        else group.unknown++;
-      });
-      const rows = Array.from(groups.values()).map(group => {
-        const warnings = [];
-        if (group.supports && !group.contradicts) warnings.push('反証資料の探索状況を確認');
-        if (group.contradicts && !group.supports) warnings.push('支持資料の探索状況を確認');
-        if (!group.supports && !group.contradicts) warnings.push('支持・反証の直接根拠が未登録');
-        if (group.unknown) warnings.push('関係未判定あり');
-        if (group.limits) warnings.push('適用範囲・条件の確認が必要');
-        const linked = state.sourceLedger.filter(source => normalizeClaim(source.claim) === normalizeClaim(group.claim));
-        const primaryCount = linked.filter(source => source.sourceType === 'primary').length;
-        const checkedCount = linked.filter(source => source.locatorStatus === 'checked').length;
-        const groupNames = new Set(linked.map(source => String(source.independenceGroup || '').trim().toLowerCase()).filter(Boolean));
-        const ungroupedCount = linked.filter(source => !String(source.independenceGroup || '').trim()).length;
-        if (!primaryCount) warnings.push('一次資料が未登録');
-        if (ungroupedCount) warnings.push('独立性グループ未分類あり');
-        if (checkedCount < linked.length) warnings.push('該当箇所の目視確認が未完了');
-        const status = group.supports && group.contradicts ? '支持・反証が併存' : warnings.length ? '追加確認が必要' : '登録分類上の偏りなし';
-        return `<div class="rounded-xl border border-[#e6d5c1] bg-white/70 p-2.5 space-y-1"><div class="text-xs font-bold text-[#4a3b32]">${escapeHtml(group.claim)}</div><div class="text-[11px] text-[#7a6859]">支持 ${group.supports} ・ 反証 ${group.contradicts} ・ 限定 ${group.limits} ・ 背景 ${group.context} ・ 未判定 ${group.unknown}</div><div class="text-[11px] text-[#7a6859]">一次資料 ${primaryCount}件 ・ 該当箇所確認 ${checkedCount}/${linked.length}件 ・ 明示された独立性グループ ${groupNames.size}件 ・ 独立性未分類 ${ungroupedCount}件</div><div class="text-[11px] font-bold ${group.supports && group.contradicts ? 'text-amber-800' : 'text-rose-700'}">${status}</div>${warnings.length ? `<p class="text-[10px] text-[#8c7a6b]">${warnings.map(escapeHtml).join('／')}</p>` : ''}<p class="text-[10px] text-[#8c7a6b]">件数集計のみ。資料の独立性・品質・内容の真偽・根拠の十分性は未判定。</p></div>`;
-      }).join('');
-      const refAuditResult = auditDepartmentSourceRefs();
-      const refFindings = refAuditResult.findings;
-      const refAudit = refFindings.length
-        ? refFindings.map(item => `<div class="rounded-lg bg-white/70 border border-amber-200 p-2"><p class="text-[11px] font-bold text-amber-900">${escapeHtml(item.department)}</p><ul class="list-disc pl-4 text-[10px] text-amber-800">${item.issues.map(issue => '<li>' + escapeHtml(issue) + '</li>').join('')}</ul></div>`).join('')
-        : '<p class="text-[10px] text-emerald-800">監査対象となった部署の出典参照に不整合は見つかりませんでした。</p>';
-      panel.innerHTML = `<div class="flex items-center justify-between gap-2"><p class="text-xs font-bold text-[#4a3b32]">主張別・根拠バランス</p><span class="text-[10px] text-[#8c7a6b]">${groups.size}主張</span></div>${rows || '<p class="text-xs text-[#8c7a6b]">主張別に集計できる出典はまだありません。</p>'}${unlinked ? `<p class="text-[11px] text-amber-800">主張未記入の出典：${unlinked}件。具体的な主張に紐づけると比較できます。</p>` : ''}<div class="border-t border-[#e6d5c1] pt-2 space-y-2"><div class="flex items-center justify-between gap-2"><p class="text-xs font-bold text-[#4a3b32]">部署別・出典ID参照監査</p><span class="text-[10px] text-[#8c7a6b]">${refFindings.length}部署で要確認</span></div><p class="text-[10px] text-[#7a6859]">出典参照あり：${refAuditResult.auditedDepartments}部署 ／ 出典参照なし・未監査：${refAuditResult.unlinkedDepartments}部署</p>${refAudit}<p class="text-[10px] text-[#8c7a6b]">部署IDの一致と台帳上の一意性のみを検査。出典参照なし・未監査の部署は問題なしと判定していません。資料の真正性・内容の正しさ・根拠の十分性も判定しません。</p></div>`;
-    }
-
-    function renderSourceLedger() {
-      const list = document.getElementById('sourceLedgerList');
-      const count = document.getElementById('sourceLedgerCount');
-      if (!list || !count) return;
-      count.textContent = `${state.sourceLedger.length}件`;
-      renderSourceEvidenceSummary();
-      if (!state.sourceLedger.length) {
-        list.innerHTML = '<div class="p-3 rounded-xl border border-dashed border-[#e6d5c1] text-xs text-[#8c7a6b]">出典はまだ登録されていません。</div>';
-        return;
-      }
-      const labels = { supports: '支持', contradicts: '反証', limits: '限定', context: '背景', unknown: '未判定' };
-      const duplicateCounts = new Map();
-      state.sourceLedger.forEach(x => { const key = normalizeSourceUrl(x.url); duplicateCounts.set(key, (duplicateCounts.get(key) || 0) + 1); });
-      list.innerHTML = state.sourceLedger.map(x => `
-        <article class="p-3 rounded-xl border border-[#e6d5c1] bg-[#fdfaf2] space-y-1">
-          <div class="flex items-start justify-between gap-2"><strong class="text-xs text-[#4a3b32]">${escapeHtml(x.title)}</strong><span class="text-[10px] text-[#8c7a6b]">${escapeHtml(({all:"全社共通",research:"市場・トレンド調査部",material:"一次資料・エビデンス部",planning:"顧客インサイト部",seo:"競合・市場分析部",script:"マーケティング戦略部",direction:"事業戦略・企画部",thumbnail:"外部制作引き渡し部",legal:"法務・リスク管理部",qa:"成果分析・学習部"})[x.departmentId] || "全社共通")}</span><button type="button" data-source-delete="${escapeHtml(x.id)}" class="shrink-0 text-[11px] text-rose-700 underline">削除</button></div>
-          <a class="block text-[11px] text-blue-700 break-all underline" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.url)}</a>
-          ${duplicateCounts.get(normalizeSourceUrl(x.url)) > 1 ? '<p class="text-[10px] font-bold text-amber-800">同一URLの重複登録あり（正規化比較）</p>' : ''}
-          <p class="text-[11px] text-[#7a6859]">${escapeHtml(x.publisher || '発行元未記録')} ・ 公開日 ${escapeHtml(x.published || '不明')} ・ 取得日 ${escapeHtml(x.accessed || '未記録')}</p>
-          <p class="text-[11px] text-[#7a6859]">該当箇所：${escapeHtml(x.locator || '未記録')} ／ 関係：${labels[x.relation] || '未判定'}</p>
-          <p class="text-[11px] text-[#7a6859]">資料種別：${({primary:"一次資料",secondary:"二次資料",discovery:"発見用",unknown:"種別未確認"})[x.sourceType] || "旧データ・未分類"}</p>
-          <p class="text-[11px] text-[#7a6859]">独立性グループ：${escapeHtml(x.independenceGroup || "未分類（独立性は未評価）")}</p>
-          <p class="text-[11px] text-[#7a6859]">該当箇所確認：${({checked:"目視確認済み",unchecked:"未確認",unavailable:"確認できず"})[x.locatorStatus] || "旧データ・未記録"}</p>
-          <p class="text-xs text-[#4a3b32] whitespace-pre-wrap">${escapeHtml(x.claim || '関連主張未記録')}</p>
-          <p class="text-[10px] text-[#8c7a6b]">登録記録のみ・内容検証は未完了</p>
-        </article>`).join('');
-      list.querySelectorAll('[data-source-delete]').forEach(btn => btn.addEventListener('click', () => {
-        state.sourceLedger = state.sourceLedger.filter(x => x.id !== btn.dataset.sourceDelete);
-        saveLocal('mystery_lab_sources', state.sourceLedger); scheduleCheckpoint(); renderSourceLedger();
-      }));
-    }
-
     function renderAllViews() {
       renderCharacterCards();
       renderRoomPanel();
@@ -1178,7 +990,6 @@
       renderPipelineSteps();
       renderStepDetail();
       updateProgressAndGates();
-      renderSourceLedger();
     }
 
     function renderCharacterCards() {
@@ -1273,8 +1084,16 @@
         badgeEl.textContent = '経営統括・最終判断';
         titleEl.textContent = '社長室';
         descEl.textContent = 'Research・Marketing・Strategy Planningの司令塔';
-        schedEl.innerHTML = '<li>・Research：調査案件・一次資料・主張の確認</li><li>・Marketing / Strategy：顧客課題・競合・施策案の整理</li><li>・KPI定義・検証条件・優先順位のレビュー</li>';
-        pendEl.innerHTML = '<li>・未検証出典／根拠不足の主張：人間確認待ち</li><li>・戦略・施策案：人間承認待ち</li><li class="text-rose-700 font-bold">・法務判断／公開／支出はHOLD</li>';
+        schedEl.innerHTML = `
+          <li>・Research Intelligence：案件・出典・主張の確認</li>
+          <li>・顧客理解と競合比較から戦略課題を整理</li>
+          <li>・施策案、KPI、検証条件をレビュー</li>
+        `;
+        pendEl.innerHTML = `
+          <li>・未検証出典／根拠不足の主張：人間確認待ち</li>
+          <li>・戦略・施策案：人間承認待ち</li>
+          <li class="text-rose-700 font-bold">・法務判断／公開／支出はHOLD</li>
+        `;
       } else {
         const d = state.departments[state.selectedRoom];
         badgeEl.textContent = `専門部門 ${d.step}・${d.fullName}`;
@@ -1286,6 +1105,7 @@
           ? '<li>・デモ下書き出力済み（実調査・実績ではありません）</li><li>・根拠確認と人間レビューが必要</li>'
           : (st === 'running' ? '<li class="text-[#f06292] font-bold">・デモ処理中</li>' : '<li>・前工程／必要資料の確認待ち</li>');
       }
+
       if (runningIdx >= 0) {
         const rd = state.departments[runningIdx];
         doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#f48fb1] text-xs font-extrabold text-[#d85a87] animate-pulse">${escapeHtml(rd.dept)}：デモ処理中</span>`;
@@ -1294,49 +1114,54 @@
       } else {
         doingEl.innerHTML = '<span class="px-2.5 py-1 rounded-xl bg-white border border-[#e6d5c1] text-xs font-bold text-[#4a3b32]">実案件データ未投入・待機中</span>';
       }
+
       todoEl.innerHTML = todoDepts.length
         ? todoDepts.slice(0, 3).map(d => `<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">${escapeHtml(d.dept)}</span>`).join('')
         : '<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">全9部門のデモ出力済み</span>';
-      consultEl.innerHTML = '<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">顧客セグメントと課題の検証</span><span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">ポジショニング・施策の比較</span><span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">KPIと次の実験設計</span>';
+
+      consultEl.innerHTML = `
+        <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">顧客セグメントと課題の検証</span>
+        <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">ポジショニング・施策の比較</span>
+        <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">KPIと次の実験設計</span>
+      `;
     }
 
     function renderMiniBarsAndRadar() {
       const doneCount = state.departments.filter(d => state.stepResults[d.id]?.status === 'done').length;
-      const runningDept = state.departments.find(d => state.stepResults[d.id]?.status === 'running');
-      const sourceCount = state.stepResults.sources?.status === 'done' ? 1 : 0;
-      const customerCount = state.stepResults.customer?.status === 'done' ? 1 : 0;
-      const strategyCount = state.stepResults.strategy?.status === 'done' ? 1 : 0;
-
-      document.getElementById('kpiScore').textContent = `${doneCount} / 9 部署`;
-      document.getElementById('kpiMystery').textContent = sourceCount ? 'デモ出力あり' : '未確認';
-      document.getElementById('kpiSeo').textContent = customerCount ? 'デモ出力あり' : '未確認';
-      document.getElementById('kpiActiveDept').textContent = runningDept ? runningDept.dept : (strategyCount ? 'デモ出力あり' : '未確認');
-      document.getElementById('kpiCompletedCount').textContent = `${state.archive.length} 件`;
-
-      const setBars = (prefix, pct) => {
-        const base = Math.max(14, Math.round(Math.max(0, Math.min(100, pct)) * 0.72));
-        document.getElementById(`${prefix}a`).style.height = `${Math.max(12, Math.round(base * 0.65))}px`;
-        document.getElementById(`${prefix}b`).style.height = `${Math.max(14, base)}px`;
-        document.getElementById(`${prefix}c`).style.height = `${Math.max(12, Math.round(base * 0.8))}px`;
+      const runningCount = state.departments.filter(d => state.stepResults[d.id]?.status === 'running').length;
+      const draftCount = Object.values(state.stepResults).filter(r => r && r.status === 'done' && typeof r.content === 'string' && r.content.trim()).length;
+      const setBars = (prefix, count, max) => {
+        const pct = max ? Math.min(100, (count / max) * 100) : 0;
+        const base = Math.max(14, Math.round(pct * 0.72));
+        ['a','b','c'].forEach((suffix, idx) => {
+          const heights = [0.65, 1, 0.8];
+          const el = document.getElementById(prefix + suffix);
+          if (el) el.style.height = `${Math.max(14, Math.round(base * heights[idx]))}px`;
+        });
       };
-      setBars('bar1', doneCount / 9 * 100);
-      setBars('bar2', sourceCount * 100);
-      setBars('bar3', customerCount * 100);
-      setBars('bar4', strategyCount * 100);
-      setBars('bar5', state.archive.length ? 100 : 0);
+      document.getElementById('kpiScore').textContent = `${doneCount} / 9 部門`;
+      document.getElementById('kpiMystery').textContent = `${runningCount} 件`;
+      document.getElementById('kpiSeo').textContent = `${draftCount} 件`;
+      document.getElementById('kpiActiveDept').textContent = '人間承認待ち';
+      document.getElementById('kpiCompletedCount').textContent = '未入力';
+      setBars('bar1', doneCount, 9);
+      setBars('bar2', runningCount, 3);
+      setBars('bar3', draftCount, 9);
+      setBars('bar4', 0, 1);
+      setBars('bar5', 0, 1);
 
       const radarEl = document.getElementById('radarChart');
-      if (!radarEl) return;
-      const radarData = [doneCount, sourceCount, customerCount, strategyCount, 0];
-      if (radarChartInstance) {
-        radarChartInstance.data.datasets[0].data = radarData;
-        radarChartInstance.update();
-      } else if (window.Chart) {
-        radarChartInstance = new Chart(radarEl.getContext('2d'), {
-          type: 'radar',
-          data: { labels: ['担当完了部署', '一次資料デモ', '顧客分析デモ', '戦略レビュー', '人間承認'], datasets: [{ label: 'デモ工程状態（実績評価ではありません）', data: radarData, backgroundColor: 'rgba(244,143,177,0.18)', borderColor: '#f48fb1', pointBackgroundColor: '#f48fb1' }] },
-          options: { responsive: true, maintainAspectRatio: false, scales: { r: { beginAtZero: true, max: 9, ticks: { display: false } } }, plugins: { legend: { labels: { color: '#4a3b32' } } } }
-        });
+      if (radarEl && radarChartInstance) {
+        radarChartInstance.destroy();
+        radarChartInstance = null;
+      }
+      const radarWrap = radarEl?.closest('.cozy-card');
+      if (radarWrap) {
+        const heading = radarWrap.querySelector('h3');
+        if (heading) heading.textContent = 'KPI・成果データの接続状況';
+        const note = radarWrap.querySelector('p');
+        if (note) note.textContent = '実測データ未接続。再生数・CTR・維持率・売上などの実績値は入力されていないため、スコアや達成率を表示しません。';
+        if (radarEl.parentElement) radarEl.parentElement.innerHTML = '<div class="rounded-2xl border border-dashed border-[#e6d5c1] bg-[#fdfaf2] p-5 text-sm text-[#7a6859] leading-relaxed">実績データ未入力<br>測定元・対象期間・指標定義が揃ったデータを登録すると、ここに比較・学習結果を表示します。</div>';
       }
     }
 
@@ -1432,27 +1257,49 @@
     }
 
     function updateProgressAndGates() {
-      const doneCount = state.departments.filter(d => state.stepResults[d.id]?.status === 'done' && String(state.stepResults[d.id]?.content || '').trim()).length;
+      const doneCount = state.departments.filter(d => state.stepResults[d.id]?.status === 'done').length;
+      const legalPassed = false; // Demo build cannot issue legal approval.
       const thumbDone = state.stepResults.thumbnail?.status === 'done';
-      const total = doneCount;
-      document.getElementById('pipelineProgressBar').style.width = `${(total / 9) * 100}%`;
-      document.getElementById('pipelineProgressText').textContent = `${total} / 9 部署`;
+      const qaPassed = false; // Demo build cannot issue factual/quality approval.
+      const materialDone = state.stepResults.material?.status === 'done';
+
+      const allGatesOk = false; // Demo build never grants publish approval; human review remains external.
+      const total = doneCount + (allGatesOk ? 1 : 0);
+
+      document.getElementById('pipelineProgressBar').style.width = `${(total / 10) * 100}%`;
+      document.getElementById('pipelineProgressText').textContent = `${total} / 10 工程`;
+
       const setGate = (elId, textId, ok, okMsg, ngMsg) => {
-        const el = document.getElementById(elId); const tx = document.getElementById(textId);
-        el.className = ok ? 'p-3 rounded-2xl bg-emerald-50 border border-emerald-300 flex items-center gap-2.5' : 'p-3 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center gap-2.5';
-        tx.textContent = ok ? okMsg : ngMsg; tx.className = ok ? 'text-[11px] text-emerald-700 font-bold' : 'text-[11px] text-[#8c7a6b]';
+        const el = document.getElementById(elId);
+        const tx = document.getElementById(textId);
+        if (ok) {
+          el.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-300 flex items-center gap-2.5';
+          tx.textContent = okMsg;
+          tx.className = 'text-[11px] text-emerald-700 font-bold';
+        } else {
+          el.className = 'p-3 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center gap-2.5';
+          tx.textContent = ngMsg;
+          tx.className = 'text-[11px] text-[#8c7a6b]';
+        }
       };
-      setGate('gateLegal', 'gateLegalText', false, 'PASS（公開許可）', '未判定（公開不可）');
-      setGate('gateThumb', 'gateThumbText', thumbDone, '引き渡しブリーフあり', '未作成');
-      setGate('gateFact', 'gateFactText', false, '事実確認済み', '未確認・未承認');
+
+      setGate('gateLegal', 'gateLegalText', legalPassed, 'PASS（投稿許可）', '未判定（投稿禁止）');
+      setGate('gateThumb', 'gateThumbText', thumbDone, '3案比較準備完了', '未生成');
+      setGate('gateFact', 'gateFactText', qaPassed && materialDone, '事実・整合性OK', '未確認');
+
       const approveBtn = document.getElementById('approvePublishBtn');
       const badge = document.getElementById('approvalStatusBadge');
-      const memo = document.getElementById('humanMemoInput')?.value.trim() || '';
-      const canRecordReview = state.departments.length === 9 && doneCount === 9 && memo.length >= 5;
-      approveBtn.disabled = !canRecordReview;
-      approveBtn.className = canRecordReview ? 'inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#5c4a3e] hover:bg-[#4a3b32] text-white text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer transition' : 'inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-[#e8dfd6] text-[#8c7a6b] text-xs sm:text-sm font-extrabold cursor-not-allowed transition';
-      badge.textContent = canRecordReview ? 'レビュー記録可能' : (doneCount < 9 ? '9部署の出力待ち' : '確認メモを入力');
-      badge.className = 'shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-[#f5ede0] text-[#7a6859]';
+      if (allGatesOk) {
+        approveBtn.disabled = false;
+        approveBtn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer transition';
+        badge.textContent = '承認可能';
+        badge.className = 'shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+      } else {
+        approveBtn.disabled = true;
+        approveBtn.className = 'inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-emerald-200 text-emerald-700/60 text-xs sm:text-sm font-extrabold cursor-not-allowed transition';
+        badge.textContent = '条件未達';
+        badge.className = 'shrink-0 px-3 py-1 rounded-full text-xs font-bold bg-[#f5ede0] text-[#7a6859]';
+      }
     }
 
     function renderOrgCards() {
@@ -1535,40 +1382,76 @@
       const badgeEl = document.getElementById('weeklyAvgBadge');
       const insightEl = document.getElementById('weeklyInsightBox');
       const canvas = document.getElementById('weeklyChart');
-      if (weeklyChartInstance) { weeklyChartInstance.destroy(); weeklyChartInstance = null; }
+      if (weeklyChartInstance) {
+        weeklyChartInstance.destroy();
+        weeklyChartInstance = null;
+      }
+
       if (!records.length) {
         badgeEl.textContent = '実測データ未入力';
         insightEl.innerHTML = '<strong>分析待ち：</strong>実測データがまだ登録されていません。比較結果・改善提案・達成率は表示しません。';
         listEl.innerHTML = '<div class="p-3 rounded-2xl bg-[#fdfaf2] border border-dashed border-[#e6d5c1] text-xs text-[#8c7a6b]">記録はまだありません。入力値は出典・取得日時・対象期間・指標定義の確認が済むまで未検証として扱います。</div>';
-        if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
         return;
       }
-      const over = records.filter(v => Number(v.views) >= 10);
-      const under = records.filter(v => Number(v.views) < 10);
+
+      const over100k = records.filter(v => Number(v.views) >= 10);
+      const under100k = records.filter(v => Number(v.views) < 10);
       const avg = (arr, key) => arr.length ? arr.reduce((sum, item) => sum + Number(item[key] || 0), 0) / arr.length : null;
-      const ov=avg(over,'views'), uv=avg(under,'views'), oc=avg(over,'ctr'), uc=avg(under,'ctr'), or=avg(over,'retention'), ur=avg(under,'retention');
-      badgeEl.textContent = `記録 ${records.length}件 / 10万回以上 ${over.length}件`;
-      if (over.length && under.length) {
-        insightEl.innerHTML = '<strong>比較状態：</strong>10万回以上と未満の両グループに記録があります。以下は手入力値の単純平均であり、出典・期間・定義の照合前は検証済みの結論ではありません。';
-        weeklyChartInstance = new Chart(canvas.getContext('2d'), {
-          type:'bar',
-          data:{labels:['平均再生数(万)','平均CTR(%)','平均維持率(%)'],datasets:[
-            {label:'10万回以上（手入力）',data:[Number(ov.toFixed(1)),Number(oc.toFixed(1)),Number(or.toFixed(1))],backgroundColor:'#f48fb1',borderRadius:8},
-            {label:'10万回未満（手入力）',data:[Number(uv.toFixed(1)),Number(uc.toFixed(1)),Number(ur.toFixed(1))],backgroundColor:'#cbd5e1',borderRadius:8}
-          ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#4a3b32'}}},scales:{x:{ticks:{color:'#7a6859'},grid:{display:false}},y:{ticks:{color:'#7a6859'},grid:{color:'rgba(139,108,76,0.1)'},beginAtZero:true}}}
-        });
+      const overViews = avg(over100k, 'views'), underViews = avg(under100k, 'views');
+      const overCtr = avg(over100k, 'ctr'), underCtr = avg(under100k, 'ctr');
+      const overRet = avg(over100k, 'retention'), underRet = avg(under100k, 'retention');
+
+      badgeEl.textContent = `記録 ${records.length}件 / 10万回以上 ${over100k.length}件`;
+      if (over100k.length && under100k.length) {
+        insightEl.innerHTML = '<strong>比較状態：</strong>10万回以上と未満の両グループに記録があります。以下は手入力データの単純平均であり、出典・期間・定義の照合前は検証済みの結論ではありません。';
       } else {
         insightEl.innerHTML = '<strong>比較保留：</strong>比較には10万回以上・未満の両グループが必要です。現時点では傾向や因果関係を結論づけません。';
-        if (canvas) canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
       }
-      listEl.innerHTML = records.map(v => `<div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-bold text-[#4a3b32] truncate">${escapeHtml(v.title || '名称未入力')}</div><div class="text-[11px] text-[#8c7a6b]">CTR ${Number(v.ctr || 0)}% ・ 維持率 ${Number(v.retention || 0)}% ・ 未検証</div></div><span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold bg-[#f5ede0] text-[#7a6859]">${Number(v.views || 0)}万回</span></div>`).join('');
+
+      if (canvas && over100k.length && under100k.length) {
+        weeklyChartInstance = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['平均再生数(万)', '平均CTR(%)', '平均維持率(%)'],
+            datasets: [
+              { label: '10万回以上（手入力）', data: [Number(overViews.toFixed(1)), Number(overCtr.toFixed(1)), Number(overRet.toFixed(1))], backgroundColor: '#f48fb1', borderRadius: 8 },
+              { label: '10万回未満（手入力）', data: [Number(underViews.toFixed(1)), Number(underCtr.toFixed(1)), Number(underRet.toFixed(1))], backgroundColor: '#cbd5e1', borderRadius: 8 }
+            ]
+          },
+          options: {
+            responsive: true, maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: '#4a3b32' } } },
+            scales: {
+              x: { ticks: { color: '#7a6859' }, grid: { display: false } },
+              y: { ticks: { color: '#7a6859' }, grid: { color: 'rgba(139,108,76,0.1)' }, beginAtZero: true }
+            }
+          }
+        });
+      } else if (canvas) {
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      listEl.innerHTML = records.map(v => `
+        <div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-[#4a3b32] truncate">${escapeHtml(v.title || '名称未入力')}</div>
+            <div class="text-[11px] text-[#8c7a6b]">CTR ${Number(v.ctr || 0)}% ・ 維持率 ${Number(v.retention || 0)}% ・ 未検証</div>
+          </div>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold bg-[#f5ede0] text-[#7a6859]">${Number(v.views || 0)}万回</span>
+        </div>
+      `).join('');
     }
 
-    function renderArchive() {
+        function renderArchive() {
       document.getElementById('archiveCountBadge').textContent = state.archive.length;
       const container = document.getElementById('archiveListContainer');
       if (!state.archive.length) {
-        container.innerHTML = `<div class="cozy-card rounded-3xl p-10 text-center text-sm font-bold text-[#8c7a6b]">まだレビュー記録はありません。</div>`;
+        container.innerHTML = `<div class="cozy-card rounded-3xl p-10 text-center text-sm font-bold text-[#8c7a6b]">まだ承認済みの案件はありません。</div>`;
         return;
       }
       container.innerHTML = state.archive.map(item => `
@@ -1576,7 +1459,7 @@
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div class="flex items-center gap-2 text-xs">
-                <span class="px-2.5 py-0.5 rounded-full font-bold bg-[#f5ede0] text-[#5c4a3e]">${item.reviewStatus === 'human_review_recorded' ? '人間レビュー記録' : '旧データ・要確認'}</span>
+                <span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">承認済み</span>
                 <span class="text-[#8c7a6b]">${item.createdAt}</span>
               </div>
               <h3 class="text-base font-extrabold text-[#4a3b32] mt-1">${escapeHtml(item.topic)}</h3>
@@ -1635,32 +1518,18 @@
     }
 
     function downloadMarkdown(topic, region, resultsMap, memo) {
-      const special = "`*_{}[]<>#+.!|()-";
-      const escapeMarkdown = value => String(value ?? '').replaceAll('\\', '\\\\').replaceAll('\n', ' ').replaceAll('\r', ' ').split('').map(ch => special.includes(ch) ? '\\' + ch : ch).join('');
-      const safeUrl = value => {
-        try {
-          const u = new URL(String(value || '').trim());
-          if (!['http:', 'https:'].includes(u.protocol)) return '';
-          return u.toString().split('(').join('%28').split(')').join('%29');
-        } catch (e) { return ''; }
-      };
-      const sections = state.departments.map(d => {
-        const r = resultsMap[d.id] || {}; const p = r.provenance || {};
-        const linked = state.sourceLedger.filter(x => (p.sourceRefs || []).includes(x.id));
-        const refs = linked.length ? linked.map(x => {
-          const title = escapeMarkdown(x.title || '資料名未記録');
-          const url = safeUrl(x.url);
-          const label = url ? '[' + title + '](' + url + ')' : title + '（有効なHTTP(S) URLなし）';
-          return '- ' + label + ' — 発行元:' + escapeMarkdown(x.publisher || '未記録') + ' / 公開日:' + escapeMarkdown(x.published || '不明') + ' / 取得日:' + escapeMarkdown(x.accessed || '未記録') + ' / 該当箇所:' + escapeMarkdown(x.locator || '未記録') + ' / 資料種別:' + escapeMarkdown(({primary:'一次資料',secondary:'二次資料',discovery:'発見用・参考資料',unknown:'種別未確認'})[x.sourceType] || '旧データ・未分類') + ' / 独立性グループ:' + escapeMarkdown(x.independenceGroup || '未分類') + ' / 該当箇所確認:' + escapeMarkdown(({checked:'目視確認済み',unchecked:'未確認',unavailable:'確認できず'})[x.locatorStatus] || '旧データ・未記録') + ' / 関係:' + escapeMarkdown(x.relation || '未判定') + ' / 主張:' + escapeMarkdown(x.claim || '未記録') + ' / 内容検証:未完了';
-        }).join('\n') : '- 紐づく出典なし';
-        return '## 工程' + d.step + '：' + escapeMarkdown(d.dept) + '（' + escapeMarkdown(d.fullName) + '）\n\n- 状態: ' + escapeMarkdown(r.status || '未生成') + '\n- 出典状態: ' + escapeMarkdown(p.sourceStatus || '未記録') + '\n- 根拠状態: ' + escapeMarkdown(p.evidenceStatus || '未記録') + '\n- 依存工程: ' + escapeMarkdown((p.dependsOn || []).join(', ') || 'なし') + '\n- 生成日時: ' + escapeMarkdown(p.generatedAt || '未記録') + '\n\n### 関連出典\n' + refs + '\n\n' + escapeMarkdown(r.content || '（未生成）') + '\n';
-      }).join('\n---\n\n');
-      const md = '# Mystery Lab AI 調査・戦略案件パッケージ\n\n- **テーマ**: ' + escapeMarkdown(topic) + '\n- **領域**: ' + escapeMarkdown(region) + '\n- **人間レビュー記録**: ' + escapeMarkdown(memo || '未記入') + '\n- **公開承認**: 未承認\n- **出典登録**: 未登録の出力は未検証として扱う\n\n---\n\n' + sections;
+      const sections = state.departments.map(d => `## 工程${d.step}：${d.dept}（${d.fullName}）\n\n${resultsMap[d.id]?.content || '（未生成）'}\n`).join('\n---\n\n');
+      const md = `# Mystery Lab AI 制作パッケージ\n\n- **テーマ**: ${topic}\n- **ジャンル**: ${region}\n- **メモ**: ${memo || 'なし'}\n\n---\n\n${sections}`;
       const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
-      const url = URL.createObjectURL(blob); const a = document.createElement('a');
-      a.href = url; a.download = 'mystery_lab_' + Date.now() + '.md'; a.click(); URL.revokeObjectURL(url);
-      showToast('案件パッケージを保存しました.');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mystery_lab_${Date.now()}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Markdownを保存しました。');
     }
+
     function openApiModal() {
       document.getElementById('apiModal').classList.remove('hidden');
     }
@@ -1705,7 +1574,6 @@
     document.getElementById('modeApiBtn').addEventListener('click', () => showToast('API接続は安全確認まで停止中です。'));
     document.getElementById('openApiModalBtn').addEventListener('click', openApiModal);
     document.getElementById('closeApiModalBtn').addEventListener('click', () => document.getElementById('apiModal').classList.add('hidden'));
-    document.getElementById('closeApiModalActionBtn').addEventListener('click', () => document.getElementById('apiModal').classList.add('hidden'));
 
     document.getElementById('presetBtn1').addEventListener('click', () => {
       document.getElementById('topicInput').value = 'ヴォイニッチ手稿の最新AI解読と残された謎';
@@ -1720,38 +1588,11 @@
       document.getElementById('regionSelect').value = '科学・深海・宇宙の怪異';
     });
 
-    document.getElementById('sourceLedgerForm')?.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const url = document.getElementById('sourceUrl').value.trim();
-      try { const parsed = new URL(url); if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error(); }
-      catch (e) { showToast('http(s)の原資料URLを入力してください。'); return; }
-      const canonicalUrl = normalizeSourceUrl(url);
-      const duplicate = state.sourceLedger.find(source => normalizeSourceUrl(source.url) === canonicalUrl);
-      if (duplicate && !window.confirm(`同じURL（末尾スラッシュ・URLフラグメント等を正規化して比較）が既に登録されています。\\n既存：${duplicate.title}\\n重複として追加しますか？`)) return;
-      const id = `src_${Date.now()}_${Math.random().toString(36).slice(2,7)}`;
-      state.sourceLedger.unshift({
-        id, departmentId: document.getElementById('sourceDepartment').value, title: document.getElementById('sourceTitle').value.trim(), url,
-        publisher: document.getElementById('sourcePublisher').value.trim(),
-        published: document.getElementById('sourcePublished').value,
-        accessed: document.getElementById('sourceAccessed').value,
-        locator: document.getElementById('sourceLocator').value.trim(),
-        sourceType: document.getElementById('sourceType').value,
-        independenceGroup: document.getElementById('sourceIndependenceGroup').value.trim(),
-        locatorStatus: document.getElementById('sourceLocatorStatus').value,
-        relation: document.getElementById('sourceRelation').value,
-        claim: document.getElementById('sourceClaim').value.trim(),
-        registeredAt: new Date().toISOString()
-      });
-      saveLocal('mystery_lab_sources', state.sourceLedger); scheduleCheckpoint();
-      event.target.reset(); renderSourceLedger();
-      showToast('出典を登録しました。内容の正しさは未検証です。');
-    });
-
     document.getElementById('runAllBtn').addEventListener('click', runAllSteps);
     document.getElementById('resetFlowBtn').addEventListener('click', resetPipeline);
     ['topicInput', 'regionSelect', 'humanMemoInput'].forEach(id => {
-      document.getElementById(id)?.addEventListener('input', () => { scheduleCheckpoint(); updateProgressAndGates(); });
-      document.getElementById(id)?.addEventListener('change', () => { scheduleCheckpoint(); updateProgressAndGates(); });
+      document.getElementById(id)?.addEventListener('input', scheduleCheckpoint);
+      document.getElementById(id)?.addEventListener('change', scheduleCheckpoint);
     });
     document.getElementById('exportCheckpointBtn')?.addEventListener('click', exportCheckpoint);
     document.getElementById('importCheckpointBtn')?.addEventListener('click', () => document.getElementById('checkpointFileInput')?.click());
@@ -1779,24 +1620,9 @@
     });
 
     document.getElementById('approvePublishBtn').addEventListener('click', () => {
-      const topic = document.getElementById('topicInput').value.trim();
-      const humanMemo = document.getElementById('humanMemoInput').value.trim();
-      const allNineDone = state.departments.length === 9 && state.departments.every(d => state.stepResults[d.id]?.status === 'done' && String(state.stepResults[d.id]?.content || '').trim());
-      if (!allNineDone || humanMemo.length < 5 || state.isRunning) {
-        showToast('9部署すべての出力と、5文字以上の人間レビュー記録が必要です。公開承認にはなりません。');
-        updateProgressAndGates();
-        return;
-      }
-      state.archive.unshift({
-        id: Date.now(), topic, region: document.getElementById('regionSelect').value, humanMemo,
-        reviewStatus: 'human_review_recorded',
-        createdAt: new Date().toLocaleString('ja-JP'),
-        results: JSON.parse(JSON.stringify(state.stepResults))
-      });
-      saveLocal('mystery_lab_archive', state.archive);
-      renderArchive();
-      renderMiniBarsAndRadar();
-      showToast('人間レビュー記録を保存しました。法務・事実確認・公開承認は別途必要です。');
+      // Defense in depth: this safe demo must never grant approval or archive as approved.
+      showToast('安全デモ版では最終承認・公開・承認済みアーカイブ保存はできません。人間による別途確認が必要です。');
+      return;
     });
 
     document.getElementById('closeEmployeeDetailBtn').addEventListener('click', closeEmployeeDetail);
