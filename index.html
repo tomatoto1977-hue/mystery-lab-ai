@@ -96,7 +96,7 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 hidden md:flex items-center gap-2 overflow-x-auto">
       <button type="button" data-tab="workflow" class="tab-btn active shrink-0 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#e6d5c1] bg-white text-xs sm:text-sm font-bold transition">
         <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
-        <span>AIオフィス & 制作ライン</span>
+        <span>社長室ダッシュボード</span>
       </button>
       <button type="button" data-tab="org" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#e6d5c1] bg-white text-xs sm:text-sm font-bold text-[#7a6859] hover:text-[#4a3b32] transition">
         <i data-lucide="users" class="w-4 h-4"></i>
@@ -104,7 +104,7 @@
       </button>
       <button type="button" data-tab="weekly" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#e6d5c1] bg-white text-xs sm:text-sm font-bold text-[#7a6859] hover:text-[#4a3b32] transition">
         <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
-        <span>運用ルール & 週次改善</span>
+        <span>経営KPI & 学習</span>
       </button>
       <button type="button" data-tab="archive" class="tab-btn shrink-0 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#e6d5c1] bg-white text-xs sm:text-sm font-bold text-[#7a6859] hover:text-[#4a3b32] transition">
         <i data-lucide="folder-check" class="w-4 h-4"></i>
@@ -146,16 +146,16 @@
             <div>
               <span id="roomRoleBadge" class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white/80 text-[#b06778] border border-[#e6c6cc] mb-1">最終承認・統括</span>
               <h3 id="roomTitleName" class="text-2xl sm:text-3xl font-extrabold text-[#4a3b32] tracking-tight">社長室</h3>
-              <p id="roomSubDesc" class="text-xs text-[#7a6859] mt-1">10万回再生ラインの司令塔</p>
+              <p id="roomSubDesc" class="text-xs text-[#7a6859] mt-1">調査・顧客理解・戦略立案・成果学習を統括</p>
             </div>
             <div class="flex flex-col gap-2">
               <button id="autoPilotBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-2xl bg-gradient-to-r from-[#f48fb1] to-[#f06292] hover:opacity-95 text-white text-xs font-extrabold shadow-sm transition">
                 <i data-lucide="zap" class="w-4 h-4"></i>
-                <span>おまかせデモ（企画→下書き）</span>
+                <span>部門デモを実行（サンプル）</span>
               </button>
               <button id="autoBatchBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-2xl bg-white hover:bg-[#fff9ef] text-[#5c4a3e] border border-[#e6c6cc] text-xs font-bold transition">
                 <i data-lucide="layers" class="w-3.5 h-3.5 text-[#f06292]"></i>
-                <span>3件連続でデモ下書き</span>
+                <span>3件のデモ下書きを作成</span>
               </button>
             </div>
           </div>
@@ -798,32 +798,21 @@
     }
 
     function generateDemoOutput(dept, topic, region) {
-      const safeTopic = topic || '未解決ミステリー';
-      const demoNotice = '【デモ用サンプル：実測値・一次情報・事実確認結果ではありません】\n\n';
-      let demoBody = '';
-      switch (dept.id) {
-        case 'research':
-          demoBody = `【調査工程のデモ例】\n・ジャンル：${region}\n・競合動画、再生数、CTR、維持率：未取得\n・検索需要とトレンド：未取得\n\n【実運用で必要な作業】\n1. 実在する動画URLと取得日時を記録。\n2. 公開されている実測値のみ集計。\n3. 取得できない指標は推測で補わず「不明」とする。`;
-        case 'material':
-          demoBody = `【資料調査工程のデモ例】\n・テーマ：${safeTopic}\n・一次資料URL：未取得\n・発行主体、発行日、該当箇所：未確認\n・事実／仮説／不明点：未分類\n\n【判定】資料調査は未実施。出典を実際に取得・照合するまで採用不可。`;
-        case 'planning':
-          demoBody = `【動画企画書：${safeTopic}】\n■ コンセプト：「説明できない証拠」と「最新科学の仮説」を対比し、最後に“まだ解けていない1%の謎”を残す知的ミステリー。\n■ ターゲット：20〜40代の知的好奇心層。\n■ 心理設計：冒頭0:15で違和感提示 → 中盤で論理的検証 → 終盤で余韻を残しコメント誘導。`;
-        case 'seo':
-          demoBody = `【主要キーワード】\n・メインKW：「${safeTopic.slice(0, 14)}」（需要：高）\n・サブKW：「${safeTopic.slice(0, 8)} 真相」「${safeTopic.slice(0, 8)} 最新」「未解決ミステリー 解説」\n\n【配置ルール】タイトル前半15文字以内・概要欄2行以内・台本冒頭30秒以内に自然配置。`;
-        case 'script':
-          demoBody = `【完成台本（想定尺：14分30秒）】\n■ 0:00〜0:15 導入フック（離脱防止）\n「${safeTopic}——。長年信じられていた定説が、最新データで覆ろうとしています。しかし専門家が最も恐れているのは、“説明がつかない1つの空白”でした。」\n■ 0:15〜3:30 事件・経緯の整理\n■ 3:30〜7:45 3つの決定的矛盾\n■ 7:45〜11:40 最新アプローチによる再検証\n■ 11:40〜14:30 残された謎とオチ`;
-        case 'direction':
-          demoBody = `【構成表 & 演出指示】\n1. 冒頭0:00〜0:15：低音ドローン＋0:12で1秒の無音「間」＋赤強調テロップ。\n2. 中盤：3分ごとに図解・資料へレイアウト切替。\n3. 終盤：結論直前に1.5秒の静寂「間」を置き、ピアノ単音で考察へ誘導。`;
-        case 'thumbnail':
-          demoBody = `【タイトル・サムネ案のデモ】\n■ A案：「${safeTopic}に残された謎」\n■ B案：「${safeTopic}はなぜ解けない？」\n■ C案：「${safeTopic}を資料から検証」\n※予測CTRは算出していません。実測比較データがないため、優劣は未判定です。`;
-        case 'legal':
-          demoBody = `【法務チェック工程】\n未実施。出典・素材ライセンス・引用範囲・肖像/プライバシー・名誉毀損リスクを人間が確認する必要があります。\n判定：HOLD（投稿不可）`;
-        case 'qa':
-          demoBody = `【品質管理工程】\n未実施。一次資料と台本の照合、固有名詞・数値の確認、字幕・音声・映像の同期、最終再生検査が必要です。\n判定：HOLD（人間確認待ち）`;
-        default:
-          demoBody = ''; 
-      }
-      return demoNotice + demoBody;
+      const safeTopic = topic || '未設定の調査テーマ';
+      const safeRegion = region || '対象領域未設定';
+      const notice = '【デモ用ひな型：実際の調査・資料取得・顧客検証・市場測定は行っていません】\\n\\n';
+      const templates = {
+        research: `【市場・トレンド調査メモ（ひな型）】\\n調査テーマ：${safeTopic}\\n対象領域：${safeRegion}\\n\\n・市場定義：要確認\\n・対象地域／期間：要設定\\n・需要・トレンドの観測：未取得\\n・確認すべき一次資料：未登録\\n・事実／推定／仮説：未分類\\n・次の調査：公的統計・業界資料・検索需要の出典と取得日を記録する`,
+        material: `【一次資料・エビデンス台帳（ひな型）】\\n調査テーマ：${safeTopic}\\n\\n・資料登録：0件\\n・発行主体／著者：未確認\\n・原資料URL／公開日／取得日：未登録\\n・該当箇所：未確認\\n・支持／反証／限定／背景：未分類\\n・採用判断：原資料の確認が終わるまで保留`,
+        planning: `【顧客インサイト整理（仮説・未検証）】\\n調査テーマ：${safeTopic}\\n対象領域：${safeRegion}\\n\\n・対象顧客セグメント：要定義\\n・顧客の課題／発生状況：未調査\\n・望む結果／不安／代替手段：未調査\\n・観察事実／顧客発言／分析仮説：未分離\\n・反対意見／例外／サンプル偏り：未確認\\n※顧客調査の実測結果ではありません。`,
+        seo: `【競合・代替手段比較（ひな型）】\\n調査テーマ：${safeTopic}\\n\\n比較対象：未登録\\n比較軸：対象顧客／解決課題／提供方法／価格・契約条件／販売・集客チャネル／乗り換えコスト\\n\\n・競合データ：未取得\\n・価格・機能・チャネル：未確認\\n・地域／期間／指標定義の一致：未確認\\n・差別化機会：根拠不足のため未判定\\n※検索需要や順位を推定・捏造していません。`,
+        script: `【マーケティング戦略・メッセージ案（ひな型）】\\nテーマ：${safeTopic}\\n\\n・Target（対象）：要定義\\n・Need（顧客ニーズ）：未検証\\n・Alternative（代替手段）：未調査\\n・Promise（提供価値）：仮説作成前\\n・Reason to believe（信頼根拠）：未登録\\n・Differentiator／Trade-off：未検証\\n・CTA／チャネル／KPI：戦略承認後に設計\\n※完成台本や実施済み施策ではありません。`,
+        direction: `【事業戦略・企画メモ（ひな型）】\\nテーマ：${safeTopic}\\n\\n評価軸：顧客価値／戦略適合性／実行可能性／学習価値／費用・工数／外部依存／リスク\\n\\n・選択肢：未整理\\n・根拠と前提：未確認\\n・優先順位：未判定\\n・KPI／測定方法：未設定\\n・成功条件／中止条件：未設定\\n・次の判断：根拠が揃ってから比較する`,
+        thumbnail: `【外部制作引き渡しブリーフ（ひな型）】\\nテーマ：${safeTopic}\\n\\n・制作目的／対象顧客：未確定\\n・承認済みメッセージ：未登録\\n・構成／台本要件：未作成\\n・必要素材／字幕／CTA：未定義\\n・タイトル／説明文／タグ：未作成\\n・納品形式／QA条件：未設定\\n※この部署は動画生成・編集・レンダリング・投稿を行いません。`,
+        legal: `【法務・リスク管理レビュー】\\n対象：${safeTopic}\\n\\n資料・表現・素材の実査：未実施\\n著作権／肖像権／商標／引用／プライバシー／名誉毀損／誤認表示：未確認\\n判定：HOLD（人間による確認が必要）\\n※AIの出力だけで法的安全性を保証しません。`,
+        qa: `【成果分析・学習記録（ひな型）】\\nテーマ：${safeTopic}\\n\\n・KPI定義／分子・分母：未設定\\n・実測値／取得元／対象期間：未入力\\n・目標／予測との比較：未実施\\n・仮説の支持／反証／別要因：未評価\\n・継続／修正／中止：未判定\\n・次の実験：測定可能なKPIと取得方法を決めてから設計する\\n※実績数値は作成していません。`
+      };
+      return notice + (templates[dept.id] || '担当工程が未定義です。');
     }
 
     async function callGeminiForStep(dept, topic, region, contextSummary) {
@@ -1079,7 +1068,6 @@
       const runningIdx = state.departments.findIndex(d => state.stepResults[d.id]?.status === 'running');
       const doneDepts = state.departments.filter(d => state.stepResults[d.id]?.status === 'done');
       const todoDepts = state.departments.filter(d => !state.stepResults[d.id] || state.stepResults[d.id].status === 'idle');
-
       const titleEl = document.getElementById('roomTitleName');
       const badgeEl = document.getElementById('roomRoleBadge');
       const descEl = document.getElementById('roomSubDesc');
@@ -1090,45 +1078,34 @@
       const consultEl = document.getElementById('kanbanConsult');
 
       if (state.selectedRoom === 'ceo') {
-        badgeEl.textContent = '工程 10・最終承認';
+        badgeEl.textContent = '経営統括・最終判断';
         titleEl.textContent = '社長室';
-        descEl.textContent = '10万回再生ラインの司令塔';
-        schedEl.innerHTML = `
-          <li>・テーマ：「${escapeHtml((document.getElementById('topicInput')?.value || '未設定').slice(0, 18))}」進行</li>
-          <li>・9部署の成果物チェック（${doneDepts.length}/9 完了）</li>
-        `;
-        pendEl.innerHTML = state.stepResults.legal?.passed && state.stepResults.qa?.passed
-          ? '<li class="text-emerald-700 font-bold">・全ゲート通過！承認ボタンを押せます</li><li>・サムネ3案から最終選定</li>'
-          : '<li>・リーガルチェック通過待ち</li><li>・タイトル・サムネ3案の確認</li>';
+        descEl.textContent = 'Research・Marketing・Strategy Planningの司令塔';
+        schedEl.innerHTML = '<li>・Research：調査案件・一次資料・主張の確認</li><li>・Marketing / Strategy：顧客課題・競合・施策案の整理</li><li>・KPI定義・検証条件・優先順位のレビュー</li>';
+        pendEl.innerHTML = '<li>・未検証出典／根拠不足の主張：人間確認待ち</li><li>・戦略・施策案：人間承認待ち</li><li class="text-rose-700 font-bold">・法務判断／公開／支出はHOLD</li>';
       } else {
         const d = state.departments[state.selectedRoom];
-        badgeEl.textContent = `工程 ${d.step}・担当：${d.fullName}`;
+        badgeEl.textContent = `専門部門 ${d.step}・${d.fullName}`;
         titleEl.textContent = d.dept;
         descEl.textContent = d.deliverables;
         schedEl.innerHTML = d.duties.map(x => `<li>・${escapeHtml(x)}</li>`).join('');
         const st = state.stepResults[d.id]?.status;
         pendEl.innerHTML = st === 'done'
-          ? '<li class="text-emerald-700 font-bold">・出力完了！下の詳細パネルで確認可能</li>'
-          : (st === 'running' ? '<li class="text-[#f06292] font-bold">・ただいま作業中…</li>' : '<li>・前工程からの引き継ぎ待ち</li>');
+          ? '<li>・デモ下書き出力済み（実調査・実績ではありません）</li><li>・根拠確認と人間レビューが必要</li>'
+          : (st === 'running' ? '<li class="text-[#f06292] font-bold">・デモ処理中</li>' : '<li>・前工程／必要資料の確認待ち</li>');
       }
-
       if (runningIdx >= 0) {
         const rd = state.departments[runningIdx];
-        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#f48fb1] text-xs font-extrabold text-[#d85a87] animate-pulse">${rd.dept}：${rd.workBubble}</span>`;
-      } else if (doneDepts.length === 9) {
-        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-emerald-300 text-xs font-extrabold text-emerald-700">社長室：最終確認OK</span>`;
+        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#f48fb1] text-xs font-extrabold text-[#d85a87] animate-pulse">${escapeHtml(rd.dept)}：デモ処理中</span>`;
+      } else if (doneDepts.length) {
+        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#e6d5c1] text-xs font-bold text-[#4a3b32]">デモ下書き ${doneDepts.length}/9 部門（実案件の完了ではありません）</span>`;
       } else {
-        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#e6d5c1] text-xs font-bold text-[#4a3b32]">企画・テーマ待機中</span>`;
+        doingEl.innerHTML = '<span class="px-2.5 py-1 rounded-xl bg-white border border-[#e6d5c1] text-xs font-bold text-[#4a3b32]">実案件データ未投入・待機中</span>';
       }
-
       todoEl.innerHTML = todoDepts.length
-        ? todoDepts.slice(0, 3).map(d => `<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">${d.dept}</span>`).join('')
-        : '<span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">全部署完了！</span>';
-
-      consultEl.innerHTML = `
-        <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">来週の10万回企画</span>
-        <span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">サムネCTR改善</span>
-      `;
+        ? todoDepts.slice(0, 3).map(d => `<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">${escapeHtml(d.dept)}</span>`).join('')
+        : '<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">全9部門のデモ出力済み</span>';
+      consultEl.innerHTML = '<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">顧客セグメントと課題の検証</span><span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">ポジショニング・施策の比較</span><span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">KPIと次の実験設計</span>';
     }
 
     function renderMiniBarsAndRadar() {
@@ -1412,50 +1389,38 @@
     }
 
     function renderWeeklyAnalytics() {
-      const over100k = state.weeklyVideos.filter(v => v.views >= 10);
-      const under100k = state.weeklyVideos.filter(v => v.views < 10);
-      const avg = (arr, key) => arr.length ? (arr.reduce((s, x) => s + x[key], 0) / arr.length) : 0;
-      const overViews = avg(over100k, 'views'), underViews = avg(under100k, 'views');
-      const overCtr = avg(over100k, 'ctr'), underCtr = avg(under100k, 'ctr');
-      const overRet = avg(over100k, 'retention'), underRet = avg(under100k, 'retention');
-
-      document.getElementById('weeklyAvgBadge').textContent = `達成 ${over100k.length}本 / 未達 ${under100k.length}本`;
-      document.getElementById('weeklyInsightBox').innerHTML = `
-        <strong>リサーチャー・アイの週次分析：</strong>
-        10万回達成動画（平均 ${overViews.toFixed(1)}万回）は未達動画（平均 ${underViews.toFixed(1)}万回）より
-        <strong>CTRが +${(overCtr - underCtr).toFixed(1)}%</strong>、<strong>維持率が +${(overRet - underRet).toFixed(1)}%</strong> 高い結果です。
-      `;
-
-      const ctx = document.getElementById('weeklyChart').getContext('2d');
-      if (weeklyChartInstance) weeklyChartInstance.destroy();
-      weeklyChartInstance = new Chart(ctx, {
-        type: 'bar',
-        data: {
-          labels: ['平均再生数(万)', '平均CTR(%)', '平均維持率(%)'],
-          datasets: [
-            { label: '10万回超え', data: [Number(overViews.toFixed(1)), Number(overCtr.toFixed(1)), Number(overRet.toFixed(1))], backgroundColor: '#f48fb1', borderRadius: 8 },
-            { label: '10万回未満', data: [Number(underViews.toFixed(1)), Number(underCtr.toFixed(1)), Number(underRet.toFixed(1))], backgroundColor: '#cbd5e1', borderRadius: 8 }
-          ]
-        },
-        options: {
-          responsive: true, maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#4a3b32' } } },
-          scales: {
-            x: { ticks: { color: '#7a6859' }, grid: { display: false } },
-            y: { ticks: { color: '#7a6859' }, grid: { color: 'rgba(139,108,76,0.1)' }, beginAtZero: true }
-          }
-        }
-      });
-
-      document.getElementById('weeklyVideoList').innerHTML = state.weeklyVideos.map(v => `
-        <div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center justify-between gap-2 text-xs">
-          <div class="min-w-0">
-            <div class="font-bold text-[#4a3b32] truncate">${escapeHtml(v.title)}</div>
-            <div class="text-[11px] text-[#8c7a6b]">CTR ${v.ctr}% ・ 維持率 ${v.retention}%</div>
-          </div>
-          <span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold ${v.views >= 10 ? 'bg-emerald-100 text-emerald-800' : 'bg-[#f5ede0] text-[#7a6859]'}">${v.views}万回</span>
-        </div>
-      `).join('');
+      const records = Array.isArray(state.weeklyVideos) ? state.weeklyVideos : [];
+      const listEl = document.getElementById('weeklyVideoList');
+      const badgeEl = document.getElementById('weeklyAvgBadge');
+      const insightEl = document.getElementById('weeklyInsightBox');
+      const canvas = document.getElementById('weeklyChart');
+      if (weeklyChartInstance) { weeklyChartInstance.destroy(); weeklyChartInstance = null; }
+      if (!records.length) {
+        badgeEl.textContent = '実測データ未入力';
+        insightEl.innerHTML = '<strong>分析待ち：</strong>実測データがまだ登録されていません。比較結果・改善提案・達成率は表示しません。';
+        listEl.innerHTML = '<div class="p-3 rounded-2xl bg-[#fdfaf2] border border-dashed border-[#e6d5c1] text-xs text-[#8c7a6b]">記録はまだありません。入力値は出典・取得日時・対象期間・指標定義の確認が済むまで未検証として扱います。</div>';
+        if (canvas) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+      const over = records.filter(v => Number(v.views) >= 10);
+      const under = records.filter(v => Number(v.views) < 10);
+      const avg = (arr, key) => arr.length ? arr.reduce((sum, item) => sum + Number(item[key] || 0), 0) / arr.length : null;
+      const ov=avg(over,'views'), uv=avg(under,'views'), oc=avg(over,'ctr'), uc=avg(under,'ctr'), or=avg(over,'retention'), ur=avg(under,'retention');
+      badgeEl.textContent = `記録 ${records.length}件 / 10万回以上 ${over.length}件`;
+      if (over.length && under.length) {
+        insightEl.innerHTML = '<strong>比較状態：</strong>10万回以上と未満の両グループに記録があります。以下は手入力値の単純平均であり、出典・期間・定義の照合前は検証済みの結論ではありません。';
+        weeklyChartInstance = new Chart(canvas.getContext('2d'), {
+          type:'bar',
+          data:{labels:['平均再生数(万)','平均CTR(%)','平均維持率(%)'],datasets:[
+            {label:'10万回以上（手入力）',data:[Number(ov.toFixed(1)),Number(oc.toFixed(1)),Number(or.toFixed(1))],backgroundColor:'#f48fb1',borderRadius:8},
+            {label:'10万回未満（手入力）',data:[Number(uv.toFixed(1)),Number(uc.toFixed(1)),Number(ur.toFixed(1))],backgroundColor:'#cbd5e1',borderRadius:8}
+          ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#4a3b32'}}},scales:{x:{ticks:{color:'#7a6859'},grid:{display:false}},y:{ticks:{color:'#7a6859'},grid:{color:'rgba(139,108,76,0.1)'},beginAtZero:true}}}
+        });
+      } else {
+        insightEl.innerHTML = '<strong>比較保留：</strong>比較には10万回以上・未満の両グループが必要です。現時点では傾向や因果関係を結論づけません。';
+        if (canvas) canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+      }
+      listEl.innerHTML = records.map(v => `<div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center justify-between gap-2 text-xs"><div class="min-w-0"><div class="font-bold text-[#4a3b32] truncate">${escapeHtml(v.title || '名称未入力')}</div><div class="text-[11px] text-[#8c7a6b]">CTR ${Number(v.ctr || 0)}% ・ 維持率 ${Number(v.retention || 0)}% ・ 未検証</div></div><span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold bg-[#f5ede0] text-[#7a6859]">${Number(v.views || 0)}万回</span></div>`).join('');
     }
 
     function renderArchive() {
