@@ -49,9 +49,9 @@ test('30M threshold requires creator-provided Analytics, not a third-party estim
   };
   add('Verified', 'owner_analytics', 30000000);
   add('Estimate', 'estimated', 50000000);
-  assert.equal(elements.get('qualifiedCount').textContent, '1');
+  assert.equal(String(elements.get('qualifiedCount').textContent), '1');
   const saved = JSON.parse(store.get('mystery-lab-creator-intelligence-v1'));
-  assert.equal(saved.channels.length, 2);
+  assert.equal(Number(saved.channels.length), 2);
 });
 
 test('an editing recipe generates an original prompt from abstracted observations', () => {
