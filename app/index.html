@@ -557,6 +557,39 @@
     </div>
   </div>
 
+  <!-- AI Employee Detail Modal -->
+  <div id="employeeDetailModal" class="hidden fixed inset-0 z-[60] bg-black/40 backdrop-blur-sm items-end sm:items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="employeeDetailName">
+    <div class="cozy-card w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="text-xs font-bold text-[#8c7a6b]">AI社員プロフィール</div>
+        <button id="closeEmployeeDetailBtn" type="button" class="px-3 py-2 rounded-xl border border-[#e6d5c1] text-xs font-bold">閉じる</button>
+      </div>
+      <div class="flex items-center gap-3">
+        <img id="employeeDetailAvatar" alt="" class="w-16 h-16 rounded-2xl object-cover border border-[#e6d5c1]" />
+        <div class="min-w-0">
+          <div id="employeeDetailDept" class="text-xs font-bold text-[#8c7a6b]"></div>
+          <h3 id="employeeDetailName" class="text-lg font-extrabold text-[#4a3b32]"></h3>
+          <div id="employeeDetailStep" class="text-xs text-[#8c7a6b]"></div>
+        </div>
+      </div>
+      <section class="space-y-2">
+        <h4 class="text-sm font-extrabold text-[#4a3b32]">担当業務</h4>
+        <ul id="employeeDetailDuties" class="space-y-2 text-sm text-[#5c4a3e]"></ul>
+      </section>
+      <section class="space-y-2">
+        <h4 class="text-sm font-extrabold text-[#4a3b32]">主な出力物</h4>
+        <p id="employeeDetailDeliverables" class="text-sm text-[#5c4a3e] p-3 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1]"></p>
+      </section>
+      <section class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-sm font-extrabold text-[#4a3b32]">AI社員プロンプト</h4>
+          <button id="copyEmployeeDetailPromptBtn" type="button" class="px-3 py-2 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#d85a87]">コピー</button>
+        </div>
+        <p id="employeeDetailPrompt" class="text-sm leading-relaxed whitespace-pre-wrap text-[#5c4a3e] p-3 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1]"></p>
+      </section>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-20 md:bottom-5 right-4 z-50 px-4 py-3 rounded-2xl bg-[#4a3b32] text-xs sm:text-sm text-white font-bold shadow-xl flex items-center gap-2">
     <i data-lucide="sparkles" class="w-4 h-4 text-[#f6bd60] shrink-0"></i>
@@ -1307,7 +1340,7 @@
     function renderOrgCards() {
       const grid = document.getElementById('orgCardsGrid');
       grid.innerHTML = state.departments.map(d => `
-        <div class="cozy-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3">
+        <div data-dept-card="${d.id}" role="button" tabindex="0" aria-label="${d.fullName}の詳細を開く" class="cozy-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-3 cursor-pointer hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#f48fb1]">
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
@@ -1353,6 +1386,29 @@
           }
         });
       });
+    }
+
+    function openEmployeeDetail(deptId) {
+      const d = state.departments.find(item => item.id === deptId);
+      if (!d) return;
+      document.getElementById('employeeDetailAvatar').src = d.avatar;
+      document.getElementById('employeeDetailAvatar').alt = d.fullName;
+      document.getElementById('employeeDetailDept').textContent = d.dept;
+      document.getElementById('employeeDetailName').textContent = d.fullName;
+      document.getElementById('employeeDetailStep').textContent = '工程 ' + d.step;
+      document.getElementById('employeeDetailDuties').innerHTML = d.duties.map(item => '<li>・' + escapeHtml(item) + '</li>').join('');
+      document.getElementById('employeeDetailDeliverables').textContent = d.deliverables;
+      document.getElementById('employeeDetailPrompt').textContent = d.prompt;
+      document.getElementById('copyEmployeeDetailPromptBtn').dataset.deptId = d.id;
+      const modal = document.getElementById('employeeDetailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEmployeeDetail() {
+      const modal = document.getElementById('employeeDetailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
 
     function renderWeeklyAnalytics() {
@@ -1602,6 +1658,28 @@
       renderArchive();
       renderMiniBarsAndRadar();
       showToast('最終承認してアーカイブに保存しました！');
+    });
+
+    document.getElementById('closeEmployeeDetailBtn').addEventListener('click', closeEmployeeDetail);
+    document.getElementById('employeeDetailModal').addEventListener('click', (event) => {
+      if (event.target.id === 'employeeDetailModal') closeEmployeeDetail();
+    });
+    document.getElementById('copyEmployeeDetailPromptBtn').addEventListener('click', (event) => {
+      const d = state.departments.find(item => item.id === event.currentTarget.dataset.deptId);
+      if (d) copyText(d.prompt);
+    });
+    document.getElementById('orgCardsGrid').addEventListener('click', (event) => {
+      if (event.target.closest('button, textarea, input, select, a, label')) return;
+      const card = event.target.closest('[data-dept-card]');
+      if (card) openEmployeeDetail(card.dataset.deptCard);
+    });
+    document.getElementById('orgCardsGrid').addEventListener('keydown', (event) => {
+      if (event.target.closest('button, textarea, input, select, a, label')) return;
+      const card = event.target.closest('[data-dept-card]');
+      if (card && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault();
+        openEmployeeDetail(card.dataset.deptCard);
+      }
     });
 
     document.getElementById('resetPromptsBtn').addEventListener('click', () => {
