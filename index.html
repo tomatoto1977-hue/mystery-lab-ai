@@ -1610,7 +1610,7 @@
 
     function downloadMarkdown(topic, region, resultsMap, memo) {
       const special = "`*_{}[]<>#+.!|()-";
-      const escapeMarkdown = value => String(value ?? '').replaceAll('\\\\', '\\\\\\\\').replaceAll('\\n', ' ').replaceAll('\\r', ' ').split('').map(ch => special.includes(ch) ? '\\\\' + ch : ch).join('');
+      const escapeMarkdown = value => String(value ?? '').replaceAll('\\', '\\\\').replaceAll('\n', ' ').replaceAll('\r', ' ').split('').map(ch => special.includes(ch) ? '\\' + ch : ch).join('');
       const safeUrl = value => {
         try {
           const u = new URL(String(value || '').trim());
