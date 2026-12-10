@@ -13,6 +13,7 @@ Repository: tomatoto1977-hue/mystery-lab-ai (Public; default branch main).
 - PR #1 merged 2026-12-09. Merge commit: b8dd5b818b79148d19f6547394c91c3c967b219b.
 - PR #3 merged 2026-12-09. Merge commit: e77faed8b8dd7674bcc4a37f8ef74223d87e9123.
 - PR #4 is an open Draft documentation-only PR; it is not merged.
+- The current main README still contains stale statements that Creator Intelligence is unpublished and PR #1 is Draft/unmerged. The corrected README is present on PR #4's Draft branch only. Do not describe the README correction as live on main until the PR is reviewed and merged.
 
 ## Source parity readback
 
@@ -34,19 +35,21 @@ The app is browser-local. It does not provide cross-device sync or cloud persist
 
 ## Static source audit performed 2026-12-11
 
-Read-only GitHub fetch of the three current gh-pages routes, followed by 14 connector-side source assertions:
+Read-only GitHub fetch of the three current main and gh-pages route files. Final scoped checks: 19/19 PASS.
 
-- Office, Research and Creator HTML IDs are unique: 3/3 PASS.
+- Office, Research and Creator main-source blob SHAs match their corresponding gh-pages route blobs: 3/3 PASS.
+- Office, Research and Creator HTML IDs are unique: 3/3 PASS (98, 205 and 60 IDs respectively; zero duplicates).
 - Research navigation has exactly eight tabs and eight corresponding sections: PASS.
 - Office → Research, Research → Creator, and Creator → Research links exist: 3/3 PASS.
-- API credential input controls are absent from the checked Office and Creator pages: PASS.
-- Research source includes IndexedDB, localStorage fallback, and readback verification: PASS.
-- All nine local data collections are represented: PASS.
-- JSON, CSV, Markdown, Handoff and Learning source features are present: PASS.
+- Exact input-element inspection found no password/API-key/token/credential input controls in Office or Creator: PASS. (A broader text-only keyword scan was discarded because ordinary explanatory copy triggered a false positive.)
+- Research source includes IndexedDB and localStorage fallback: PASS.
+- JSON/CSV export and Handoff/Learning source features are present: PASS.
 - Research page has no direct fetch(), XMLHttpRequest, or WebSocket call: PASS.
-- Office approval button is disabled in markup and its click handler displays a warning then returns without approval/archive: PASS.
+- Office approval handler is hard-locked with a warning and early return: PASS.
+- PR #4 branch contains the corrected README and this release-status document: PASS.
+- The focused Node suite contains 12 test definitions. The suite was read but was NOT executed in this audit.
 
-Result: 14/14 static source assertions PASS. This is source inspection only; it is not a browser runtime, security penetration test, HTTP/CDN test, or iPhone Safari acceptance. The focused Node suite in main is a separate 12-test suite.
+Result: 19/19 scoped static assertions PASS. This is source inspection only; it is not a browser runtime, security penetration test, HTTP/CDN test, or iPhone Safari acceptance. Do not describe the 12-test Node suite as passed based on this read.
 
 ## Acceptance evidence
 
