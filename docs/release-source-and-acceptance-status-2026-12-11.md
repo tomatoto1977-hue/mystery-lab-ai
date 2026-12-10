@@ -32,6 +32,22 @@ Research Intelligence has eight navigation areas: cases, sources, claims, market
 
 The app is browser-local. It does not provide cross-device sync or cloud persistence. It does not automatically ingest/verify public sources, and it does not render or publish videos.
 
+## Static source audit performed 2026-12-11
+
+Read-only GitHub fetch of the three current gh-pages routes, followed by 14 connector-side source assertions:
+
+- Office, Research and Creator HTML IDs are unique: 3/3 PASS.
+- Research navigation has exactly eight tabs and eight corresponding sections: PASS.
+- Office → Research, Research → Creator, and Creator → Research links exist: 3/3 PASS.
+- API credential input controls are absent from the checked Office and Creator pages: PASS.
+- Research source includes IndexedDB, localStorage fallback, and readback verification: PASS.
+- All nine local data collections are represented: PASS.
+- JSON, CSV, Markdown, Handoff and Learning source features are present: PASS.
+- Research page has no direct fetch(), XMLHttpRequest, or WebSocket call: PASS.
+- Office approval button is disabled in markup and its click handler displays a warning then returns without approval/archive: PASS.
+
+Result: 14/14 static source assertions PASS. This is source inspection only; it is not a browser runtime, security penetration test, HTTP/CDN test, or iPhone Safari acceptance. The focused Node suite in main is a separate 12-test suite.
+
 ## Acceptance evidence
 
 Previously recorded iPhone evidence: Japanese text displayed without garbling; JSON import showed IndexedDB write/readback success; CSV/JSON Japanese display was confirmed by the user. A source self-test and Node unit tests are not a substitute for full real-device acceptance.
