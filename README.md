@@ -37,6 +37,7 @@
 - Still not accepted: Safari force-close/reopen recovery; complete real-case Research → Marketing/Insights → Strategy → KPI → Handoff → Learning workflow; iOS Files export/import round trips; CDN/HTTP delivery from the live URL; full safety review on the live routes.
 - Browser-local data is not cloud-synchronized. Export JSON backups regularly. No claim of 24/7 uptime or cross-device recovery.
 - The focused source suite currently present in main is tests/research-intelligence.test.mjs (12 tests). It does not replace full iPhone Safari acceptance.
+- A separate read-only static audit of the three current gh-pages HTML routes passed 14/14 source assertions on 2026-12-11; details are in docs/release-source-and-acceptance-status-2026-12-11.md. This is not runtime or iPhone acceptance.
 - Full steps: docs/iphone-acceptance-v1.md. Do not import a full replacement JSON backup into the user's live workspace for testing; use a disposable test profile or a separately exported backup.
 - No new deployment, GitHub Actions, paid API, credentials, automatic posting, or merge was performed for this documentation update. Human approval remains required before public release or merging a new PR.
 
