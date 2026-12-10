@@ -1,27 +1,45 @@
 # Mystery Lab AI
 
 
-## Creator Intelligence v1 (development branch)
+## Creator Intelligence v1 — merged to main (2026-12-11 status)
 
-- iPhone-first research module: `app/creator-intelligence.html`.
+- iPhone-first research module: `creator-intelligence.html` on GitHub Pages (source: `app/creator-intelligence.html`).
 - Record YouTube channel candidates and monthly views with period, source URL, checked date, and metric type.
 - Distinguish creator-provided Analytics from third-party estimates. The confirmed 30M+ badge is reserved for owner-provided Analytics; estimates remain candidates.
 - Capture representative-video editing observations and generate original video-production prompts from abstracted principles.
 - JSON backup/import and CSV export are local-only. No YouTube API, scraping, paid service, automatic generation, upload, or posting.
 - Specification: `docs/creator-intelligence-v1.md`.
-- This module is in a development branch and is not yet published to GitHub Pages. iPhone Safari acceptance is pending.
+- Integration: PR #3 was merged to `main` on 2026-12-09 (merge commit `e77faed8b8dd7674bcc4a37f8ef74223d87e9123`). The `gh-pages` branch contains the matching Creator Intelligence page and the matching Research Intelligence page; source-blob readback matched `main`. Public CDN/HTTP delivery and iPhone Safari acceptance remain separate checks.
+- Browser-local data only; iPhone Safari storage/recovery acceptance remains pending.
 
-## Current release and acceptance status — 2026-12-09
+## Current release and acceptance status — 2026-12-11
 
-- The office home page and Research Intelligence v0.9 are merged to `main` and synchronized to the `gh-pages` branch after user approval.
+### GitHub source state (read back 2026-12-11 JST)
+
+- PR #1 — merged to main on 2026-12-09; merge commit: b8dd5b818b79148d19f6547394c91c3c967b219b. It contains the Research Operations, checkpoint, office entry point and strategy foundation work.
+- PR #3 — merged to main on 2026-12-09; merge commit: e77faed8b8dd7674bcc4a37f8ef74223d87e9123. Creator Intelligence is included in main.
+- Main and Pages source parity was verified by matching Git blob SHA for current routes:
+  - Office: main/app/index.html = gh-pages/index.html — a1d3b5e4ed4cd156cfada413f6ffeebbb9b87af5.
+  - Research: main/app/research-intelligence.html = gh-pages/research-intelligence.html — f888b28995a4a81e756694a306611fb1f670647a.
+  - Creator: main/app/creator-intelligence.html = gh-pages/creator-intelligence.html — 96ec6a12a90c3f6d111ab438d31d13bfc448ab7a.
+- The older gh-pages/research/index.html is a separate legacy route and does not represent the current research-intelligence.html route.
+- PR #4 is an open Draft documentation-only PR. It is not merged. Do not treat the README correction as a product code release.
+
+### User-facing routes
+
 - Public entry: https://tomatoto1977-hue.github.io/mystery-lab-ai/
 - Research workspace: https://tomatoto1977-hue.github.io/mystery-lab-ai/research-intelligence.html
-- The CEO portrait update is live and was visually confirmed by the user on iPhone.
-- Browser-local data is not cloud-synchronized. Export JSON backups regularly. No claim of 24/7 uptime or cross-device recovery.
-- iPhone acceptance remains a required human test: create/edit a disposable case, verify evidence links, run strategy/KPI/handoff/learning flow, export/import JSON, open CSV/Markdown in Files/Numbers, and restart Safari to verify recovery. Full steps: `docs/iphone-acceptance-v1.md`.
-- Focused source tests: `node --test tests/research-intelligence.test.mjs`. These cover schema validation, legacy collection normalization, priority scoring, evidence ID parsing, CSV formula neutralization, and verified localStorage backup-import fallback. They do not replace iPhone Safari end-to-end acceptance.
-- Any changes on a follow-up development branch require review before merging or updating the public Pages branch. Do not run GitHub Actions or paid/external services without explicit approval.
+- Creator Intelligence: https://tomatoto1977-hue.github.io/mystery-lab-ai/creator-intelligence.html
 
+### Acceptance still required
+
+- Earlier iPhone evidence confirms Japanese text is readable and JSON import displayed IndexedDB write/readback success; the user also confirmed JSON/CSV were not garbled. This is partial acceptance only.
+- Still not accepted: Safari force-close/reopen recovery; complete real-case Research → Marketing/Insights → Strategy → KPI → Handoff → Learning workflow; iOS Files export/import round trips; CDN/HTTP delivery from the live URL; full safety review on the live routes.
+- Browser-local data is not cloud-synchronized. Export JSON backups regularly. No claim of 24/7 uptime or cross-device recovery.
+- The focused source suite currently present in main is tests/research-intelligence.test.mjs (12 tests). It does not replace full iPhone Safari acceptance.
+- A separate read-only static audit of the three current gh-pages HTML routes passed 14/14 source assertions on 2026-12-11; details are in docs/release-source-and-acceptance-status-2026-12-11.md. This is not runtime or iPhone acceptance.
+- Full steps: docs/iphone-acceptance-v1.md. Do not import a full replacement JSON backup into the user's live workspace for testing; use a disposable test profile or a separately exported backup.
+- No new deployment, GitHub Actions, paid API, credentials, automatic posting, or merge was performed for this documentation update. Human approval remains required before public release or merging a new PR.
 
 **Research・Marketing・Strategy Planning Company — iPhone-first, free-first**
 
@@ -102,7 +120,7 @@ Research records distinguish verified facts, estimates, hypotheses, interpretati
 - Fixed the missing navigation registration for the Production Handoff & Learning tab.
 - Added an IndexedDB transaction-abort fallback to localStorage/memory handling.
 - Latest static verification: embedded JavaScript V8 syntax PASS; 179 HTML IDs with no duplicates; no missing static element references; all eight navigation tabs match their sections; priority-score fixtures 60/100/null as expected.
-- iPhone Safari end-to-end interaction, IndexedDB persistence/restart recovery, and file download/share behavior remain unverified. PR #1 remains Draft and unmerged.
+- iPhone Safari end-to-end interaction, IndexedDB persistence/restart recovery, and file download/share behavior remain unverified. PR #1 was merged to main on 2026-12-09 (merge commit b8dd5b818b79148d19f6547394c91c3c967b219b). iPhone Safari end-to-end and restart-recovery checks remain separate acceptance gates.
 
 
 ## Storage diagnostics (v0.9)
@@ -116,7 +134,7 @@ The Research Intelligence screen includes a 「保存機能セルフテスト」
 
 The probes use unique temporary keys and do not replace the real workspace record. Results are shown as PASS / FAIL / SKIP. This is a diagnostic, not a backup or proof of cross-device sync / browser-restart recovery. Export a JSON backup before importing or replacing any real data.
 
-**Release status (checked 2026-12-09):** v0.9 diagnostics are present on `feat/checkpoint-resume-v1` and in `gh-pages/research/index.html` (matching app blob SHA `efcdba8b4b5c04b77847391f61cf7c43360e1b81`). PR #1 remains Draft/unmerged. The GitHub branch content is verified; CDN delivery and iPhone Safari operation are not yet verified. Do not treat the diagnostic as proof of backup, cross-device sync, or browser-restart recovery.
+**Release status (checked 2026-12-11):** Research Intelligence is merged to main through PR #1 (merge commit b8dd5b818b79148d19f6547394c91c3c967b219b). The current public Pages source path gh-pages/research-intelligence.html has the same blob SHA as main/app/research-intelligence.html (f888b28995a4a81e756694a306611fb1f670647a). The older gh-pages/research/index.html path is a separate legacy file, not the current public route. GitHub source parity does not prove CDN/HTTP delivery or Safari acceptance. The storage self-test is a diagnostic, not proof of backup, cross-device sync, or browser-restart recovery.
 
 
 ## iPhone-first app entry point
@@ -124,7 +142,7 @@ The probes use unique temporary keys and do not replace the real workspace recor
 - `app/index.html` is the AI Office home screen, matching the intended office dashboard with CEO room, nine AI employee cards, today's schedule, approval queue, and work-status columns.
 - The home screen links to `app/research-intelligence.html` for Research Case, Source Ledger, and Claim Ledger workflows.
 - Open `app/index.html` first; use the Research Intelligence link when entering the research workspace. The two tools remain separate pages and their local browser data is not automatically synchronized.
-- This is a development-branch entry point. It has not been merged or published; iPhone Safari end-to-end navigation remains to be tested.
+- The office entry point is merged to main through PR #1 (merge commit b8dd5b818b79148d19f6547394c91c3c967b219b). The gh-pages/index.html source blob matches main/app/index.html (a1d3b5e4ed4cd156cfada413f6ffeebbb9b87af5). iPhone Safari end-to-end navigation remains a separate human acceptance check.
 
 ## Safety and recovery hardening — 2026-12-09
 
@@ -134,4 +152,4 @@ The probes use unique temporary keys and do not replace the real workspace recor
 - Research Intelligence CSV export prefixes formula-leading user values with a text marker to reduce spreadsheet formula injection risk. Backup imports retain strict collection validation and storage readback checks; failed persistence does not switch the active workspace.
 - Verified after fresh GitHub fetch: embedded JavaScript syntax PASS in all three HTML apps; duplicate HTML IDs = 0; API credential controls absent from both AI Office pages; approval handlers hard-locked; checkpoint success/failure fixture checks PASS; CSV formula-neutralization fixture PASS.
 - These are source-level and isolated-function checks, not iPhone Safari acceptance. IndexedDB transaction behavior, iOS file downloads/imports, browser restart recovery, CDN/offline behavior, and a real research-to-strategy case remain unverified.
-- Branch: feat/checkpoint-resume-v1; PR #1 remains Draft and unmerged. No deploy, GitHub Actions, paid API, credentials, auto-post, or public release performed.
+- Branch feat/checkpoint-resume-v1 was merged through PR #1 on 2026-12-09 (merge commit b8dd5b818b79148d19f6547394c91c3c967b219b). No new deploy, GitHub Actions, paid API, credentials, or auto-post was performed as part of this documentation update.
