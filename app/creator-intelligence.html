@@ -176,29 +176,73 @@ load();render();
 })();
 </script><script>
 (()=>{'use strict';
-const KEY='mystery-lab-creator-analysis-v1';
-const byId=id=>document.getElementById(id);
-function readReports(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return Array.isArray(x.reports)?x.reports:[]}catch(e){return []}}
-function addEvidenceLedger(){
- const out=byId('analysisOutput');if(!out||out.querySelector('[data-evidence-ledger]'))return;
- const report=readReports().find(x=>x.id===out.dataset.id);const d=report&&report.deep_analysis;if(!d||!d.evidence_integrity)return;
- const section=document.createElement('section');section.dataset.evidenceLedger='1';section.className='item';section.style.marginTop='10px';
- const title=document.createElement('h4');title.textContent='根拠トレーサビリティ（字幕の出典行）';section.appendChild(title);
- const q=d.evidence_integrity,p=document.createElement('p');p.textContent='字幕 '+q.transcript_lines+'行 / タイムコード '+q.timestamped_lines+'行 / 根拠候補 '+q.marker_evidence_rows+'行';section.appendChild(p);
- (d.evidence_ledger||[]).forEach(x=>{const row=document.createElement('p');row.textContent='行'+x.source_line+' '+(x.timestamp||'時刻なし')+' ['+x.marker_types.join(', ')+'] '+x.text+' — '+x.interpretation;section.appendChild(row)});
- (q.confidence_notes||[]).forEach(x=>{const note=document.createElement('p');note.className='small muted';note.textContent='注意：'+x;section.appendChild(note)});
- out.appendChild(section);
+const KEY='mystery-lab-creator-analysis-reports-v1', $=id=>document.getElementById(id);
+let reports=[],current=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const x=JSON.parse(raw);if(x.schema_version!==1||!Array.isArray(x.reports))throw Error('schema');reports=x.reports}}catch(e){reports=[];showMessage('保存済み分析履歴を読み込めません。JSONバックアップがあれば復元してください。')}}
+function persist(){try{const raw=JSON.stringify({schema_version:1,reports});localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('readback');return true}catch(e){showMessage('保存に失敗しました。ブラウザ容量またはプライベートブラウズ設定を確認してください。');return false}}
+function showMessage(t){const n=$('analysisOutput');if(n)n.textContent=t}
+function addText(parent,tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.appendChild(el);return el}
+function renderReport(r){
+ const out=$('analysisOutput');if(!out)return;out.replaceChildren();out.dataset.reportId=r.id;
+ addText(out,'h3',r.title||'分析レポート');
+ addText(out,'p','チャンネル：'+(r.channel||'未記録')+' / 分析日時：'+new Date(r.analyzed_at).toLocaleString('ja-JP'),'meta');
+ addText(out,'p','構造シグナル '+r.metrics.structural_signal_score+'/100（比較用）・データ充足度 '+r.metrics.confidence);
+ addText(out,'p','字幕 '+r.evidence.transcript_lines+'行 / タイムコード '+r.evidence.timestamped_lines+'行 / 単語 '+r.evidence.word_count+' / 推定発話速度 '+(r.metrics.estimated_words_per_minute??'算出不可')+'語/分');
+ addText(out,'h4','冒頭');addText(out,'p',r.opening.text||'冒頭テキストなし');
+ addText(out,'h4','問い・転換・証拠・ストーリービート候補');
+ Object.entries(r.markers||{}).forEach(([k,items])=>{if(items.length){addText(out,'p',k+'：'+items.map(x=>(x.time||'時刻なし')+' '+x.text).join(' / '),'small')}});
+ const d=r.deep_analysis||{};
+ (d.question_reveal_pairs||[]).forEach(x=>addText(out,'p','問い→転換候補：'+x.question+' → '+x.reveal));
+ (d.unresolved_questions||[]).forEach(x=>addText(out,'p','未回収候補：'+x.question));
+ addText(out,'h4','根拠トレーサビリティ台帳');
+ const q=d.evidence_integrity||{};
+ addText(out,'p','対象：'+(q.source_scope||r.evidence.source)+'。字幕 '+(q.transcript_lines??r.evidence.transcript_lines)+'行 / 時刻付き '+(q.timestamped_lines??r.evidence.timestamped_lines)+'行 / 根拠候補 '+(q.marker_evidence_rows??0)+'行','small');
+ (d.evidence_ledger||[]).forEach(x=>addText(out,'p','行'+x.source_line+' '+(x.timestamp||'時刻なし')+' ['+x.marker_types.join(', ')+'] '+x.text+' — '+x.interpretation,'small'));
+ (q.confidence_notes||[]).forEach(x=>addText(out,'p','注意：'+x,'small muted'));
+ addText(out,'h4','改善提案');(r.recommendations||[]).forEach(x=>addText(out,'p','・'+x));
+ addText(out,'h4','制約');(r.limitations||[]).forEach(x=>addText(out,'p','・'+x,'small muted'));
+ const actions=document.createElement('div');actions.className='item-actions';const md=document.createElement('button');md.className='btn';md.textContent='このレポートをMarkdown保存';md.addEventListener('click',()=>download('creator-analysis-'+r.id+'.md',window.CreatorAnalysisEngine.reportMarkdown(r),'text/markdown;charset=utf-8'));actions.appendChild(md);out.appendChild(actions);
 }
-function addSampleWarnings(){
- const out=byId('analysisCompareOutput');if(!out||out.querySelector('[data-sample-warning]'))return;
- const reports=readReports().slice(0,20),groups={};reports.forEach(r=>{const name=r.channel||'チャンネル未記録';(groups[name]||(groups[name]=[])).push(r)});
- const entries=Object.entries(groups);if(!entries.length)return;
- const box=document.createElement('div');box.dataset.sampleWarning='1';box.className='small muted';
- const heading=document.createElement('h4');heading.textContent='比較の信頼性・サンプル数';box.appendChild(heading);
- entries.forEach(([name,items])=>{const p=document.createElement('p');const n=items.length;const weak=items.some(x=>(x.evidence&&x.evidence.transcript_lines||0)<5||!x.metrics||x.metrics.confidence==='不足');p.textContent=name+'：'+n+'本。'+(n<3?'サンプルが3本未満のため傾向判断は暫定。':'複数本ありますが、動画尺・形式・字幕量の違いを揃えない平均比較は参考値。')+(weak?'一部に字幕データ不足の分析が含まれます。':'');box.appendChild(p)});
- out.appendChild(box);
+function renderHistory(){
+ const box=$('analysisHistory');if(!box)return;box.replaceChildren();
+ if(!reports.length){addText(box,'div','分析レポートはまだありません。','empty');return}
+ reports.slice().sort((a,b)=>b.analyzed_at.localeCompare(a.analyzed_at)).forEach(r=>{
+  const item=document.createElement('article');item.className='item';
+  addText(item,'h3',r.title||'無題');addText(item,'p',(r.channel||'チャンネル未記録')+' ・ '+new Date(r.analyzed_at).toLocaleString('ja-JP')+' ・ '+r.metrics.structural_signal_score+'/100 ・ '+r.metrics.confidence,'meta');
+  const actions=document.createElement('div');actions.className='item-actions';
+  const open=document.createElement('button');open.className='btn';open.textContent='表示';open.addEventListener('click',()=>{current=r;renderReport(r);$('analysisOutput').scrollIntoView({behavior:'smooth',block:'start'})});actions.appendChild(open);
+  item.appendChild(actions);box.appendChild(item);
+ });
 }
-const a=byId('analysisOutput'),b=byId('analysisCompareOutput');
-if(typeof MutationObserver!=='undefined'){if(a)new MutationObserver(addEvidenceLedger).observe(a,{childList:true,subtree:false});if(b)new MutationObserver(addSampleWarnings).observe(b,{childList:true,subtree:false})}
+function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function compare(){
+ const out=$('analysisCompareOutput');out.replaceChildren();
+ if(reports.length<2){addText(out,'p','横断比較には2本以上の分析が必要です。');return}
+ const groups={};reports.forEach(r=>{const n=r.channel||'チャンネル未記録';(groups[n]||(groups[n]=[])).push(r)});
+ addText(out,'h3','チャンネル横断比較（直近20レポート）');
+ Object.entries(groups).forEach(([name,items])=>{
+  const avg=Math.round(items.reduce((n,r)=>n+r.metrics.structural_signal_score,0)/items.length);
+  const full=items.filter(r=>r.metrics.confidence==='十分').length;
+  addText(out,'p',name+'：'+items.length+'本 / 構造シグナル平均 '+avg+'/100 / データ充足度「十分」'+full+'本');
+  addText(out,'p',items.length<3?'サンプル3本未満のため傾向判断は暫定。':'複数本あります。ただし動画尺・形式・字幕量を揃えない平均比較は参考値。','small muted');
+  if(items.some(r=>r.metrics.confidence!=='十分'))addText(out,'p','字幕量またはタイムコードの不足を含むため、比較前に入力品質を確認してください。','small muted');
+ });
+ addText(out,'p','構造シグナルは字幕と観察メモに基づくヒューリスティックであり、再生数・視聴維持率・成功確率を予測しません。','small muted');
+}
+$('analysisCaptionFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>2*1024*1024){showMessage('字幕ファイルは2MB以下にしてください。');e.target.value='';return}try{const raw=await f.text();$('analysisTranscript').value=window.CreatorAnalysisEngine.parseCaptionFile(raw);showMessage('字幕ファイルを読み込みました。内容を確認してから分析してください。')}catch(err){showMessage('字幕ファイルを読み込めませんでした：'+err.message)}e.target.value=''});
+$('runCreatorAnalysis').addEventListener('click',()=>{
+ const transcript=$('analysisTranscript').value.trim();if(!transcript){showMessage('字幕・文字起こしを入力するか、VTT/SRT/TXTを読み込んでください。');return}
+ const duration=Number($('analysisDuration').value)||0;if(duration<0){showMessage('動画尺は0以上で入力してください。');return}
+ try{
+  const r=window.CreatorAnalysisEngine.analyze({title:$('analysisTitle').value.trim(),url:$('analysisUrl').value.trim(),channel:$('analysisChannel').value.trim(),duration:String(duration),transcript,visual:$('analysisVisual').value,audio:$('analysisAudio').value});
+  if($('analysisUrl').value.trim()&&!/^https:\/\//i.test($('analysisUrl').value.trim()))throw Error('動画URLはHTTPSで入力してください。');
+  reports=reports.filter(x=>x.id!==r.id);reports.unshift(r);reports=reports.slice(0,100);
+  current=r;renderReport(r);renderHistory();persist();
+ }catch(err){showMessage('分析を完了できませんでした：'+err.message)}
+});
+$('exportAnalysisJson').addEventListener('click',()=>{if(!reports.length){showMessage('保存済み分析レポートがありません。');return}download('creator-analysis-backup.json',JSON.stringify({schema_version:1,reports},null,2),'application/json')});
+$('compareCreatorAnalyses').addEventListener('click',compare);
+load();renderHistory();
 })();
 </script></body></html>
