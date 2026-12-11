@@ -148,3 +148,13 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - Verification after GitHub read-back: both inline HTML scripts parse; a focused isolated validator check accepted a valid report and rejected invalid date, out-of-range score, malformed chapter, and missing deep-analysis collection (5/5 checks).
 - Verification boundary: this does not simulate Safari's actual localStorage quota/eviction behavior or replace iPhone Safari acceptance. The existing 13 engine regression assertions were not rerun in this UI-only change; native Node runner remains unverified.
 - No merge, deployment, GitHub Actions, external API, paid service, or publishing performed.
+
+
+## v1.3.5 — channel/recipe library validation (2026-12-11)
+
+- Added shared validation for channel and recipe records loaded from localStorage or imported from JSON. Checks bounded text fields, required identifiers, nonnegative safe-integer view counts, metric-kind enum, real calendar dates, HTTPS URL parsing (including rejecting URL userinfo), duplicate IDs, recipe-to-channel references, and collection size limits.
+- Channel and recipe form submissions now use the same field/URL/date rules before mutating the in-memory library. JSON import validates the complete dataset before writing it; malformed data is rejected without replacing the current library.
+- Invalid localStorage library data is not rendered or silently overwritten. The app displays a recovery warning and leaves the stored bytes untouched until a deliberate subsequent save/import.
+- Verification after GitHub read-back: 10/10 isolated validator checks PASS (valid library accepted; javascript: scheme, URL userinfo, impossible date, negative views, duplicate channel ID, orphan recipe, duplicate recipe ID, overlong field, and invalid metric enum rejected). Both inline HTML scripts parse (2/2).
+- This is isolated validator and syntax verification, not full browser/iPhone acceptance. No native Node test runner, Safari persistence/quota, or live public URL test was performed. Existing 13 engine regression tests were not rerun in this UI data-validation change.
+- No PR, merge, deploy, GitHub Actions, external API, paid service, or publishing performed.
