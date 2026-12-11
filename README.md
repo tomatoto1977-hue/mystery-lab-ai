@@ -177,3 +177,19 @@ The probes use unique temporary keys and do not replace the real workspace recor
 - A follow-up audit repaired the Creator UI test fixture in draft PR #11: it now selects the first non-empty inline application script, provides a URL constructor in the VM sandbox, and supplies all required recipe reference fields.
 - The five Creator UI test cases passed in an isolated V8 harness against the fetched main HTML and corrected fixture. This is not native Node `node --test` and does not replace iPhone Safari acceptance.
 - Remaining: native Node test runner, separate channel/recipe and analysis-history JSON backup round trips in a disposable iPhone Safari profile, CSV/Markdown export, Safari restart recovery, and real sample transcript analysis.
+
+
+## Current source and release checkpoint — 2026-12-12
+
+- Latest verified main commit: `b2697791b2c8513442bec2dace75060ae020303b` (PR #12 documentation refresh). PR #11 and PR #12 are merged to `main`; PR #13 is merged to `gh-pages` at `cab12020c2fd895e93edd70ccf21853e36d4815c`. PR #9 remains an older open Draft and was not modified or closed.
+- Fresh GitHub Contents API readback confirms source parity for all four public route assets:
+  - Office `index.html`: `a1d3b5e4ed4cd156cfada413f6ffeebbb9b87af5` on both `main` and `gh-pages`.
+  - Research `research-intelligence.html`: `f888b28995a4a81e756694a306611fb1f670647a` on both branches.
+  - Creator `creator-intelligence.html`: `4e99d615d613fc27fbbbf58c00511231f594af27` on both branches.
+  - Creator engine `creator-analysis-engine.js`: `ab6e053c12767cb95583c742c0e13a6b86a4fc4e` on both branches.
+- Fresh source audit against current `main`: Office inline JS 1/1 syntax PASS, 98 unique IDs, 71 static element references / 0 unresolved; Research inline JS 1/1 PASS, 205 unique IDs, 185 references / 0 unresolved, 8 navigation tabs / 8 sections; Creator inline JS 2/2 PASS, 76 unique IDs, 35 references / 0 unresolved; Creator engine syntax PASS. No duplicate IDs were found.
+- Static safety review: no password/API-key/token/credential input controls in Office, Research or Creator; Office external API implementation is explicitly disabled in source; Office, Research, Creator and Creator engine have no active direct `fetch()`, XHR or WebSocket calls after comments are excluded. Research includes IndexedDB with localStorage fallback. Creator channel/recipe data and analysis history remain two separate localStorage stores and two separate JSON backups.
+- Fresh isolated V8 smoke test against the current Creator engine: SRT conversion → 5 timestamped transcript lines → analysis → evidence ledger → Markdown report = PASS. This is a focused smoke test, not native Node `node --test`, a full regression suite, or browser/iPhone acceptance.
+- Live URL verification: web retrieval could not access the three GitHub Pages URLs in this session. The earlier user-provided iPhone screenshot remains evidence of Creator first render only; it does not prove the complete current workflow or CDN/cache health.
+- Remaining release gates: native Node test-runner execution; full iPhone Safari Research → Marketing/Insights → Strategy → KPI → Handoff → Learning case; Creator analysis and VTT/SRT/TXT import; both separate JSON backup round trips in a disposable profile; CSV/Markdown saving and opening in iOS Files; Safari force-close/reopen recovery; current live-route/CDN confirmation. Do not import over the user's live data.
+- No GitHub Actions, deployment, paid service, credentials, external API, automatic posting, or real-data import/overwrite was used in this checkpoint. No application runtime code changed.
