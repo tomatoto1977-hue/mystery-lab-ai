@@ -196,7 +196,7 @@ load();render();
 </script><script>
 (()=>{'use strict';
 const KEY='mystery-lab-creator-analysis-reports-v1', $=id=>document.getElementById(id);
-let reports=[],current=null;
+let reports=[],current=null,historyBlocked=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function validStoredReport(r){
  if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||r.id.length>120||typeof r.analyzed_at!=='string'||r.analyzed_at.length>80||!Number.isFinite(Date.parse(r.analyzed_at)))return false;
@@ -210,8 +210,8 @@ function validStoredReport(r){
  const d=r.deep_analysis;if(!obj(d)||!['question_reveal_pairs','unresolved_questions','claim_evidence_map','story_beats','segment_pacing','topic_clusters','timestamp_issues','visual_events','audio_events','evidence_ledger'].every(k=>list(d[k],500)))return false;
  return obj(d.evidence_integrity)&&list(d.evidence_integrity.confidence_notes,30)&&d.evidence_integrity.confidence_notes.every(x=>txt(x,1000));
 }
-function load(){try{const raw=localStorage.getItem(KEY);if(raw){const x=JSON.parse(raw);if(x.schema_version!==1||!Array.isArray(x.reports)||x.reports.length>100)throw Error('schema');const ids=new Set();const clean=x.reports.filter(r=>{if(!validStoredReport(r)||ids.has(r.id))return false;ids.add(r.id);return true;});reports=clean;if(clean.length!==x.reports.length)showMessage('保存済み履歴に不正または重複データがあったため、安全なレポートだけを読み込みました。JSONバックアップも確認してください。')}}catch(e){reports=[];showMessage('保存済み分析履歴を読み込めません。JSONバックアップがあれば復元してください。')}}
-function persist(next=reports){try{const raw=JSON.stringify({schema_version:1,reports:next});localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('readback');return true}catch(e){showMessage('保存に失敗しました。変更は確定せず、既存の分析履歴を維持します。ブラウザ容量またはプライベートブラウズ設定を確認してください。');return false}}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const x=JSON.parse(raw);if(x.schema_version!==1||!Array.isArray(x.reports)||x.reports.length>100)throw Error('schema');const ids=new Set();const clean=x.reports.filter(r=>{if(!validStoredReport(r)||ids.has(r.id))return false;ids.add(r.id);return true;});reports=clean;if(clean.length!==x.reports.length){historyBlocked=true;showMessage('保存済み履歴に不正または重複データがあります。元データ保護のため通常保存を停止しました。JSONバックアップを確認し、正しいバックアップを検証して復元してください。')}}}catch(e){historyBlocked=true;reports=[];showMessage('保存済み分析履歴を読み込めません。元データを保護するため通常保存を停止しました。JSONバックアップを検証して復元してください。')}}
+function persist(next=reports,restoring=false){if(historyBlocked&&!restoring){showMessage('保存済み分析履歴を保護中です。正しいJSONバックアップを検証して復元するまで新規保存を停止しています。');return false}try{const raw=JSON.stringify({schema_version:1,reports:next});localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('readback');return true}catch(e){showMessage('保存に失敗しました。変更は確定せず、既存の分析履歴を維持します。ブラウザ容量またはプライベートブラウズ設定を確認してください。');return false}}
 function showMessage(t){const n=$('analysisOutput');if(n)n.textContent=t}
 function addText(parent,tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.appendChild(el);return el}
 function renderReport(r){
@@ -303,8 +303,8 @@ $('analysisJsonFile').addEventListener('change',async e=>{
   const valid=x.reports.every(r=>{if(!validReport(r)||ids.has(r.id))return false;ids.add(r.id);return true;});
   if(!valid)throw Error('レポートの必須項目・配列構造・ID重複に問題があります。復元せず、バックアップ元を確認してください。');
   const merged=new Map(reports.map(r=>[r.id,r]));x.reports.forEach(r=>merged.set(r.id,r));const next=Array.from(merged.values()).sort((a,b)=>b.analyzed_at.localeCompare(a.analyzed_at)).slice(0,100);
-  if(!persist(next))throw Error('ブラウザへの保存を確認できませんでした。既存の分析履歴は維持しています。');
-  reports=next;renderHistory();showMessage('分析バックアップを復元しました。既存IDはバックアップ側で更新し、新規レポートは追加しました。');
+  if(!persist(next,true))throw Error('ブラウザへの保存を確認できませんでした。既存の分析履歴は維持しています。');
+  reports=next;historyBlocked=false;renderHistory();showMessage('分析バックアップを復元しました。既存IDはバックアップ側で更新し、新規レポートは追加しました。');
  }catch(err){showMessage('復元を中止しました：'+err.message)}
  e.target.value='';
 });
