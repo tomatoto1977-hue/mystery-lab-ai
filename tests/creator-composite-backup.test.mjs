@@ -190,3 +190,27 @@ test('actual library validator rejects insecure URLs and invalid calendar dates'
   invalidDate.metricDate = '2026-02-30';
   assert.equal(v.validChannel(invalidDate), false);
 });
+
+
+test('caption file picker advertises only supported VTT, SRT, and TXT formats',()=>{
+ const input=html.match(/id="analysisCaptionFile" type="file" accept="([^"]+)"/);
+ assert.ok(input);
+ assert.equal(input[1],'.vtt,.srt,.txt,text/vtt,text/plain');
+});
+
+test('caption files above 2 MiB are rejected before reading and the picker is reset',()=>{
+ const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
+ const size=handler.indexOf('if(f.size>2*1024*1024)');
+ const read=handler.indexOf('await f.text()');
+ const reset=handler.indexOf("e.target.value=''");
+ assert.ok(size>=0 && read>size && reset>size);
+ assert.ok(handler.slice(size,read).includes("e.target.value=''"));
+});
+
+test('caption file import fills the transcript field only after parsing and reports failures',()=>{
+ const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
+ assert.ok(handler.includes('window.CreatorAnalysisEngine.parseCaptionFile(raw)'));
+ assert.ok(handler.includes("$('analysisTranscript').value="));
+ assert.ok(handler.includes("字幕ファイルを読み込みました"));
+ assert.ok(handler.includes("字幕ファイルを読み込めませんでした"));
+});
