@@ -122,3 +122,34 @@ PR #5 and PR #6 were merged to `main` on 2026-12-11; PR #8 was explicitly approv
 - Re-fetched current main HTML and PR #11 test source were executed in an isolated V8 harness: 5/5 Creator UI cases passed. Engine syntax passed. Do not label this native Node test-runner success.
 - iPhone acceptance remains partial: initial route render is evidenced by the user's screenshot; analysis, SRT/VTT/TXT import, separate JSON backups, CSV/Markdown delivery, disposable restore, and Safari restart recovery remain open.
 - No GitHub Actions, deploy, paid service, credentials, external API, auto-post, or live-data import/overwrite was performed.
+
+
+## Creator Intelligence v2 acceptance update — 2026-12-12
+
+### Published source and backup contract
+
+- Current main Creator HTML: `app/creator-intelligence.html`, blob `f0b01d622a0348fdd5078ce4e5137b171ba1184a`.
+- Current gh-pages root Creator HTML was re-fetched and has the same blob SHA: `f0b01d622a0348fdd5078ce4e5137b171ba1184a`.
+- Current main and gh-pages Creator engine JS both have blob SHA `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`.
+- The primary JSON backup is schema v2 and contains channels, editing recipes and analysis reports in one file. Legacy schema v1 channel/recipe backups remain importable without replacing analysis history. README's previous statement that no unified backup exists was stale and is corrected in this branch.
+
+### iPhone Safari acceptance evidence
+
+- User screenshots confirm schema v2 restore success: 1 channel, 1 editing recipe, 1 analysis report.
+- User screenshots confirm legacy schema v1 restore success for channel/recipe, with analysis history unchanged.
+- A later screenshot after Safari force-close/reopen shows 1 registered channel, 1 editing recipe and a saved analysis report card. Result: PASS for visible-record persistence across Safari restart.
+- These screenshots do not establish CSV/Markdown export round trips through iOS Files, malformed JSON rejection on device, or storage quota/write-failure fault injection. These remain open.
+
+### Test evidence and limits
+
+- `tests/creator-composite-backup.test.mjs` contains 16 test callbacks, including actual application report, channel, recipe and library validators with valid/invalid fixtures.
+- All 16 callbacks passed in an isolated JavaScript runtime with lightweight test/assert/fs/URL shims. Both Creator inline application scripts compile in the isolated syntax check.
+- This is not native Node.js `node --test`; no GitHub Actions were run. Safari storage fault injection is not represented by the harness.
+- No claim is made that analysis workflow, caption-file ingestion, CSV/Markdown Files round-trip or full Research→Marketing→Strategy→KPI→Handoff→Learning E2E is complete.
+
+### Safety and release state
+
+- PR #15 merged to main (Creator schema v2); PR #16 merged to gh-pages (published Creator v2 HTML).
+- PR #17 remains Draft/Open/Unmerged. It carries regression tests and acceptance-document updates only; it must not be merged without explicit approval.
+- No GitHub Actions, new Pages publication, deploy, paid service, credentials, external API, live-data deletion, or automatic posting was performed in this checkpoint.
+- Remaining gates: native Node test runner (without GitHub Actions), iOS Files CSV/Markdown round-trip, on-device malformed JSON rejection, storage failure/rollback injection, analysis/caption E2E, and full Research workflow acceptance.
