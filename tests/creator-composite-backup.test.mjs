@@ -195,7 +195,7 @@ test('actual library validator rejects insecure URLs and invalid calendar dates'
 test('caption file picker remains unfiltered for iOS Files and validates extensions after selection',()=>{
  const input=html.match(/<input id="analysisCaptionFile"[^>]*>/);
  assert.ok(input);
- assert.doesNotMatch(input[0],/\\baccept\\s*=/i);
+ assert.doesNotMatch(input[0],/\baccept\s*=/i);
  const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
  assert.ok(handler.includes("!['vtt','srt','txt'].includes(ext)"));
 });
