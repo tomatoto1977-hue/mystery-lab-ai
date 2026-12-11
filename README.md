@@ -34,7 +34,7 @@
 ### Acceptance still required
 
 - Earlier iPhone evidence confirms Japanese text is readable and JSON import displayed IndexedDB write/readback success; the user also confirmed JSON/CSV were not garbled. This is partial acceptance only.
-- Still not accepted: Safari force-close/reopen recovery; complete real-case Research → Marketing/Insights → Strategy → KPI → Handoff → Learning workflow; iOS Files export/import round trips; CDN/HTTP delivery from the live URL; full safety review on the live routes.
+- Still not accepted: Creator analysis/history and VTT/SRT/TXT file flow on iPhone Safari; Safari force-close/reopen recovery; complete real-case Research → Marketing/Insights → Strategy → KPI → Handoff → Learning workflow; iOS Files JSON/CSV export/import round trips; CDN/HTTP delivery from the live URL; full safety review on the live routes. See `docs/iphone-acceptance-v1.md` for the Creator-specific steps.
 - Browser-local data is not cloud-synchronized. Export JSON backups regularly. No claim of 24/7 uptime or cross-device recovery.
 - The focused source suite currently present in main is tests/research-intelligence.test.mjs (12 tests). It does not replace full iPhone Safari acceptance.
 - A separate read-only static audit of the three current gh-pages HTML routes passed 14/14 source assertions on 2026-12-11; details are in docs/release-source-and-acceptance-status-2026-12-11.md. This is not runtime or iPhone acceptance.
