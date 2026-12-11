@@ -185,7 +185,9 @@ ${topic}
 $('promptOutput').value=text;return true}
 $('buildPrompt').addEventListener('click',buildPrompt);
 $('copyPrompt').addEventListener('click',async()=>{if(!$('promptOutput').value)return alert('先にプロンプトを作成してください。');try{await navigator.clipboard.writeText($('promptOutput').value);alert('コピーしました。')}catch(e){$('promptOutput').focus();$('promptOutput').select();alert('テキストを選択しました。長押しでコピーしてください。')}});
-function download(name,content,type){const safe=String(name||'download').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/^\.+/,'').slice(0,120)||'download';const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=safe;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function safeDownloadFilename(name){return String(name||'download').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/^\.+/,'').slice(0,120)||'download'}
+function buildChannelCsv(channels){const rows=[['channel','url','niche','monthly_views','period','source','source_url','metric_kind','checked_at','format'],...(Array.isArray(channels)?channels:[]).map(c=>[c.name,c.url,c.niche,c.monthlyViews,c.metricPeriod,c.metricSource,c.metricUrl,c.metricKind,c.metricDate,c.format])];return '\ufeff'+rows.map(row=>row.map(v=>{let s=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n')}
+function download(name,content,type){const safe=safeDownloadFilename(name),a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=safe;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('downloadPrompt').addEventListener('click',()=>{if(!$('promptOutput').value&&!buildPrompt())return;download('creator-video-prompt.md',$('promptOutput').value,'text/markdown;charset=utf-8')});
 $('exportJson').addEventListener('click',()=>{try{if(storageBlocked)throw Error('チャンネル/編集レシピの保存データを保護中です');const reports=window.CreatorAnalysisHistory.exportReports();const backup={schema_version:2,channels:data.channels,recipes:data.recipes,reports};download('creator-intelligence-backup.json',JSON.stringify(backup,null,2),'application/json')}catch(err){alert('完全バックアップを作成できません：'+err.message)}});
 $('importJson').addEventListener('click',()=>$('fileInput').click());
@@ -219,7 +221,7 @@ $('fileInput').addEventListener('change',async e=>{
  }
  e.target.value='';
 });
-$('exportCsv').addEventListener('click',()=>{const rows=[['channel','url','niche','monthly_views','period','source','source_url','metric_kind','checked_at','format'],...data.channels.map(c=>[c.name,c.url,c.niche,c.monthlyViews,c.metricPeriod,c.metricSource,c.metricUrl,c.metricKind,c.metricDate,c.format])];const csv=rows.map(row=>row.map(v=>{let s=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');download('creator-channels.csv','\ufeff'+csv,'text/csv;charset=utf-8')});
+$('exportCsv').addEventListener('click',()=>download('creator-channels.csv',buildChannelCsv(data.channels),'text/csv;charset=utf-8'));
 load();render();
 })();
 </script><script>
