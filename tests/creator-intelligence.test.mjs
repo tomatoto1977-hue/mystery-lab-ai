@@ -25,7 +25,9 @@ function boot() {
     createElement() { return { click() {}, set href(v) {}, set download(v) {} }; }
   };
   const alerts = [];
-  const TestURL = class extends URL {};\n  TestURL.createObjectURL = () => 'blob:test';\n  TestURL.revokeObjectURL = () => {};\n  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, setTimeout() {} });
+  const TestURL = class extends URL {};
+  TestURL.createObjectURL = () => 'blob:test';
+  TestURL.revokeObjectURL = () => {};\n  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, setTimeout() {} });
   return { elements, store, alerts, storage };
 }
 
