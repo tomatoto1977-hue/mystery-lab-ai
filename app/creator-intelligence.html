@@ -90,7 +90,7 @@ const val=id=>$(id).value.trim(),set=(id,v)=>{$(id).value=v??''};
 function save(){try{const raw=JSON.stringify(data);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('readback mismatch');render();return true}catch(e){alert('保存に失敗しました。JSONバックアップを確認してください。');return false}}
 function validText(v,max=5000,required=false){return typeof v==='string'&&v.length<=max&&(!required||v.trim().length>0)}
 function validHttpsUrl(v,optional=false){if(optional&&v==='')return true;if(!validText(v,2048,true))return false;try{const u=new URL(v);return u.protocol==='https:'&&!!u.hostname&&!u.username&&!u.password}catch(e){return false}}
-function validDateOnly(v,optional=false){if(optional&&v==='')return true;if(typeof v!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v}
+function validDateOnly(v,optional=false){if(optional&&v==='')return true;if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v}
 function validChannel(c){
  if(!c||typeof c!=='object'||Array.isArray(c)||!validText(c.id,120,true)||!validText(c.name,200,true)||!validHttpsUrl(c.url)||!validText(c.niche,300)||!validText(c.language,80)||!Number.isSafeInteger(c.monthlyViews)||c.monthlyViews<0)return false;
  if(!validText(c.metricPeriod,120,true)||!validText(c.metricSource,500,true)||!validHttpsUrl(c.metricUrl,true)||!['estimated','public_reported','owner_analytics','unknown'].includes(c.metricKind)||!validText(c.metricKindLabel,80,true)||!validDateOnly(c.metricDate)||!validText(c.format,200)||!validText(c.notes,5000))return false;
