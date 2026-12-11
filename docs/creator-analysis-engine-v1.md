@@ -7,6 +7,15 @@ Branch: feat/creator-analysis-engine-v1
 
 The previous Creator Intelligence page was a manual observation form and prompt builder. It did not analyze transcript structure. This feature adds an offline-first analysis pass over user-supplied transcript text and timestamped observations.
 
+## v1.1 capabilities
+
+- Pair question markers with later reveal/turn markers as candidates; list unresolved questions for manual review.
+- Build a heuristic claim/evidence proximity map and label claims without nearby evidence markers.
+- Label line-level story beats (hook, question, evidence, reveal, emotion, CTA, explanation).
+- Compare subtitle word density across four duration segments.
+- Extract repeated topic/keyword candidates and flag timestamp reversal or timestamps beyond the declared duration.
+- Display the deep-analysis outputs in the result panel and include them in Markdown reports.
+
 ## v1 capabilities
 
 - Accept a YouTube URL, title, channel name, duration, transcript/captions, and optional visual/audio observation notes.
@@ -39,6 +48,10 @@ The previous Creator Intelligence page was a manual observation form and prompt 
 ## Known limitations
 
 This is a meaningful first analysis layer, not full audiovisual intelligence. It does not decode video frames, identify shot boundaries, OCR on-screen captions, isolate music/SFX, estimate loudness, or access private creator analytics.
+
+## v1.1 interpretation limits
+
+Question/reveal matching uses line distance and keywords, not semantic understanding. Claim/evidence proximity is not verification. Subtitle word density is not measured speech rate or retention. Topic clusters are repeated-token candidates, not validated themes. The score remains a heuristic and is not a performance prediction.
 
 ## Next development phases
 
