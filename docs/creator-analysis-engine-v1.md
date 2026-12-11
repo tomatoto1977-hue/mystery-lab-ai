@@ -139,3 +139,12 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - First run exposed one inconsistent fixture: the final Markdown caveat test supplied a timestamped transcript but asserted that the report should contain the no-timestamp caveat. The engine behavior was correct; the test input was corrected to an untimed transcript so the assertion tests the intended condition.
 - Re-ran all 13 cases against freshly fetched branch sources: 13/13 PASS. Both inline scripts in `app/creator-intelligence.html` also pass JavaScript syntax parsing.
 - Important verification boundary: this is an isolated harness reproducing the committed test assertions, not the native Node `node --test` runner. It does not replace iPhone Safari, real-file import/export, or public deployment acceptance.
+
+
+## v1.3.4 — local history integrity guard (2026-12-11)
+
+- Hardened startup loading of browser-local creator analysis history. The loader now validates report structure, bounded text fields, parseable analysis dates, score range, evidence counters, chapter and marker rows, visual/audio notes, recommendation/limitation arrays, and required deep-analysis collections before rendering.
+- Reject duplicate report IDs in local history and ignore malformed records rather than allowing one bad entry to break the entire history view. More than 100 stored reports or an invalid top-level schema is treated as an invalid store and prompts backup recovery.
+- Verification after GitHub read-back: both inline HTML scripts parse; a focused isolated validator check accepted a valid report and rejected invalid date, out-of-range score, malformed chapter, and missing deep-analysis collection (5/5 checks).
+- Verification boundary: this does not simulate Safari's actual localStorage quota/eviction behavior or replace iPhone Safari acceptance. The existing 13 engine regression assertions were not rerun in this UI-only change; native Node runner remains unverified.
+- No merge, deployment, GitHub Actions, external API, paid service, or publishing performed.
