@@ -136,7 +136,7 @@ function actualLibraryValidators() {
   const end = html.indexOf('\nfunction load(){', start);
   assert.ok(start >= 0 && end > start, 'application library validators must be contiguous');
   const source = html.slice(start, end);
-  return new Function(source + '; return {validChannel, validRecipe, validateLibrary};')();
+  return new Function('URL', source + '; return {validChannel, validRecipe, validateLibrary};')(URL);
 }
 
 function validChannelFixture() {
