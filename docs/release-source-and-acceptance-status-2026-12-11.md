@@ -241,3 +241,11 @@ Fresh GitHub readback followed by isolated JavaScript execution against the fetc
 - Added a regression assertion that the picker has no HTML `accept` filter (avoids iOS MIME classification filtering SRT) and that the paste fallback remains visible.
 - Existing strict post-selection extension, zero-byte, 2 MiB, and successful-parse-before-transcript-replacement checks remain unchanged.
 - Source commits created on PR #17 branch; awaiting fresh suite execution and iPhone confirmation. No merge or deployment performed.
+
+
+### Caption-picker regression test correction — 2026-12-12
+
+- A source review found one stale assertion that still expected the removed HTML `accept` filter, conflicting with the iOS Files compatibility fix. Replaced it with an assertion that the input remains unfiltered and the post-selection VTT/SRT/TXT extension allowlist remains active.
+- Corrected the regex to test the actual `accept` attribute token (word boundary), not a literal backslash sequence.
+- Re-ran all 22 callbacks in `tests/creator-composite-backup.test.mjs` against the freshly re-fetched current app source in an isolated JavaScript harness: 22 PASS / 0 FAIL. This harness is not native Node `node --test`; four validator cases used a lightweight URL shim.
+- No production deployment or merge. PR #17 remains Draft/Open/Unmerged.
