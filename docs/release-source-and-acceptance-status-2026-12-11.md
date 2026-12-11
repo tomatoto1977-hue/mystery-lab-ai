@@ -224,3 +224,12 @@ Fresh GitHub readback followed by isolated JavaScript execution against the fetc
 - Fresh static audit of current branch and the unchanged Office/Research source assets: Office JS 1/1, Research JS 1/1, Creator JS 2/2 parse; unique HTML IDs 98/98, 205/205, 76/76; unresolved static element references 0 across all three apps.
 - Remaining real-device gates: select a real VTT/SRT/TXT through iPhone Files and analyze it; open Creator Markdown and CSV in Files/Numbers; complete Research Intelligence end-to-end case/source/claim/evidence/strategy/report flow on iPhone. Native Node `node --test`, storage-quota fault injection, and public CDN/device-cache verification also remain open.
 - No GitHub Actions, merge, deploy, credential, paid API, external service, or auto-post was used.
+
+
+### iOS Files picker compatibility follow-up — 2026-12-12
+
+- User-provided iPhone screenshot shows the downloaded `mystery-lab-caption-test.srt` visible in Files but not selectable from the web file picker.
+- Removed the HTML `accept` filter from the Creator caption file input. iOS/Safari may classify SRT with an inconsistent MIME type and filter it out even when the extension is allowed; letting Files show all files avoids relying on that MIME classification.
+- Kept strict post-selection validation for `.vtt`, `.srt`, and `.txt`, plus the empty-file and 2 MiB checks. The selected file is still rejected unless its extension is supported.
+- Source re-read confirms the input no longer has an `accept` filter and extension validation remains in place. Commit: `b7da6e99d616970fe095cfa91e66ab7730707c9e`.
+- This is a source-level compatibility fix, not yet confirmed on the user's iPhone. Public deployment remains unchanged; PR #17 remains Draft/Open/Unmerged.
