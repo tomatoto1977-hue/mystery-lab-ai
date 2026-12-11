@@ -122,5 +122,5 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - Added channel comparison by report count and average heuristic structural score, with explicit small-sample and input-quality warnings. Scores remain descriptive heuristics, not performance predictions.
 - Isolated runtime verification: 9/9 integration assertions passed (engine invocation, evidence row/timestamp, Markdown provenance/caveats, SRT conversion, UI handlers, dedicated persistence key, JSON restore, and history presence). Both inline HTML scripts parse successfully.
 - The committed engine unit-test file remains 13 cases; native Node standard test runner has not been executed in this environment. Actual iPhone Safari file selection, localStorage persistence after app close, and browser download/restore acceptance remain pending.
-- Latest blob SHAs: engine d7e8805161a9d73cd8d37f27e1da6779b1c40231; tests f3951c5161a9d73cd8d37f27e1da6779b1c40231; HTML ada00e99401fb39f9f282ca977843e12f0576190.
+- Latest blob SHAs: engine d7e8805161a9d73cd8d37f27e1da6779b1c40231; tests f3951c5161a9d73cd8d37f27e1da6779b1c40231; HTML a718a0069804e3e7c4b723cee135b2d0b270273d.
 - No merge, PR, deployment, GitHub Actions, paid service, external API, or automatic posting performed.
