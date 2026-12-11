@@ -69,6 +69,7 @@ test('an editing recipe generates an original prompt from abstracted observation
   const raw = [...(elements.get('channelList').innerHTML.matchAll(/data-edit-channel="([^"]+)"/g))][0]?.[1];
   assert.ok(raw);
   set('recipeChannel', raw); set('referenceVideo', 'https://www.youtube.com/watch?v=abc');
+  set('referenceTitle', 'Sample reference video'); set('referenceViews', '1000000'); set('videoLength', '45 seconds');
   set('referenceDate', '2026-12-09'); set('hook', 'Open a specific unresolved question');
   set('storyStructure', 'Question → evidence → reveal'); set('editingPace', 'Visual change every 2–4 seconds');
   set('whatToLearn', 'Use progressive disclosure'); set('originality', 'Write new dialogue and use licensed visuals');
