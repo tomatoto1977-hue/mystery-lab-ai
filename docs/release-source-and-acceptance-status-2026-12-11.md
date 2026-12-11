@@ -68,7 +68,7 @@ Record each item as PASS / FAIL / BLOCKED with dated evidence. Do not mark the r
 
 ## Safety boundary
 
-No GitHub Actions, deployment, merge, paid service, API key, credential use, automatic posting, or production external action was performed for this status correction. Human approval remains required before merging follow-up changes or publishing.
+No GitHub Actions, deployment, paid service, API key, credential use, automatic posting, or production external action was performed for this status correction. PR #6 was separately merged to `main` on 2026-12-11 (squash merge `e84a9660c2a89b237833c7b833789ec106009bc0`); PR #5 contains only this documentation correction. Human approval remains required before public publishing.
 
 
 ## Verification update — 2026-12-11
