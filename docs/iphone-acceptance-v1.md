@@ -43,8 +43,8 @@ Use the published Creator route and disposable test records only. The app stores
 3. Add one disposable editing recipe linked to that channel. Confirm the channel selector and recipe list work.
 4. Paste a short timestamped transcript and run analysis. Confirm a report is created with transcript counts, markers, evidence ledger and limitations. Confirm the report does not claim to have watched the linked video or independently verified facts.
 5. Import a small test SRT or VTT file (under 2 MB) and confirm timestamp conversion. Test TXT input separately. Do not use copyrighted full transcripts; use a short excerpt you own or have permission to test.
-6. Reopen the report from history. Export its Markdown and JSON backup. Export channel/recipe CSV. In iOS Files, confirm files exist and Japanese text, commas and line breaks are readable.
-7. In a disposable empty Safari profile or after preserving the current backup, import the JSON backup and verify record/report counts and links. Never test restore by replacing the user's live workspace.
+6. Reopen the report from history. Save the channel/recipe backup from the top-level 「JSONバックアップ」 button; save the analysis-history backup separately from 「分析データJSON保存」; save the report as Markdown; export channel metrics as CSV. These are separate files, not one combined backup. In iOS Files, confirm all files exist and Japanese text, commas and line breaks are readable.
+7. In a disposable empty Safari profile only, restore the channel/recipe JSON with the top-level 「JSON読込」 control and restore analysis history with 「分析データJSON復元」. Verify channel, recipe and report counts and links independently. Never test restore by replacing the user's live workspace.
 8. Close Safari fully, reopen the same Creator URL, and confirm the disposable records and report history persist. Record PASS / FAIL / BLOCKED with iOS/Safari version and date.
 
 Source-level checks and GitHub branch readback do not replace these device tests. If the route does not load, record the exact error and stop before importing or editing any existing records.
