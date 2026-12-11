@@ -179,7 +179,19 @@ load();render();
 const KEY='mystery-lab-creator-analysis-reports-v1', $=id=>document.getElementById(id);
 let reports=[],current=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function load(){try{const raw=localStorage.getItem(KEY);if(raw){const x=JSON.parse(raw);if(x.schema_version!==1||!Array.isArray(x.reports))throw Error('schema');reports=x.reports}}catch(e){reports=[];showMessage('保存済み分析履歴を読み込めません。JSONバックアップがあれば復元してください。')}}
+function validStoredReport(r){
+ if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||r.id.length>120||typeof r.analyzed_at!=='string'||r.analyzed_at.length>80||!Number.isFinite(Date.parse(r.analyzed_at)))return false;
+ const txt=(v,n=20000)=>typeof v==='string'&&v.length<=n,list=(v,n=500)=>Array.isArray(v)&&v.length<=n,obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+ if(!txt(r.title,500)||!txt(r.channel,300)||!txt(r.video_url,2000)||!obj(r.metrics)||!Number.isFinite(r.metrics.structural_signal_score)||r.metrics.structural_signal_score<0||r.metrics.structural_signal_score>100||!txt(r.metrics.confidence,40)||!list(r.metrics.top_terms,100))return false;
+ if(!obj(r.evidence)||!['transcript_lines','timestamped_lines','word_count'].every(k=>Number.isInteger(r.evidence[k])&&r.evidence[k]>=0)||!txt(r.evidence.source,500))return false;
+ if(!obj(r.opening)||!txt(r.opening.text,5000)||!list(r.opening.signals,30)||!r.opening.signals.every(x=>txt(x,80)))return false;
+ if(!list(r.chapters,20)||!r.chapters.every(x=>obj(x)&&txt(x.label,120)&&Number.isFinite(x.from)&&Number.isFinite(x.to)&&Number.isInteger(x.lines)&&txt(x.excerpt,2000)))return false;
+ if(!obj(r.markers)||!Object.keys(r.markers).every(k=>list(r.markers[k],100)&&r.markers[k].every(x=>obj(x)&&txt(x.text,5000)&&Number.isInteger(x.line)&&x.line>0&&(x.time===null||txt(x.time,30)))))return false;
+ if(!obj(r.visual_audio)||!txt(r.visual_audio.visual_observations,10000)||!txt(r.visual_audio.audio_observations,10000)||!list(r.recommendations,100)||!r.recommendations.every(x=>txt(x,2000))||!list(r.limitations,100)||!r.limitations.every(x=>txt(x,2000)))return false;
+ const d=r.deep_analysis;if(!obj(d)||!['question_reveal_pairs','unresolved_questions','claim_evidence_map','story_beats','segment_pacing','topic_clusters','timestamp_issues','visual_events','audio_events','evidence_ledger'].every(k=>list(d[k],500)))return false;
+ return obj(d.evidence_integrity)&&list(d.evidence_integrity.confidence_notes,30)&&d.evidence_integrity.confidence_notes.every(x=>txt(x,1000));
+}
+function load(){try{const raw=localStorage.getItem(KEY);if(raw){const x=JSON.parse(raw);if(x.schema_version!==1||!Array.isArray(x.reports)||x.reports.length>100)throw Error('schema');const ids=new Set();const clean=x.reports.filter(r=>{if(!validStoredReport(r)||ids.has(r.id))return false;ids.add(r.id);return true;});reports=clean;if(clean.length!==x.reports.length)showMessage('保存済み履歴に不正または重複データがあったため、安全なレポートだけを読み込みました。JSONバックアップも確認してください。')}}catch(e){reports=[];showMessage('保存済み分析履歴を読み込めません。JSONバックアップがあれば復元してください。')}}
 function persist(){try{const raw=JSON.stringify({schema_version:1,reports});localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('readback');return true}catch(e){showMessage('保存に失敗しました。ブラウザ容量またはプライベートブラウズ設定を確認してください。');return false}}
 function showMessage(t){const n=$('analysisOutput');if(n)n.textContent=t}
 function addText(parent,tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.appendChild(el);return el}
