@@ -9,7 +9,7 @@
 - Capture representative-video editing observations and generate original video-production prompts from abstracted principles.
 - JSON backup/import and CSV export are local-only. No YouTube API, scraping, paid service, automatic generation, upload, or posting.
 - Specification: `docs/creator-intelligence-v1.md`.
-- Integration: PR #3 was merged to `main` on 2026-12-09 (merge commit `e77faed8b8dd7674bcc4a37f8ef74223d87e9123`). PR #6 added Creator Analysis Engine and was merged to `main` on 2026-12-11 (merge commit `e84a9660c2a89b237833c7b833789ec106009bc0`). The updated main Creator route blob is `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; `gh-pages/creator-intelligence.html` remains the older blob `96ec6a12a90c3f6d111ab438d31d13bfc448ab7a`. Pages was not updated. The new main HTML loads the relative asset `creator-analysis-engine.js`; that file exists at `main/app/creator-analysis-engine.js` but is absent from the current `gh-pages` root (404). A future Pages update must publish both the new Creator HTML and the engine JS together. Public CDN/HTTP delivery and iPhone Safari acceptance remain separate checks.
+- Integration: PR #3 was merged to `main` on 2026-12-09 (merge commit `e77faed8b8dd7674bcc4a37f8ef74223d87e9123`). PR #6 added Creator Analysis Engine and was merged to `main` on 2026-12-11 (merge commit `e84a9660c2a89b237833c7b833789ec106009bc0`). PR #8 then published the paired Creator route assets to `gh-pages` on 2026-12-11 (squash merge commit `3e116a043951918bfd5702afddd685b01cbd99d6`). The Pages root now contains `creator-intelligence.html` (blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`) and its matching `creator-analysis-engine.js` (blob `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`). GitHub branch/file readback confirms both files. Public HTTPS/CDN delivery and iPhone Safari acceptance remain separate checks.
 - Browser-local data only; iPhone Safari storage/recovery acceptance remains pending.
 
 ## Current release and acceptance status — 2026-12-11
@@ -21,7 +21,7 @@
 - Main and Pages source parity was verified by matching Git blob SHA for current routes:
   - Office: main/app/index.html = gh-pages/index.html — a1d3b5e4ed4cd156cfada413f6ffeebbb9b87af5.
   - Research: main/app/research-intelligence.html = gh-pages/research-intelligence.html — f888b28995a4a81e756694a306611fb1f670647a.
-  - Creator: main/app/creator-intelligence.html is blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; gh-pages/creator-intelligence.html remains blob `96ec6a12a90c3f6d111ab438d31d13bfc448ab7a` (not equal; Pages update intentionally pending).
+  - Creator: main/app/creator-intelligence.html = gh-pages/creator-intelligence.html — `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; paired engine `main/app/creator-analysis-engine.js` = `gh-pages/creator-analysis-engine.js` — `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`.
 - The older gh-pages/research/index.html is a separate legacy route and does not represent the current research-intelligence.html route.
 - PR #4 was merged to `main` on 2026-12-10 (merge commit `75977fda00c014c0719d78841f6da4137c64c35e`). It was a documentation-only correction; it did not release new product code.
 
