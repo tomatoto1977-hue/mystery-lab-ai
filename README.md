@@ -156,7 +156,7 @@ The probes use unique temporary keys and do not replace the real workspace recor
 
 ## Creator Analysis Engine extension — verification snapshot (2026-12-11)
 
-- The advanced analysis extension remains on `feat/creator-analysis-engine-v1`, separate from the merged Creator Intelligence v1 page. It is not part of `main` or the current Pages route.
+- The Creator Analysis Engine extension was merged to `main` through PR #6 on 2026-12-11 (squash merge `e84a9660c2a89b237833c7b833789ec106009bc0`). Its source/UI/tests/docs are now in `main`; the existing `gh-pages` route has not been updated or deployed as part of that merge.
 - Read-back source: `app/creator-analysis-engine.js` blob `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`; UI `app/creator-intelligence.html` blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; test source `tests/creator-analysis-engine.test.mjs` blob `5a3bf59e18349eb516c93eb35c62e7ea7d71b5aa`.
 - Focused engine tests: 15/15 PASS in an isolated V8 harness that loaded the fetched engine and executed each existing test case. This is not the native Node.js `node --test` runner and is not iPhone Safari acceptance.
-- Engine exports four functions (`analyze`, `parseTranscript`, `parseCaptionFile`, `reportMarkdown`) and its source contains no `fetch`, `XMLHttpRequest`, or `WebSocket` calls. No merge, PR, deploy, GitHub Actions, external API, credentials, or paid service was used.
+- Engine exports four functions (`analyze`, `parseTranscript`, `parseCaptionFile`, `reportMarkdown`) and its source contains no `fetch`, `XMLHttpRequest`, or `WebSocket` calls. The branch was merged to `main` through PR #6 on 2026-12-11 (squash merge `e84a9660c2a89b237833c7b833789ec106009bc0`). No GitHub Pages update/deploy, GitHub Actions, external API, credentials, or paid service was used.
