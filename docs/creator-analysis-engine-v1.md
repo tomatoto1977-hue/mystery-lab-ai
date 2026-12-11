@@ -10,6 +10,8 @@ The previous Creator Intelligence page was a manual observation form and prompt 
 ## v1 capabilities
 
 - Accept a YouTube URL, title, channel name, duration, transcript/captions, and optional visual/audio observation notes.
+- Import user-supplied VTT/SRT/TXT subtitle files; convert SRT/WebVTT cue start times into timestamped transcript lines.
+- Compare up to 20 recent saved reports with aggregate transcript marker counts and per-video structural-signal summaries.
 - Parse timestamp prefixes in [MM:SS] and [HH:MM:SS] forms.
 - Detect heuristic markers for opening hooks, questions, reveals/turns, evidence references, transitions, emotional language, and calls to action.
 - Produce a provisional four-part timeline (opening, setup, development/turn, conclusion) using duration quartiles.
