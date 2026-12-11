@@ -214,3 +214,22 @@ test('caption file import fills the transcript field only after parsing and repo
  assert.ok(handler.includes("字幕ファイルを読み込みました"));
  assert.ok(handler.includes("字幕ファイルを読み込めませんでした"));
 });
+
+
+test('caption picker rejects unsupported extensions and resets before reading',()=>{
+ const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
+ const type=handler.indexOf("!['vtt','srt','txt'].includes(ext)");
+ const read=handler.indexOf('await f.text()');
+ const reset=handler.indexOf("e.target.value=''");
+ assert.ok(type>=0 && reset>type && read>type);
+ assert.ok(handler.slice(type,read).includes('return'));
+});
+
+test('empty caption files are rejected before reading and never replace the transcript',()=>{
+ const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
+ const empty=handler.indexOf('if(!f.size)');
+ const read=handler.indexOf('await f.text()');
+ const transcript=handler.indexOf("$('analysisTranscript').value=");
+ assert.ok(empty>=0 && read>empty && transcript>read);
+ assert.ok(handler.slice(empty,read).includes('return'));
+});
