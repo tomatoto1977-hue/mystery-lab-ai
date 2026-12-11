@@ -63,3 +63,8 @@ test('timestamped audio observations classify music, effects and silence',()=>{
  assert.equal(r.deep_analysis.audio_events[2].label,'無音/間');
  assert.match(engine.reportMarkdown(r),/映像イベント候補/);
 });
+
+test('deep analysis flags duplicate timestamps for subtitle quality control',()=>{
+ const r=engine.analyze({title:'duplicate',url:'',channel:'',duration:'60',transcript:'[00:00] 冒頭です\n[00:10] 記録を確認します\n[00:10] 別の字幕行です',visual:'',audio:''});
+ assert.equal(r.deep_analysis.timestamp_issues.filter(x=>x.issue==='同一タイムコードが重複').length,1);
+});
