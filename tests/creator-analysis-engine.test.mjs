@@ -95,7 +95,7 @@ test('untimed transcript and observation timestamps remain valid nullable values
 
 
 test('engine module is UI-independent and does not register duplicate DOM handlers',()=>{
- assert.doesNotMatch(source,/document\\./);
+ assert.doesNotMatch(source,/document[.]/);
  assert.doesNotMatch(source,/localStorage/);
  assert.doesNotMatch(source,/addEventListener/);
 });
