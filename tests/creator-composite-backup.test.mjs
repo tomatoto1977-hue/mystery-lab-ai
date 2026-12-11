@@ -34,3 +34,213 @@ test('analysis report validation rejects malformed and duplicate IDs', () => {
   assert.ok(html.includes('validate:list=>{if(!Array.isArray(list)||list.length>100)return false'));
   assert.ok(html.includes('ids.has(r.id)'));
 });
+
+
+function inlineApplicationScripts() {
+  return [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+    .map(match => match[1]).filter(source => source.trim());
+}
+
+function reportValidator() {
+  const analysisScript = inlineApplicationScripts()[1];
+  const match = analysisScript.match(/function validStoredReport\(r\)\{[\s\S]*?\n\}/);
+  assert.ok(match, 'report validator must remain discoverable in the analysis script');
+  return new Function(`${match[0]}; return validStoredReport;`)();
+}
+
+function validReportFixture() {
+  return {
+    id: 'report-fixture-1',
+    analyzed_at: '2026-12-12T00:00:00.000Z',
+    title: 'Fixture report',
+    channel: 'Fixture channel',
+    video_url: 'https://example.com/video',
+    metrics: { structural_signal_score: 80, confidence: 'medium', top_terms: [] },
+    evidence: { transcript_lines: 1, timestamped_lines: 1, word_count: 3, source: 'owned fixture' },
+    opening: { text: 'Opening', signals: [] },
+    chapters: [],
+    markers: { hook: [], question: [], reveal: [], evidence: [], transition: [], emotion: [], cta: [] },
+    visual_audio: { visual_observations: '', audio_observations: '' },
+    recommendations: [],
+    limitations: [],
+    deep_analysis: {
+      question_reveal_pairs: [], unresolved_questions: [], claim_evidence_map: [],
+      story_beats: [], segment_pacing: [], topic_clusters: [], timestamp_issues: [],
+      visual_events: [], audio_events: [], signal_counts: {},
+      evidence_ledger: [],
+      evidence_integrity: { transcript_lines: 1, timestamped_lines: 1, marker_evidence_rows: 0, source_scope: 'owned fixture', confidence_notes: [] }
+    }
+  };
+}
+
+test('actual report validator accepts a complete valid report fixture', () => {
+  assert.equal(reportValidator()(validReportFixture()), true);
+});
+
+test('actual report validator rejects malformed dates, scores and missing nested evidence', () => {
+  const validate = reportValidator();
+  const badDate = validReportFixture();
+  badDate.analyzed_at = 'not-a-date';
+  assert.equal(validate(badDate), false);
+
+  const badScore = validReportFixture();
+  badScore.metrics.structural_signal_score = 101;
+  assert.equal(validate(badScore), false);
+
+  const missingEvidence = validReportFixture();
+  delete missingEvidence.deep_analysis.evidence_integrity;
+  assert.equal(validate(missingEvidence), false);
+});
+
+test('oversized JSON is rejected before any storage snapshot or write', () => {
+  const size = html.indexOf("if(f.size>5*1024*1024)");
+  const snapshot = html.indexOf("previousLibraryRaw=localStorage.getItem(KEY)", size);
+  const parse = html.indexOf("JSON.parse(await f.text())", size);
+  assert.ok(size >= 0 && snapshot > size && parse > size);
+  assert.ok(size < snapshot && size < parse);
+});
+
+test('malformed JSON is parsed before either persistent store is modified', () => {
+  const handler = html.slice(html.indexOf("$('fileInput').addEventListener('change'"));
+  const parse = handler.indexOf('JSON.parse(await f.text())');
+  const libraryWrite = handler.indexOf('localStorage.setItem(KEY,libraryRaw)');
+  const reportWrite = handler.indexOf('window.CreatorAnalysisHistory.replace(importedReports)');
+  assert.ok(parse >= 0 && libraryWrite > parse && reportWrite > parse);
+});
+
+test('declining replacement confirmation exits before writes', () => {
+  const handler = html.slice(html.indexOf("$('fileInput').addEventListener('change'"));
+  const cancel = handler.indexOf("if(!confirm(");
+  const libraryWrite = handler.indexOf('localStorage.setItem(KEY,libraryRaw)');
+  assert.ok(cancel >= 0 && libraryWrite > cancel);
+  assert.ok(handler.slice(cancel, libraryWrite).includes("return"));
+});
+
+test('legacy v1 path leaves the analysis report store untouched', () => {
+  const handler = html.slice(html.indexOf("$('fileInput').addEventListener('change'"));
+  assert.ok(handler.includes("isComposite=x&&x.schema_version===2"));
+  assert.ok(handler.includes("if(isComposite){window.CreatorAnalysisHistory.replace(importedReports);reportsWrite=true}"));
+  assert.ok(handler.includes("旧形式のバックアップを復元しました"));
+});
+
+test('both stores are read back or restored after composite import failures', () => {
+  const handler = html.slice(html.indexOf("$('fileInput').addEventListener('change'"));
+  assert.ok(handler.includes("if(localStorage.getItem(KEY)!==libraryRaw)throw Error"));
+  assert.ok(handler.includes("CreatorAnalysisHistory.restore(previousReportsRaw)"));
+  assert.ok(handler.includes("if(!rollbackOK){storageBlocked=true"));
+});
+
+
+function actualLibraryValidators() {
+  const start = html.indexOf('function validText(');
+  const end = html.indexOf('\nfunction load(){', start);
+  assert.ok(start >= 0 && end > start, 'application library validators must be contiguous');
+  const source = html.slice(start, end);
+  return new Function('URL', source + '; return {validChannel, validRecipe, validateLibrary};')(URL);
+}
+
+function validChannelFixture() {
+  return {
+    id: 'channel-fixture-1', name: 'Fixture channel', url: 'https://example.com/@fixture',
+    niche: 'education', language: 'Japanese', monthlyViews: 30000000,
+    metricPeriod: '2026-11', metricSource: 'owned test fixture', metricUrl: '',
+    metricKind: 'estimated', metricKindLabel: '第三者推定値', metricDate: '2026-12-12',
+    format: 'Shorts', notes: ''
+  };
+}
+
+function validRecipeFixture(channelId = 'channel-fixture-1') {
+  return {
+    id: 'recipe-fixture-1', channelId, videoUrl: 'https://example.com/video',
+    title: 'Fixture recipe', views: '1000', date: '2026-12-12', length: '30 sec',
+    hook: 'Question', storyStructure: 'Setup / reveal', editingPace: 'Fast',
+    visuals: 'Original', captions: 'Japanese', audio: 'Original', transitions: 'Cut',
+    retention: 'Open loop', ending: 'CTA', whatToLearn: 'Principle', originality: 'Do not copy'
+  };
+}
+
+test('actual channel and recipe validators accept valid fixtures', () => {
+  const v = actualLibraryValidators();
+  assert.equal(v.validChannel(validChannelFixture()), true);
+  assert.equal(v.validRecipe(validRecipeFixture(), new Set(['channel-fixture-1'])), true);
+});
+
+test('actual library validator accepts linked channel and recipe fixtures', () => {
+  const v = actualLibraryValidators();
+  const result = v.validateLibrary({schema_version:1,channels:[validChannelFixture()],recipes:[validRecipeFixture()]});
+  assert.ok(result);
+  assert.equal(result.channels.length, 1);
+  assert.equal(result.recipes.length, 1);
+});
+
+test('actual library validator rejects duplicate IDs and unresolved recipe channel references', () => {
+  const v = actualLibraryValidators();
+  const channel = validChannelFixture();
+  const duplicateChannel = {...channel};
+  assert.equal(v.validateLibrary({schema_version:1,channels:[channel,duplicateChannel],recipes:[]}), null);
+  assert.equal(v.validateLibrary({schema_version:1,channels:[channel],recipes:[validRecipeFixture('missing-channel')]}), null);
+});
+
+test('actual library validator rejects insecure URLs and invalid calendar dates', () => {
+  const v = actualLibraryValidators();
+  const insecure = validChannelFixture();
+  insecure.url = 'http://example.com/@fixture';
+  assert.equal(v.validChannel(insecure), false);
+  const invalidDate = validChannelFixture();
+  invalidDate.metricDate = '2026-02-30';
+  assert.equal(v.validChannel(invalidDate), false);
+});
+
+
+test('caption file picker remains unfiltered for iOS Files and validates extensions after selection',()=>{
+ const input=html.match(/<input id="analysisCaptionFile"[^>]*>/);
+ assert.ok(input);
+ assert.doesNotMatch(input[0],/\baccept\s*=/i);
+ const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
+ assert.ok(handler.includes("!['vtt','srt','txt'].includes(ext)"));
+});
+
+test('caption files above 2 MiB are rejected before reading and the picker is reset',()=>{
+ const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
+ const size=handler.indexOf('if(f.size>2*1024*1024)');
+ const read=handler.indexOf('await f.text()');
+ const reset=handler.indexOf("e.target.value=''",size);
+ assert.ok(size>=0 && read>size && reset>size);
+ assert.ok(handler.slice(size,read).includes("e.target.value=''"));
+});
+
+test('caption file import fills the transcript field only after parsing and reports failures',()=>{
+ const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
+ assert.ok(handler.includes('window.CreatorAnalysisEngine.parseCaptionFile(raw)'));
+ assert.ok(handler.includes("$('analysisTranscript').value="));
+ assert.ok(handler.includes("字幕ファイルを読み込みました"));
+ assert.ok(handler.includes("字幕ファイルを読み込めませんでした"));
+});
+
+
+test('caption picker rejects unsupported extensions and resets before reading',()=>{
+ const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
+ const type=handler.indexOf("!['vtt','srt','txt'].includes(ext)");
+ const read=handler.indexOf('await f.text()');
+ const reset=handler.indexOf("e.target.value=''");
+ assert.ok(type>=0 && reset>type && read>type);
+ assert.ok(handler.slice(type,read).includes('return'));
+});
+
+test('empty caption files are rejected before reading and never replace the transcript',()=>{
+ const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
+ const empty=handler.indexOf('if(!f.size)');
+ const read=handler.indexOf('await f.text()');
+ const transcript=handler.indexOf("$('analysisTranscript').value=");
+ assert.ok(empty>=0 && read>empty && transcript>read);
+ assert.ok(handler.slice(empty,read).includes('return'));
+});
+
+
+test('caption picker stays unfiltered for iOS Files and exposes a paste fallback',()=>{
+ const input=html.match(/<input id="analysisCaptionFile"[^>]*>/);
+ assert.ok(input,'caption file input must exist');
+ assert.doesNotMatch(input[0],/\baccept\s*=/i,'do not MIME-filter SRT in iOS Files');
+ const field=html.slice(html.indexOf('id="analysisCaptionFile"')-160,html.indexOf('id="analysisCaptionFile"')+600);
+ assert.match(field,/字幕本文を直接貼り付け/);
+});

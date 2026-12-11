@@ -122,3 +122,130 @@ PR #5 and PR #6 were merged to `main` on 2026-12-11; PR #8 was explicitly approv
 - Re-fetched current main HTML and PR #11 test source were executed in an isolated V8 harness: 5/5 Creator UI cases passed. Engine syntax passed. Do not label this native Node test-runner success.
 - iPhone acceptance remains partial: initial route render is evidenced by the user's screenshot; analysis, SRT/VTT/TXT import, separate JSON backups, CSV/Markdown delivery, disposable restore, and Safari restart recovery remain open.
 - No GitHub Actions, deploy, paid service, credentials, external API, auto-post, or live-data import/overwrite was performed.
+
+
+## Creator Intelligence v2 acceptance update — 2026-12-12
+
+### Published source and backup contract
+
+- Current main Creator HTML: `app/creator-intelligence.html`, blob `f0b01d622a0348fdd5078ce4e5137b171ba1184a`.
+- Current gh-pages root Creator HTML was re-fetched and has the same blob SHA: `f0b01d622a0348fdd5078ce4e5137b171ba1184a`.
+- Current main and gh-pages Creator engine JS both have blob SHA `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`.
+- The primary JSON backup is schema v2 and contains channels, editing recipes and analysis reports in one file. Legacy schema v1 channel/recipe backups remain importable without replacing analysis history. README's previous statement that no unified backup exists was stale and is corrected in this branch.
+
+### iPhone Safari acceptance evidence
+
+- User screenshots confirm schema v2 restore success: 1 channel, 1 editing recipe, 1 analysis report.
+- User screenshots confirm legacy schema v1 restore success for channel/recipe, with analysis history unchanged.
+- A later screenshot after Safari force-close/reopen shows 1 registered channel, 1 editing recipe and a saved analysis report card. Result: PASS for visible-record persistence across Safari restart.
+- These screenshots do not establish CSV/Markdown export round trips through iOS Files, malformed JSON rejection on device, or storage quota/write-failure fault injection. These remain open.
+
+### Test evidence and limits
+
+- `tests/creator-composite-backup.test.mjs` contains 16 test callbacks, including actual application report, channel, recipe and library validators with valid/invalid fixtures.
+- All 16 callbacks passed in an isolated JavaScript runtime with lightweight test/assert/fs/URL shims. Both Creator inline application scripts compile in the isolated syntax check.
+- This is not native Node.js `node --test`; no GitHub Actions were run. Safari storage fault injection is not represented by the harness.
+- No claim is made that analysis workflow, caption-file ingestion, CSV/Markdown Files round-trip or full Research→Marketing→Strategy→KPI→Handoff→Learning E2E is complete.
+
+### Safety and release state
+
+- PR #15 merged to main (Creator schema v2); PR #16 merged to gh-pages (published Creator v2 HTML).
+- PR #17 remains Draft/Open/Unmerged. It carries regression tests and acceptance-document updates only; it must not be merged without explicit approval.
+- No GitHub Actions, new Pages publication, deploy, paid service, credentials, external API, live-data deletion, or automatic posting was performed in this checkpoint.
+- Remaining gates: native Node test runner (without GitHub Actions), iOS Files CSV/Markdown round-trip, on-device malformed JSON rejection, storage failure/rollback injection, analysis/caption E2E, and full Research workflow acceptance.
+
+
+### Focused regression harness rerun — 2026-12-12
+
+Fresh GitHub readback followed by isolated JavaScript execution against the fetched sources:
+
+| Suite | Source under test | Result |
+|---|---|---:|
+| Creator Analysis Engine | `app/creator-analysis-engine.js` | 15/15 PASS |
+| Research Intelligence | `app/research-intelligence.html` | 12/12 PASS |
+| Creator composite backup | `app/creator-intelligence.html` + branch test | 16/16 PASS |
+| **Total** | **3 separate suites** | **43/43 PASS** |
+
+- The Creator Analysis Engine suite covers timestamp parsing, SRT/VTT conversion, transcript signal analysis, evidence ledger, Markdown provenance, visual/audio observations and timestamp anomalies.
+- Research Intelligence suite covers schema validation, legacy normalization, priority scoring, same-case evidence links, audit output, CSV formula neutralization, IndexedDB readback, localStorage fallback and storage failure refusal.
+- Creator composite-backup suite covers schema v2 export/import, schema v1 compatibility, actual report/channel/recipe/library validators, malformed input ordering, confirmation cancellation, size limits and dual-store rollback guards.
+- Execution used an isolated JavaScript harness with lightweight test/assert/fs/vm/URL shims. This is not native `node --test`, not a full browser DOM run, and not Safari storage fault injection. No GitHub Actions were run.
+
+
+### Creator export regression tests — 2026-12-12
+
+- Added `tests/creator-download-export.test.mjs` with five checks against the actual inline application functions extracted from `app/creator-intelligence.html`.
+- Refactored channel CSV generation into the named pure helper `buildChannelCsv(channels)`; the UI button now calls that helper and downloads its output. CSV remains UTF-8 BOM + quoted cells + CRLF, with formula-prefix neutralization.
+- Extracted the existing download filename sanitizer as `safeDownloadFilename(name)`; the shared download helper uses it for both Creator UI sections.
+- Fresh isolated run: 5/5 PASS (BOM/header, quoting/line breaks, formula neutralization, reserved/path filename cleanup, 120-character filename bound).
+- Re-ran Creator composite-backup suite against the modified HTML: 16/16 PASS; both inline application scripts parse.
+- Together with the previously rerun Creator Analysis Engine 15/15 and Research Intelligence 12/12 suites, current focused regression total is **48/48 PASS**. All are isolated JS harness runs with shims, not native Node `node --test` or full Safari UI tests.
+- The CSV file's actual save/open behavior in iOS Files is still an on-device acceptance gate; source-level CSV generation passing does not claim that device round-trip is verified.
+
+
+### iPhone CSV file round-trip evidence — 2026-12-12
+
+- User uploaded the CSV exported from the iPhone workflow. The exact file was inspected from the conversation attachment: 401 bytes; UTF-8 BOM present; one CRLF data row; no bare LF; 10 header columns and one data record; UTF-8 decoding and CSV parsing succeeded with Japanese channel metadata, URL, period, source, estimated metric type, checked date and format intact.
+- This confirms the uploaded CSV file itself is readable and structurally valid. It does not prove that Numbers/Excel renders every field as intended or that every possible CSV input round-trips.
+- Added a sixth focused regression test using a non-personal fixture to verify Japanese channel metadata across all ten exported columns. Latest isolated run: **6/6 PASS**.
+- Earlier focused total was 48/48; with the new Japanese metadata test the updated total is **49/49 isolated regression callbacks** (15 Creator engine + 12 Research + 16 composite backup + 6 CSV/download).
+- The new run used an isolated JS harness with lightweight Node test/assert/fs shims, not native `node --test`, full browser DOM, or iOS Numbers/Excel rendering.
+
+
+### Caption-file parser regression coverage — 2026-12-12
+
+- Added two focused tests against the actual `CreatorAnalysisEngine.parseCaptionFile`: plain TXT with UTF-8 BOM + CRLF normalization, and empty/untimed TXT safety.
+- The complete Creator Analysis Engine suite now runs **17/17 PASS** in an isolated JavaScript harness.
+- Updated focused total: **51/51 PASS** (Creator Engine 17, Research 12, Creator composite backup 16, CSV/download 6).
+- This confirms source-level parser behavior for SRT, WebVTT and TXT fixtures. Actual iPhone file-picker selection, 2 MiB limit behavior, and analysis report creation from a user-owned file remain device acceptance items.
+
+
+### Caption picker / file-size guard tests — 2026-12-12
+
+- Added three checks to the Creator composite backup suite: picker advertises VTT/SRT/TXT only; files above 2 MiB are rejected before `File.text()` and the picker resets; successful parse populates the transcript only after parser completion and reports errors.
+- The expanded Creator composite suite ran **19/19 PASS** in an isolated JavaScript harness using URL and Node-test shims.
+- Updated focused total: **54/54 isolated regression callbacks** (Creator Analysis Engine 17, Research Intelligence 12, Creator composite backup + caption picker 19, CSV/download 6).
+- These are source-level checks, not a native Node runner or actual iPhone file-picker / transcript-analysis E2E.
+
+
+### iPhone Safari analysis-report persistence — 2026-12-12
+
+- User supplied an iPhone screenshot after reloading Creator Intelligence and reopening the 「編集パターン研究」 tab.
+- The post-reload screen visibly contains the 「分析結果」 section with two saved report cards and their metadata, plus the explanatory empty-state note for additional results. This is direct device evidence that analysis reports remain available after a Safari page reload.
+- Combined with the earlier user screenshot showing the generated analysis report content, this closes the previously listed Creator report save/reload acceptance gate.
+- Scope is limited to the visible saved reports in this browser profile. It does not prove persistence after clearing Safari website data, private browsing, a different device/browser, or storage quota exhaustion.
+
+
+### Caption picker hardening + fresh source audit — 2026-12-12
+
+- Hardened the actual Creator file-picker handler: it now rejects extensions other than VTT/SRT/TXT, rejects zero-byte files, retains the 2 MiB pre-read limit, resets the input on rejection, and does not replace the existing transcript before a successful parse.
+- Added two regression cases for unsupported extensions and empty files. Fresh isolated run of the complete Creator composite-backup + caption-picker suite: **21/21 PASS**.
+- The focused combined count is now **56/56 callbacks** across Creator Analysis Engine 17, Research Intelligence 12, Creator composite backup/caption picker 21, and Creator CSV/download 6. The 21-case composite suite was rerun after the latest code change; the other three suite counts are carried forward from the previous recorded runs, not newly rerun in this checkpoint.
+- Fresh static audit of current branch and the unchanged Office/Research source assets: Office JS 1/1, Research JS 1/1, Creator JS 2/2 parse; unique HTML IDs 98/98, 205/205, 76/76; unresolved static element references 0 across all three apps.
+- Remaining real-device gates: select a real VTT/SRT/TXT through iPhone Files and analyze it; open Creator Markdown and CSV in Files/Numbers; complete Research Intelligence end-to-end case/source/claim/evidence/strategy/report flow on iPhone. Native Node `node --test`, storage-quota fault injection, and public CDN/device-cache verification also remain open.
+- No GitHub Actions, merge, deploy, credential, paid API, external service, or auto-post was used.
+
+
+### iOS Files picker compatibility follow-up — 2026-12-12
+
+- User-provided iPhone screenshot shows the downloaded `mystery-lab-caption-test.srt` visible in Files but not selectable from the web file picker.
+- Removed the HTML `accept` filter from the Creator caption file input. iOS/Safari may classify SRT with an inconsistent MIME type and filter it out even when the extension is allowed; letting Files show all files avoids relying on that MIME classification.
+- Kept strict post-selection validation for `.vtt`, `.srt`, and `.txt`, plus the empty-file and 2 MiB checks. The selected file is still rejected unless its extension is supported.
+- Source re-read confirms the input no longer has an `accept` filter and extension validation remains in place. Commit: `b7da6e99d616970fe095cfa91e66ab7730707c9e`.
+- This is a source-level compatibility fix, not yet confirmed on the user's iPhone. Public deployment remains unchanged; PR #17 remains Draft/Open/Unmerged.
+
+
+### iPhone caption-picker usability follow-up — 2026-12-12
+
+- Added visible inline guidance directly beneath the caption file picker: if iPhone Files does not allow selecting an SRT item, users can paste the subtitle body into the existing 「字幕・文字起こし」 field. Supported file types remain VTT/SRT/TXT and 2 MiB maximum.
+- Added a regression assertion that the picker has no HTML `accept` filter (avoids iOS MIME classification filtering SRT) and that the paste fallback remains visible.
+- Existing strict post-selection extension, zero-byte, 2 MiB, and successful-parse-before-transcript-replacement checks remain unchanged.
+- Source commits created on PR #17 branch; awaiting fresh suite execution and iPhone confirmation. No merge or deployment performed.
+
+
+### Caption-picker regression test correction — 2026-12-12
+
+- A source review found one stale assertion that still expected the removed HTML `accept` filter, conflicting with the iOS Files compatibility fix. Replaced it with an assertion that the input remains unfiltered and the post-selection VTT/SRT/TXT extension allowlist remains active.
+- Corrected the regex to test the actual `accept` attribute token (word boundary), not a literal backslash sequence.
+- Re-ran all 22 callbacks in `tests/creator-composite-backup.test.mjs` against the freshly re-fetched current app source in an isolated JavaScript harness: 22 PASS / 0 FAIL. This harness is not native Node `node --test`; four validator cases used a lightweight URL shim.
+- No production deployment or merge. PR #17 remains Draft/Open/Unmerged.

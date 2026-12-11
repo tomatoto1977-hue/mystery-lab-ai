@@ -70,3 +70,30 @@ PR #15 is merged to `main`; PR #16 is merged to `gh-pages`. GitHub Contents API 
 7. Keep the separate analysis-history JSON controls available for selective recovery.
 
 Acceptance remains BLOCKED until tested on iPhone Safari. Do not import a backup into the live workspace for this test. The published UI must display 「完全バックアップ(JSON)」; if it does not, stop and reload/check the route before doing anything with stored data.
+
+## Backup validation evidence — 2026-12-12
+
+- User-provided schema v2 JSON was parsed and structurally checked: `schema_version=2`; channels=1; recipes=1; reports=1; IDs unique; recipe channel reference resolves; report required top-level keys present; file below 5 MiB. This confirms structure and record presence, not semantic completeness of every field.
+- The included recipe has empty descriptive fields and the report has empty title/video URL/channel metadata. The backup faithfully preserves those blanks; users should complete missing metadata where useful before relying on the records for research.
+- The Node test file now extracts and exercises the actual `validStoredReport` function from the application source with one valid fixture and three invalid cases (malformed date, score above 100, missing nested evidence). The full seven test callbacks were executed in an isolated JavaScript runtime with lightweight Node test/assert/fs shims: 7 PASS / 0 FAIL. This is not the native Node test runner and does not simulate Safari storage failures.
+- iPhone Safari restore has subsequently been performed by the user on the active browser profile after the backup was supplied. The screenshots establish that the v2 restore and legacy v1 restore completed with the displayed record counts; they do not establish disposable-profile isolation.
+
+
+## iPhone Safari restore evidence — 2026-12-12 (user screenshots)
+
+- Schema v2 restore: PASS, user-provided Safari screenshot shows the native confirmation prompt followed by success alert reporting 1 channel, 1 editing recipe, and 1 analysis report.
+- Legacy schema v1 restore: PASS, user-provided Safari screenshot shows the success alert reporting channel and recipe restored and analysis history unchanged.
+- The page remained rendered after each operation; the channel list showed the restored channel. This is direct user-device evidence for both import paths and the visible success messages.
+- The restore screenshots do not establish disposable/private-profile isolation, malformed-file rejection, or simulated storage quota/write-failure rollback. A later screenshot supplied on 2026-12-12 after Safari was fully closed and reopened shows the restored channel (1), recipe (1), and a saved analysis report still present. Force-close/reopen persistence is therefore PASS for the visible records.
+- User action confirms the replacement warning was displayed before the v2 restore. The test is not evidence that the user created or retained a separate backup of all pre-test browser data.
+- Source tests were extended with five additional checks for 5 MiB rejection ordering, parse-before-write, cancel-before-write, legacy analysis-history preservation, and dual-store readback/rollback handling. All 16 test callbacks passed in an isolated JS runtime with lightweight Node test/assert/fs/URL shims. The suite now executes the actual channel, recipe, library, and report validators against valid/invalid fixtures, in addition to import-order and rollback guards. This is not native `node --test` and not a Safari storage-failure simulation.
+- Current acceptance: first render PASS; schema v2 restore PASS; legacy schema v1 compatibility PASS; Safari force-close/reopen persistence PASS for visible channel/recipe/report records. Analysis workflow and caption-file inputs, CSV/Markdown export round-trip through iOS Files, malformed JSON rejection on-device, and storage quota/write-failure rollback fault injection remain unverified.
+
+- Additional validator coverage: actual `validChannel`, `validRecipe`, and `validateLibrary` functions accept linked valid fixtures and reject duplicate IDs, unresolved channel references, insecure URLs, and invalid calendar dates. Total isolated test callbacks: 16 PASS / 0 FAIL.
+
+
+## Safari restart persistence — 2026-12-12 (user screenshot)
+
+- User supplied an iPhone Safari screenshot after force-closing and reopening Safari. Creator Intelligence displayed 1 registered channel, 1 editing recipe, and a saved analysis report card in the report list.
+- Result: PASS for persistence and redisplay of these visible records after Safari restart. This is direct user-device evidence; it does not prove every report field is intact or that a fresh analysis can be rerun.
+- The screenshot does not verify CSV/Markdown export or opening those files in iOS Files. Those remain open.
