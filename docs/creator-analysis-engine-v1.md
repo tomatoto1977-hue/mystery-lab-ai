@@ -84,3 +84,16 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - Creator page inline script syntax passed; duplicate HTML IDs: 0.
 - UI smoke simulation created and saved two reports and rendered channel-level comparison for two separate channel names.
 - These checks are not equivalent to running the committed Node test suite or iPhone Safari acceptance. The test file now contains 10 Node test cases; native Node test runner, actual browser/device, Pages/CDN, and persistence after Safari force-close remain pending.
+
+## v1.2.1 — subtitle timestamp quality guard
+
+- Detect duplicate timestamp values in timestamped transcript rows in addition to timestamp regressions and duration overflow.
+- Surface the issue through the existing timestamp warning list and recommendation.
+- Added a dedicated Node test case for duplicate timestamps.
+
+## Verification update — 2026-12-11
+
+- Latest source readback: engine SHA `cfde1a40d5d9126d7e9ae68c8a418e1c0bca8432`; tests SHA `612beed94f7950f10b52bca0705f81002fb4e678`; Creator HTML SHA `dd83ed2d982f3a903b6c6a0a29d27918301aae40`.
+- 11 targeted isolated JavaScript checks passed, including duplicate timestamp detection. Creator inline script syntax passed; duplicate IDs: none.
+- The committed Node suite now has 11 test cases. It has not been executed by the native Node test runner; isolated checks are not represented as a native `node --test` run.
+- Feature branch now 22 commits ahead / 0 behind main. No PR, merge, deploy, Pages update, or Actions execution.
