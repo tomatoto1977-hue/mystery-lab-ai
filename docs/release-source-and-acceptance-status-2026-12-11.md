@@ -21,7 +21,8 @@ Repository: tomatoto1977-hue/mystery-lab-ai (Public; default branch main).
 |---|---|---|---|
 | Office | app/index.html | index.html | a1d3b5e4ed4cd156cfada413f6ffeebbb9b87af5 |
 | Research | app/research-intelligence.html | research-intelligence.html | f888b28995a4a81e756694a306611fb1f670647a |
-| Creator | app/creator-intelligence.html | creator-intelligence.html | NOT MATCHED — main `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; gh-pages `96ec6a12a90c3f6d111ab438d31d13bfc448ab7a` |
+| Creator | app/creator-intelligence.html | creator-intelligence.html | MATCHED — `fdca42e9a28c4a4e51602daed4ae6b1f442e2229` |
+| Creator engine | app/creator-analysis-engine.js | creator-analysis-engine.js | MATCHED — `ab6e053c12767cb95583c742c0e13a6b86a4fc4e` |
 
 The older gh-pages/research/index.html is a legacy path with a different blob. It must not be confused with the current Research route.
 
@@ -68,7 +69,7 @@ Record each item as PASS / FAIL / BLOCKED with dated evidence. Do not mark the r
 
 ## Safety boundary
 
-PR #5 and PR #6 were both merged to `main` on 2026-12-11. No GitHub Actions, GitHub Pages update/deploy, paid service, API key, credential use, automatic posting, or production external action was performed. Human approval remains required before public publishing.
+PR #5 and PR #6 were merged to `main` on 2026-12-11; PR #8 was explicitly approved and merged to `gh-pages` on 2026-12-11 to publish the paired Creator assets. No GitHub Actions workflow was manually run. No paid service, API key, credential use, automatic posting, or other production external action was performed. Human approval remains required before any further public publishing.
 
 
 ## Verification update — 2026-12-11
@@ -80,8 +81,9 @@ PR #5 and PR #6 were both merged to `main` on 2026-12-11. No GitHub Actions, Git
 - Remaining release gates: native Node test-runner execution, public HTTPS/CDN response, Safari force-close/reopen recovery, complete real-case Research→Marketing→Strategy→KPI→Handoff→Learning acceptance, and iOS Files JSON/CSV round trips. PR #5 and PR #6 are merged; no GitHub Actions, Pages update/deploy, API, credentials, paid service, or auto-posting was performed.
 
 
-## Creator Analysis Engine Pages asset dependency — 2026-12-11
+## Creator Analysis Engine Pages asset publication — 2026-12-11
 
-- The updated `main/app/creator-intelligence.html` loads `creator-analysis-engine.js` as a relative script.
-- The engine file exists on `main` at `app/creator-analysis-engine.js` (blob `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`). The current `gh-pages` branch has the older `creator-intelligence.html` (blob `96ec6a12a90c3f6d111ab438d31d13bfc448ab7a`) and no `creator-analysis-engine.js` at its root (GitHub contents API returned 404 for both root and `app/` paths).
-- Therefore, replacing only the HTML would leave the analysis engine script unavailable. A future separately approved Pages update must copy both `app/creator-intelligence.html` and `app/creator-analysis-engine.js` to the `gh-pages` root as a matched pair. This paired update has not been performed.
+- User explicitly approved publishing the paired Creator assets. PR #8 was squash-merged to `gh-pages` at 2026-12-11T14:29:46Z; merge commit `3e116a043951918bfd5702afddd685b01cbd99d6`.
+- GitHub readback confirms `gh-pages/creator-intelligence.html` blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229` and `gh-pages/creator-analysis-engine.js` blob `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`. The HTML references the paired relative script; both files are present at the Pages root.
+- Branch/file presence is verified. Public HTTPS/CDN response, cache freshness, browser execution, and iPhone Safari acceptance are not yet verified. A web access attempt could not retrieve the public route; do not claim live delivery is healthy until an actual client can open it.
+- PR #8 changed only the paired Creator HTML and engine assets. No GitHub Actions workflow was manually run; no credentials, paid service, external API, or auto-posting were used.
