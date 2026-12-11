@@ -200,3 +200,14 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - This is not a native Node.js `node --test` run or iPhone Safari acceptance. Native Node execution and actual iPhone import/save/reload/force-close/Files round trips remain pending.
 - Updated source blobs: Creator HTML `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; test file `bca524684b789475d1c0f50b642ffa01a6e3e741`; engine remains `d7e8805168c47c00f4ea364dc14fbdd8a5ddc598`.
 - No merge, deploy, GitHub Actions, external API, credentials, paid service, or publishing.
+
+
+## v1.3.10 — remove duplicate UI event wiring (2026-12-11)
+
+- Review found that the analysis engine still contained a legacy DOM initializer. The page already owns the current UI handlers, so the old initializer would register a second click/file/history handler set and write to a separate legacy localStorage key.
+- Removed the legacy DOM renderer, storage helpers, and DOMContentLoaded initializer from the engine module. The page remains the sole owner of UI events, browser storage, and rendering; the engine now exports analysis/parser/report functions without touching document, localStorage, or addEventListener.
+- Added a regression test that rejects DOM, localStorage, or event-listener references in the engine source.
+- Verification: 15/15 cases passed in an isolated V8 harness; engine syntax and both inline page scripts passed; both report validators accept timestamped and untimed generated reports; 76 HTML IDs with no duplicates; 35 referenced DOM IDs with none missing.
+- Native Node.js `node --test` and iPhone Safari acceptance remain pending. The harness result is not a native Node test-runner result.
+- Latest source blobs: HTML `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`, engine `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`, tests `5a3bf59e18349eb516c93eb35c62e7ea7d71b5aa`.
+- No merge, deploy, GitHub Actions, external API, credentials, paid service, or publishing.
