@@ -206,3 +206,11 @@ Fresh GitHub readback followed by isolated JavaScript execution against the fetc
 - The expanded Creator composite suite ran **19/19 PASS** in an isolated JavaScript harness using URL and Node-test shims.
 - Updated focused total: **54/54 isolated regression callbacks** (Creator Analysis Engine 17, Research Intelligence 12, Creator composite backup + caption picker 19, CSV/download 6).
 - These are source-level checks, not a native Node runner or actual iPhone file-picker / transcript-analysis E2E.
+
+
+### iPhone Safari analysis-report persistence — 2026-12-12
+
+- User supplied an iPhone screenshot after reloading Creator Intelligence and reopening the 「編集パターン研究」 tab.
+- The post-reload screen visibly contains the 「分析結果」 section with two saved report cards and their metadata, plus the explanatory empty-state note for additional results. This is direct device evidence that analysis reports remain available after a Safari page reload.
+- Combined with the earlier user screenshot showing the generated analysis report content, this closes the previously listed Creator report save/reload acceptance gate.
+- Scope is limited to the visible saved reports in this browser profile. It does not prove persistence after clearing Safari website data, private browsing, a different device/browser, or storage quota exhaustion.
