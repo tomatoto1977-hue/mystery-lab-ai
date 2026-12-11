@@ -22,3 +22,11 @@ test('report markdown keeps provenance and limitations',()=>{
  const r=engine.analyze({title:'test',url:'',channel:'',duration:'60',transcript:'[00:00] なぜでしょうか\n[00:10] 記録を確認します',visual:'',audio:''});
  const md=engine.reportMarkdown(r);assert.match(md,/制約/);assert.match(md,/URL先の動画を再生/);
 });
+
+test('SRT and WebVTT cue files convert to timestamped transcript lines',()=>{
+ const srt='1\n00:00:00,000 --> 00:00:02,000\nなぜこの事件が起きたのか\n\n2\n00:00:02,000 --> 00:00:05,000\n実は記録が残っていた';
+ const vtt='WEBVTT\n\n00:00:00.000 --> 00:00:02.000\n冒頭の疑問';
+ assert.match(engine.parseCaptionFile(srt),/\[00:00:00\]/);
+ assert.match(engine.parseCaptionFile(vtt),/\[00:00:00\]/);
+ assert.equal(engine.parseTranscript(engine.parseCaptionFile(srt)).length,2);
+});
