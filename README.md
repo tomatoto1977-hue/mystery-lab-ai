@@ -157,6 +157,6 @@ The probes use unique temporary keys and do not replace the real workspace recor
 ## Creator Analysis Engine extension — verification snapshot (2026-12-11)
 
 - The advanced analysis extension remains on `feat/creator-analysis-engine-v1`, separate from the merged Creator Intelligence v1 page. It is not part of `main` or the current Pages route.
-- Read-back source: `app/creator-analysis-engine.js` blob `d7e8805168c47c00f4ea364dc14fbdd8a5ddc598`; UI `app/creator-intelligence.html` blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; test source `tests/creator-analysis-engine.test.mjs` blob `bca524684b789475d1c0f50b642ffa01a6e3e741`.
-- Focused engine tests: 14/14 PASS in an isolated V8 harness that loaded the fetched engine and executed each existing test case. This is not the native Node.js `node --test` runner and is not iPhone Safari acceptance.
+- Read-back source: `app/creator-analysis-engine.js` blob `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`; UI `app/creator-intelligence.html` blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; test source `tests/creator-analysis-engine.test.mjs` blob `5a3bf59e18349eb516c93eb35c62e7ea7d71b5aa`.
+- Focused engine tests: 15/15 PASS in an isolated V8 harness that loaded the fetched engine and executed each existing test case. This is not the native Node.js `node --test` runner and is not iPhone Safari acceptance.
 - Engine exports four functions (`analyze`, `parseTranscript`, `parseCaptionFile`, `reportMarkdown`) and its source contains no `fetch`, `XMLHttpRequest`, or `WebSocket` calls. No merge, PR, deploy, GitHub Actions, external API, credentials, or paid service was used.
