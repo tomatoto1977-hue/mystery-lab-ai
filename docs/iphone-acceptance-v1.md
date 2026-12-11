@@ -55,3 +55,18 @@ Source-level checks and GitHub branch readback do not replace these device tests
 - This confirms the route's initial page render on the user's device. It does not prove that the analysis tab executes correctly, that VTT/SRT/TXT import works, that exports can be saved/opened in Files, or that data survives Safari force-close/reopen.
 - Existing user data was not edited, deleted, or replaced during this check. No JSON import/restore was performed.
 - Next acceptance actions remain: test the analysis tab with a short owned sample transcript, save separate channel/recipe JSON and analysis-history JSON backups to Files, verify CSV/Markdown exports, then test recovery only in a disposable profile.
+
+
+## Creator Intelligence unified backup v2 — PR #15 candidate
+
+This section describes the proposed branch behavior only. It is not present on the published route until separately approved and merged/published.
+
+1. The top-level 「完全バックアップ(JSON)」 exports one schema v2 file containing channels, editing recipes, and analysis reports.
+2. Save the downloaded file in iPhone Files and confirm it is non-empty. Do not delete the existing schema v1 backup.
+3. In a disposable Safari profile, use 「JSON読込」 and select the schema v2 file. Confirm the in-app replacement prompt. Verify all three record counts and reopen at least one report.
+4. Import a schema v1 channel/recipe backup in a separate disposable profile. Confirm it restores channels/recipes and leaves analysis history unchanged.
+5. Attempt to import a deliberately malformed v2 backup in a disposable profile. Confirm validation rejects it before writing. If storage readback fails, verify both stores roll back and existing data remains intact.
+6. Repeat Safari force-close/reopen and verify both channel/recipe and analysis history persist.
+7. Keep the separate analysis-history JSON controls available for selective recovery.
+
+Acceptance remains BLOCKED until tested on iPhone Safari. Do not import a backup into the live workspace for this test.
