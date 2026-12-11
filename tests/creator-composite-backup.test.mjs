@@ -91,3 +91,41 @@ test('actual report validator rejects malformed dates, scores and missing nested
   delete missingEvidence.deep_analysis.evidence_integrity;
   assert.equal(validate(missingEvidence), false);
 });
+
+test('oversized JSON is rejected before any storage snapshot or write', () => {
+  const size = html.indexOf("if(f.size>5*1024*1024)");
+  const snapshot = html.indexOf("previousLibraryRaw=localStorage.getItem(KEY)", size);
+  const parse = html.indexOf("JSON.parse(await f.text())", size);
+  assert.ok(size >= 0 && snapshot > size && parse > size);
+  assert.ok(size < snapshot && size < parse);
+});
+
+test('malformed JSON is parsed before either persistent store is modified', () => {
+  const handler = html.slice(html.indexOf("$('fileInput').addEventListener('change'"));
+  const parse = handler.indexOf('JSON.parse(await f.text())');
+  const libraryWrite = handler.indexOf('localStorage.setItem(KEY,libraryRaw)');
+  const reportWrite = handler.indexOf('window.CreatorAnalysisHistory.replace(importedReports)');
+  assert.ok(parse >= 0 && libraryWrite > parse && reportWrite > parse);
+});
+
+test('declining replacement confirmation exits before writes', () => {
+  const handler = html.slice(html.indexOf("$('fileInput').addEventListener('change'"));
+  const cancel = handler.indexOf("if(!confirm(");
+  const libraryWrite = handler.indexOf('localStorage.setItem(KEY,libraryRaw)');
+  assert.ok(cancel >= 0 && libraryWrite > cancel);
+  assert.ok(handler.slice(cancel, libraryWrite).includes("return"));
+});
+
+test('legacy v1 path leaves the analysis report store untouched', () => {
+  const handler = html.slice(html.indexOf("$('fileInput').addEventListener('change'"));
+  assert.ok(handler.includes("isComposite=x&&x.schema_version===2"));
+  assert.ok(handler.includes("if(isComposite){window.CreatorAnalysisHistory.replace(importedReports);reportsWrite=true}"));
+  assert.ok(handler.includes("旧形式のバックアップを復元しました"));
+});
+
+test('both stores are read back or restored after composite import failures', () => {
+  const handler = html.slice(html.indexOf("$('fileInput').addEventListener('change'"));
+  assert.ok(handler.includes("if(localStorage.getItem(KEY)!==libraryRaw)throw Error"));
+  assert.ok(handler.includes("CreatorAnalysisHistory.restore(previousReportsRaw)"));
+  assert.ok(handler.includes("if(!rollbackOK){storageBlocked=true"));
+});
