@@ -190,3 +190,11 @@ Fresh GitHub readback followed by isolated JavaScript execution against the fetc
 - Added a sixth focused regression test using a non-personal fixture to verify Japanese channel metadata across all ten exported columns. Latest isolated run: **6/6 PASS**.
 - Earlier focused total was 48/48; with the new Japanese metadata test the updated total is **49/49 isolated regression callbacks** (15 Creator engine + 12 Research + 16 composite backup + 6 CSV/download).
 - The new run used an isolated JS harness with lightweight Node test/assert/fs shims, not native `node --test`, full browser DOM, or iOS Numbers/Excel rendering.
+
+
+### Caption-file parser regression coverage — 2026-12-12
+
+- Added two focused tests against the actual `CreatorAnalysisEngine.parseCaptionFile`: plain TXT with UTF-8 BOM + CRLF normalization, and empty/untimed TXT safety.
+- The complete Creator Analysis Engine suite now runs **17/17 PASS** in an isolated JavaScript harness.
+- Updated focused total: **51/51 PASS** (Creator Engine 17, Research 12, Creator composite backup 16, CSV/download 6).
+- This confirms source-level parser behavior for SRT, WebVTT and TXT fixtures. Actual iPhone file-picker selection, 2 MiB limit behavior, and analysis report creation from a user-owned file remain device acceptance items.
