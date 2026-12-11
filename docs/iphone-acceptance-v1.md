@@ -43,8 +43,8 @@ Use the published Creator route and disposable test records only. The app stores
 3. Add one disposable editing recipe linked to that channel. Confirm the channel selector and recipe list work.
 4. Paste a short timestamped transcript and run analysis. Confirm a report is created with transcript counts, markers, evidence ledger and limitations. Confirm the report does not claim to have watched the linked video or independently verified facts.
 5. Import a small test SRT or VTT file (under 2 MB) and confirm timestamp conversion. Test TXT input separately. Do not use copyrighted full transcripts; use a short excerpt you own or have permission to test.
-6. Reopen the report from history. Save the channel/recipe backup from the top-level 「JSONバックアップ」 button; save the analysis-history backup separately from 「分析データJSON保存」; save the report as Markdown; export channel metrics as CSV. These are separate files, not one combined backup. In iOS Files, confirm all files exist and Japanese text, commas and line breaks are readable.
-7. In a disposable empty Safari profile only, restore the channel/recipe JSON with the top-level 「JSON読込」 control and restore analysis history with 「分析データJSON復元」. Verify channel, recipe and report counts and links independently. Never test restore by replacing the user's live workspace.
+6. Reopen the report from history. Save the top-level 「完全バックアップ(JSON)」 file to Files. Confirm the single schema v2 file contains `channels`, `recipes`, and `reports`. Also export the report as Markdown and channel metrics as CSV; check Japanese text, commas and line breaks in Files.
+7. In a disposable empty Safari profile only, restore the schema v2 file with 「JSON読込」 and confirm the replacement prompt. Verify channel, recipe and report counts, then reopen a report. Separately test a legacy schema v1 channel/recipe JSON and confirm existing analysis history remains unchanged. Never test restore by replacing the user's live workspace.
 8. Close Safari fully, reopen the same Creator URL, and confirm the disposable records and report history persist. Record PASS / FAIL / BLOCKED with iOS/Safari version and date.
 
 Source-level checks and GitHub branch readback do not replace these device tests. If the route does not load, record the exact error and stop before importing or editing any existing records.
@@ -57,9 +57,9 @@ Source-level checks and GitHub branch readback do not replace these device tests
 - Next acceptance actions remain: test the analysis tab with a short owned sample transcript, save separate channel/recipe JSON and analysis-history JSON backups to Files, verify CSV/Markdown exports, then test recovery only in a disposable profile.
 
 
-## Creator Intelligence unified backup v2 — PR #15 candidate
+## Creator Intelligence unified backup v2 — published source status (2026-12-12)
 
-This section describes the proposed branch behavior only. It is not present on the published route until separately approved and merged/published.
+PR #15 is merged to `main`; PR #16 is merged to `gh-pages`. GitHub Contents API readback confirms the published root `creator-intelligence.html` blob matches `main` `app/creator-intelligence.html` exactly (`f0b01d622a0348fdd5078ce4e5137b171ba1184a`). The Creator analysis engine blob also matches (`ab6e053c12767cb95583c742c0e13a6b86a4fc4e`). This proves GitHub branch source parity, not live CDN or iPhone Safari acceptance.
 
 1. The top-level 「完全バックアップ(JSON)」 exports one schema v2 file containing channels, editing recipes, and analysis reports.
 2. Save the downloaded file in iPhone Files and confirm it is non-empty. Do not delete the existing schema v1 backup.
@@ -69,4 +69,4 @@ This section describes the proposed branch behavior only. It is not present on t
 6. Repeat Safari force-close/reopen and verify both channel/recipe and analysis history persist.
 7. Keep the separate analysis-history JSON controls available for selective recovery.
 
-Acceptance remains BLOCKED until tested on iPhone Safari. Do not import a backup into the live workspace for this test.
+Acceptance remains BLOCKED until tested on iPhone Safari. Do not import a backup into the live workspace for this test. The published UI must display 「完全バックアップ(JSON)」; if it does not, stop and reload/check the route before doing anything with stored data.
