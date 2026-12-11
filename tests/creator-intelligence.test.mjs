@@ -18,14 +18,15 @@ function boot() {
     focus() {}, select() {}
   }]));
   const store = new Map();
+  const storage = { setItem(k, v) { store.set(k, String(v)); }, getItem(k) { return store.get(k) ?? null; }, removeItem(k) { store.delete(k); } };
   const document = {
     getElementById(id) { if (!elements.has(id)) elements.set(id, { id, value: '', innerHTML: '', textContent: '', listeners: {}, addEventListener(n, f) { this.listeners[n] = f; }, reset() {}, click() {} }); return elements.get(id); },
     querySelectorAll() { return []; },
     createElement() { return { click() {}, set href(v) {}, set download(v) {} }; }
   };
   const alerts = [];
-  vm.runInNewContext(script, { document, localStorage: { setItem(k,v) { store.set(k,String(v)); }, getItem(k) { return store.get(k) ?? null; } }, alert: m => alerts.push(String(m)), confirm: () => true, URL: { createObjectURL: () => 'blob:test', revokeObjectURL() {} }, Blob, setTimeout() {} });
-  return { elements, store, alerts };
+  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: { createObjectURL: () => 'blob:test', revokeObjectURL() {} }, Blob, setTimeout() {} });
+  return { elements, store, alerts, storage };
 }
 
 test('Creator Intelligence JavaScript parses and HTML IDs/references are consistent', () => {
@@ -89,4 +90,23 @@ test('JSON restore rejects a non-HTTPS channel URL without replacing saved data'
   await fileInput.listeners.change({ target: fileInput });
   assert.equal(store.get('mystery-lab-creator-intelligence-v1'), before);
   assert.match(alerts.at(-1), /HTTPS URL/);
+});
+
+
+test('JSON restore rolls back the previous backup when storage readback fails', async () => {
+  const { elements, store, alerts, storage } = boot();
+  const key = 'mystery-lab-creator-intelligence-v1';
+  const previous = JSON.stringify({ schema_version: 1, channels: [], recipes: [] });
+  storage.setItem(key, previous);
+  const realGet = storage.getItem.bind(storage);
+  const realSet = storage.setItem.bind(storage);
+  let attemptedReplacement = false;
+  storage.setItem = (k, v) => { realSet(k, v); if (String(v) !== previous) attemptedReplacement = true; };
+  storage.getItem = k => attemptedReplacement ? previous : realGet(k);
+  const imported = { schema_version: 1, channels: [{ id: 'c1', name: 'Candidate', url: 'https://www.youtube.com/@candidate', niche: 'Mystery', language: '日本語', monthlyViews: 1200, metricPeriod: '2026-11', metricSource: 'Public report', metricUrl: '', metricKind: 'estimated', metricKindLabel: '第三者推定', metricDate: '2026-12-11', format: 'Shorts中心', notes: '' }], recipes: [] };
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 100, async text() { return JSON.stringify(imported); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.equal(store.get(key), previous);
+  assert.match(alerts.at(-1), /元の保存データは維持されています/);
 });
