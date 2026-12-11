@@ -174,4 +174,31 @@ $('fileInput').addEventListener('change',async e=>{const f=e.target.files[0];if(
 $('exportCsv').addEventListener('click',()=>{const rows=[['channel','url','niche','monthly_views','period','source','source_url','metric_kind','checked_at','format'],...data.channels.map(c=>[c.name,c.url,c.niche,c.monthlyViews,c.metricPeriod,c.metricSource,c.metricUrl,c.metricKind,c.metricDate,c.format])];const csv=rows.map(row=>row.map(v=>{let s=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');download('creator-channels.csv','\ufeff'+csv,'text/csv;charset=utf-8')});
 load();render();
 })();
+</script><script>
+(()=>{'use strict';
+const KEY='mystery-lab-creator-analysis-v1';
+const byId=id=>document.getElementById(id);
+function readReports(){try{const x=JSON.parse(localStorage.getItem(KEY)||'{}');return Array.isArray(x.reports)?x.reports:[]}catch(e){return []}}
+function addEvidenceLedger(){
+ const out=byId('analysisOutput');if(!out||out.querySelector('[data-evidence-ledger]'))return;
+ const report=readReports().find(x=>x.id===out.dataset.id);const d=report&&report.deep_analysis;if(!d||!d.evidence_integrity)return;
+ const section=document.createElement('section');section.dataset.evidenceLedger='1';section.className='item';section.style.marginTop='10px';
+ const title=document.createElement('h4');title.textContent='根拠トレーサビリティ（字幕の出典行）';section.appendChild(title);
+ const q=d.evidence_integrity,p=document.createElement('p');p.textContent='字幕 '+q.transcript_lines+'行 / タイムコード '+q.timestamped_lines+'行 / 根拠候補 '+q.marker_evidence_rows+'行';section.appendChild(p);
+ (d.evidence_ledger||[]).forEach(x=>{const row=document.createElement('p');row.textContent='行'+x.source_line+' '+(x.timestamp||'時刻なし')+' ['+x.marker_types.join(', ')+'] '+x.text+' — '+x.interpretation;section.appendChild(row)});
+ (q.confidence_notes||[]).forEach(x=>{const note=document.createElement('p');note.className='small muted';note.textContent='注意：'+x;section.appendChild(note)});
+ out.appendChild(section);
+}
+function addSampleWarnings(){
+ const out=byId('analysisCompareOutput');if(!out||out.querySelector('[data-sample-warning]'))return;
+ const reports=readReports().slice(0,20),groups={};reports.forEach(r=>{const name=r.channel||'チャンネル未記録';(groups[name]||(groups[name]=[])).push(r)});
+ const entries=Object.entries(groups);if(!entries.length)return;
+ const box=document.createElement('div');box.dataset.sampleWarning='1';box.className='small muted';
+ const heading=document.createElement('h4');heading.textContent='比較の信頼性・サンプル数';box.appendChild(heading);
+ entries.forEach(([name,items])=>{const p=document.createElement('p');const n=items.length;const weak=items.some(x=>(x.evidence&&x.evidence.transcript_lines||0)<5||!x.metrics||x.metrics.confidence==='不足');p.textContent=name+'：'+n+'本。'+(n<3?'サンプルが3本未満のため傾向判断は暫定。':'複数本ありますが、動画尺・形式・字幕量の違いを揃えない平均比較は参考値。')+(weak?'一部に字幕データ不足の分析が含まれます。':'');box.appendChild(p)});
+ out.appendChild(box);
+}
+const a=byId('analysisOutput'),b=byId('analysisCompareOutput');
+if(typeof MutationObserver!=='undefined'){if(a)new MutationObserver(addEvidenceLedger).observe(a,{childList:true,subtree:false});if(b)new MutationObserver(addSampleWarnings).observe(b,{childList:true,subtree:false})}
+})();
 </script></body></html>
