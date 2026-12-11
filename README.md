@@ -9,7 +9,7 @@
 - Capture representative-video editing observations and generate original video-production prompts from abstracted principles.
 - JSON backup/import and CSV export are local-only. No YouTube API, scraping, paid service, automatic generation, upload, or posting.
 - Specification: `docs/creator-intelligence-v1.md`.
-- Integration: PR #3 was merged to `main` on 2026-12-09 (merge commit `e77faed8b8dd7674bcc4a37f8ef74223d87e9123`). PR #6 added Creator Analysis Engine and was merged to `main` on 2026-12-11 (merge commit `e84a9660c2a89b237833c7b833789ec106009bc0`). PR #8 then published the paired Creator route assets to `gh-pages` on 2026-12-11 (squash merge commit `3e116a043951918bfd5702afddd685b01cbd99d6`). The Pages root now contains `creator-intelligence.html` (blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`) and its matching `creator-analysis-engine.js` (blob `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`). GitHub branch/file readback confirms both files. Public HTTPS/CDN delivery and iPhone Safari acceptance remain separate checks.
+- Integration: PR #3 was merged to `main` on 2026-12-09 (merge commit `e77faed8b8dd7674bcc4a37f8ef74223d87e9123`). PR #6 added Creator Analysis Engine and was merged to `main` on 2026-12-11 (merge commit `e84a9660c2a89b237833c7b833789ec106009bc0`). PR #8 then published the paired Creator route assets to `gh-pages` on 2026-12-11 (squash merge commit `3e116a043951918bfd5702afddd685b01cbd99d6`). The Pages root now contains `creator-intelligence.html` (blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`) and its matching `creator-analysis-engine.js` (blob `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`). GitHub branch/file readback confirms both files. User-provided iPhone Safari evidence on 2026-12-11 confirms that the Creator route rendered and displayed the channel/recipe dashboard. Analysis execution, file round trips, restart recovery and independent cache/CDN checks remain separate acceptance items.
 - Browser-local data only; iPhone Safari storage/recovery acceptance remains pending.
 
 ## Current release and acceptance status — 2026-12-11
@@ -34,12 +34,12 @@
 ### Acceptance still required
 
 - Earlier iPhone evidence confirms Japanese text is readable and JSON import displayed IndexedDB write/readback success; the user also confirmed JSON/CSV were not garbled. This is partial acceptance only.
-- Still not accepted: Creator analysis/history and VTT/SRT/TXT file flow on iPhone Safari; Safari force-close/reopen recovery; complete real-case Research → Marketing/Insights → Strategy → KPI → Handoff → Learning workflow; iOS Files JSON/CSV export/import round trips; CDN/HTTP delivery from the live URL; full safety review on the live routes. See `docs/iphone-acceptance-v1.md` for the Creator-specific steps.
+- Partial iPhone acceptance: the Creator route rendered on the user's iPhone Safari (screenshot evidence, 2026-12-11). Still not accepted: Creator analysis/history and VTT/SRT/TXT file flow; Safari force-close/reopen recovery; complete real-case Research → Marketing/Insights → Strategy → KPI → Handoff → Learning workflow; iOS Files JSON/CSV export/import round trips; independent cache/CDN verification; full safety review on the live routes. See `docs/iphone-acceptance-v1.md` for the Creator-specific steps.
 - Browser-local data is not cloud-synchronized. Export JSON backups regularly. No claim of 24/7 uptime or cross-device recovery.
 - The focused source suite currently present in main is tests/research-intelligence.test.mjs (12 tests). It does not replace full iPhone Safari acceptance.
 - A separate read-only static audit of the three current gh-pages HTML routes passed 14/14 source assertions on 2026-12-11; details are in docs/release-source-and-acceptance-status-2026-12-11.md. This is not runtime or iPhone acceptance.
 - Full steps: docs/iphone-acceptance-v1.md. Do not import a full replacement JSON backup into the user's live workspace for testing; use a disposable test profile or a separately exported backup.
-- PR #5 (documentation correction) and PR #6 (Creator Analysis Engine) were merged to `main` on 2026-12-11. No GitHub Pages update/deploy, GitHub Actions, paid API, credentials, or automatic posting was performed. Human approval remains required before public release.
+- PR #5 (documentation correction) and PR #6 (Creator Analysis Engine) were merged to `main` on 2026-12-11. PR #8 was explicitly approved and merged to `gh-pages` to publish the paired Creator HTML and engine files. No GitHub Actions workflow was manually run; no paid API, credentials, or automatic posting was used. Human approval remains required before any further public release.
 
 **Research・Marketing・Strategy Planning Company — iPhone-first, free-first**
 
