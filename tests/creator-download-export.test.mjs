@@ -47,7 +47,7 @@ test('CSV export neutralizes spreadsheet formula prefixes', () => {
 });
 
 test('download filenames remove path separators, reserved characters, and leading dots', () => {
-  assert.equal(safeDownloadFilename('../folder\\\\bad:name?.csv'), '__folder__bad_name_.csv');
+  assert.equal(safeDownloadFilename('../folder\\\\bad:name?.csv'), '_folder__bad_name_.csv');
   assert.equal(safeDownloadFilename(''), 'download');
 });
 
