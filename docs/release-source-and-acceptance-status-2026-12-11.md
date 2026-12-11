@@ -12,8 +12,8 @@ Repository: tomatoto1977-hue/mystery-lab-ai (Public; default branch main).
 
 - PR #1 merged 2026-12-09. Merge commit: b8dd5b818b79148d19f6547394c91c3c967b219b.
 - PR #3 merged 2026-12-09. Merge commit: e77faed8b8dd7674bcc4a37f8ef74223d87e9123.
-- PR #4 is an open Draft documentation-only PR; it is not merged.
-- The current main README still contains stale statements that Creator Intelligence is unpublished and PR #1 is Draft/unmerged. The corrected README is present on PR #4's Draft branch only. Do not describe the README correction as live on main until the PR is reviewed and merged.
+- PR #4 was merged to `main` on 2026-12-10 (merge commit `75977fda00c014c0719d78841f6da4137c64c35e`). It is documentation-only and does not represent a product-code release.
+- PR #4's README and release-status correction is now merged on `main` at `75977fda00c014c0719d78841f6da4137c64c35e`. The README and this document must be read back from `main` before relying on their status statements; this correction does not imply that Creator Analysis Engine v1.3.8 has been merged.
 
 ## Source parity readback
 
@@ -68,4 +68,13 @@ Record each item as PASS / FAIL / BLOCKED with dated evidence. Do not mark the r
 
 ## Safety boundary
 
-No GitHub Actions, deployment, merge, paid service, API key, credential use, automatic posting, or production external action was performed for this status correction. Human approval remains required before merging follow-up changes or publishing.
+No GitHub Actions, deployment, paid service, API key, credential use, automatic posting, or production external action was performed for this status correction. PR #6 was separately merged to `main` on 2026-12-11 (squash merge `e84a9660c2a89b237833c7b833789ec106009bc0`); PR #5 contains only this documentation correction. Human approval remains required before public publishing.
+
+
+## Verification update — 2026-12-11
+
+- Current `main` Research Intelligence test source (`tests/research-intelligence.test.mjs`, blob `865f7b697a302538597b5b072a92c70b252050cd`) was executed case-by-case in an isolated V8 harness against the fetched `app/research-intelligence.html` inline functions (blob `f888b28995a4a81e756694a306611fb1f670647a`): 12/12 PASS. This is not the native Node.js `node --test` runner.
+- The separate Creator Analysis Engine branch test source (`tests/creator-analysis-engine.test.mjs`, blob `5a3bf59e18349eb516c93eb35c62e7ea7d71b5aa`) was executed in the same isolated V8 harness against engine blob `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`: 15/15 PASS.
+- Combined focused harness results: 25/25 PASS across the two separate suites. Do not treat these as a single integrated suite or as full app/iPhone acceptance.
+- Source parity: main and `gh-pages` Git blob SHA matched for Office, Research and Creator routes (3/3). Main HTML unique-ID checks: Office 98, Research 205, Creator 60; zero duplicates. Research navigation has 8 tabs and 8 corresponding sections. Research inline script has no direct fetch/XHR/WebSocket calls; Office/Research/Creator have no password input controls.
+- Remaining release gates: native Node test-runner execution, public HTTPS/CDN response, Safari force-close/reopen recovery, complete real-case Research→Marketing→Strategy→KPI→Handoff→Learning acceptance, and iOS Files JSON/CSV round trips. No GitHub Actions, merge, deploy, API, credentials, paid service, or auto-posting.
