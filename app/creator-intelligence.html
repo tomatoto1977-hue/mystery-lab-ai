@@ -62,7 +62,7 @@
 <div class="field"><label for="analysisTranscript">字幕・文字起こし（タイムコード付き推奨）</label><textarea id="analysisTranscript" style="min-height:220px" placeholder="[00:00] 冒頭のナレーション&#10;[00:18] 次の説明...&#10;[01:05] 新しい展開..."></textarea><small>例：[00:00]、[01:23]、[00:01:23] の形式に対応。タイムコードがなくても文章構造は解析します。</small></div><div class="field"><label for="analysisCaptionFile">字幕ファイルを読み込む（VTT / SRT / TXT）</label><input id="analysisCaptionFile" type="file" accept=".vtt,.srt,.txt,text/vtt,text/plain"></div>
 <div class="field"><label for="analysisVisual">映像・字幕・カットの観察メモ（任意）</label><textarea id="analysisVisual" placeholder="例：00:00〜00:05 顔アップ、字幕大きめ。00:05〜00:09 資料画像へ切替。"></textarea></div>
 <div class="field"><label for="analysisAudio">音声・BGM・効果音の観察メモ（任意）</label><textarea id="analysisAudio" placeholder="例：冒頭は低い持続音、証拠提示で短い効果音。"></textarea></div>
-<div class="form-actions"><button class="btn primary" id="runCreatorAnalysis" type="button">字幕を分析してレポート作成</button><button class="btn" id="exportAnalysisJson" type="button">分析データJSON保存</button><button class="btn" id="compareCreatorAnalyses" type="button">複数動画を横断比較</button></div>
+<div class="form-actions"><button class="btn primary" id="runCreatorAnalysis" type="button">字幕を分析してレポート作成</button><button class="btn" id="exportAnalysisJson" type="button">分析データJSON保存</button><button class="btn" id="importAnalysisJson" type="button">分析データJSON復元</button><input id="analysisJsonFile" type="file" accept=".json,application/json" class="hidden"><button class="btn" id="compareCreatorAnalyses" type="button">複数動画を横断比較</button></div>
 <div id="analysisOutput" class="item" style="margin-top:12px"><p class="muted small">分析結果はここに表示されます。</p></div>
 </div>
 <div class="panel full"><h2>分析履歴</h2><div id="analysisHistory" class="stack"><div class="empty">分析レポートはまだありません。</div></div><div id="analysisCompareOutput" class="item" style="margin-top:12px"><p class="muted small">2本以上の分析後に横断比較できます。</p></div></div>
@@ -243,6 +243,21 @@ $('runCreatorAnalysis').addEventListener('click',()=>{
 });
 $('exportAnalysisJson').addEventListener('click',()=>{if(!reports.length){showMessage('保存済み分析レポートがありません。');return}download('creator-analysis-backup.json',JSON.stringify({schema_version:1,reports},null,2),'application/json')});
 $('compareCreatorAnalyses').addEventListener('click',compare);
+$('importAnalysisJson').addEventListener('click',()=>$('analysisJsonFile').click());
+$('analysisJsonFile').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(f.size>5*1024*1024){showMessage('分析バックアップは5MB以下にしてください。');e.target.value='';return}
+ try{
+  const x=JSON.parse(await f.text());
+  if(x.schema_version!==1||!Array.isArray(x.reports)||x.reports.length>100)throw Error('バックアップ形式または件数が不正です。');
+  const valid=x.reports.every(r=>r&&typeof r.id==='string'&&typeof r.analyzed_at==='string'&&r.metrics&&Number.isFinite(Number(r.metrics.structural_signal_score))&&r.evidence&&r.markers&&r.deep_analysis);
+  if(!valid)throw Error('レポートの必須項目が不足しています。');
+  const merged=new Map(reports.map(r=>[r.id,r]));x.reports.forEach(r=>merged.set(r.id,r));reports=Array.from(merged.values()).sort((a,b)=>b.analyzed_at.localeCompare(a.analyzed_at)).slice(0,100);
+  if(!persist())throw Error('ブラウザへの保存を確認できませんでした。');
+  renderHistory();showMessage('分析バックアップを復元しました。既存IDはバックアップ側で更新し、新規レポートは追加しました。');
+ }catch(err){showMessage('復元を中止しました：'+err.message)}
+ e.target.value='';
+});
 load();renderHistory();
 })();
 </script></body></html>
