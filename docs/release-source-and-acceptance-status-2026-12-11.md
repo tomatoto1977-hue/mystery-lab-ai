@@ -181,3 +181,12 @@ Fresh GitHub readback followed by isolated JavaScript execution against the fetc
 - Re-ran Creator composite-backup suite against the modified HTML: 16/16 PASS; both inline application scripts parse.
 - Together with the previously rerun Creator Analysis Engine 15/15 and Research Intelligence 12/12 suites, current focused regression total is **48/48 PASS**. All are isolated JS harness runs with shims, not native Node `node --test` or full Safari UI tests.
 - The CSV file's actual save/open behavior in iOS Files is still an on-device acceptance gate; source-level CSV generation passing does not claim that device round-trip is verified.
+
+
+### iPhone CSV file round-trip evidence — 2026-12-12
+
+- User uploaded the CSV exported from the iPhone workflow. The exact file was inspected from the conversation attachment: 401 bytes; UTF-8 BOM present; one CRLF data row; no bare LF; 10 header columns and one data record; UTF-8 decoding and CSV parsing succeeded with Japanese channel metadata, URL, period, source, estimated metric type, checked date and format intact.
+- This confirms the uploaded CSV file itself is readable and structurally valid. It does not prove that Numbers/Excel renders every field as intended or that every possible CSV input round-trips.
+- Added a sixth focused regression test using a non-personal fixture to verify Japanese channel metadata across all ten exported columns. Latest isolated run: **6/6 PASS**.
+- Earlier focused total was 48/48; with the new Japanese metadata test the updated total is **49/49 isolated regression callbacks** (15 Creator engine + 12 Research + 16 composite backup + 6 CSV/download).
+- The new run used an isolated JS harness with lightweight Node test/assert/fs shims, not native `node --test`, full browser DOM, or iOS Numbers/Excel rendering.
