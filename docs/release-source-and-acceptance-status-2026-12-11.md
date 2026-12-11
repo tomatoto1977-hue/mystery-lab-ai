@@ -153,3 +153,20 @@ PR #5 and PR #6 were merged to `main` on 2026-12-11; PR #8 was explicitly approv
 - PR #17 remains Draft/Open/Unmerged. It carries regression tests and acceptance-document updates only; it must not be merged without explicit approval.
 - No GitHub Actions, new Pages publication, deploy, paid service, credentials, external API, live-data deletion, or automatic posting was performed in this checkpoint.
 - Remaining gates: native Node test runner (without GitHub Actions), iOS Files CSV/Markdown round-trip, on-device malformed JSON rejection, storage failure/rollback injection, analysis/caption E2E, and full Research workflow acceptance.
+
+
+### Focused regression harness rerun — 2026-12-12
+
+Fresh GitHub readback followed by isolated JavaScript execution against the fetched sources:
+
+| Suite | Source under test | Result |
+|---|---|---:|
+| Creator Analysis Engine | `app/creator-analysis-engine.js` | 15/15 PASS |
+| Research Intelligence | `app/research-intelligence.html` | 12/12 PASS |
+| Creator composite backup | `app/creator-intelligence.html` + branch test | 16/16 PASS |
+| **Total** | **3 separate suites** | **43/43 PASS** |
+
+- The Creator Analysis Engine suite covers timestamp parsing, SRT/VTT conversion, transcript signal analysis, evidence ledger, Markdown provenance, visual/audio observations and timestamp anomalies.
+- Research Intelligence suite covers schema validation, legacy normalization, priority scoring, same-case evidence links, audit output, CSV formula neutralization, IndexedDB readback, localStorage fallback and storage failure refusal.
+- Creator composite-backup suite covers schema v2 export/import, schema v1 compatibility, actual report/channel/recipe/library validators, malformed input ordering, confirmation cancellation, size limits and dual-store rollback guards.
+- Execution used an isolated JavaScript harness with lightweight test/assert/fs/vm/URL shims. This is not native `node --test`, not a full browser DOM run, and not Safari storage fault injection. No GitHub Actions were run.
