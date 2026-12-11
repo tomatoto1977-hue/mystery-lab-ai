@@ -111,3 +111,16 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 
 - UI integration: visible analysis results now append the evidence ledger with source line/timestamp and confidence notes; channel comparison appends per-channel sample-size cautions (fewer than three reports is explicitly provisional; mixed duration/format/subtitle volume is still a caveat).
 - UI observer script syntax parsed successfully in isolation. Actual iPhone Safari rendering remains pending.
+
+## v1.3.1 — analysis UI wiring and durable local reports (2026-12-11)
+
+- Corrected a prior integration defect: the analysis panel controls were present but no event handlers actually invoked the analysis engine. The previously appended observer also read a key that did not match the app's actual storage key and therefore could not reliably find report data.
+- Wired the analysis button to the engine, renders the full result including evidence ledger, confidence caveats, marker groups, recommendations, and limitations.
+- Added VTT/SRT/TXT file loading with a 2MB cap and visible confirmation before analysis.
+- Added a dedicated report store in browser localStorage, history reopening, per-report Markdown export, and JSON backup export.
+- Added JSON restore with 5MB cap, schema validation, max 100 records, ID-based merge, and read-back verification. It does not overwrite the separate channel/recipe database.
+- Added channel comparison by report count and average heuristic structural score, with explicit small-sample and input-quality warnings. Scores remain descriptive heuristics, not performance predictions.
+- Isolated runtime verification: 9/9 integration assertions passed (engine invocation, evidence row/timestamp, Markdown provenance/caveats, SRT conversion, UI handlers, dedicated persistence key, JSON restore, and history presence). Both inline HTML scripts parse successfully.
+- The committed engine unit-test file remains 13 cases; native Node standard test runner has not been executed in this environment. Actual iPhone Safari file selection, localStorage persistence after app close, and browser download/restore acceptance remain pending.
+- Latest blob SHAs: engine d7e8805161a9d73cd8d37f27e1da6779b1c40231; tests f3951c5161a9d73cd8d37f27e1da6779b1c40231; HTML ada00e99401fb39f9f282ca977843e12f0576190.
+- No merge, PR, deployment, GitHub Actions, paid service, external API, or automatic posting performed.
