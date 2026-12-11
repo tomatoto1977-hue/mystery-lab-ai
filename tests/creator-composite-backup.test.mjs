@@ -34,3 +34,60 @@ test('analysis report validation rejects malformed and duplicate IDs', () => {
   assert.ok(html.includes('validate:list=>{if(!Array.isArray(list)||list.length>100)return false'));
   assert.ok(html.includes('ids.has(r.id)'));
 });
+
+
+function inlineApplicationScripts() {
+  return [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+    .map(match => match[1]).filter(source => source.trim());
+}
+
+function reportValidator() {
+  const analysisScript = inlineApplicationScripts()[1];
+  const match = analysisScript.match(/function validStoredReport\\(r\\)\\{[\\s\\S]*?\\n\\}/);
+  assert.ok(match, 'report validator must remain discoverable in the analysis script');
+  return new Function(`${match[0]}; return validStoredReport;`)();
+}
+
+function validReportFixture() {
+  return {
+    id: 'report-fixture-1',
+    analyzed_at: '2026-12-12T00:00:00.000Z',
+    title: 'Fixture report',
+    channel: 'Fixture channel',
+    video_url: 'https://example.com/video',
+    metrics: { structural_signal_score: 80, confidence: 'medium', top_terms: [] },
+    evidence: { transcript_lines: 1, timestamped_lines: 1, word_count: 3, source: 'owned fixture' },
+    opening: { text: 'Opening', signals: [] },
+    chapters: [],
+    markers: { hook: [], question: [], reveal: [], evidence: [], transition: [], emotion: [], cta: [] },
+    visual_audio: { visual_observations: '', audio_observations: '' },
+    recommendations: [],
+    limitations: [],
+    deep_analysis: {
+      question_reveal_pairs: [], unresolved_questions: [], claim_evidence_map: [],
+      story_beats: [], segment_pacing: [], topic_clusters: [], timestamp_issues: [],
+      visual_events: [], audio_events: [], signal_counts: {},
+      evidence_ledger: [],
+      evidence_integrity: { transcript_lines: 1, timestamped_lines: 1, marker_evidence_rows: 0, source_scope: 'owned fixture', confidence_notes: [] }
+    }
+  };
+}
+
+test('actual report validator accepts a complete valid report fixture', () => {
+  assert.equal(reportValidator()(validReportFixture()), true);
+});
+
+test('actual report validator rejects malformed dates, scores and missing nested evidence', () => {
+  const validate = reportValidator();
+  const badDate = validReportFixture();
+  badDate.analyzed_at = 'not-a-date';
+  assert.equal(validate(badDate), false);
+
+  const badScore = validReportFixture();
+  badScore.metrics.structural_signal_score = 101;
+  assert.equal(validate(badScore), false);
+
+  const missingEvidence = validReportFixture();
+  delete missingEvidence.deep_analysis.evidence_integrity;
+  assert.equal(validate(missingEvidence), false);
+});
