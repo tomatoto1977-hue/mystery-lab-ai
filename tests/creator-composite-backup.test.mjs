@@ -192,10 +192,12 @@ test('actual library validator rejects insecure URLs and invalid calendar dates'
 });
 
 
-test('caption file picker advertises only supported VTT, SRT, and TXT formats',()=>{
- const input=html.match(/id="analysisCaptionFile" type="file" accept="([^"]+)"/);
+test('caption file picker remains unfiltered for iOS Files and validates extensions after selection',()=>{
+ const input=html.match(/<input id="analysisCaptionFile"[^>]*>/);
  assert.ok(input);
- assert.equal(input[1],'.vtt,.srt,.txt,text/vtt,text/plain');
+ assert.doesNotMatch(input[0],/\\baccept\\s*=/i);
+ const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
+ assert.ok(handler.includes("!['vtt','srt','txt'].includes(ext)"));
 });
 
 test('caption files above 2 MiB are rejected before reading and the picker is reset',()=>{
