@@ -30,3 +30,21 @@ test('SRT and WebVTT cue files convert to timestamped transcript lines',()=>{
  assert.match(engine.parseCaptionFile(vtt),/\[00:00:00\]/);
  assert.equal(engine.parseTranscript(engine.parseCaptionFile(srt)).length,2);
 });
+
+
+test('deep analysis pairs questions and reveals and flags unresolved questions',()=>{
+ const r=engine.analyze({title:'deep',url:'',channel:'',duration:'120',transcript:'[00:00] なぜこの事件は起きたのか？\\n[00:15] 記録を調べました\\n[00:30] しかし実は別の理由が判明しました\\n[00:50] その後、証言を確認します\\n[01:20] 何が本当だったのでしょうか',visual:'',audio:''});
+ assert.equal(r.deep_analysis.question_reveal_pairs.length,1);
+ assert.equal(r.deep_analysis.unresolved_questions.length,1);
+});
+test('deep analysis emits claim-evidence map, pacing and topic clusters',()=>{
+ const r=engine.analyze({title:'metrics',url:'',channel:'',duration:'120',transcript:'[00:00] なぜでしょうか\\n[00:10] 公式記録を確認しました\\n[00:30] 調査結果が判明しました\\n[01:00] 公式資料と証言が残っています',visual:'',audio:''});
+ assert.ok(r.deep_analysis.claim_evidence_map.length>0);
+ assert.equal(r.deep_analysis.segment_pacing.length,4);
+ assert.ok(r.deep_analysis.topic_clusters.length>0);
+});
+test('deep analysis flags out-of-range timestamps and markdown includes analysis',()=>{
+ const r=engine.analyze({title:'time',url:'',channel:'',duration:'60',transcript:'[00:00] なぜ？\\n[02:00] 実は記録が判明しました',visual:'',audio:''});
+ assert.equal(r.deep_analysis.timestamp_issues.length,1);
+ assert.match(engine.reportMarkdown(r),/深掘り構造分析/);
+});
