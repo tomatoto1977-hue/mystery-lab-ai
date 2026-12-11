@@ -48,3 +48,10 @@ Use the published Creator route and disposable test records only. The app stores
 8. Close Safari fully, reopen the same Creator URL, and confirm the disposable records and report history persist. Record PASS / FAIL / BLOCKED with iOS/Safari version and date.
 
 Source-level checks and GitHub branch readback do not replace these device tests. If the route does not load, record the exact error and stop before importing or editing any existing records.
+
+## Creator route first-render evidence — 2026-12-11
+
+- Result: PARTIAL PASS for step 1 only. A user-provided iPhone screenshot shows the Creator Intelligence page rendered in Safari, with the channel registration form, navigation tabs, one registered channel and one editing recipe visible.
+- This confirms the route's initial page render on the user's device. It does not prove that the analysis tab executes correctly, that VTT/SRT/TXT import works, that exports can be saved/opened in Files, or that data survives Safari force-close/reopen.
+- Existing user data was not edited, deleted, or replaced during this check. No JSON import/restore was performed.
+- Next acceptance actions remain: test the analysis tab with a short owned sample transcript, save separate channel/recipe JSON and analysis-history JSON backups to Files, verify CSV/Markdown exports, then test recovery only in a disposable profile.
