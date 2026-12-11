@@ -32,3 +32,26 @@ Record each item as PASS / FAIL / BLOCKED with evidence (screen recording or scr
 - Public sources are not automatically ingested or independently verified by the app.
 - Production video rendering and posting remain external workflows.
 - Human review is required for legal/quality decisions and public release.
+
+
+## Creator Intelligence acceptance — paired Pages release 2026-12-11
+
+Use the published Creator route and disposable test records only. The app stores data in this browser; export a JSON backup before any test that could affect existing records.
+
+1. Open `https://tomatoto1977-hue.github.io/mystery-lab-ai/creator-intelligence.html` in iPhone Safari. Confirm the page loads without a missing-engine error and that the tabs and controls fit the screen.
+2. Add a disposable channel with a clearly marked test name, HTTPS channel URL, sample monthly views, period, source, metric type and checked date. Save, edit, and delete only that disposable record; confirm counts update.
+3. Add one disposable editing recipe linked to that channel. Confirm the channel selector and recipe list work.
+4. Paste a short timestamped transcript and run analysis. Confirm a report is created with transcript counts, markers, evidence ledger and limitations. Confirm the report does not claim to have watched the linked video or independently verified facts.
+5. Import a small test SRT or VTT file (under 2 MB) and confirm timestamp conversion. Test TXT input separately. Do not use copyrighted full transcripts; use a short excerpt you own or have permission to test.
+6. Reopen the report from history. Save the channel/recipe backup from the top-level 「JSONバックアップ」 button; save the analysis-history backup separately from 「分析データJSON保存」; save the report as Markdown; export channel metrics as CSV. These are separate files, not one combined backup. In iOS Files, confirm all files exist and Japanese text, commas and line breaks are readable.
+7. In a disposable empty Safari profile only, restore the channel/recipe JSON with the top-level 「JSON読込」 control and restore analysis history with 「分析データJSON復元」. Verify channel, recipe and report counts and links independently. Never test restore by replacing the user's live workspace.
+8. Close Safari fully, reopen the same Creator URL, and confirm the disposable records and report history persist. Record PASS / FAIL / BLOCKED with iOS/Safari version and date.
+
+Source-level checks and GitHub branch readback do not replace these device tests. If the route does not load, record the exact error and stop before importing or editing any existing records.
+
+## Creator route first-render evidence — 2026-12-11
+
+- Result: PARTIAL PASS for step 1 only. A user-provided iPhone screenshot shows the Creator Intelligence page rendered in Safari, with the channel registration form, navigation tabs, one registered channel and one editing recipe visible.
+- This confirms the route's initial page render on the user's device. It does not prove that the analysis tab executes correctly, that VTT/SRT/TXT import works, that exports can be saved/opened in Files, or that data survives Safari force-close/reopen.
+- Existing user data was not edited, deleted, or replaced during this check. No JSON import/restore was performed.
+- Next acceptance actions remain: test the analysis tab with a short owned sample transcript, save separate channel/recipe JSON and analysis-history JSON backups to Files, verify CSV/Markdown exports, then test recovery only in a disposable profile.

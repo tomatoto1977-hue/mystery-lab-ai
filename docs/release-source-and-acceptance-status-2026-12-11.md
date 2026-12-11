@@ -21,7 +21,8 @@ Repository: tomatoto1977-hue/mystery-lab-ai (Public; default branch main).
 |---|---|---|---|
 | Office | app/index.html | index.html | a1d3b5e4ed4cd156cfada413f6ffeebbb9b87af5 |
 | Research | app/research-intelligence.html | research-intelligence.html | f888b28995a4a81e756694a306611fb1f670647a |
-| Creator | app/creator-intelligence.html | creator-intelligence.html | NOT MATCHED — main `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; gh-pages `96ec6a12a90c3f6d111ab438d31d13bfc448ab7a` |
+| Creator | app/creator-intelligence.html | creator-intelligence.html | MATCHED — `fdca42e9a28c4a4e51602daed4ae6b1f442e2229` |
+| Creator engine | app/creator-analysis-engine.js | creator-analysis-engine.js | MATCHED — `ab6e053c12767cb95583c742c0e13a6b86a4fc4e` |
 
 The older gh-pages/research/index.html is a legacy path with a different blob. It must not be confused with the current Research route.
 
@@ -68,7 +69,7 @@ Record each item as PASS / FAIL / BLOCKED with dated evidence. Do not mark the r
 
 ## Safety boundary
 
-PR #5 and PR #6 were both merged to `main` on 2026-12-11. No GitHub Actions, GitHub Pages update/deploy, paid service, API key, credential use, automatic posting, or production external action was performed. Human approval remains required before public publishing.
+PR #5 and PR #6 were merged to `main` on 2026-12-11; PR #8 was explicitly approved and merged to `gh-pages` on 2026-12-11 to publish the paired Creator assets. No GitHub Actions workflow was manually run. No paid service, API key, credential use, automatic posting, or other production external action was performed. Human approval remains required before any further public publishing.
 
 
 ## Verification update — 2026-12-11
@@ -80,8 +81,35 @@ PR #5 and PR #6 were both merged to `main` on 2026-12-11. No GitHub Actions, Git
 - Remaining release gates: native Node test-runner execution, public HTTPS/CDN response, Safari force-close/reopen recovery, complete real-case Research→Marketing→Strategy→KPI→Handoff→Learning acceptance, and iOS Files JSON/CSV round trips. PR #5 and PR #6 are merged; no GitHub Actions, Pages update/deploy, API, credentials, paid service, or auto-posting was performed.
 
 
-## Creator Analysis Engine Pages asset dependency — 2026-12-11
+## Creator Analysis Engine Pages asset publication — 2026-12-11
 
-- The updated `main/app/creator-intelligence.html` loads `creator-analysis-engine.js` as a relative script.
-- The engine file exists on `main` at `app/creator-analysis-engine.js` (blob `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`). The current `gh-pages` branch has the older `creator-intelligence.html` (blob `96ec6a12a90c3f6d111ab438d31d13bfc448ab7a`) and no `creator-analysis-engine.js` at its root (GitHub contents API returned 404 for both root and `app/` paths).
-- Therefore, replacing only the HTML would leave the analysis engine script unavailable. A future separately approved Pages update must copy both `app/creator-intelligence.html` and `app/creator-analysis-engine.js` to the `gh-pages` root as a matched pair. This paired update has not been performed.
+- User explicitly approved publishing the paired Creator assets. PR #8 was squash-merged to `gh-pages` at 2026-12-11T14:29:46Z; merge commit `3e116a043951918bfd5702afddd685b01cbd99d6`.
+- GitHub readback confirms `gh-pages/creator-intelligence.html` blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229` and `gh-pages/creator-analysis-engine.js` blob `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`. The HTML references the paired relative script; both files are present at the Pages root.
+- Branch/file presence is verified. Public HTTPS/CDN response, cache freshness, browser execution, and iPhone Safari acceptance are not yet verified. A web access attempt could not retrieve the public route; do not claim live delivery is healthy until an actual client can open it.
+- PR #8 changed only the paired Creator HTML and engine assets. No GitHub Actions workflow was manually run; no credentials, paid service, external API, or auto-posting were used.
+
+
+## Creator iPhone Safari first-render evidence — 2026-12-11
+
+- User-provided screenshot confirms the published Creator route rendered in iPhone Safari. Visible: Creator Intelligence header and local-only notice, three navigation tabs, channel registration form, one saved channel and one editing recipe.
+- Acceptance result: first-render/UI visibility = PARTIAL PASS. The screenshot does not verify the Creator Analysis Engine runtime, transcript analysis, SRT/VTT/TXT file import, JSON/CSV/Markdown file delivery, backup restore, or Safari restart recovery.
+- No existing user data was edited, deleted, imported over, or replaced. The user has not yet provided a downloaded backup file for structural validation.
+- The public route is therefore confirmed to render on the user's device, while independent CDN/cache diagnostics and the remaining workflow gates stay open.
+
+
+## Creator backup scope — 2026-12-11 source audit
+
+- Creator channel/recipe library uses localStorage key `mystery-lab-creator-intelligence-v1` and its top-level JSON backup/import controls.
+- Analysis history uses a separate localStorage key `mystery-lab-creator-analysis-reports-v1` and separate 「分析データJSON保存 / 分析データJSON復元」 controls in the analysis tab.
+- The top-level JSON backup does not include analysis-history reports. There is no single combined Creator backup file in the current source. Channel metrics CSV and per-report Markdown are also separate exports.
+- Acceptance must save and restore both JSON files independently in a disposable profile. Do not import either backup over the user's live workspace during testing.
+- Source refs: Creator HTML blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; channel/recipe and report storage keys read from the current HTML. Confirmed by source inspection 2026-12-11 JST.
+
+
+## Creator JSON restore safety — 2026-12-12
+
+- PR #10 was explicitly approved and squash-merged to `main` on 2026-12-11; merge commit `e8642c3ba446372b5498b81d0b53e2817cf447dd`.
+- The Creator JSON restore path now snapshots the prior localStorage value, verifies the imported value by readback, rolls back on mismatch, and blocks editing/deletion if the rollback cannot be verified.
+- A follow-up audit found the UI test fixture selected the first (external, empty) script tag and supplied an incomplete URL mock and incomplete recipe fixture. Corrections are isolated in draft PR #11; the fetched main app files were not changed.
+- A local V8 harness executed the five Creator UI test cases against the fetched main HTML and the corrected test fixture: 5/5 passed. This is not the native Node `node --test` runner and does not establish iPhone Safari acceptance.
+- Remaining acceptance: native Node runner, iPhone Files backup/restore in a disposable profile, CSV/Markdown output, Safari restart recovery, and end-to-end analysis with a user-owned sample.
