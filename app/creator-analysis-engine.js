@@ -6,7 +6,7 @@ const stop=new Set('これ それ あれ この その あの ここ そこ た�
 const rx={hook:/なぜ|どうして|まさか|実は|知らない|衝撃|驚|秘密|真相|理由|結末|最後|もし|本当に|一体|たった|わずか|危険|異常|謎|突然/,question:/\?|？|なぜ|どうして|でしょうか|なのか|何が|誰が|どこで|いつ/,reveal:/実は|ところが|しかし|意外|判明|明らか|発覚|真相|正体|結論|つまり|実際/,evidence:/資料|記録|証言|報告|調査|研究|統計|データ|映像|写真|文書|出典|公式|確認/,transition:/次に|一方|ところで|その後|さらに|では|続いて|そして|ところが|しかし|最後に/,emotion:/恐ろし|怖|衝撃|悲劇|残酷|驚|不気味|異常|危険|感動|怒り|悲し/,cta:/チャンネル登録|高評価|コメント|フォロー|次の動画|ご覧ください|概要欄|通知/};
 function toSec(s){const m=String(s).match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/);return m?Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]):null}
 function parse(raw){return String(raw||'').split(/\r?\n/).map((s,i)=>{s=s.trim();if(!s)return null;const m=s.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s*(?:[-–—|：:]\s*)?(.+)$/);return m?{time:toSec(m[1]),stamp:m[1],text:m[2].trim(),line:i+1}:{time:null,stamp:null,text:s,line:i+1}}).filter(Boolean)}
-function tokens(s){return String(s||'').match(/[一-龯ぁ-んァ-ヶー]{2,}|[a-zA-Z0-9]{3,}/g)||[]}
+function tokens(s){if(typeof Intl!=='undefined'&&Intl.Segmenter){const seg=new Intl.Segmenter('ja',{granularity:'word'});return Array.from(seg.segment(String(s||''))).filter(x=>x.isWordLike&&x.segment.length>=2).map(x=>x.segment)}return String(s||'').match(/[一-龯ぁ-んァ-ヶー]{2,}|[a-zA-Z0-9]{3,}/g)||[]}
 function hits(s){return Object.keys(rx).filter(k=>rx[k].test(s))}
 function analyze(v){
  const lines=parse(v.transcript), timed=lines.filter(x=>x.time!==null).sort((a,b)=>a.time-b.time),full=lines.map(x=>x.text).join(' '),tok=tokens(full),first=lines.slice(0,Math.max(1,Math.ceil(lines.length*.12))).map(x=>x.text).join(' ');
