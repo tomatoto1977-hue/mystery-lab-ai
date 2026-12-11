@@ -37,13 +37,13 @@ test('analysis report validation rejects malformed and duplicate IDs', () => {
 
 
 function inlineApplicationScripts() {
-  return [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+  return [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
     .map(match => match[1]).filter(source => source.trim());
 }
 
 function reportValidator() {
   const analysisScript = inlineApplicationScripts()[1];
-  const match = analysisScript.match(/function validStoredReport\\(r\\)\\{[\\s\\S]*?\\n\\}/);
+  const match = analysisScript.match(/function validStoredReport\(r\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'report validator must remain discoverable in the analysis script');
   return new Function(`${match[0]}; return validStoredReport;`)();
 }
