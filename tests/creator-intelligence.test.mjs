@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../app/creator-intelligence.html', import.meta.url), 'utf8');
-const script = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1];
+const script = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).find(source => source.trim());
 assert.ok(script, 'inline application script exists');
 
 function boot() {
