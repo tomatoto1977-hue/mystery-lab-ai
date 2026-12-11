@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../app/creator-intelligence.html', import.meta.url), 'utf8');
-const script = html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i)?.[1];
+const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(source => source.trim());
 assert.ok(script, 'inline application script exists');
 
 function boot() {
@@ -25,7 +25,10 @@ function boot() {
     createElement() { return { click() {}, set href(v) {}, set download(v) {} }; }
   };
   const alerts = [];
-  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: { createObjectURL: () => 'blob:test', revokeObjectURL() {} }, Blob, setTimeout() {} });
+  const TestURL = class extends URL {};
+  TestURL.createObjectURL = () => 'blob:test';
+  TestURL.revokeObjectURL = () => {};
+  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, setTimeout() {} });
   return { elements, store, alerts, storage };
 }
 
@@ -66,6 +69,7 @@ test('an editing recipe generates an original prompt from abstracted observation
   const raw = [...(elements.get('channelList').innerHTML.matchAll(/data-edit-channel="([^"]+)"/g))][0]?.[1];
   assert.ok(raw);
   set('recipeChannel', raw); set('referenceVideo', 'https://www.youtube.com/watch?v=abc');
+  set('referenceTitle', 'Sample reference video'); set('referenceViews', '1000000'); set('videoLength', '45 seconds');
   set('referenceDate', '2026-12-09'); set('hook', 'Open a specific unresolved question');
   set('storyStructure', 'Question → evidence → reveal'); set('editingPace', 'Visual change every 2–4 seconds');
   set('whatToLearn', 'Use progressive disclosure'); set('originality', 'Write new dialogue and use licensed visuals');
