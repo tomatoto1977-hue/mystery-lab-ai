@@ -48,3 +48,18 @@ test('deep analysis flags out-of-range timestamps and markdown includes analysis
  assert.equal(r.deep_analysis.timestamp_issues.length,1);
  assert.match(engine.reportMarkdown(r),/深掘り構造分析/);
 });
+
+test('timestamped visual observations classify cuts, captions and evidence shots',()=>{
+ const r=engine.analyze({title:'visual',url:'',channel:'',duration:'60',transcript:'[00:00] なぜ？\n[00:20] 記録を確認します',visual:'[00:00] 顔アップ\n[00:05] 地図資料へカット\n[00:10] 画面に字幕テロップ',audio:''});
+ assert.equal(r.deep_analysis.visual_events.length,3);
+ assert.equal(r.deep_analysis.visual_events[1].label,'カット/場面転換');
+ assert.equal(r.deep_analysis.visual_events[2].label,'字幕/テロップ');
+});
+test('timestamped audio observations classify music, effects and silence',()=>{
+ const r=engine.analyze({title:'audio',url:'',channel:'',duration:'60',transcript:'[00:00] なぜ？\n[00:20] 記録を確認します',visual:'',audio:'[00:00] 低いBGM\n[00:10] 効果音SE\n[00:20] 一瞬の無音'});
+ assert.equal(r.deep_analysis.audio_events.length,3);
+ assert.equal(r.deep_analysis.audio_events[0].label,'BGM');
+ assert.equal(r.deep_analysis.audio_events[1].label,'効果音');
+ assert.equal(r.deep_analysis.audio_events[2].label,'無音/間');
+ assert.match(engine.reportMarkdown(r),/映像イベント候補/);
+});
