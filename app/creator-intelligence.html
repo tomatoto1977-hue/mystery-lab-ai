@@ -52,6 +52,20 @@
 <div class="field"><label for="originality">真似しない要素・独自化方針</label><textarea id="originality" placeholder="台本、固有キャラクター、映像、音源、ロゴ、独特な言い回し等は複製しない"></textarea></div>
 <div class="form-actions"><button class="btn primary" type="submit">編集レシピを保存</button><button class="btn" type="button" id="resetRecipe">入力クリア</button></div></form></div>
 <div class="panel"><h2>編集レシピ一覧</h2><div class="field"><label for="recipeFilter">チャンネルで絞り込み</label><select id="recipeFilter"><option value="all">すべて</option></select></div><div id="recipeList" class="stack"></div></div>
+
+<div class="panel full"><h2>字幕・タイムコード分析エンジン v1</h2>
+<p class="small muted">URL先を自動再生・取得する機能ではありません。字幕/文字起こしと観察メモを貼り付けると、冒頭フック、問い・転換・証拠・CTA、構成区分、語数・発話速度、改善仮説をローカル解析します。</p>
+<div class="field"><label for="analysisChannel">チャンネル名</label><input id="analysisChannel" placeholder="あるごめとりい"></div>
+<div class="field"><label for="analysisUrl">YouTube動画URL</label><input id="analysisUrl" type="url" placeholder="https://www.youtube.com/watch?v=..."></div>
+<div class="field"><label for="analysisTitle">動画タイトル</label><input id="analysisTitle" placeholder="動画タイトル"></div>
+<div class="field"><label for="analysisDuration">動画尺（秒）</label><input id="analysisDuration" type="number" min="1" placeholder="例：1020"></div>
+<div class="field"><label for="analysisTranscript">字幕・文字起こし（タイムコード付き推奨）</label><textarea id="analysisTranscript" style="min-height:220px" placeholder="[00:00] 冒頭のナレーション&#10;[00:18] 次の説明...&#10;[01:05] 新しい展開..."></textarea><small>例：[00:00]、[01:23]、[00:01:23] の形式に対応。タイムコードがなくても文章構造は解析します。</small></div>
+<div class="field"><label for="analysisVisual">映像・字幕・カットの観察メモ（任意）</label><textarea id="analysisVisual" placeholder="例：00:00〜00:05 顔アップ、字幕大きめ。00:05〜00:09 資料画像へ切替。"></textarea></div>
+<div class="field"><label for="analysisAudio">音声・BGM・効果音の観察メモ（任意）</label><textarea id="analysisAudio" placeholder="例：冒頭は低い持続音、証拠提示で短い効果音。"></textarea></div>
+<div class="form-actions"><button class="btn primary" id="runCreatorAnalysis" type="button">字幕を分析してレポート作成</button><button class="btn" id="exportAnalysisJson" type="button">分析データJSON保存</button></div>
+<div id="analysisOutput" class="item" style="margin-top:12px"><p class="muted small">分析結果はここに表示されます。</p></div>
+</div>
+<div class="panel full"><h2>分析履歴</h2><div id="analysisHistory" class="stack"><div class="empty">分析レポートはまだありません。</div></div></div>
 </div></section>
 <section id="tab-prompts" class="hidden"><div class="grid">
 <div class="panel"><h2>動画生成プロンプトを設計</h2><p class="small muted">選択した編集レシピから「構成・テンポ・演出原則」を抽出し、テーマと目的に合わせたオリジナル動画プロンプトを作ります。</p>
@@ -66,6 +80,7 @@
 <div class="panel"><h2>動画生成AIへ渡すプロンプト</h2><textarea id="promptOutput" class="prompt" placeholder="左側を入力して「生成プロンプトを作成」を押してください"></textarea><p class="small muted">出力は制作指示の下書きです。事実確認・権利確認・人間レビュー後に外部動画生成ツールへ手動で渡します。自動送信・自動生成・投稿はしません。</p></div>
 <div class="panel full"><h2>品質・権利チェック</h2><ul class="small"><li>参考チャンネルの「成功した理由」や編集上の一般原則を学び、作品固有の表現は再現しない。</li><li>台本、ナレーション、映像素材、BGM、効果音、ロゴ、キャラクター、独特なフレーズをコピーしない。</li><li>事実・推定・仮説を分け、ミステリーや事件では未確認情報を断定しない。</li><li>素材は自作・許諾済み・ライセンス確認済みを優先。引用・フェアユースを自動で保証しない。</li><li>生成AIの規約・商用利用条件・料金は利用時点で確認。無料利用を保証しない。</li></ul></div></div></section>
 <p class="footer">保存：ブラウザ内localStorage。端末・ブラウザをまたいだ同期はありません。外部データ取得、YouTube API、スクレイピング、動画生成、投稿は未接続。バックアップを定期的に書き出してください。</p></main>
+<script src="creator-analysis-engine.js"></script>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id),KEY='mystery-lab-creator-intelligence-v1',now=()=>new Date().toISOString(),today=()=>new Date().toISOString().slice(0,10),uid=p=>p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
