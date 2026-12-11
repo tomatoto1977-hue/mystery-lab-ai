@@ -9,7 +9,7 @@
 <div class="notice"><b>ローカル運用 MVP v1.0</b> — チャンネルの月間再生数は、取得元・対象期間・取得日を記録して判定します。推定値を実測値として扱いません。外部サイトの自動巡回・スクレイピング・API接続は行いません。動画の構成や編集原則を抽象化して学び、他者の台本・映像・音源・固有表現を複製しないオリジナル制作プロンプトを作ります。保存はこのブラウザ内のみです。JSONバックアップを保管してください。</div>
 <div class="stats"><div class="stat"><b id="channelCount">0</b><span>登録チャンネル</span></div><div class="stat"><b id="qualifiedCount">0</b><span>月間3,000万再生以上（確認済み）</span></div><div class="stat"><b id="recipeCount">0</b><span>編集研究レシピ</span></div></div>
 <nav><button class="active" data-tab="discover">チャンネル調査</button><button data-tab="analyze">編集パターン研究</button><button data-tab="prompts">生成プロンプト</button><a href="research-intelligence.html">← Research Intelligence</a></nav>
-<div class="toolbar"><button class="btn primary" id="exportJson">JSONバックアップ</button><button class="btn" id="importJson">JSON読込</button><button class="btn" id="exportCsv">CSV出力</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div>
+<div class="toolbar"><button class="btn primary" id="exportJson">完全バックアップ(JSON)</button><button class="btn" id="importJson">JSON読込</button><button class="btn" id="exportCsv">CSV出力</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div><p class="small muted">完全バックアップには、チャンネル・編集レシピ・字幕分析レポートをまとめて保存します。旧形式のチャンネル/レシピJSONも読み込めます。</p>
 <section id="tab-discover"><div class="grid">
 <div class="panel"><h2>チャンネル候補を登録</h2><p class="small muted">YouTube検索や公開チャンネル統計ページで見つけた候補を記録します。候補の探索には下の検索リンクを利用できます。</p>
 <div class="toolbar"><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=most+viewed+shorts+channels">YouTubeで人気Shorts検索 ↗</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=YouTube+channel+monthly+views+30+million+Social+Blade">月間再生数を検索 ↗</a></div>
@@ -187,9 +187,38 @@ $('buildPrompt').addEventListener('click',buildPrompt);
 $('copyPrompt').addEventListener('click',async()=>{if(!$('promptOutput').value)return alert('先にプロンプトを作成してください。');try{await navigator.clipboard.writeText($('promptOutput').value);alert('コピーしました。')}catch(e){$('promptOutput').focus();$('promptOutput').select();alert('テキストを選択しました。長押しでコピーしてください。')}});
 function download(name,content,type){const safe=String(name||'download').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/^\.+/,'').slice(0,120)||'download';const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=safe;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('downloadPrompt').addEventListener('click',()=>{if(!$('promptOutput').value&&!buildPrompt())return;download('creator-video-prompt.md',$('promptOutput').value,'text/markdown;charset=utf-8')});
-$('exportJson').addEventListener('click',()=>download('creator-intelligence-backup.json',JSON.stringify(data,null,2),'application/json'));
+$('exportJson').addEventListener('click',()=>{try{if(storageBlocked)throw Error('チャンネル/編集レシピの保存データを保護中です');const reports=window.CreatorAnalysisHistory.exportReports();const backup={schema_version:2,channels:data.channels,recipes:data.recipes,reports};download('creator-intelligence-backup.json',JSON.stringify(backup,null,2),'application/json')}catch(err){alert('完全バックアップを作成できません：'+err.message)}});
 $('importJson').addEventListener('click',()=>$('fileInput').click());
-$('fileInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024)return alert('JSONは5MB以下にしてください。');let previousRaw=null,snapshotTaken=false,writeAttempted=false;try{previousRaw=localStorage.getItem(KEY);snapshotTaken=true;const x=JSON.parse(await f.text()),valid=validateLibrary(x);if(!valid)throw Error('データ形式、必須項目、重複ID、日付、数値、HTTPS URL、またはチャンネル参照が不正です');const raw=JSON.stringify(valid);writeAttempted=true;localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('保存確認に失敗');data=valid;storageBlocked=false;render();alert('JSONを復元しました。')}catch(err){let restored=!writeAttempted;if(writeAttempted&&snapshotTaken){try{if(previousRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousRaw);restored=localStorage.getItem(KEY)===previousRaw}catch(rollbackError){restored=false}}if(!restored){storageBlocked=true;render();alert('読込に失敗し、元データの保存状態も確認できません。これ以上の編集・削除を停止しました。保存領域を確認し、別のバックアップを保持してください。')}else{alert('読込を中止しました：'+err.message+' 元の保存データは維持されています。')}}e.target.value=''});
+$('fileInput').addEventListener('change',async e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ if(f.size>5*1024*1024){alert('JSONは5MB以下にしてください。');e.target.value='';return}
+ const previousLibraryRaw=localStorage.getItem(KEY),previousReportsRaw=window.CreatorAnalysisHistory.raw();
+ let libraryWrite=false,reportsWrite=false;
+ try{
+  const x=JSON.parse(await f.text()),isComposite=x&&x.schema_version===2;
+  const valid=validateLibrary(isComposite?{schema_version:1,channels:x.channels,recipes:x.recipes}:x);
+  if(!valid)throw Error('チャンネル/レシピの形式、必須項目、重複ID、日付、数値、HTTPS URL、または参照が不正です');
+  let importedReports=null;
+  if(isComposite){
+   if(!window.CreatorAnalysisHistory.validate(x.reports))throw Error('分析レポートの形式、必須項目、またはID重複が不正です');
+   if(!confirm('チャンネル・編集レシピ・分析レポートを、このバックアップの内容に置き換えます。現在の保存データはバックアップしてありますか？')){e.target.value='';return}
+   importedReports=x.reports;
+  }
+  const libraryRaw=JSON.stringify(valid);
+  localStorage.setItem(KEY,libraryRaw);libraryWrite=true;
+  if(localStorage.getItem(KEY)!==libraryRaw)throw Error('チャンネル/レシピの保存確認に失敗しました');
+  if(isComposite){window.CreatorAnalysisHistory.replace(importedReports);reportsWrite=true}
+  data=valid;storageBlocked=false;render();
+  alert(isComposite?'完全バックアップを復元しました（チャンネル '+valid.channels.length+'件・編集レシピ '+valid.recipes.length+'件・分析レポート '+importedReports.length+'件）。':'旧形式のバックアップを復元しました（チャンネル・編集レシピ）。分析履歴は変更していません。');
+ }catch(err){
+  let rollbackOK=true;
+  if(libraryWrite){try{if(previousLibraryRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousLibraryRaw);if(localStorage.getItem(KEY)!==previousLibraryRaw)rollbackOK=false}catch(e2){rollbackOK=false}}
+  if(reportsWrite||window.CreatorAnalysisHistory.raw()!==previousReportsRaw){try{window.CreatorAnalysisHistory.restore(previousReportsRaw)}catch(e2){rollbackOK=false}}
+  if(!rollbackOK){storageBlocked=true;alert('復元に失敗し、元データの完全な復元を確認できません。以後の編集を停止しました。別のバックアップを保持して、状態を確認してください。')}
+  else{data=validateLibrary(previousLibraryRaw?JSON.parse(previousLibraryRaw):{schema_version:1,channels:[],recipes:[]})||data;render();alert('復元を中止しました：'+err.message+' 元の保存データは維持されています。')}
+ }
+ e.target.value='';
+});
 $('exportCsv').addEventListener('click',()=>{const rows=[['channel','url','niche','monthly_views','period','source','source_url','metric_kind','checked_at','format'],...data.channels.map(c=>[c.name,c.url,c.niche,c.monthlyViews,c.metricPeriod,c.metricSource,c.metricUrl,c.metricKind,c.metricDate,c.format])];const csv=rows.map(row=>row.map(v=>{let s=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n');download('creator-channels.csv','\ufeff'+csv,'text/csv;charset=utf-8')});
 load();render();
 })();
@@ -223,6 +252,13 @@ function validStoredReport(r){
  const q=d.evidence_integrity;
  return obj(q)&&['transcript_lines','timestamped_lines','marker_evidence_rows'].every(k=>Number.isInteger(q[k])&&q[k]>=0)&&txt(q.source_scope,500)&&list(q.confidence_notes,30)&&q.confidence_notes.every(x=>txt(x,1000));
 }
+window.CreatorAnalysisHistory={
+ raw:()=>localStorage.getItem(KEY),
+ exportReports:()=>{if(historyBlocked)throw Error('分析履歴の整合性を確認できないため、保存データを保護中です');return reports.slice()},
+ validate:list=>{if(!Array.isArray(list)||list.length>100)return false;const ids=new Set();return list.every(r=>{if(!validStoredReport(r)||ids.has(r.id))return false;ids.add(r.id);return true})},
+ replace:list=>{if(!window.CreatorAnalysisHistory.validate(list))throw Error('分析レポートの検証に失敗しました');if(!persist(list,true))throw Error('分析レポートの保存確認に失敗しました');reports=list.slice();historyBlocked=false;renderHistory();return true},
+ restore:raw=>{if(raw===null){localStorage.removeItem(KEY);reports=[];historyBlocked=false;renderHistory();if(localStorage.getItem(KEY)!==null)throw Error('分析履歴の復元確認に失敗しました');return true}const x=JSON.parse(raw);if(x.schema_version!==1||!window.CreatorAnalysisHistory.validate(x.reports))throw Error('復元前の分析履歴が不正です');localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('分析履歴の復元確認に失敗しました');reports=x.reports.slice();historyBlocked=false;renderHistory();return true}
+};
 function load(){try{const raw=localStorage.getItem(KEY);if(raw){const x=JSON.parse(raw);if(x.schema_version!==1||!Array.isArray(x.reports)||x.reports.length>100)throw Error('schema');const ids=new Set();const clean=x.reports.filter(r=>{if(!validStoredReport(r)||ids.has(r.id))return false;ids.add(r.id);return true;});reports=clean;if(clean.length!==x.reports.length){historyBlocked=true;showMessage('保存済み履歴に不正または重複データがあります。元データ保護のため通常保存を停止しました。JSONバックアップを確認し、正しいバックアップを検証して復元してください。')}}}catch(e){historyBlocked=true;reports=[];showMessage('保存済み分析履歴を読み込めません。元データを保護するため通常保存を停止しました。JSONバックアップを検証して復元してください。')}}
 function persist(next=reports,restoring=false){if(historyBlocked&&!restoring){showMessage('保存済み分析履歴を保護中です。正しいJSONバックアップを検証して復元するまで新規保存を停止しています。');return false}try{const raw=JSON.stringify({schema_version:1,reports:next});localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('readback');return true}catch(e){showMessage('保存に失敗しました。変更は確定せず、既存の分析履歴を維持します。ブラウザ容量またはプライベートブラウズ設定を確認してください。');return false}}
 function showMessage(t){const n=$('analysisOutput');if(n)n.textContent=t}
