@@ -129,3 +129,68 @@ test('both stores are read back or restored after composite import failures', ()
   assert.ok(handler.includes("CreatorAnalysisHistory.restore(previousReportsRaw)"));
   assert.ok(handler.includes("if(!rollbackOK){storageBlocked=true"));
 });
+
+
+function actualLibraryValidators() {
+  const extract = name => {
+    const start = html.indexOf(`function ${name}(`);
+    assert.ok(start >= 0, `missing application validator: ${name}`);
+    const source = html.slice(start).match(new RegExp(`function ${name}\\\\([^\\\\n]*\\\\)\\\\{[\\\\s\\\\S]*?\\\\n\\\\}`));
+    assert.ok(source, `could not extract application validator: ${name}`);
+    return source[0];
+  };
+  const names = ['validText', 'validHttpsUrl', 'validDateOnly', 'validChannel', 'validRecipe', 'validateLibrary'];
+  return new Function(names.map(extract).join('\\n') + '; return {validChannel, validRecipe, validateLibrary};')();
+}
+
+function validChannelFixture() {
+  return {
+    id: 'channel-fixture-1', name: 'Fixture channel', url: 'https://example.com/@fixture',
+    niche: 'education', language: 'Japanese', monthlyViews: 30000000,
+    metricPeriod: '2026-11', metricSource: 'owned test fixture', metricUrl: '',
+    metricKind: 'estimated', metricKindLabel: '第三者推定値', metricDate: '2026-12-12',
+    format: 'Shorts', notes: ''
+  };
+}
+
+function validRecipeFixture(channelId = 'channel-fixture-1') {
+  return {
+    id: 'recipe-fixture-1', channelId, videoUrl: 'https://example.com/video',
+    title: 'Fixture recipe', views: '1000', date: '2026-12-12', length: '30 sec',
+    hook: 'Question', storyStructure: 'Setup / reveal', editingPace: 'Fast',
+    visuals: 'Original', captions: 'Japanese', audio: 'Original', transitions: 'Cut',
+    retention: 'Open loop', ending: 'CTA', whatToLearn: 'Principle', originality: 'Do not copy'
+  };
+}
+
+test('actual channel and recipe validators accept valid fixtures', () => {
+  const v = actualLibraryValidators();
+  assert.equal(v.validChannel(validChannelFixture()), true);
+  assert.equal(v.validRecipe(validRecipeFixture(), new Set(['channel-fixture-1'])), true);
+});
+
+test('actual library validator accepts linked channel and recipe fixtures', () => {
+  const v = actualLibraryValidators();
+  const result = v.validateLibrary({schema_version:1,channels:[validChannelFixture()],recipes:[validRecipeFixture()]});
+  assert.ok(result);
+  assert.equal(result.channels.length, 1);
+  assert.equal(result.recipes.length, 1);
+});
+
+test('actual library validator rejects duplicate IDs and unresolved recipe channel references', () => {
+  const v = actualLibraryValidators();
+  const channel = validChannelFixture();
+  const duplicateChannel = {...channel};
+  assert.equal(v.validateLibrary({schema_version:1,channels:[channel,duplicateChannel],recipes:[]}), null);
+  assert.equal(v.validateLibrary({schema_version:1,channels:[channel],recipes:[validRecipeFixture('missing-channel')]}), null);
+});
+
+test('actual library validator rejects insecure URLs and invalid calendar dates', () => {
+  const v = actualLibraryValidators();
+  const insecure = validChannelFixture();
+  insecure.url = 'http://example.com/@fixture';
+  assert.equal(v.validChannel(insecure), false);
+  const invalidDate = validChannelFixture();
+  invalidDate.metricDate = '2026-02-30';
+  assert.equal(v.validChannel(invalidDate), false);
+});
