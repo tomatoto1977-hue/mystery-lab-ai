@@ -124,3 +124,11 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - The committed engine unit-test file remains 13 cases; native Node standard test runner has not been executed in this environment. Actual iPhone Safari file selection, localStorage persistence after app close, and browser download/restore acceptance remain pending.
 - Latest blob SHAs: engine d7e8805161a9d73cd8d37f27e1da6779b1c40231; tests f3951c5161a9d73cd8d37f27e1da6779b1c40231; HTML a718a0069804e3e7c4b723cee135b2d0b270273d.
 - No merge, PR, deployment, GitHub Actions, paid service, external API, or automatic posting performed.
+ 
+## v1.3.2 — strict backup restore validation (2026-12-11)
+
+- Hardened JSON restore validation before any records are merged into local report history.
+- Validate required report fields, bounded text lengths, timestamp parseability, score range, evidence counters, opening signals, chapter shape, marker arrays/rows, visual/audio observations, recommendations, limitations, and required deep-analysis arrays.
+- Reject duplicate report IDs inside a single backup rather than silently applying ambiguous last-write-wins behavior.
+- Keep the existing 5MB file cap, 100-report cap, merge-by-ID behavior across the user's current history, and storage read-back verification.
+- Verification on the feature branch: GitHub read-back confirms the updated HTML blob; both inline scripts and the analysis engine pass isolated JavaScript syntax parsing. The committed Node suite remains 13 cases and has not been run with `node --test`; no claim is made that browser restore or iPhone Safari acceptance has passed.
