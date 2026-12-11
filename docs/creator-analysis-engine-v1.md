@@ -132,3 +132,10 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - Reject duplicate report IDs inside a single backup rather than silently applying ambiguous last-write-wins behavior.
 - Keep the existing 5MB file cap, 100-report cap, merge-by-ID behavior across the user's current history, and storage read-back verification.
 - Verification on the feature branch: GitHub read-back confirms the updated HTML blob; both inline scripts and the analysis engine pass isolated JavaScript syntax parsing. The committed Node suite remains 13 cases and has not been run with `node --test`; no claim is made that browser restore or iPhone Safari acceptance has passed.
+ 
+## v1.3.3 — regression fixture correction and rerun (2026-12-11)
+
+- Ran all 13 committed regression cases in an isolated JavaScript harness using the current GitHub engine and test sources.
+- First run exposed one inconsistent fixture: the final Markdown caveat test supplied a timestamped transcript but asserted that the report should contain the no-timestamp caveat. The engine behavior was correct; the test input was corrected to an untimed transcript so the assertion tests the intended condition.
+- Re-ran all 13 cases against freshly fetched branch sources: 13/13 PASS. Both inline scripts in `app/creator-intelligence.html` also pass JavaScript syntax parsing.
+- Important verification boundary: this is an isolated harness reproducing the committed test assertions, not the native Node `node --test` runner. It does not replace iPhone Safari, real-file import/export, or public deployment acceptance.
