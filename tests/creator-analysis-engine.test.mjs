@@ -77,7 +77,7 @@ test('evidence ledger traces detected markers to original transcript lines and t
  assert.ok(r.deep_analysis.evidence_integrity.transcript_lines===3);
 });
 test('markdown report exports evidence provenance and confidence caveats',()=>{
- const r=engine.analyze({title:'trace report',url:'',channel:'',duration:'60',transcript:'[00:00] なぜでしょうか',visual:'',audio:''});
+ const r=engine.analyze({title:'trace report',url:'',channel:'',duration:'60',transcript:'なぜでしょうか',visual:'',audio:''});
  const md=engine.reportMarkdown(r);
  assert.match(md,/根拠トレーサビリティ台帳/);assert.match(md,/行1/);assert.match(md,/タイムコードがなく/);
 });
