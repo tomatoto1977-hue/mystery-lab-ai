@@ -70,3 +70,10 @@ PR #15 is merged to `main`; PR #16 is merged to `gh-pages`. GitHub Contents API 
 7. Keep the separate analysis-history JSON controls available for selective recovery.
 
 Acceptance remains BLOCKED until tested on iPhone Safari. Do not import a backup into the live workspace for this test. The published UI must display 「完全バックアップ(JSON)」; if it does not, stop and reload/check the route before doing anything with stored data.
+
+## Backup validation evidence — 2026-12-12
+
+- User-provided schema v2 JSON was parsed and structurally checked: `schema_version=2`; channels=1; recipes=1; reports=1; IDs unique; recipe channel reference resolves; report required top-level keys present; file below 5 MiB. This confirms structure and record presence, not semantic completeness of every field.
+- The included recipe has empty descriptive fields and the report has empty title/video URL/channel metadata. The backup faithfully preserves those blanks; users should complete missing metadata where useful before relying on the records for research.
+- The Node test file now extracts and exercises the actual `validStoredReport` function from the application source with one valid fixture and three invalid cases (malformed date, score above 100, missing nested evidence). The full seven test callbacks were executed in an isolated JavaScript runtime with lightweight Node test/assert/fs shims: 7 PASS / 0 FAIL. This is not the native Node test runner and does not simulate Safari storage failures.
+- iPhone Safari restore acceptance remains BLOCKED pending a disposable-profile test. No restore was performed on the user's active browser profile.
