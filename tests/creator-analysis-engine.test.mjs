@@ -99,3 +99,15 @@ test('engine module is UI-independent and does not register duplicate DOM handle
  assert.doesNotMatch(source,/localStorage/);
  assert.doesNotMatch(source,/addEventListener/);
 });
+
+
+test('plain TXT captions preserve line boundaries and strip a UTF-8 BOM',()=>{
+ const txt='\ufeff冒頭の字幕です\r\n次の字幕行です\r\n最後の字幕です';
+ assert.equal(engine.parseCaptionFile(txt),'冒頭の字幕です\n次の字幕行です\n最後の字幕です');
+});
+
+test('empty and untimed TXT caption files remain safe to analyze',()=>{
+ assert.equal(engine.parseCaptionFile('  \r\n  '),'');
+ const txt='最初の説明\nその後、証拠が見つかった';
+ assert.equal(engine.parseTranscript(engine.parseCaptionFile(txt)).length,2);
+});
