@@ -1,7 +1,7 @@
 # Creator Intelligence Analysis Engine v1
 
-Status: implemented on feature branch; not merged or deployed.
-Branch: feat/creator-analysis-engine-v1
+Status: merged to `main` through PR #6 on 2026-12-11; not deployed to GitHub Pages.
+Original implementation branch: `feat/creator-analysis-engine-v1`
 
 ## Why this exists
 
@@ -211,3 +211,14 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - Native Node.js `node --test` and iPhone Safari acceptance remain pending. The harness result is not a native Node test-runner result.
 - Latest source blobs: HTML `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`, engine `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`, tests `5a3bf59e18349eb516c93eb35c62e7ea7d71b5aa`.
 - No merge, deploy, GitHub Actions, external API, credentials, paid service, or publishing.
+
+
+## v1.3.10 — main integration and post-merge verification (2026-12-11)
+
+- PR #6 merged to `main` via squash commit `e84a9660c2a89b237833c7b833789ec106009bc0`. The engine, Creator UI integration, docs and 15-case regression suite are in `main`.
+- Re-fetched current `main` files and reran all 15 committed Creator engine test cases in an isolated V8 harness: 15/15 PASS. This is not the native Node.js `node --test` runner.
+- Standalone engine syntax and both inline Creator UI script syntax checks passed. Creator HTML has 76 unique IDs, 0 duplicate IDs, 35 unique static `$()` references and 0 unresolved references. The HTML loads `creator-analysis-engine.js` as a separate script and calls the exported `analyze`, `parseCaptionFile`, and `reportMarkdown` methods.
+- The engine source has no DOM, `localStorage`, event-listener, `fetch`, XHR or WebSocket references. UI storage and event handling remain in the HTML page.
+- Current main blobs: engine `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`; Creator HTML `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; tests `5a3bf59e18349eb516c93eb35c62e7ea7d71b5aa`.
+- The `gh-pages/creator-intelligence.html` route remains at older blob `96ec6a12a90c3f6d111ab438d31d13bfc448ab7a`; no Pages update/deployment was performed. Main merge does not publish the engine.
+- Remaining acceptance: native Node runner, actual iPhone Safari analysis/file import/export/history reload/force-close recovery, iOS Files JSON round trip, and public HTTPS/CDN delivery. These are not claimed complete.

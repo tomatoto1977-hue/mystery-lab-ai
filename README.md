@@ -9,7 +9,7 @@
 - Capture representative-video editing observations and generate original video-production prompts from abstracted principles.
 - JSON backup/import and CSV export are local-only. No YouTube API, scraping, paid service, automatic generation, upload, or posting.
 - Specification: `docs/creator-intelligence-v1.md`.
-- Integration: PR #3 was merged to `main` on 2026-12-09 (merge commit `e77faed8b8dd7674bcc4a37f8ef74223d87e9123`). The `gh-pages` branch contains the matching Creator Intelligence page and the matching Research Intelligence page; source-blob readback matched `main`. Public CDN/HTTP delivery and iPhone Safari acceptance remain separate checks.
+- Integration: PR #3 was merged to `main` on 2026-12-09 (merge commit `e77faed8b8dd7674bcc4a37f8ef74223d87e9123`). PR #6 added Creator Analysis Engine and was merged to `main` on 2026-12-11 (merge commit `e84a9660c2a89b237833c7b833789ec106009bc0`). The updated main Creator route blob is `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; `gh-pages/creator-intelligence.html` remains the older blob `96ec6a12a90c3f6d111ab438d31d13bfc448ab7a`. Pages was not updated. The new main HTML loads the relative asset `creator-analysis-engine.js`; that file exists at `main/app/creator-analysis-engine.js` but is absent from the current `gh-pages` root (404). A future Pages update must publish both the new Creator HTML and the engine JS together. Public CDN/HTTP delivery and iPhone Safari acceptance remain separate checks.
 - Browser-local data only; iPhone Safari storage/recovery acceptance remains pending.
 
 ## Current release and acceptance status — 2026-12-11
@@ -21,7 +21,7 @@
 - Main and Pages source parity was verified by matching Git blob SHA for current routes:
   - Office: main/app/index.html = gh-pages/index.html — a1d3b5e4ed4cd156cfada413f6ffeebbb9b87af5.
   - Research: main/app/research-intelligence.html = gh-pages/research-intelligence.html — f888b28995a4a81e756694a306611fb1f670647a.
-  - Creator: main/app/creator-intelligence.html = gh-pages/creator-intelligence.html — 96ec6a12a90c3f6d111ab438d31d13bfc448ab7a.
+  - Creator: main/app/creator-intelligence.html is blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; gh-pages/creator-intelligence.html remains blob `96ec6a12a90c3f6d111ab438d31d13bfc448ab7a` (not equal; Pages update intentionally pending).
 - The older gh-pages/research/index.html is a separate legacy route and does not represent the current research-intelligence.html route.
 - PR #4 was merged to `main` on 2026-12-10 (merge commit `75977fda00c014c0719d78841f6da4137c64c35e`). It was a documentation-only correction; it did not release new product code.
 
@@ -39,7 +39,7 @@
 - The focused source suite currently present in main is tests/research-intelligence.test.mjs (12 tests). It does not replace full iPhone Safari acceptance.
 - A separate read-only static audit of the three current gh-pages HTML routes passed 14/14 source assertions on 2026-12-11; details are in docs/release-source-and-acceptance-status-2026-12-11.md. This is not runtime or iPhone acceptance.
 - Full steps: docs/iphone-acceptance-v1.md. Do not import a full replacement JSON backup into the user's live workspace for testing; use a disposable test profile or a separately exported backup.
-- No new deployment, GitHub Actions, paid API, credentials, automatic posting, or merge was performed for this documentation update. Human approval remains required before public release or merging a new PR.
+- PR #5 (documentation correction) and PR #6 (Creator Analysis Engine) were merged to `main` on 2026-12-11. No GitHub Pages update/deploy, GitHub Actions, paid API, credentials, or automatic posting was performed. Human approval remains required before public release.
 
 **Research・Marketing・Strategy Planning Company — iPhone-first, free-first**
 
