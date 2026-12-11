@@ -132,15 +132,11 @@ test('both stores are read back or restored after composite import failures', ()
 
 
 function actualLibraryValidators() {
-  const extract = name => {
-    const start = html.indexOf(`function ${name}(`);
-    assert.ok(start >= 0, `missing application validator: ${name}`);
-    const source = html.slice(start).match(new RegExp(`function ${name}\\\\([^\\\\n]*\\\\)\\\\{[\\\\s\\\\S]*?\\\\n\\\\}`));
-    assert.ok(source, `could not extract application validator: ${name}`);
-    return source[0];
-  };
-  const names = ['validText', 'validHttpsUrl', 'validDateOnly', 'validChannel', 'validRecipe', 'validateLibrary'];
-  return new Function(names.map(extract).join('\\n') + '; return {validChannel, validRecipe, validateLibrary};')();
+  const start = html.indexOf('function validText(');
+  const end = html.indexOf('\\nfunction load()', start);
+  assert.ok(start >= 0 && end > start, 'application library validators must be contiguous');
+  const source = html.slice(start, end);
+  return new Function(source + '; return {validChannel, validRecipe, validateLibrary};')();
 }
 
 function validChannelFixture() {
