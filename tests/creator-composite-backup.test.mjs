@@ -233,3 +233,12 @@ test('empty caption files are rejected before reading and never replace the tran
  assert.ok(empty>=0 && read>empty && transcript>read);
  assert.ok(handler.slice(empty,read).includes('return'));
 });
+
+
+test('caption picker stays unfiltered for iOS Files and exposes a paste fallback',()=>{
+ const input=html.match(/<input id="analysisCaptionFile"[^>]*>/);
+ assert.ok(input,'caption file input must exist');
+ assert.doesNotMatch(input[0],/\baccept\s*=/i,'do not MIME-filter SRT in iOS Files');
+ const field=html.slice(html.indexOf('id="analysisCaptionFile"')-160,html.indexOf('id="analysisCaptionFile"')+600);
+ assert.match(field,/字幕本文を直接貼り付け/);
+});
