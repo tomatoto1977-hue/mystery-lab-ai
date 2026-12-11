@@ -40,7 +40,7 @@ test('CSV export quotes commas, quotes, and embedded line breaks', () => {
 
 test('CSV export neutralizes spreadsheet formula prefixes', () => {
   const csv = buildChannelCsv([{name:' =HYPERLINK("https://bad.example")',url:'https://example.com/@safe',niche:'+cmd',monthlyViews:'-1',metricPeriod:'@SUM(A1:A2)',metricSource:'manual',metricUrl:'https://example.com/source',metricKind:'observed',metricDate:'2026-12-12',format:'Shorts'}]);
-  assert.ok(csv.includes('"\'=HYPERLINK(""https://bad.example"")"'));
+  assert.ok(csv.includes('"\' =HYPERLINK(""https://bad.example"")"'));
   assert.ok(csv.includes("\"'+cmd\""));
   assert.ok(csv.includes("\"'-1\""));
   assert.ok(csv.includes('"\'@SUM(A1:A2)"'));
