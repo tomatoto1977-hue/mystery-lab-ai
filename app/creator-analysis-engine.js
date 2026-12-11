@@ -69,6 +69,51 @@ function reportMarkdownV11(r){
  s+='\n### ストーリービート候補\n';(d.story_beats||[]).forEach(x=>s+='- '+(x.time||'時刻なし')+' '+x.label+'：'+x.text+'\n');
  return s;
 }
-window.CreatorAnalysisEngine={analyze:analyzeV11,parseTranscript:parse,parseCaptionFile:parseCaptionFile,reportMarkdown:reportMarkdownV11};
+function buildEvidenceLedger(r,transcript){
+ const rows=parse(transcript), groups=r.markers||{}, ledger=[];
+ rows.forEach(row=>{
+  const kinds=Object.keys(groups).filter(k=>(groups[k]||[]).some(x=>x.line===row.line));
+  if(!kinds.length)return;
+  ledger.push({source_type:'user_supplied_transcript',source_line:row.line,timestamp:row.stamp,timestamp_seconds:row.time,text:row.text,marker_types:kinds,interpretation:'キーワード候補。文脈の人手確認が必要。'});
+ });
+ const deep=r.deep_analysis||{};
+ (deep.claim_evidence_map||[]).forEach(x=>{
+  const match=rows.find(row=>row.text===x.claim)||rows.find(row=>row.text.includes(String(x.claim||'').slice(0,18)));
+  if(match)x.source_reference={source_type:'user_supplied_transcript',source_line:match.line,timestamp:match.stamp,timestamp_seconds:match.time};
+ });
+ const timed=rows.filter(x=>x.time!==null).length;
+ const integrity={
+  transcript_lines:rows.length,
+  timestamped_lines:timed,
+  marker_evidence_rows:ledger.length,
+  source_scope:'ユーザーが入力した字幕/文字起こしのみ',
+  confidence_notes:[
+   rows.length<5?'字幕行数が少なく、構成判断は参考値。':null,
+   timed===0?'タイムコードがなく、時間軸に関する判断はできない。':null,
+   ledger.length===0?'検出マーカーがなく、根拠付きの構造候補は作成できない。':null,
+   'マーカーは語句一致による候補であり、意味理解・事実確認・映像/音声認識ではない。'
+  ].filter(Boolean)
+ };
+ deep.evidence_ledger=ledger;
+ deep.evidence_integrity=integrity;
+ r.deep_analysis=deep;
+ return r;
+}
+function analyzeWithEvidence(v){
+ const r=analyzeV11(v);
+ return buildEvidenceLedger(r,v.transcript||'');
+}
+function reportWithEvidence(r){
+ let s=reportMarkdownV11(r);
+ const d=r.deep_analysis||{}, q=d.evidence_integrity||{};
+ s+='\n\n## 根拠トレーサビリティ台帳\n';
+ s+='- 対象：'+(q.source_scope||'ユーザー提供データ')+'\n';
+ s+='- 字幕行：'+(q.transcript_lines??0)+' / タイムコード付き：'+(q.timestamped_lines??0)+' / マーカー根拠行：'+(q.marker_evidence_rows??0)+'\n';
+ (d.evidence_ledger||[]).forEach(x=>{s+='- 行'+x.source_line+' '+(x.timestamp||'時刻なし')+' ['+x.marker_types.join(', ')+'] '+x.text+' — '+x.interpretation+'\n';});
+ s+='\n### 判定上の注意\n';
+ (q.confidence_notes||[]).forEach(x=>s+='- '+x+'\n');
+ return s;
+}
+window.CreatorAnalysisEngine={analyze:analyzeWithEvidence,parseTranscript:parse,parseCaptionFile:parseCaptionFile,reportMarkdown:reportWithEvidence};
 
 })();
