@@ -54,3 +54,28 @@ test('download filenames remove path separators, reserved characters, and leadin
 test('download filenames are bounded to 120 characters', () => {
   assert.equal(safeDownloadFilename('x'.repeat(200)).length, 120);
 });
+
+
+test('CSV export preserves Japanese channel metadata across all ten columns', () => {
+  const channel = {
+    name:'あるごめとりい',
+    url:'https://www.youtube.com/@fixture',
+    niche:'未解決事件・実話犯罪・ミステリー・怖い話',
+    monthlyViews:7731090,
+    metricPeriod:'2026-11-11〜2026-12-10',
+    metricSource:'Digital Creators',
+    metricUrl:'https://example.com/source',
+    metricKind:'estimated',
+    metricDate:'2026-12-10',
+    format:'長尺中心'
+  };
+  const csv = buildChannelCsv([channel]);
+  const lines = csv.replace(/^\ufeff/, '').split('\r\n');
+  assert.equal(lines.length, 2);
+  assert.equal((lines[0].match(/,/g) || []).length + 1, 10);
+  assert.ok(csv.includes('"あるごめとりい"'));
+  assert.ok(csv.includes('"未解決事件・実話犯罪・ミステリー・怖い話"'));
+  assert.ok(csv.includes('"2026-11-11〜2026-12-10"'));
+  assert.ok(csv.includes('"estimated"'));
+  assert.ok(csv.includes('"長尺中心"'));
+});
