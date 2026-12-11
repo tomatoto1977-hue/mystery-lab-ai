@@ -219,7 +219,7 @@ function download(name,content,type){const a=document.createElement('a'),u=URL.c
 function compare(){
  const out=$('analysisCompareOutput');out.replaceChildren();
  if(reports.length<2){addText(out,'p','横断比較には2本以上の分析が必要です。');return}
- const groups={};reports.forEach(r=>{const n=r.channel||'チャンネル未記録';(groups[n]||(groups[n]=[])).push(r)});
+ const groups={};reports.slice(0,20).forEach(r=>{const n=r.channel||'チャンネル未記録';(groups[n]||(groups[n]=[])).push(r)});
  addText(out,'h3','チャンネル横断比較（直近20レポート）');
  Object.entries(groups).forEach(([name,items])=>{
   const avg=Math.round(items.reduce((n,r)=>n+r.metrics.structural_signal_score,0)/items.length);
