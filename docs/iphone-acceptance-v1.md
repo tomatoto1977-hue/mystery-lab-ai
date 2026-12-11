@@ -77,3 +77,14 @@ Acceptance remains BLOCKED until tested on iPhone Safari. Do not import a backup
 - The included recipe has empty descriptive fields and the report has empty title/video URL/channel metadata. The backup faithfully preserves those blanks; users should complete missing metadata where useful before relying on the records for research.
 - The Node test file now extracts and exercises the actual `validStoredReport` function from the application source with one valid fixture and three invalid cases (malformed date, score above 100, missing nested evidence). The full seven test callbacks were executed in an isolated JavaScript runtime with lightweight Node test/assert/fs shims: 7 PASS / 0 FAIL. This is not the native Node test runner and does not simulate Safari storage failures.
 - iPhone Safari restore acceptance remains BLOCKED pending a disposable-profile test. No restore was performed on the user's active browser profile.
+
+
+## iPhone Safari restore evidence — 2026-12-12 (user screenshots)
+
+- Schema v2 restore: PASS, user-provided Safari screenshot shows the native confirmation prompt followed by success alert reporting 1 channel, 1 editing recipe, and 1 analysis report.
+- Legacy schema v1 restore: PASS, user-provided Safari screenshot shows the success alert reporting channel and recipe restored and analysis history unchanged.
+- The page remained rendered after each operation; the channel list showed the restored channel. This is direct user-device evidence for both import paths and the visible success messages.
+- The screenshots do not establish that the test used a separate disposable/private profile. They also do not establish Safari force-close/reopen persistence, malformed-file rejection, or simulated storage quota/write-failure rollback. Those remain unverified.
+- User action confirms the replacement warning was displayed before the v2 restore. The test is not evidence that the user created or retained a separate backup of all pre-test browser data.
+- Source tests were extended with five additional checks for 5 MiB rejection ordering, parse-before-write, cancel-before-write, legacy analysis-history preservation, and dual-store readback/rollback handling. All 12 test callbacks passed in an isolated JS runtime with lightweight Node test/assert/fs shims. This is not native `node --test` and not a Safari storage-failure simulation.
+- Current acceptance: v2 import PASS; v1 compatibility PASS; first render PASS (earlier screenshot); analysis workflow / caption file inputs / CSV-Markdown export / force-close persistence / malformed JSON and rollback fault injection remain pending.
