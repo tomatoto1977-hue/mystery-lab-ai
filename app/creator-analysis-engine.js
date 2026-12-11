@@ -31,5 +31,38 @@ function list(){const el=$('analysisHistory'),d=db();el.innerHTML=d.reports.leng
 function download(name,text,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type:type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function init(){const run=$('runCreatorAnalysis');if(!run)return;list();const file=$('analysisCaptionFile');if(file)file.addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{$('analysisTranscript').value=parseCaptionFile(await f.text());alert('字幕ファイルを読み込みました。タイムコードと本文を確認してください。')}catch(err){alert('字幕ファイルを読み込めませんでした：'+err.message)}e.target.value=''});const compare=$('compareCreatorAnalyses');if(compare)compare.addEventListener('click',()=>{const reports=db().reports;if(reports.length<2){alert('横断比較には2本以上の分析レポートが必要です。');return}const out=$('analysisCompareOutput');const rows=reports.slice(0,20);const avg=k=>Math.round(rows.reduce((a,r)=>a+Number(r.metrics[k]||0),0)/rows.length);const qs=rows.reduce((a,r)=>a+(r.markers.question||[]).length,0),rv=rows.reduce((a,r)=>a+(r.markers.reveal||[]).length,0),ev=rows.reduce((a,r)=>a+(r.markers.evidence||[]).length,0);out.innerHTML='<h3>横断比較（直近'+rows.length+'本）</h3><p>平均構造シグナル：'+avg('structural_signal_score')+'/100</p><p>疑問マーカー合計：'+qs+' / 転換マーカー合計：'+rv+' / 証拠マーカー合計：'+ev+'</p><div class="stack">'+rows.map(r=>'<article class="item"><b>'+esc(r.title||'無題')+'</b><p>'+esc(r.channel||'')+' ・ '+r.metrics.structural_signal_score+'/100 ・ '+esc(r.metrics.confidence)+'</p></article>').join('')+'</div><p class="small muted">登録済み分析レポートの字幕シグナル比較です。チャンネル全体の因果効果や再生数への影響を示すものではありません。</p>'});run.addEventListener('click',()=>{const v={url:$('analysisUrl').value.trim(),title:$('analysisTitle').value.trim(),channel:$('analysisChannel').value.trim(),duration:$('analysisDuration').value.trim(),transcript:$('analysisTranscript').value,visual:$('analysisVisual').value,audio:$('analysisAudio').value};if(!v.transcript.trim())return alert('字幕・文字起こしを貼り付けてください。');if(v.url&&!/^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//i.test(v.url))return alert('YouTubeのHTTPS URLを入力してください。');const r=analyze(v),d=db();d.reports.unshift(r);try{save(d);show(r);list();alert('分析レポートを作成し、端末内に保存しました。')}catch(e){alert('保存できませんでした：'+e.message)}});$('analysisHistory').addEventListener('click',e=>{const id=e.target.closest('[data-open]')?.dataset.open,mid=e.target.closest('[data-md]')?.dataset.md,r=db().reports.find(x=>x.id===(id||mid));if(!r)return;if(id)show(r);if(mid)download('creator-analysis-'+r.id+'.md',md(r),'text/markdown;charset=utf-8')});$('exportAnalysisJson').addEventListener('click',()=>download('creator-analysis-backup.json',JSON.stringify(db(),null,2),'application/json'))}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-window.CreatorAnalysisEngine={analyze:analyze,parseTranscript:parse,parseCaptionFile:parseCaptionFile,reportMarkdown:md};
+
+function analyzeV11(v){
+ const r=analyze(v),lines=parse(v.transcript),timed=lines.filter(x=>x.time!==null).sort((a,b)=>a.time-b.time);
+ const questionRows=r.markers.question||[],revealRows=r.markers.reveal||[],evidenceRows=r.markers.evidence||[];
+ const paired=[],unresolved=[];
+ questionRows.forEach(q=>{const qIndex=lines.findIndex(x=>x.line===q.line);const answer=revealRows.find(a=>{const ai=lines.findIndex(x=>x.line===a.line);return ai>qIndex&&ai-qIndex<=8});if(answer)paired.push({question:q.text,question_time:q.time||null,reveal:answer.text,reveal_time:answer.time||null,line_distance:lines.findIndex(x=>x.line===answer.line)-qIndex});else unresolved.push({question:q.text,time:q.time||null,line:q.line})});
+ const claims=lines.filter(x=>/(です|ます|だった|である|判明|確認|発見|記録|存在|起きた|発生|原因|結果)/.test(x.text)).slice(0,40).map(c=>{const ci=lines.findIndex(x=>x.line===c.line);const near=evidenceRows.filter(e=>Math.abs(lines.findIndex(x=>x.line===e.line)-ci)<=3);return {claim:c.text,time:c.stamp||null,nearby_evidence:near.map(e=>e.text),evidence_status:near.length?'近接する証拠マーカーあり':'字幕上で証拠マーカー未検出'}});
+ const beats=lines.map((x,i)=>{const hs=hits(x.text);let label='説明';if(i<Math.max(1,Math.ceil(lines.length*.12))&&hs.includes('hook'))label='フック候補';else if(hs.includes('question'))label='問い';else if(hs.includes('evidence'))label='証拠提示候補';else if(hs.includes('reveal'))label='転換・開示候補';else if(hs.includes('cta'))label='CTA';else if(hs.includes('emotion'))label='感情表現';return {line:x.line,time:x.stamp||null,label,text:x.text}});
+ const wordLines=lines.map(x=>({line:x.line,time:x.time,words:tokens(x.text).length}));const duration=Number(v.duration)||r.evidence.duration_seconds||0;
+ const pace=[];if(duration>0){for(let i=0;i<4;i++){const from=duration*i/4,to=duration*(i+1)/4,part=wordLines.filter(x=>x.time===null?i===0:x.time>=from&&x.time<(i===3?to+1:to));const wc=part.reduce((a,x)=>a+x.words,0);pace.push({segment:['冒頭','前半','後半','終盤'][i],from_seconds:Math.round(from),to_seconds:Math.round(to),transcript_lines:part.length,word_count:wc,words_per_minute:to>from?Math.round(wc/((to-from)/60)):null})}}
+ const clusters={};tokens(lines.map(x=>x.text).join(' ')).forEach(t=>{const k=t.toLowerCase();if(k.length>=2&&!stop.has(k))clusters[k]=(clusters[k]||0)+1});
+ const topics=Object.entries(clusters).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,15).map(([term,count])=>({term,count}));
+ const timestampIssues=[];let prev=-1;timed.forEach(x=>{if(x.time<prev)timestampIssues.push({line:x.line,issue:'タイムコードが逆行'});if(duration>0&&x.time>duration)timestampIssues.push({line:x.line,issue:'動画尺を超過'});prev=x.time});
+ const scoreParts={opening_hook:hits(lines.slice(0,Math.max(1,Math.ceil(lines.length*.12))).map(x=>x.text).join(' ')).includes('hook'),questions:questionRows.length,reveals:revealRows.length,evidence_markers:evidenceRows.length,question_reveal_pairs:paired.length,cta:(r.markers.cta||[]).length};
+ r.deep_analysis={question_reveal_pairs:paired,unresolved_questions:unresolved,claim_evidence_map:claims,story_beats:beats,segment_pacing:pace,topic_clusters:topics,timestamp_issues:timestampIssues,signal_counts:scoreParts};
+ r.recommendations=r.recommendations.concat(unresolved.length?['未回収の問い候補が'+unresolved.length+'件あります。後半で回答・結論に接続しているか人間が確認してください。']:[],claims.some(c=>!c.nearby_evidence.length)?['主張候補の一部に近接する証拠マーカーがありません。一次資料・記録・証言との対応を確認してください。']:[],timestampIssues.length?['タイムコードの逆行または動画尺超過が'+timestampIssues.length+'件あります。字幕ファイルを確認してください。']:[],pace.length?['区間別の発話密度を比較し、情報過多・停滞箇所を人間が確認してください。']:[]);
+ r.limitations.push('問いと転換の対応は行間距離とキーワードによる候補抽出であり、意味的な回答・伏線回収を保証しない。');
+ r.limitations.push('主張・証拠マップは近接キーワードの候補表示であり、証拠の真正性・主張の妥当性を認定しない。');
+ r.limitations.push('区間別発話速度は字幕語数ベースの粗い指標であり、実際の音声速度・無音・画面変化を測定しない。');
+ return r;
+}
+function reportMarkdownV11(r){
+ let s=md(r)+'\n\n## 深掘り構造分析\n';
+ const d=r.deep_analysis||{};
+ s+='\n### 問いと転換候補\n';(d.question_reveal_pairs||[]).forEach(x=>s+='- 問い：'+x.question+' → 転換候補：'+x.reveal+'\n');(d.unresolved_questions||[]).forEach(x=>s+='- 未回収候補：'+x.question+'\n');
+ s+='\n### 主張と証拠マーカーの近接\n';(d.claim_evidence_map||[]).forEach(x=>s+='- ['+x.evidence_status+'] '+x.claim+'\n');
+ s+='\n### 区間別発話密度\n';(d.segment_pacing||[]).forEach(x=>s+='- '+x.segment+'：'+x.words_per_minute+'語/分（字幕ベース）\n');
+ s+='\n### トピック候補\n';(d.topic_clusters||[]).forEach(x=>s+='- '+x.term+'：'+x.count+'\n');
+ s+='\n### タイムコード警告\n';(d.timestamp_issues||[]).forEach(x=>s+='- 行'+x.line+'：'+x.issue+'\n');
+ s+='\n### ストーリービート候補\n';(d.story_beats||[]).forEach(x=>s+='- '+(x.time||'時刻なし')+' '+x.label+'：'+x.text+'\n');
+ return s;
+}
+window.CreatorAnalysisEngine={analyze:analyzeV11,parseTranscript:parse,parseCaptionFile:parseCaptionFile,reportMarkdown:reportMarkdownV11};
+
 })();
