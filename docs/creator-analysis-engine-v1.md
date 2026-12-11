@@ -97,3 +97,14 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - 11 targeted isolated JavaScript checks passed, including duplicate timestamp detection. Creator inline script syntax passed; duplicate IDs: none.
 - The committed Node suite now has 11 test cases. It has not been executed by the native Node test runner; isolated checks are not represented as a native `node --test` run.
 - Feature branch now 22 commits ahead / 0 behind main. No PR, merge, deploy, Pages update, or Actions execution.
+
+
+## v1.3 — evidence traceability enhancement (2026-12-11)
+
+- Add a per-analysis evidence ledger that maps detected transcript markers back to exact source line numbers and original timestamps.
+- Add source-scope and evidence-integrity metadata: transcript line count, timestamped line count, marker-backed line count, and explicit confidence caveats for sparse or untimed input.
+- Add the evidence ledger and caveats to Markdown report export. This improves auditability; it does not turn keyword matches into semantic evidence or fact verification.
+- Added two regression cases for source-line/timestamp mapping and Markdown provenance export. The committed Node test file now contains 13 cases.
+- Isolated JavaScript runtime verification: ledger creation, question marker line 1, timestamp 00:00, Markdown ledger section, and caveat export all passed (5/5 assertions). This is not a native `node --test` run.
+- Latest readback SHAs: engine `d7e8805161a9d73cd8d37f27e1da6779b1c40231`; tests `f3951c5161a9d73cd8d37f27e1da6779b1c40231`.
+- Remaining: render the ledger in the visible result panel, sample-size-aware channel comparison, native Node runner, real iPhone Safari file import/storage restore, and public Pages/CDN acceptance. No PR, merge, deployment, Actions, external API, or paid service used.
