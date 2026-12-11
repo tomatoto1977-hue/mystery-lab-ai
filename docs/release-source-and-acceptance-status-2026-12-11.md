@@ -233,3 +233,11 @@ Fresh GitHub readback followed by isolated JavaScript execution against the fetc
 - Kept strict post-selection validation for `.vtt`, `.srt`, and `.txt`, plus the empty-file and 2 MiB checks. The selected file is still rejected unless its extension is supported.
 - Source re-read confirms the input no longer has an `accept` filter and extension validation remains in place. Commit: `b7da6e99d616970fe095cfa91e66ab7730707c9e`.
 - This is a source-level compatibility fix, not yet confirmed on the user's iPhone. Public deployment remains unchanged; PR #17 remains Draft/Open/Unmerged.
+
+
+### iPhone caption-picker usability follow-up — 2026-12-12
+
+- Added visible inline guidance directly beneath the caption file picker: if iPhone Files does not allow selecting an SRT item, users can paste the subtitle body into the existing 「字幕・文字起こし」 field. Supported file types remain VTT/SRT/TXT and 2 MiB maximum.
+- Added a regression assertion that the picker has no HTML `accept` filter (avoids iOS MIME classification filtering SRT) and that the paste fallback remains visible.
+- Existing strict post-selection extension, zero-byte, 2 MiB, and successful-parse-before-transcript-replacement checks remain unchanged.
+- Source commits created on PR #17 branch; awaiting fresh suite execution and iPhone confirmation. No merge or deployment performed.
