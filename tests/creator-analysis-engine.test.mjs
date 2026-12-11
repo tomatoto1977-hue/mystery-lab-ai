@@ -81,3 +81,14 @@ test('markdown report exports evidence provenance and confidence caveats',()=>{
  const md=engine.reportMarkdown(r);
  assert.match(md,/根拠トレーサビリティ台帳/);assert.match(md,/行1/);assert.match(md,/タイムコードがなく/);
 });
+
+
+test('untimed transcript and observation timestamps remain valid nullable values for backup restore',()=>{
+ const r=engine.analyze({title:'untimed',url:'',channel:'',duration:'60',transcript:'なぜこの件が起きたのか？\\n公式記録が判明しました',visual:'顔アップ\\n資料画像へ切替',audio:'低いBGM\\n一瞬の無音'});
+ const d=r.deep_analysis;
+ assert.ok(d.claim_evidence_map.length>0);
+ assert.ok(d.claim_evidence_map.every(x=>x.source_reference && x.source_reference.timestamp_seconds===null));
+ assert.ok(d.visual_events.length>0 && d.visual_events.every(x=>x.seconds===null));
+ assert.ok(d.audio_events.length>0 && d.audio_events.every(x=>x.seconds===null));
+ assert.ok(d.evidence_ledger.length>0 && d.evidence_ledger.every(x=>x.timestamp_seconds===null));
+});
