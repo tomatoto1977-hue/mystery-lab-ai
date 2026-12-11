@@ -68,3 +68,16 @@ test('deep analysis flags duplicate timestamps for subtitle quality control',()=
  const r=engine.analyze({title:'duplicate',url:'',channel:'',duration:'60',transcript:'[00:00] 冒頭です\n[00:10] 記録を確認します\n[00:10] 別の字幕行です',visual:'',audio:''});
  assert.equal(r.deep_analysis.timestamp_issues.filter(x=>x.issue==='同一タイムコードが重複').length,1);
 });
+
+test('evidence ledger traces detected markers to original transcript lines and timestamps',()=>{
+ const r=engine.analyze({title:'trace',url:'',channel:'',duration:'60',transcript:'[00:00] なぜこの事件が起きたのでしょうか\n[00:12] 公式記録を確認しました\n[00:30] しかし実は別の真相が判明しました',visual:'',audio:''});
+ assert.ok(r.deep_analysis.evidence_ledger.length>0);
+ const q=r.deep_analysis.evidence_ledger.find(x=>x.marker_types.includes('question'));
+ assert.equal(q.source_line,1);assert.equal(q.timestamp,'00:00');assert.equal(q.source_type,'user_supplied_transcript');
+ assert.ok(r.deep_analysis.evidence_integrity.transcript_lines===3);
+});
+test('markdown report exports evidence provenance and confidence caveats',()=>{
+ const r=engine.analyze({title:'trace report',url:'',channel:'',duration:'60',transcript:'[00:00] なぜでしょうか',visual:'',audio:''});
+ const md=engine.reportMarkdown(r);
+ assert.match(md,/根拠トレーサビリティ台帳/);assert.match(md,/行1/);assert.match(md,/タイムコードがなく/);
+});
