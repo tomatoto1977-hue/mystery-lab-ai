@@ -23,7 +23,7 @@
   - Research: main/app/research-intelligence.html = gh-pages/research-intelligence.html — f888b28995a4a81e756694a306611fb1f670647a.
   - Creator: main/app/creator-intelligence.html = gh-pages/creator-intelligence.html — 96ec6a12a90c3f6d111ab438d31d13bfc448ab7a.
 - The older gh-pages/research/index.html is a separate legacy route and does not represent the current research-intelligence.html route.
-- PR #4 is an open Draft documentation-only PR. It is not merged. Do not treat the README correction as a product code release.
+- PR #4 was merged to `main` on 2026-12-10 (merge commit `75977fda00c014c0719d78841f6da4137c64c35e`). It was a documentation-only correction; it did not release new product code.
 
 ### User-facing routes
 
@@ -153,3 +153,10 @@ The probes use unique temporary keys and do not replace the real workspace recor
 - Verified after fresh GitHub fetch: embedded JavaScript syntax PASS in all three HTML apps; duplicate HTML IDs = 0; API credential controls absent from both AI Office pages; approval handlers hard-locked; checkpoint success/failure fixture checks PASS; CSV formula-neutralization fixture PASS.
 - These are source-level and isolated-function checks, not iPhone Safari acceptance. IndexedDB transaction behavior, iOS file downloads/imports, browser restart recovery, CDN/offline behavior, and a real research-to-strategy case remain unverified.
 - Branch feat/checkpoint-resume-v1 was merged through PR #1 on 2026-12-09 (merge commit b8dd5b818b79148d19f6547394c91c3c967b219b). No new deploy, GitHub Actions, paid API, credentials, or auto-post was performed as part of this documentation update.
+
+## Creator Analysis Engine extension — verification snapshot (2026-12-11)
+
+- The advanced analysis extension remains on `feat/creator-analysis-engine-v1`, separate from the merged Creator Intelligence v1 page. It is not part of `main` or the current Pages route.
+- Read-back source: `app/creator-analysis-engine.js` blob `d7e8805168c47c00f4ea364dc14fbdd8a5ddc598`; UI `app/creator-intelligence.html` blob `da333d3eae4bb94bf86db76502a6363c6dbb4134`; test source `tests/creator-analysis-engine.test.mjs` blob `e40e5e4ead926bfa91629f450ef5105044fc8153`.
+- Focused engine tests: 13/13 PASS in an isolated V8 harness that loaded the fetched engine and executed each existing test case. This is not the native Node.js `node --test` runner and is not iPhone Safari acceptance.
+- Engine exports four functions (`analyze`, `parseTranscript`, `parseCaptionFile`, `reportMarkdown`) and its source contains no `fetch`, `XMLHttpRequest`, or `WebSocket` calls. No merge, PR, deploy, GitHub Actions, external API, credentials, or paid service was used.
