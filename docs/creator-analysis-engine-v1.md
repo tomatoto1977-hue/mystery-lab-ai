@@ -1,0 +1,55 @@
+# Creator Intelligence Analysis Engine v1
+
+Status: implemented on feature branch; not merged or deployed.
+Branch: feat/creator-analysis-engine-v1
+
+## Why this exists
+
+The previous Creator Intelligence page was a manual observation form and prompt builder. It did not analyze transcript structure. This feature adds an offline-first analysis pass over user-supplied transcript text and timestamped observations.
+
+## v1 capabilities
+
+- Accept a YouTube URL, title, channel name, duration, transcript/captions, and optional visual/audio observation notes.
+- Parse timestamp prefixes in [MM:SS] and [HH:MM:SS] forms.
+- Detect heuristic markers for opening hooks, questions, reveals/turns, evidence references, transitions, emotional language, and calls to action.
+- Produce a provisional four-part timeline (opening, setup, development/turn, conclusion) using duration quartiles.
+- Calculate transcript line count, timestamp coverage, token count, rough words per minute, mean timestamp interval, repeated terms, and a structural-signal score.
+- Generate improvement prompts based on missing signals and insufficient evidence.
+- Save analysis reports in a separate browser-local storage key; export reports as Markdown and the report collection as JSON.
+- Preserve old channel/recipe schema and existing records. No migration is needed.
+
+## Evidence and confidence rules
+
+- The engine only analyzes text and observation notes explicitly supplied by the user.
+- A video URL is metadata, not proof that the video was fetched or watched.
+- Visual and audio characteristics remain unassessed unless observation notes are supplied.
+- Keyword hits are clues for human review, not proof of editorial intent.
+- The structural-signal score is a heuristic for comparing transcript patterns. It is not a view prediction, retention estimate, or success probability.
+- Data sufficiency is labeled from transcript size and timestamp coverage. It is not a truth score.
+
+## Privacy and operational constraints
+
+- No network requests, scraping, YouTube API, external AI API, credentials, API keys, or server-side processing.
+- Reports stay in the current browser storage on the current device. They do not sync between devices and may be evicted by browser storage policy.
+- Keep JSON backups.
+- No automatic posting, public publishing, or external action.
+
+## Known limitations
+
+This is a meaningful first analysis layer, not full audiovisual intelligence. It does not decode video frames, identify shot boundaries, OCR on-screen captions, isolate music/SFX, estimate loudness, or access private creator analytics.
+
+## Next development phases
+
+1. **Transcript acquisition assist:** iPhone-friendly instructions and safe import of user-provided caption/transcript files (VTT/SRT/TXT), with source and timestamp provenance.
+2. **Richer structure analysis:** chapter boundary candidates, question/reveal pairing, claim/evidence mapping, story beat labels, topic/keyword clusters, and cross-video comparisons.
+3. **Visual/audio observation workflow:** timestamped observation cards and frame/sound annotations supplied by the user; never fabricate unobserved properties.
+4. **Channel intelligence:** compare multiple videos per channel and multiple channels; separate repeatable general patterns from outliers and format-specific effects.
+5. **AI-assisted semantic analysis:** only after a free, privacy-safe, user-approved execution path is established. No paid API or key storage in browser without explicit approval.
+
+## Verification
+
+- Unit tests added in tests/creator-analysis-engine.test.mjs.
+- Required local command: node --test tests/creator-analysis-engine.test.mjs.
+- Also run the existing Research and Creator tests after integration.
+- iPhone Safari checks: analyzer panel visibility, long transcript paste, report rendering, Markdown/JSON export, storage persistence, and backup recovery.
+- No merge, deployment, GitHub Actions run, paid API, or publishing is included in this change.
