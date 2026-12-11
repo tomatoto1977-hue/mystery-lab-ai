@@ -198,3 +198,11 @@ Fresh GitHub readback followed by isolated JavaScript execution against the fetc
 - The complete Creator Analysis Engine suite now runs **17/17 PASS** in an isolated JavaScript harness.
 - Updated focused total: **51/51 PASS** (Creator Engine 17, Research 12, Creator composite backup 16, CSV/download 6).
 - This confirms source-level parser behavior for SRT, WebVTT and TXT fixtures. Actual iPhone file-picker selection, 2 MiB limit behavior, and analysis report creation from a user-owned file remain device acceptance items.
+
+
+### Caption picker / file-size guard tests — 2026-12-12
+
+- Added three checks to the Creator composite backup suite: picker advertises VTT/SRT/TXT only; files above 2 MiB are rejected before `File.text()` and the picker resets; successful parse populates the transcript only after parser completion and reports errors.
+- The expanded Creator composite suite ran **19/19 PASS** in an isolated JavaScript harness using URL and Node-test shims.
+- Updated focused total: **54/54 isolated regression callbacks** (Creator Analysis Engine 17, Research Intelligence 12, Creator composite backup + caption picker 19, CSV/download 6).
+- These are source-level checks, not a native Node runner or actual iPhone file-picker / transcript-analysis E2E.
