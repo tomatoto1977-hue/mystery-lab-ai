@@ -108,3 +108,6 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - Isolated JavaScript runtime verification: ledger creation, question marker line 1, timestamp 00:00, Markdown ledger section, and caveat export all passed (5/5 assertions). This is not a native `node --test` run.
 - Latest readback SHAs: engine `d7e8805161a9d73cd8d37f27e1da6779b1c40231`; tests `f3951c5161a9d73cd8d37f27e1da6779b1c40231`.
 - Remaining: render the ledger in the visible result panel, sample-size-aware channel comparison, native Node runner, real iPhone Safari file import/storage restore, and public Pages/CDN acceptance. No PR, merge, deployment, Actions, external API, or paid service used.
+
+- UI integration: visible analysis results now append the evidence ledger with source line/timestamp and confidence notes; channel comparison appends per-channel sample-size cautions (fewer than three reports is explicitly provisional; mixed duration/format/subtitle volume is still a caveat).
+- UI observer script syntax parsed successfully in isolation. Actual iPhone Safari rendering remains pending.
