@@ -179,3 +179,13 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - GitHub read-back verified HTML blob SHA `8a607d72e36b7309ba90cc8a2485bf504e5c7a8a`; both inline scripts parse in isolated JavaScript syntax checks (2/2 PASS). The 13 existing analysis-engine regression cases were executed directly against the current engine source in an isolated V8 harness and passed 13/13. Ten additional targeted static checks covered recovery lock, restore unlock, transactional writes, channel/recipe recovery, filename sanitation, escaping/textContent rendering, and absence of network primitives; the rendering check was refined after its first overly broad pattern falsely flagged safe `innerHTML` templates. Final targeted result: 10/10 PASS.
 - Verification boundary remains: no native Node `node --test` runner invocation, no iPhone Safari persistence/quota/reopen test, and no actual Files picker/download/restore acceptance. The V8 harness exercised the same 13 test scenarios but is not represented as a native Node test-runner result.
 - No PR, merge, deployment, GitHub Actions, paid service, external API, credential use, or publishing.
+
+## v1.3.8 — nested analysis backup validation (2026-12-11)
+
+- Tightened analysis-report validation for both JSON restore and existing localStorage history loading. Validation now checks the nested shapes and bounded field types for question/reveal pairs, unresolved questions, claim/evidence references, story beats, pacing segments, topic clusters, timestamp issues, visual/audio observations, evidence-ledger entries, signal counters, and evidence-integrity metadata.
+- This closes a gap where a backup could have valid top-level arrays but malformed nested entries (for example, an evidence-ledger item without a string marker list), then fail during report rendering after import.
+- The same nested validation rules are applied before a saved report is accepted on reload; malformed data is rejected and the existing history write-protection remains active.
+- GitHub HTML read-back SHA: `da333d3eae4bb94bf86db76502a6363c6dbb4134`.
+- Validation: both inline scripts parse (2/2); an engine-generated report with nested question/reveal, claim/evidence, visual/audio, and ledger data passes the stored-report validator; a malformed nested ledger is rejected; an empty ledger is accepted. These are isolated V8 checks, not native browser/device acceptance.
+- Still pending: full iPhone Safari acceptance, localStorage quota/eviction and force-close persistence, real file picker/download/restore round trip, and native `node --test`.
+- No PR, merge, deployment, GitHub Actions, external API, paid service, credentials, or publishing.
