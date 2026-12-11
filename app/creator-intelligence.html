@@ -250,8 +250,27 @@ $('analysisJsonFile').addEventListener('change',async e=>{
  try{
   const x=JSON.parse(await f.text());
   if(x.schema_version!==1||!Array.isArray(x.reports)||x.reports.length>100)throw Error('バックアップ形式または件数が不正です。');
-  const valid=x.reports.every(r=>r&&typeof r.id==='string'&&typeof r.analyzed_at==='string'&&r.metrics&&Number.isFinite(Number(r.metrics.structural_signal_score))&&r.evidence&&r.markers&&r.deep_analysis);
-  if(!valid)throw Error('レポートの必須項目が不足しています。');
+  const isObj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+  const isText=(v,max=20000)=>typeof v==='string'&&v.length<=max;
+  const isList=(v,max=500)=>Array.isArray(v)&&v.length<=max;
+  const validReport=r=>{
+   if(!isObj(r)||!isText(r.id,120)||!isText(r.analyzed_at,80)||!Number.isFinite(Date.parse(r.analyzed_at)))return false;
+   if(!isText(r.title,500)||!isText(r.channel,300)||!isText(r.video_url,2000))return false;
+   if(!isObj(r.metrics)||!Number.isFinite(r.metrics.structural_signal_score)||r.metrics.structural_signal_score<0||r.metrics.structural_signal_score>100||!isText(r.metrics.confidence,40)||!isList(r.metrics.top_terms,100))return false;
+   if(!isObj(r.evidence)||!['transcript_lines','timestamped_lines','word_count'].every(k=>Number.isInteger(r.evidence[k])&&r.evidence[k]>=0)||!isText(r.evidence.source,500))return false;
+   if(!isObj(r.opening)||!isText(r.opening.text,5000)||!isList(r.opening.signals,30)||!r.opening.signals.every(x=>isText(x,80)))return false;
+   if(!isList(r.chapters,20)||!r.chapters.every(x=>isObj(x)&&isText(x.label,120)&&Number.isFinite(x.from)&&Number.isFinite(x.to)&&Number.isInteger(x.lines)&&isText(x.excerpt,2000)))return false;
+   if(!isObj(r.markers)||!Object.keys(r.markers).every(k=>isList(r.markers[k],100)&&r.markers[k].every(x=>isObj(x)&&isText(x.text,5000)&&Number.isInteger(x.line)&&x.line>0&&(x.time===null||isText(x.time,30)))))return false;
+   if(!isObj(r.visual_audio)||!isText(r.visual_audio.visual_observations,10000)||!isText(r.visual_audio.audio_observations,10000))return false;
+   if(!isList(r.recommendations,100)||!r.recommendations.every(x=>isText(x,2000))||!isList(r.limitations,100)||!r.limitations.every(x=>isText(x,2000)))return false;
+   const d=r.deep_analysis;
+   if(!isObj(d)||!['question_reveal_pairs','unresolved_questions','claim_evidence_map','story_beats','segment_pacing','topic_clusters','timestamp_issues','visual_events','audio_events','evidence_ledger'].every(k=>isList(d[k],500)))return false;
+   if(!isObj(d.evidence_integrity)||!isList(d.evidence_integrity.confidence_notes,30)||!d.evidence_integrity.confidence_notes.every(x=>isText(x,1000)))return false;
+   return true;
+  };
+  const ids=new Set();
+  const valid=x.reports.every(r=>{if(!validReport(r)||ids.has(r.id))return false;ids.add(r.id);return true;});
+  if(!valid)throw Error('レポートの必須項目・配列構造・ID重複に問題があります。復元せず、バックアップ元を確認してください。');
   const merged=new Map(reports.map(r=>[r.id,r]));x.reports.forEach(r=>merged.set(r.id,r));reports=Array.from(merged.values()).sort((a,b)=>b.analyzed_at.localeCompare(a.analyzed_at)).slice(0,100);
   if(!persist())throw Error('ブラウザへの保存を確認できませんでした。');
   renderHistory();showMessage('分析バックアップを復元しました。既存IDはバックアップ側で更新し、新規レポートは追加しました。');
