@@ -214,3 +214,13 @@ Fresh GitHub readback followed by isolated JavaScript execution against the fetc
 - The post-reload screen visibly contains the 「分析結果」 section with two saved report cards and their metadata, plus the explanatory empty-state note for additional results. This is direct device evidence that analysis reports remain available after a Safari page reload.
 - Combined with the earlier user screenshot showing the generated analysis report content, this closes the previously listed Creator report save/reload acceptance gate.
 - Scope is limited to the visible saved reports in this browser profile. It does not prove persistence after clearing Safari website data, private browsing, a different device/browser, or storage quota exhaustion.
+
+
+### Caption picker hardening + fresh source audit — 2026-12-12
+
+- Hardened the actual Creator file-picker handler: it now rejects extensions other than VTT/SRT/TXT, rejects zero-byte files, retains the 2 MiB pre-read limit, resets the input on rejection, and does not replace the existing transcript before a successful parse.
+- Added two regression cases for unsupported extensions and empty files. Fresh isolated run of the complete Creator composite-backup + caption-picker suite: **21/21 PASS**.
+- The focused combined count is now **56/56 callbacks** across Creator Analysis Engine 17, Research Intelligence 12, Creator composite backup/caption picker 21, and Creator CSV/download 6. The 21-case composite suite was rerun after the latest code change; the other three suite counts are carried forward from the previous recorded runs, not newly rerun in this checkpoint.
+- Fresh static audit of current branch and the unchanged Office/Research source assets: Office JS 1/1, Research JS 1/1, Creator JS 2/2 parse; unique HTML IDs 98/98, 205/205, 76/76; unresolved static element references 0 across all three apps.
+- Remaining real-device gates: select a real VTT/SRT/TXT through iPhone Files and analyze it; open Creator Markdown and CSV in Files/Numbers; complete Research Intelligence end-to-end case/source/claim/evidence/strategy/report flow on iPhone. Native Node `node --test`, storage-quota fault injection, and public CDN/device-cache verification also remain open.
+- No GitHub Actions, merge, deploy, credential, paid API, external service, or auto-post was used.
