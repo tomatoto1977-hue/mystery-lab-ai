@@ -104,3 +104,12 @@ PR #5 and PR #6 were merged to `main` on 2026-12-11; PR #8 was explicitly approv
 - The top-level JSON backup does not include analysis-history reports. There is no single combined Creator backup file in the current source. Channel metrics CSV and per-report Markdown are also separate exports.
 - Acceptance must save and restore both JSON files independently in a disposable profile. Do not import either backup over the user's live workspace during testing.
 - Source refs: Creator HTML blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; channel/recipe and report storage keys read from the current HTML. Confirmed by source inspection 2026-12-11 JST.
+
+
+## Creator JSON restore safety — 2026-12-12
+
+- PR #10 was explicitly approved and squash-merged to `main` on 2026-12-11; merge commit `e8642c3ba446372b5498b81d0b53e2817cf447dd`.
+- The Creator JSON restore path now snapshots the prior localStorage value, verifies the imported value by readback, rolls back on mismatch, and blocks editing/deletion if the rollback cannot be verified.
+- A follow-up audit found the UI test fixture selected the first (external, empty) script tag and supplied an incomplete URL mock and incomplete recipe fixture. Corrections are isolated in draft PR #11; the fetched main app files were not changed.
+- A local V8 harness executed the five Creator UI test cases against the fetched main HTML and the corrected test fixture: 5/5 passed. This is not the native Node `node --test` runner and does not establish iPhone Safari acceptance.
+- Remaining acceptance: native Node runner, iPhone Files backup/restore in a disposable profile, CSV/Markdown output, Safari restart recovery, and end-to-end analysis with a user-owned sample.
