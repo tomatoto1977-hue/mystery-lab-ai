@@ -133,7 +133,7 @@ test('both stores are read back or restored after composite import failures', ()
 
 function actualLibraryValidators() {
   const start = html.indexOf('function validText(');
-  const end = html.indexOf('\\nfunction load(){', start);
+  const end = html.indexOf('\nfunction load(){', start);
   assert.ok(start >= 0 && end > start, 'application library validators must be contiguous');
   const source = html.slice(start, end);
   return new Function(source + '; return {validChannel, validRecipe, validateLibrary};')();
