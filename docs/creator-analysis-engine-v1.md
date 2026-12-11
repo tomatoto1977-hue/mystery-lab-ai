@@ -68,3 +68,19 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - Also run the existing Research and Creator tests after integration.
 - iPhone Safari checks: analyzer panel visibility, long transcript paste, report rendering, Markdown/JSON export, storage persistence, and backup recovery.
 - No merge, deployment, GitHub Actions run, paid API, or publishing is included in this change.
+
+## v1.2 additions — timestamped visual/audio observation analysis
+
+- Parse user-entered timestamped observation notes into visual and audio event candidates.
+- Visual categories: scene/cut transition, camera movement, captions/on-screen text, evidence/source imagery, and people/expressions.
+- Audio categories: BGM, sound effects, silence/pauses, and narration/voice.
+- Show classified events in the on-screen analysis report and Markdown report; add review recommendations when observation notes are present.
+- This remains human-observation-assisted analysis. It does not inspect pixels, detect cuts, transcribe audio, identify music, or infer actual sound from a video URL.
+
+## Verification record — 2026-12-11
+
+- Engine source evaluated in an isolated JavaScript runtime with browser stubs.
+- 10 targeted functional checks passed: timestamp parsing, marker detection, missing-data confidence, provenance/limitations, SRT/VTT conversion, question/reveal matching, claim/evidence proximity, pacing/topics, timestamp warnings, and visual/audio event classification.
+- Creator page inline script syntax passed; duplicate HTML IDs: 0.
+- UI smoke simulation created and saved two reports and rendered channel-level comparison for two separate channel names.
+- These checks are not equivalent to running the committed Node test suite or iPhone Safari acceptance. The test file now contains 10 Node test cases; native Node test runner, actual browser/device, Pages/CDN, and persistence after Safari force-close remain pending.
