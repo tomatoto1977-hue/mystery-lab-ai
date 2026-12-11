@@ -32,3 +32,19 @@ Record each item as PASS / FAIL / BLOCKED with evidence (screen recording or scr
 - Public sources are not automatically ingested or independently verified by the app.
 - Production video rendering and posting remain external workflows.
 - Human review is required for legal/quality decisions and public release.
+
+
+## Creator Intelligence acceptance — paired Pages release 2026-12-11
+
+Use the published Creator route and disposable test records only. The app stores data in this browser; export a JSON backup before any test that could affect existing records.
+
+1. Open `https://tomatoto1977-hue.github.io/mystery-lab-ai/creator-intelligence.html` in iPhone Safari. Confirm the page loads without a missing-engine error and that the tabs and controls fit the screen.
+2. Add a disposable channel with a clearly marked test name, HTTPS channel URL, sample monthly views, period, source, metric type and checked date. Save, edit, and delete only that disposable record; confirm counts update.
+3. Add one disposable editing recipe linked to that channel. Confirm the channel selector and recipe list work.
+4. Paste a short timestamped transcript and run analysis. Confirm a report is created with transcript counts, markers, evidence ledger and limitations. Confirm the report does not claim to have watched the linked video or independently verified facts.
+5. Import a small test SRT or VTT file (under 2 MB) and confirm timestamp conversion. Test TXT input separately. Do not use copyrighted full transcripts; use a short excerpt you own or have permission to test.
+6. Reopen the report from history. Export its Markdown and JSON backup. Export channel/recipe CSV. In iOS Files, confirm files exist and Japanese text, commas and line breaks are readable.
+7. In a disposable empty Safari profile or after preserving the current backup, import the JSON backup and verify record/report counts and links. Never test restore by replacing the user's live workspace.
+8. Close Safari fully, reopen the same Creator URL, and confirm the disposable records and report history persist. Record PASS / FAIL / BLOCKED with iOS/Safari version and date.
+
+Source-level checks and GitHub branch readback do not replace these device tests. If the route does not load, record the exact error and stop before importing or editing any existing records.
