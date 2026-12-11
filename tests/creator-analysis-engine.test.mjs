@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../app/creator-analysis-engine.js',import.meta.url),'utf8');
+const context={document:{readyState:'loading',addEventListener(){}},window:{},URL,Blob,Date,Math,Set,Map,Number,String,Object,Array,RegExp};
+vm.runInNewContext(source,context);
+const engine=context.window.CreatorAnalysisEngine;
+test('timestamp parser supports mm:ss and hh:mm:ss',()=>{
+ const rows=engine.parseTranscript('[00:00] なぜ起きたのか\n[01:23] 証拠が見つかった\n[00:02:10] 実は別の理由があった');
+ assert.equal(rows.length,3);assert.equal(rows[1].time,83);assert.equal(rows[2].time,130);
+});
+test('analysis detects hook, questions, reveal and evidence markers',()=>{
+ const r=engine.analyze({title:'検証動画',url:'https://www.youtube.com/watch?v=abc',channel:'sample',duration:'180',transcript:'[00:00] なぜこの事件は起きたのでしょうか\n[00:20] 記録と証言を確認します\n[00:55] しかし実は別の真相が判明しました\n[01:30] 最後に結論を説明します',visual:'',audio:''});
+ assert.ok(r.metrics.structural_signal_score>0);assert.ok(r.markers.question.length>0);assert.ok(r.markers.reveal.length>0);assert.ok(r.markers.evidence.length>0);
+});
+test('analysis labels missing transcript timestamps as limited evidence',()=>{
+ const r=engine.analyze({title:'no timestamps',url:'',channel:'',duration:'',transcript:'冒頭の説明です\nその後、意外な事実が判明しました',visual:'',audio:''});
+ assert.equal(r.evidence.timestamped_lines,0);assert.equal(r.metrics.confidence,'不足');assert.ok(r.limitations.length>=3);
+});
+test('report markdown keeps provenance and limitations',()=>{
+ const r=engine.analyze({title:'test',url:'',channel:'',duration:'60',transcript:'[00:00] なぜでしょうか\n[00:10] 記録を確認します',visual:'',audio:''});
+ const md=engine.reportMarkdown(r);assert.match(md,/制約/);assert.match(md,/URL先の動画を再生/);
+});
