@@ -87,3 +87,11 @@ PR #5 and PR #6 were merged to `main` on 2026-12-11; PR #8 was explicitly approv
 - GitHub readback confirms `gh-pages/creator-intelligence.html` blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229` and `gh-pages/creator-analysis-engine.js` blob `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`. The HTML references the paired relative script; both files are present at the Pages root.
 - Branch/file presence is verified. Public HTTPS/CDN response, cache freshness, browser execution, and iPhone Safari acceptance are not yet verified. A web access attempt could not retrieve the public route; do not claim live delivery is healthy until an actual client can open it.
 - PR #8 changed only the paired Creator HTML and engine assets. No GitHub Actions workflow was manually run; no credentials, paid service, external API, or auto-posting were used.
+
+
+## Creator iPhone Safari first-render evidence — 2026-12-11
+
+- User-provided screenshot confirms the published Creator route rendered in iPhone Safari. Visible: Creator Intelligence header and local-only notice, three navigation tabs, channel registration form, one saved channel and one editing recipe.
+- Acceptance result: first-render/UI visibility = PARTIAL PASS. The screenshot does not verify the Creator Analysis Engine runtime, transcript analysis, SRT/VTT/TXT file import, JSON/CSV/Markdown file delivery, backup restore, or Safari restart recovery.
+- No existing user data was edited, deleted, imported over, or replaced. The user has not yet provided a downloaded backup file for structural validation.
+- The public route is therefore confirmed to render on the user's device, while independent CDN/cache diagnostics and the remaining workflow gates stay open.
