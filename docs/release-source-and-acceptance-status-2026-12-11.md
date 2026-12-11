@@ -95,3 +95,12 @@ PR #5 and PR #6 were merged to `main` on 2026-12-11; PR #8 was explicitly approv
 - Acceptance result: first-render/UI visibility = PARTIAL PASS. The screenshot does not verify the Creator Analysis Engine runtime, transcript analysis, SRT/VTT/TXT file import, JSON/CSV/Markdown file delivery, backup restore, or Safari restart recovery.
 - No existing user data was edited, deleted, imported over, or replaced. The user has not yet provided a downloaded backup file for structural validation.
 - The public route is therefore confirmed to render on the user's device, while independent CDN/cache diagnostics and the remaining workflow gates stay open.
+
+
+## Creator backup scope — 2026-12-11 source audit
+
+- Creator channel/recipe library uses localStorage key `mystery-lab-creator-intelligence-v1` and its top-level JSON backup/import controls.
+- Analysis history uses a separate localStorage key `mystery-lab-creator-analysis-reports-v1` and separate 「分析データJSON保存 / 分析データJSON復元」 controls in the analysis tab.
+- The top-level JSON backup does not include analysis-history reports. There is no single combined Creator backup file in the current source. Channel metrics CSV and per-report Markdown are also separate exports.
+- Acceptance must save and restore both JSON files independently in a disposable profile. Do not import either backup over the user's live workspace during testing.
+- Source refs: Creator HTML blob `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; channel/recipe and report storage keys read from the current HTML. Confirmed by source inspection 2026-12-11 JST.
