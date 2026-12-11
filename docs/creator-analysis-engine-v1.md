@@ -189,3 +189,14 @@ Question/reveal matching uses line distance and keywords, not semantic understan
 - Validation: both inline scripts parse (2/2); an engine-generated report with nested question/reveal, claim/evidence, visual/audio, and ledger data passes the stored-report validator; a malformed nested ledger is rejected; an empty ledger is accepted. These are isolated V8 checks, not native browser/device acceptance.
 - Still pending: full iPhone Safari acceptance, localStorage quota/eviction and force-close persistence, real file picker/download/restore round trip, and native `node --test`.
 - No PR, merge, deployment, GitHub Actions, external API, paid service, credentials, or publishing.
+
+
+## v1.3.9 — nullable timestamp backup restore correction (2026-12-11)
+
+- Code review found that nested validators required numeric seconds for claim source references, visual/audio observation events, and evidence-ledger rows. The analysis engine legitimately emits `null` seconds when the user supplies untimed transcript or observation notes.
+- Updated both the existing-history loader validator and JSON-import validator to accept either a non-negative number or `null` for those optional timestamp-second fields. Other numeric fields remain strictly validated.
+- Added a regression case covering untimed transcript claims, visual/audio observations, and evidence-ledger provenance.
+- Verification: all 14 committed test cases passed in an isolated V8 harness against the fetched current engine source; both storage validators accepted generated untimed and timestamped reports; both inline HTML scripts parsed; 76 HTML IDs with zero duplicates.
+- This is not a native Node.js `node --test` run or iPhone Safari acceptance. Native Node execution and actual iPhone import/save/reload/force-close/Files round trips remain pending.
+- Updated source blobs: Creator HTML `fdca42e9a28c4a4e51602daed4ae6b1f442e2229`; test file `bca524684b789475d1c0f50b642ffa01a6e3e741`; engine remains `d7e8805168c47c00f4ea364dc14fbdd8a5ddc598`.
+- No merge, deploy, GitHub Actions, external API, credentials, paid service, or publishing.
