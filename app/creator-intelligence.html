@@ -211,7 +211,7 @@ function validStoredReport(r){
  return obj(d.evidence_integrity)&&list(d.evidence_integrity.confidence_notes,30)&&d.evidence_integrity.confidence_notes.every(x=>txt(x,1000));
 }
 function load(){try{const raw=localStorage.getItem(KEY);if(raw){const x=JSON.parse(raw);if(x.schema_version!==1||!Array.isArray(x.reports)||x.reports.length>100)throw Error('schema');const ids=new Set();const clean=x.reports.filter(r=>{if(!validStoredReport(r)||ids.has(r.id))return false;ids.add(r.id);return true;});reports=clean;if(clean.length!==x.reports.length)showMessage('保存済み履歴に不正または重複データがあったため、安全なレポートだけを読み込みました。JSONバックアップも確認してください。')}}catch(e){reports=[];showMessage('保存済み分析履歴を読み込めません。JSONバックアップがあれば復元してください。')}}
-function persist(){try{const raw=JSON.stringify({schema_version:1,reports});localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('readback');return true}catch(e){showMessage('保存に失敗しました。ブラウザ容量またはプライベートブラウズ設定を確認してください。');return false}}
+function persist(next=reports){try{const raw=JSON.stringify({schema_version:1,reports:next});localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('readback');return true}catch(e){showMessage('保存に失敗しました。変更は確定せず、既存の分析履歴を維持します。ブラウザ容量またはプライベートブラウズ設定を確認してください。');return false}}
 function showMessage(t){const n=$('analysisOutput');if(n)n.textContent=t}
 function addText(parent,tag,text,cls){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.appendChild(el);return el}
 function renderReport(r){
@@ -268,8 +268,8 @@ $('runCreatorAnalysis').addEventListener('click',()=>{
  try{
   const r=window.CreatorAnalysisEngine.analyze({title:$('analysisTitle').value.trim(),url:$('analysisUrl').value.trim(),channel:$('analysisChannel').value.trim(),duration:String(duration),transcript,visual:$('analysisVisual').value,audio:$('analysisAudio').value});
   if($('analysisUrl').value.trim()&&!/^https:\/\//i.test($('analysisUrl').value.trim()))throw Error('動画URLはHTTPSで入力してください。');
-  reports=reports.filter(x=>x.id!==r.id);reports.unshift(r);reports=reports.slice(0,100);
-  current=r;renderReport(r);renderHistory();persist();
+  const next=reports.filter(x=>x.id!==r.id);next.unshift(r);next.splice(100);
+  if(!persist(next))return;reports=next;current=r;renderReport(r);renderHistory();
  }catch(err){showMessage('分析を完了できませんでした：'+err.message)}
 });
 $('exportAnalysisJson').addEventListener('click',()=>{if(!reports.length){showMessage('保存済み分析レポートがありません。');return}download('creator-analysis-backup.json',JSON.stringify({schema_version:1,reports},null,2),'application/json')});
@@ -302,9 +302,9 @@ $('analysisJsonFile').addEventListener('change',async e=>{
   const ids=new Set();
   const valid=x.reports.every(r=>{if(!validReport(r)||ids.has(r.id))return false;ids.add(r.id);return true;});
   if(!valid)throw Error('レポートの必須項目・配列構造・ID重複に問題があります。復元せず、バックアップ元を確認してください。');
-  const merged=new Map(reports.map(r=>[r.id,r]));x.reports.forEach(r=>merged.set(r.id,r));reports=Array.from(merged.values()).sort((a,b)=>b.analyzed_at.localeCompare(a.analyzed_at)).slice(0,100);
-  if(!persist())throw Error('ブラウザへの保存を確認できませんでした。');
-  renderHistory();showMessage('分析バックアップを復元しました。既存IDはバックアップ側で更新し、新規レポートは追加しました。');
+  const merged=new Map(reports.map(r=>[r.id,r]));x.reports.forEach(r=>merged.set(r.id,r));const next=Array.from(merged.values()).sort((a,b)=>b.analyzed_at.localeCompare(a.analyzed_at)).slice(0,100);
+  if(!persist(next))throw Error('ブラウザへの保存を確認できませんでした。既存の分析履歴は維持しています。');
+  reports=next;renderHistory();showMessage('分析バックアップを復元しました。既存IDはバックアップ側で更新し、新規レポートは追加しました。');
  }catch(err){showMessage('復元を中止しました：'+err.message)}
  e.target.value='';
 });
