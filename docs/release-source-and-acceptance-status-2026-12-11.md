@@ -170,3 +170,14 @@ Fresh GitHub readback followed by isolated JavaScript execution against the fetc
 - Research Intelligence suite covers schema validation, legacy normalization, priority scoring, same-case evidence links, audit output, CSV formula neutralization, IndexedDB readback, localStorage fallback and storage failure refusal.
 - Creator composite-backup suite covers schema v2 export/import, schema v1 compatibility, actual report/channel/recipe/library validators, malformed input ordering, confirmation cancellation, size limits and dual-store rollback guards.
 - Execution used an isolated JavaScript harness with lightweight test/assert/fs/vm/URL shims. This is not native `node --test`, not a full browser DOM run, and not Safari storage fault injection. No GitHub Actions were run.
+
+
+### Creator export regression tests — 2026-12-12
+
+- Added `tests/creator-download-export.test.mjs` with five checks against the actual inline application functions extracted from `app/creator-intelligence.html`.
+- Refactored channel CSV generation into the named pure helper `buildChannelCsv(channels)`; the UI button now calls that helper and downloads its output. CSV remains UTF-8 BOM + quoted cells + CRLF, with formula-prefix neutralization.
+- Extracted the existing download filename sanitizer as `safeDownloadFilename(name)`; the shared download helper uses it for both Creator UI sections.
+- Fresh isolated run: 5/5 PASS (BOM/header, quoting/line breaks, formula neutralization, reserved/path filename cleanup, 120-character filename bound).
+- Re-ran Creator composite-backup suite against the modified HTML: 16/16 PASS; both inline application scripts parse.
+- Together with the previously rerun Creator Analysis Engine 15/15 and Research Intelligence 12/12 suites, current focused regression total is **48/48 PASS**. All are isolated JS harness runs with shims, not native Node `node --test` or full Safari UI tests.
+- The CSV file's actual save/open behavior in iOS Files is still an on-device acceptance gate; source-level CSV generation passing does not claim that device round-trip is verified.
