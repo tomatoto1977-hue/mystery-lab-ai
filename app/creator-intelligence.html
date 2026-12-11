@@ -312,7 +312,7 @@ function compare(){
  });
  addText(out,'p','構造シグナルは字幕と観察メモに基づくヒューリスティックであり、再生数・視聴維持率・成功確率を予測しません。','small muted');
 }
-$('analysisCaptionFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>2*1024*1024){showMessage('字幕ファイルは2MB以下にしてください。');e.target.value='';return}try{const raw=await f.text();$('analysisTranscript').value=window.CreatorAnalysisEngine.parseCaptionFile(raw);showMessage('字幕ファイルを読み込みました。内容を確認してから分析してください。')}catch(err){showMessage('字幕ファイルを読み込めませんでした：'+err.message)}e.target.value=''});
+$('analysisCaptionFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const ext=String(f.name||'').split('.').pop().toLowerCase();if(!['vtt','srt','txt'].includes(ext)){showMessage('VTT・SRT・TXT形式の字幕ファイルを選択してください。');e.target.value='';return}if(!f.size){showMessage('字幕ファイルが空です。内容を確認してください。');e.target.value='';return}if(f.size>2*1024*1024){showMessage('字幕ファイルは2MB以下にしてください。');e.target.value='';return}try{const raw=await f.text();$('analysisTranscript').value=window.CreatorAnalysisEngine.parseCaptionFile(raw);showMessage('字幕ファイルを読み込みました。内容を確認してから分析してください。')}catch(err){showMessage('字幕ファイルを読み込めませんでした：'+err.message)}e.target.value=''});
 $('runCreatorAnalysis').addEventListener('click',()=>{
  const transcript=$('analysisTranscript').value.trim();if(!transcript){showMessage('字幕・文字起こしを入力するか、VTT/SRT/TXTを読み込んでください。');return}
  const duration=Number($('analysisDuration').value)||0;if(duration<0){showMessage('動画尺は0以上で入力してください。');return}
