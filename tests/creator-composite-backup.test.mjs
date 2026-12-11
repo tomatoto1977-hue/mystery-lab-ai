@@ -202,7 +202,7 @@ test('caption files above 2 MiB are rejected before reading and the picker is re
  const handler=html.slice(html.indexOf("$('analysisCaptionFile').addEventListener('change'"));
  const size=handler.indexOf('if(f.size>2*1024*1024)');
  const read=handler.indexOf('await f.text()');
- const reset=handler.indexOf("e.target.value=''");
+ const reset=handler.indexOf("e.target.value=''",size);
  assert.ok(size>=0 && read>size && reset>size);
  assert.ok(handler.slice(size,read).includes("e.target.value=''"));
 });
