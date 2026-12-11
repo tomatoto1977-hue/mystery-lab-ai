@@ -87,7 +87,7 @@ const $=id=>document.getElementById(id),KEY='mystery-lab-creator-intelligence-v1
 let data={schema_version:1,channels:[],recipes:[]},storageBlocked=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const val=id=>$(id).value.trim(),set=(id,v)=>{$(id).value=v??''};
-function save(previous){if(storageBlocked){alert('保存済みデータに異常があるため書き込みを停止しています。元データを保護中です。正しいJSONバックアップを検証して復元してください。');return false}try{const raw=JSON.stringify(data);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('readback mismatch');render();return true}catch(e){if(previous)data=previous;render();alert('保存に失敗しました。変更を取り消しました。ブラウザ容量またはJSONバックアップを確認してください。');return false}}
+function save(previous){if(storageBlocked){if(previous)data=previous;render();alert('保存済みデータに異常があるため書き込みを停止しています。元データを保護中です。正しいJSONバックアップを検証して復元してください。');return false}try{const raw=JSON.stringify(data);localStorage.setItem(KEY,raw);if(localStorage.getItem(KEY)!==raw)throw Error('readback mismatch');render();return true}catch(e){if(previous)data=previous;render();alert('保存に失敗しました。変更を取り消しました。ブラウザ容量またはJSONバックアップを確認してください。');return false}}
 function validText(v,max=5000,required=false){return typeof v==='string'&&v.length<=max&&(!required||v.trim().length>0)}
 function validHttpsUrl(v,optional=false){if(optional&&v==='')return true;if(!validText(v,2048,true))return false;try{const u=new URL(v);return u.protocol==='https:'&&!!u.hostname&&!u.username&&!u.password}catch(e){return false}}
 function validDateOnly(v,optional=false){if(optional&&v==='')return true;if(typeof v!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(v))return false;const d=new Date(v+'T00:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===v}
@@ -185,7 +185,7 @@ ${topic}
 $('promptOutput').value=text;return true}
 $('buildPrompt').addEventListener('click',buildPrompt);
 $('copyPrompt').addEventListener('click',async()=>{if(!$('promptOutput').value)return alert('先にプロンプトを作成してください。');try{await navigator.clipboard.writeText($('promptOutput').value);alert('コピーしました。')}catch(e){$('promptOutput').focus();$('promptOutput').select();alert('テキストを選択しました。長押しでコピーしてください。')}});
-function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function download(name,content,type){const safe=String(name||'download').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/^\.+/,'').slice(0,120)||'download';const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=safe;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('downloadPrompt').addEventListener('click',()=>{if(!$('promptOutput').value&&!buildPrompt())return;download('creator-video-prompt.md',$('promptOutput').value,'text/markdown;charset=utf-8')});
 $('exportJson').addEventListener('click',()=>download('creator-intelligence-backup.json',JSON.stringify(data,null,2),'application/json'));
 $('importJson').addEventListener('click',()=>$('fileInput').click());
@@ -246,7 +246,7 @@ function renderHistory(){
   item.appendChild(actions);box.appendChild(item);
  });
 }
-function download(name,content,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function download(name,content,type){const safe=String(name||'download').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/^\.+/,'').slice(0,120)||'download';const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=safe;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 function compare(){
  const out=$('analysisCompareOutput');out.replaceChildren();
  if(reports.length<2){addText(out,'p','横断比較には2本以上の分析が必要です。');return}
