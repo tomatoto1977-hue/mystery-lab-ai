@@ -284,3 +284,12 @@ test('Marketing brief runtime filters the selected case and normalized segment w
   assert.ok(!output.includes('EXCLUDED_SEGMENT_STRATEGY'));
   assert.equal(elements.downloadMarketingBrief.disabled, false);
 });
+
+
+test('Research DOM IDs are unique and every static script selector resolves', () => {
+  const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'duplicate HTML id detected');
+  const selectors = [...new Set([...script.matchAll(/\\$\\('([^']+)'\\)/g)].map(m => m[1]))];
+  const missing = selectors.filter(id => !ids.includes(id));
+  assert.deepEqual(missing, []);
+});
