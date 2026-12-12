@@ -186,3 +186,110 @@ test('backup import refuses to switch when localStorage write/readback fails', a
   const { fn: persist } = load('persistImportedWorkspace', { db: null, localStorage, fallbackSave });
   await assert.rejects(() => persist({ schema_version: 1, cases: [], sources: [], claims: [] }), /localStorage import write\/readback failed/);
 });
+
+
+test('all eight Research navigation tabs have matching content sections', () => {
+  const tabs = [...html.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]);
+  const sections = [...html.matchAll(/<section id="tab-([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(tabs, ['cases','sources','claims','market','insights','strategy','handoff','report']);
+  assert.deepEqual(sections, tabs);
+});
+
+test('all nine Research workflow forms have submit handlers', () => {
+  const forms = [...html.matchAll(/<form[^>]*id="([^"]+)"/g)].map(m => m[1]).sort();
+  const handlers = [...script.matchAll(/\$\('([^']+)'\)\.addEventListener\('submit'/g)].map(m => m[1]).sort();
+  assert.deepEqual(forms, ['caseForm','claimForm','handoffForm','insightForm','kpiResultForm','learningForm','marketForm','sourceForm','strategyForm']);
+  assert.deepEqual(handlers, forms);
+});
+
+test('Marketing brief filters same-case same-segment records and preserves source IDs', () => {
+  const start = script.indexOf('function createMarketingBrief()');
+  const end = script.indexOf("$('marketingBriefCase').addEventListener", start);
+  assert.ok(start >= 0 && end > start);
+  const body = script.slice(start, end);
+  assert.ok(body.includes('x.case_id===cid&&norm(x.segment)===norm(seg)'));
+  assert.ok(body.includes("x.source_ids||''"));
+  assert.ok(body.includes('## 8. 既存の施策・検証仮説'));
+  assert.ok(body.includes('## 9. 根拠出典ID'));
+  assert.ok(body.includes('## 10. 未解決事項・次の確認'));
+  assert.ok(body.includes('## 11. 人間レビュー'));
+  assert.ok(body.includes('施策実施・公開・予算使用は別途人間承認が必要'));
+});
+
+test('KPI, handoff and learning records preserve their parent strategy and case links', () => {
+  const kpi = script.slice(script.indexOf("$('kpiResultForm').addEventListener('submit'"), script.indexOf("document.addEventListener('click',async e=>{", script.indexOf("$('kpiResultForm').addEventListener('submit'")));
+  const handoff = script.slice(script.indexOf("$('handoffForm').addEventListener('submit'"), script.indexOf("$('resetHandoff').addEventListener", script.indexOf("$('handoffForm').addEventListener('submit'")));
+  const learning = script.slice(script.indexOf("$('learningForm').addEventListener('submit'"), script.indexOf("$('prepareLearning').addEventListener", script.indexOf("$('learningForm').addEventListener('submit'")));
+  assert.ok(kpi.includes('case_id:item.case_id'));
+  assert.ok(kpi.includes('src.case_id!==item.case_id'));
+  assert.ok(handoff.includes('strategy_id:st.id,case_id:st.case_id'));
+  assert.ok(handoff.includes("if(!st){alert('施策・企画を選択してください');return}"));
+  assert.ok(learning.includes('kpi_result_id:r.id,strategy_id:r.strategy_id,case_id:r.case_id'));
+});
+
+test('case Markdown report includes KPI, handoff and learning with sequential section numbering', () => {
+  const start = script.indexOf("$('makeReport').onclick=");
+  const end = script.indexOf("$('downloadReport').onclick=", start);
+  assert.ok(start >= 0 && end > start);
+  const report = script.slice(start, end);
+  const headings = [...report.matchAll(/## (\d+)\./g)].map(m => Number(m[1]));
+  assert.deepEqual(headings, Array.from({length:13}, (_,i) => i + 1));
+  assert.ok(report.includes("data.kpi_results.filter(r=>r.case_id===id)"));
+  assert.ok(report.includes("data.handoffs.filter(x=>x.case_id===id)"));
+  assert.ok(report.includes("data.learning_records.filter(x=>x.case_id===id)"));
+  assert.ok(report.includes('## 13. Review Gate'));
+});
+
+
+test('Marketing brief runtime filters the selected case and normalized segment while retaining source IDs', () => {
+  const elements = {
+    marketingBriefCase: { value: 'CASE-A' },
+    marketingBriefSegment: { value: 'Segment A' },
+    marketingBriefOutput: { innerHTML: '' },
+    downloadMarketingBrief: { disabled: true }
+  };
+  const data = {
+    customer_insights: [
+      { id: 'INS-1', case_id: 'CASE-A', segment: '  Ｓｅｇｍｅｎｔ A  ', insight_problem: 'SELECTED_INSIGHT', insight_type: 'observed', insight_confidence: 'high', observed_at: '2026-12-12', source_ids: 'SRC-INS-1', notes: '' },
+      { id: 'INS-2', case_id: 'CASE-A', segment: 'Segment B', insight_problem: 'EXCLUDED_SEGMENT_INSIGHT', insight_type: 'hypothesis', insight_confidence: 'low', observed_at: '2026-12-12', source_ids: 'SRC-INS-2', notes: '' },
+      { id: 'INS-3', case_id: 'CASE-B', segment: 'Segment A', insight_problem: 'EXCLUDED_CASE_INSIGHT', insight_type: 'observed', insight_confidence: 'high', observed_at: '2026-12-12', source_ids: 'SRC-INS-3', notes: '' }
+    ],
+    market_observations: [
+      { id: 'MKT-1', case_id: 'CASE-A', segment: 'segment a', competitor: 'SELECTED_MARKET', offering: 'Offer A', price_value: '100', price_currency: 'JPY', channels: 'web', observed_at: '2026-12-12', source_ids: 'SRC-MKT-1' },
+      { id: 'MKT-2', case_id: 'CASE-A', segment: 'Segment B', competitor: 'EXCLUDED_SEGMENT_MARKET', offering: 'Offer B', source_ids: 'SRC-MKT-2' }
+    ],
+    strategy_items: [
+      { id: 'STR-1', case_id: 'CASE-A', segment: 'SEGMENT A', title: 'SELECTED_STRATEGY', card_type: 'experiment', promise: 'Promise A', channel: 'web', kpi: 'conversion', status: 'draft', source_ids: 'SRC-STR-1' },
+      { id: 'STR-2', case_id: 'CASE-A', segment: 'Segment B', title: 'EXCLUDED_SEGMENT_STRATEGY', card_type: 'campaign', source_ids: 'SRC-STR-2' }
+    ]
+  };
+  const { fn: build } = load('createMarketingBrief', {
+    data,
+    $: id => elements[id],
+    caseName: id => 'Case ' + id,
+    esc: value => String(value),
+    alert: message => { throw new Error(message); }
+  });
+  build();
+  const output = elements.marketingBriefOutput.innerHTML;
+  assert.ok(output.includes('SELECTED_INSIGHT'));
+  assert.ok(output.includes('SELECTED_MARKET'));
+  assert.ok(output.includes('SELECTED_STRATEGY'));
+  assert.ok(output.includes('SRC-INS-1'));
+  assert.ok(output.includes('SRC-MKT-1'));
+  assert.ok(output.includes('SRC-STR-1'));
+  assert.ok(!output.includes('EXCLUDED_SEGMENT_INSIGHT'));
+  assert.ok(!output.includes('EXCLUDED_CASE_INSIGHT'));
+  assert.ok(!output.includes('EXCLUDED_SEGMENT_MARKET'));
+  assert.ok(!output.includes('EXCLUDED_SEGMENT_STRATEGY'));
+  assert.equal(elements.downloadMarketingBrief.disabled, false);
+});
+
+
+test('Research DOM IDs are unique and every static script selector resolves', () => {
+  const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'duplicate HTML id detected');
+  const selectors = [...new Set([...script.matchAll(/\$\('([^']+)'\)/g)].map(m => m[1]))];
+  const missing = selectors.filter(id => !ids.includes(id));
+  assert.deepEqual(missing, []);
+});
