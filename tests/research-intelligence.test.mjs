@@ -209,8 +209,10 @@ test('Marketing brief filters same-case same-segment records and preserves sourc
   const body = script.slice(start, end);
   assert.ok(body.includes('x.case_id===cid&&norm(x.segment)===norm(seg)'));
   assert.ok(body.includes("x.source_ids||''"));
-  assert.ok(body.includes('## 9. 既存の施策・検証仮説'));
-  assert.ok(body.includes('## 10. 根拠出典ID'));
+  assert.ok(body.includes('## 8. 既存の施策・検証仮説'));
+  assert.ok(body.includes('## 9. 根拠出典ID'));
+  assert.ok(body.includes('## 10. 未解決事項・次の確認'));
+  assert.ok(body.includes('## 11. 人間レビュー'));
   assert.ok(body.includes('施策実施・公開・予算使用は別途人間承認が必要'));
 });
 
