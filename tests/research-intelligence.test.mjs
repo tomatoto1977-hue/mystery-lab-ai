@@ -296,7 +296,7 @@ test('Research DOM IDs are unique and every static script selector resolves', ()
 
 
 test('all nine Research save forms retain their input when persistence fails', () => {
-  const guards = [
+  const forms = [
     "$('caseForm').addEventListener('submit',async e=>",
     "$('sourceForm').addEventListener('submit',async e=>",
     "$('marketForm').addEventListener('submit',async e=>",
@@ -307,11 +307,11 @@ test('all nine Research save forms retain their input when persistence fails', (
     "$('handoffForm').addEventListener('submit',async e=>",
     "$('learningForm').addEventListener('submit',async e=>"
   ];
-  for (const form of guards) {
-    const start = script.indexOf(form);
-    assert.ok(start >= 0, 'missing submit handler: ' + form);
-    const tail = script.slice(start, start + 5000);
-    const guard = tail.indexOf('if(!await persist())return;');
-    assert.ok(guard >= 0 && guard < 5000, 'missing persistence-failure guard: ' + form);
+  const starts = forms.map(form => script.indexOf(form));
+  assert.ok(starts.every(start => start >= 0), 'all nine submit handlers must exist');
+  for (let i = 0; i < starts.length; i++) {
+    const end = starts.slice(i + 1).find(start => start > starts[i]) ?? script.length;
+    const body = script.slice(starts[i], end);
+    assert.ok(body.includes('if(!await persist())return;'), 'missing persistence-failure guard: ' + forms[i]);
   }
 });
