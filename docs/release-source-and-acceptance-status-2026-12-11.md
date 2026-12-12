@@ -249,3 +249,14 @@ Fresh GitHub readback followed by isolated JavaScript execution against the fetc
 - Corrected the regex to test the actual `accept` attribute token (word boundary), not a literal backslash sequence.
 - Re-ran all 22 callbacks in `tests/creator-composite-backup.test.mjs` against the freshly re-fetched current app source in an isolated JavaScript harness: 22 PASS / 0 FAIL. This harness is not native Node `node --test`; four validator cases used a lightweight URL shim.
 - No production deployment or merge. PR #17 remains Draft/Open/Unmerged.
+
+
+### Research Intelligence regression audit — 2026-12-12
+
+- Corrected the case Markdown report's final review heading from a duplicate section 9 to section 13, preserving the existing 13-section report order and data content.
+- Expanded `tests/research-intelligence.test.mjs` from 12 to 19 cases. New coverage includes tab/section parity, form/submit-handler parity, Marketing Brief source/section contracts, KPI → Production Handoff/Learning relationship preservation, sequential report headings, actual Marketing Brief filtering against mixed-case/mixed-segment fixtures, and duplicate-ID/static-selector integrity.
+- A first run exposed a stale Marketing Brief test expectation (it expected sections 9/10 where the actual report correctly uses 8/9). Corrected the test to match the existing output and added explicit checks for sections 10 and 11; no production behavior was weakened to make the test pass.
+- Freshly fetched branch source passed inline JavaScript syntax compilation. All **19/19 test callbacks PASS** in an isolated V8 harness using compatibility shims for `node:test`, `assert/strict`, and `vm`. This is not native Node `node --test` and is not a browser/iPhone end-to-end test.
+- DOM audit: 205 HTML IDs, 0 duplicates; 185 unique static script selectors, 0 unresolved IDs; 8 navigation tabs map to 8 sections; 9 forms have 9 submit handlers.
+- PR #21 remains Draft/Open and unmerged. It targets `main`; source branch is 5 commits ahead / 0 behind at the latest compare. No merge, deployment, GitHub Actions, paid service, credentials, external API, automatic posting, or live-user-data modification was performed.
+- Remaining release gates: native Node runner, iPhone Safari disposable-case Research workflow, real iPhone VTT/SRT/TXT file picker and analysis, JSON/CSV/Markdown round trips through iOS Files, storage-failure fault injection, and live HTTPS/CDN verification. Existing live records must not be overwritten for tests.
