@@ -55,11 +55,11 @@
 
 <div class="panel full"><h2>字幕・タイムコード分析エンジン v1</h2>
 <p class="small muted">URL先を自動再生・取得する機能ではありません。字幕/文字起こしと観察メモを貼り付けると、冒頭フック、問い・転換・証拠・CTA、構成区分、語数・発話速度、改善仮説をローカル解析します。</p>
-<div class="field"><label for="analysisChannel">チャンネル名</label><input id="analysisChannel" placeholder="あるごめとりい"></div>
+<div class="field"><label for="analysisChannel">チャンネル名 *</label><input id="analysisChannel" placeholder="登録チャンネルが1件なら自動入力されます"><small>登録済みチャンネルが1件だけの場合は分析開始時に自動入力。複数ある場合は対象チャンネル名を入力してください。</small></div>
 <div class="field"><label for="analysisUrl">YouTube動画URL</label><input id="analysisUrl" type="url" placeholder="https://www.youtube.com/watch?v=..."></div>
-<div class="field"><label for="analysisTitle">動画タイトル</label><input id="analysisTitle" placeholder="動画タイトル"></div>
+<div class="field"><label for="analysisTitle">動画タイトル *</label><input id="analysisTitle" placeholder="分析する動画のタイトル"></div>
 <div class="field"><label for="analysisDuration">動画尺（秒）</label><input id="analysisDuration" type="number" min="1" placeholder="例：1020"></div>
-<div class="field"><label for="analysisTranscript">字幕・文字起こし（タイムコード付き推奨）</label><textarea id="analysisTranscript" style="min-height:220px" placeholder="[00:00] 冒頭のナレーション&#10;[00:18] 次の説明...&#10;[01:05] 新しい展開..."></textarea><small>例：[00:00]、[01:23]、[00:01:23] の形式に対応。タイムコードがなくても文章構造は解析します。</small></div><div class="field"><label for="analysisCaptionFile">字幕ファイルを読み込む（VTT / SRT / TXT）</label><input id="analysisCaptionFile" type="file" aria-label="字幕ファイルを選択（VTT / SRT / TXT）"><small>iPhoneでSRTファイルを選択できない場合は、上の「字幕・文字起こし」欄に字幕本文を直接貼り付けても分析できます。対応形式：VTT / SRT / TXT、2MB以下。</small></div>
+<div class="field"><label for="analysisTranscript">① 字幕をここに貼り付ける（最も簡単）</label><textarea id="analysisTranscript" style="min-height:220px" placeholder="ここをタップして、コピーした字幕をペーストしてください。&#10;&#10;[00:00] 冒頭のナレーション&#10;[00:18] 次の説明...&#10;[01:05] 新しい展開..."></textarea><small><b>iPhoneでの入力方法：</b>字幕テキストをコピー → この大きな入力欄を長押し →「ペースト」。SRTファイルを選べない場合も、字幕本文をここへ貼れば分析できます。タイムコードは [00:00] / [01:23] / [00:01:23] に対応します。</small></div><div class="field"><label for="analysisCaptionFile">② 字幕ファイルから読み込む（任意・VTT / SRT / TXT）</label><input id="analysisCaptionFile" type="file" aria-label="字幕ファイルを選択（VTT / SRT / TXT）"><small>iPhoneでSRTファイルを選択できない場合は、上の「字幕・文字起こし」欄に字幕本文を直接貼り付けても分析できます。対応形式：VTT / SRT / TXT、2MB以下。</small></div>
 <div class="field"><label for="analysisVisual">映像・字幕・カットの観察メモ（任意）</label><textarea id="analysisVisual" placeholder="例：00:00〜00:05 顔アップ、字幕大きめ。00:05〜00:09 資料画像へ切替。"></textarea></div>
 <div class="field"><label for="analysisAudio">音声・BGM・効果音の観察メモ（任意）</label><textarea id="analysisAudio" placeholder="例：冒頭は低い持続音、証拠提示で短い効果音。"></textarea></div>
 <div class="form-actions"><button class="btn primary" id="runCreatorAnalysis" type="button">字幕を分析してレポート作成</button><button class="btn" id="exportAnalysisJson" type="button">分析データJSON保存</button><button class="btn" id="importAnalysisJson" type="button">分析データJSON復元</button><input id="analysisJsonFile" type="file" accept=".json,application/json" class="hidden"><button class="btn" id="compareCreatorAnalyses" type="button">複数動画を横断比較</button></div>
@@ -315,10 +315,17 @@ function compare(){
 $('analysisCaptionFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const ext=String(f.name||'').split('.').pop().toLowerCase();if(!['vtt','srt','txt'].includes(ext)){showMessage('VTT・SRT・TXT形式の字幕ファイルを選択してください。');e.target.value='';return}if(!f.size){showMessage('字幕ファイルが空です。内容を確認してください。');e.target.value='';return}if(f.size>2*1024*1024){showMessage('字幕ファイルは2MB以下にしてください。');e.target.value='';return}try{const raw=await f.text();$('analysisTranscript').value=window.CreatorAnalysisEngine.parseCaptionFile(raw);showMessage('字幕ファイルを読み込みました。内容を確認してから分析してください。')}catch(err){showMessage('字幕ファイルを読み込めませんでした：'+err.message)}e.target.value=''});
 $('runCreatorAnalysis').addEventListener('click',()=>{
  const transcript=$('analysisTranscript').value.trim();if(!transcript){showMessage('字幕・文字起こしを入力するか、VTT/SRT/TXTを読み込んでください。');return}
+ const title=$('analysisTitle').value.trim();if(!title){showMessage('動画タイトルを入力してください。分析履歴を後から識別できるよう、タイトルは必須です。');$('analysisTitle').focus();return}
+ let channel=$('analysisChannel').value.trim();
+ if(!channel){
+  try{const library=JSON.parse(localStorage.getItem('mystery-lab-creator-intelligence-v1')||'null');if(library&&Array.isArray(library.channels)&&library.channels.length===1){channel=String(library.channels[0].name||'').trim();if(channel)$('analysisChannel').value=channel}}catch(e){}
+ }
+ if(!channel){showMessage('チャンネル名を入力してください。登録チャンネルが1件だけの場合は自動入力されます。');$('analysisChannel').focus();return}
  const duration=Number($('analysisDuration').value)||0;if(duration<0){showMessage('動画尺は0以上で入力してください。');return}
  try{
-  const r=window.CreatorAnalysisEngine.analyze({title:$('analysisTitle').value.trim(),url:$('analysisUrl').value.trim(),channel:$('analysisChannel').value.trim(),duration:String(duration),transcript,visual:$('analysisVisual').value,audio:$('analysisAudio').value});
+  const r=window.CreatorAnalysisEngine.analyze({title,url:$('analysisUrl').value.trim(),channel,duration:String(duration),transcript,visual:$('analysisVisual').value,audio:$('analysisAudio').value});
   if($('analysisUrl').value.trim()&&!/^https:\/\//i.test($('analysisUrl').value.trim()))throw Error('動画URLはHTTPSで入力してください。');
+  const ids=new Set(reports.map(x=>x.id));if(ids.has(r.id)){let n=2,base=r.id;while(ids.has(base+'-'+n))n++;r.id=base+'-'+n}
   const next=reports.filter(x=>x.id!==r.id);next.unshift(r);next.splice(100);
   if(!persist(next))return;reports=next;current=r;renderReport(r);renderHistory();
  }catch(err){showMessage('分析を完了できませんでした：'+err.message)}
