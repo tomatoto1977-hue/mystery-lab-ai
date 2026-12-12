@@ -293,3 +293,84 @@ test('Research DOM IDs are unique and every static script selector resolves', ()
   const missing = selectors.filter(id => !ids.includes(id));
   assert.deepEqual(missing, []);
 });
+
+
+test('all nine Research save forms retain their input when persistence fails', () => {
+  const forms = [
+    "$('caseForm').addEventListener('submit',async e=>",
+    "$('sourceForm').addEventListener('submit',async e=>",
+    "$('marketForm').addEventListener('submit',async e=>",
+    "$('insightForm').addEventListener('submit',async e=>",
+    "$('claimForm').addEventListener('submit',async e=>",
+    "$('strategyForm').addEventListener('submit',async e=>",
+    "$('kpiResultForm').addEventListener('submit',async e=>",
+    "$('handoffForm').addEventListener('submit',async e=>",
+    "$('learningForm').addEventListener('submit',async e=>"
+  ];
+  const starts = forms.map(form => script.indexOf(form));
+  assert.ok(starts.every(start => start >= 0), 'all nine submit handlers must exist');
+  for (let i = 0; i < starts.length; i++) {
+    const end = starts.slice(i + 1).find(start => start > starts[i]) ?? script.length;
+    const body = script.slice(starts[i], end);
+    assert.ok(body.includes('if(!await persist())return;'), 'missing persistence-failure guard: ' + forms[i]);
+  }
+});
+
+
+test('storage diagnostics verify that the temporary localStorage probe was deleted', async () => {
+  const runWith = async removeItem => {
+    const values = new Map();
+    const localStorage = {
+      setItem(k, v) { values.set(k, String(v)); },
+      getItem(k) { return values.get(k) ?? null; },
+      removeItem
+    };
+    const output = { innerHTML: '' };
+    const data = { schema_version: 1, cases: [], sources: [], claims: [], market_observations: [], customer_insights: [], strategy_items: [], kpi_results: [], handoffs: [], learning_records: [] };
+    const { fn: run } = load('runStorageDiagnostics', {
+      data, db: null, localStorage, valid: load('valid').fn,
+      normalizeCollections: load('normalizeCollections').fn,
+      $: () => output, esc: value => String(value)
+    });
+    await run();
+    return { output: output.innerHTML, values };
+  };
+  const pass = await runWith(key => values.delete(key));
+  assert.match(pass.output, /PASS — localStorage一時保存・読戻し・削除/);
+  assert.equal(pass.values.size, 0);
+  const fail = await runWith(() => {});
+  assert.match(fail.output, /FAIL — localStorage一時保存・読戻し・削除/);
+});
+
+test('storage diagnostics verify that the temporary IndexedDB probe was deleted', async () => {
+  const runWith = async deleteWorks => {
+    const values = new Map();
+    let complete;
+    const store = {
+      put(value, key) { values.set(key, value); },
+      get(key) {
+        const request = {};
+        setTimeout(() => { request.result = values.get(key); request.onsuccess?.(); }, 0);
+        return request;
+      },
+      delete(key) { if (deleteWorks) values.delete(key); }
+    };
+    const tx = { objectStore: () => store, abort() {} };
+    Object.defineProperty(tx, 'oncomplete', {
+      set(fn) { complete = fn; setTimeout(() => complete?.(), 10); }
+    });
+    const db = { transaction: () => tx };
+    const localStorage = { setItem() {}, getItem() { return null; }, removeItem() {} };
+    const output = { innerHTML: '' };
+    const data = { schema_version: 1, cases: [], sources: [], claims: [], market_observations: [], customer_insights: [], strategy_items: [], kpi_results: [], handoffs: [], learning_records: [] };
+    const { fn: run } = load('runStorageDiagnostics', {
+      data, db, localStorage, valid: load('valid').fn,
+      normalizeCollections: load('normalizeCollections').fn,
+      $: () => output, esc: value => String(value)
+    });
+    await run();
+    return output.innerHTML;
+  };
+  assert.match(await runWith(true), /PASS — IndexedDB一時保存・読戻し・削除/);
+  assert.match(await runWith(false), /FAIL — IndexedDB一時保存・読戻し・削除/);
+});
