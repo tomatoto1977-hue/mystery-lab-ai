@@ -293,3 +293,25 @@ test('Research DOM IDs are unique and every static script selector resolves', ()
   const missing = selectors.filter(id => !ids.includes(id));
   assert.deepEqual(missing, []);
 });
+
+
+test('all nine Research save forms retain their input when persistence fails', () => {
+  const guards = [
+    "$('caseForm').addEventListener('submit',async e=>",
+    "$('sourceForm').addEventListener('submit',async e=>",
+    "$('marketForm').addEventListener('submit',async e=>",
+    "$('insightForm').addEventListener('submit',async e=>",
+    "$('claimForm').addEventListener('submit',async e=>",
+    "$('strategyForm').addEventListener('submit',async e=>",
+    "$('kpiResultForm').addEventListener('submit',async e=>",
+    "$('handoffForm').addEventListener('submit',async e=>",
+    "$('learningForm').addEventListener('submit',async e=>"
+  ];
+  for (const form of guards) {
+    const start = script.indexOf(form);
+    assert.ok(start >= 0, 'missing submit handler: ' + form);
+    const tail = script.slice(start, start + 5000);
+    const guard = tail.indexOf('if(!await persist())return;');
+    assert.ok(guard >= 0 && guard < 5000, 'missing persistence-failure guard: ' + form);
+  }
+});
