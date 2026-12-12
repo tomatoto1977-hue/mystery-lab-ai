@@ -315,10 +315,17 @@ function compare(){
 $('analysisCaptionFile').addEventListener('change',async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const ext=String(f.name||'').split('.').pop().toLowerCase();if(!['vtt','srt','txt'].includes(ext)){showMessage('VTT・SRT・TXT形式の字幕ファイルを選択してください。');e.target.value='';return}if(!f.size){showMessage('字幕ファイルが空です。内容を確認してください。');e.target.value='';return}if(f.size>2*1024*1024){showMessage('字幕ファイルは2MB以下にしてください。');e.target.value='';return}try{const raw=await f.text();$('analysisTranscript').value=window.CreatorAnalysisEngine.parseCaptionFile(raw);showMessage('字幕ファイルを読み込みました。内容を確認してから分析してください。')}catch(err){showMessage('字幕ファイルを読み込めませんでした：'+err.message)}e.target.value=''});
 $('runCreatorAnalysis').addEventListener('click',()=>{
  const transcript=$('analysisTranscript').value.trim();if(!transcript){showMessage('字幕・文字起こしを入力するか、VTT/SRT/TXTを読み込んでください。');return}
+ const title=$('analysisTitle').value.trim();if(!title){showMessage('動画タイトルを入力してください。分析履歴を後から識別できるよう、タイトルは必須です。');$('analysisTitle').focus();return}
+ let channel=$('analysisChannel').value.trim();
+ if(!channel){
+  try{const library=JSON.parse(localStorage.getItem('mystery-lab-creator-intelligence-v1')||'null');if(library&&Array.isArray(library.channels)&&library.channels.length===1){channel=String(library.channels[0].name||'').trim();if(channel)$('analysisChannel').value=channel}}catch(e){}
+ }
+ if(!channel){showMessage('チャンネル名を入力してください。登録チャンネルが1件だけの場合は自動入力されます。');$('analysisChannel').focus();return}
  const duration=Number($('analysisDuration').value)||0;if(duration<0){showMessage('動画尺は0以上で入力してください。');return}
  try{
-  const r=window.CreatorAnalysisEngine.analyze({title:$('analysisTitle').value.trim(),url:$('analysisUrl').value.trim(),channel:$('analysisChannel').value.trim(),duration:String(duration),transcript,visual:$('analysisVisual').value,audio:$('analysisAudio').value});
+  const r=window.CreatorAnalysisEngine.analyze({title,url:$('analysisUrl').value.trim(),channel,duration:String(duration),transcript,visual:$('analysisVisual').value,audio:$('analysisAudio').value});
   if($('analysisUrl').value.trim()&&!/^https:\/\//i.test($('analysisUrl').value.trim()))throw Error('動画URLはHTTPSで入力してください。');
+  const ids=new Set(reports.map(x=>x.id));if(ids.has(r.id)){let n=2,base=r.id;while(ids.has(base+'-'+n))n++;r.id=base+'-'+n}
   const next=reports.filter(x=>x.id!==r.id);next.unshift(r);next.splice(100);
   if(!persist(next))return;reports=next;current=r;renderReport(r);renderHistory();
  }catch(err){showMessage('分析を完了できませんでした：'+err.message)}
