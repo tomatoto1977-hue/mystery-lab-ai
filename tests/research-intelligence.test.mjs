@@ -239,3 +239,48 @@ test('case Markdown report includes KPI, handoff and learning with sequential se
   assert.ok(report.includes("data.learning_records.filter(x=>x.case_id===id)"));
   assert.ok(report.includes('## 13. Review Gate'));
 });
+
+
+test('Marketing brief runtime filters the selected case and normalized segment while retaining source IDs', () => {
+  const elements = {
+    marketingBriefCase: { value: 'CASE-A' },
+    marketingBriefSegment: { value: 'Segment A' },
+    marketingBriefOutput: { innerHTML: '' },
+    downloadMarketingBrief: { disabled: true }
+  };
+  const data = {
+    customer_insights: [
+      { id: 'INS-1', case_id: 'CASE-A', segment: '  Ｓｅｇｍｅｎｔ A  ', insight_problem: 'SELECTED_INSIGHT', insight_type: 'observed', insight_confidence: 'high', observed_at: '2026-12-12', source_ids: 'SRC-INS-1', notes: '' },
+      { id: 'INS-2', case_id: 'CASE-A', segment: 'Segment B', insight_problem: 'EXCLUDED_SEGMENT_INSIGHT', insight_type: 'hypothesis', insight_confidence: 'low', observed_at: '2026-12-12', source_ids: 'SRC-INS-2', notes: '' },
+      { id: 'INS-3', case_id: 'CASE-B', segment: 'Segment A', insight_problem: 'EXCLUDED_CASE_INSIGHT', insight_type: 'observed', insight_confidence: 'high', observed_at: '2026-12-12', source_ids: 'SRC-INS-3', notes: '' }
+    ],
+    market_observations: [
+      { id: 'MKT-1', case_id: 'CASE-A', segment: 'segment a', competitor: 'SELECTED_MARKET', offering: 'Offer A', price_value: '100', price_currency: 'JPY', channels: 'web', observed_at: '2026-12-12', source_ids: 'SRC-MKT-1' },
+      { id: 'MKT-2', case_id: 'CASE-A', segment: 'Segment B', competitor: 'EXCLUDED_SEGMENT_MARKET', offering: 'Offer B', source_ids: 'SRC-MKT-2' }
+    ],
+    strategy_items: [
+      { id: 'STR-1', case_id: 'CASE-A', segment: 'SEGMENT A', title: 'SELECTED_STRATEGY', card_type: 'experiment', promise: 'Promise A', channel: 'web', kpi: 'conversion', status: 'draft', source_ids: 'SRC-STR-1' },
+      { id: 'STR-2', case_id: 'CASE-A', segment: 'Segment B', title: 'EXCLUDED_SEGMENT_STRATEGY', card_type: 'campaign', source_ids: 'SRC-STR-2' }
+    ]
+  };
+  const { fn: build } = load('createMarketingBrief', {
+    data,
+    $: id => elements[id],
+    caseName: id => 'Case ' + id,
+    esc: value => String(value),
+    alert: message => { throw new Error(message); }
+  });
+  build();
+  const output = elements.marketingBriefOutput.innerHTML;
+  assert.ok(output.includes('SELECTED_INSIGHT'));
+  assert.ok(output.includes('SELECTED_MARKET'));
+  assert.ok(output.includes('SELECTED_STRATEGY'));
+  assert.ok(output.includes('SRC-INS-1'));
+  assert.ok(output.includes('SRC-MKT-1'));
+  assert.ok(output.includes('SRC-STR-1'));
+  assert.ok(!output.includes('EXCLUDED_SEGMENT_INSIGHT'));
+  assert.ok(!output.includes('EXCLUDED_CASE_INSIGHT'));
+  assert.ok(!output.includes('EXCLUDED_SEGMENT_MARKET'));
+  assert.ok(!output.includes('EXCLUDED_SEGMENT_STRATEGY'));
+  assert.equal(elements.downloadMarketingBrief.disabled, false);
+});
