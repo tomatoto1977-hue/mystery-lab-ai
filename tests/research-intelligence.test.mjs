@@ -315,3 +315,62 @@ test('all nine Research save forms retain their input when persistence fails', (
     assert.ok(body.includes('if(!await persist())return;'), 'missing persistence-failure guard: ' + forms[i]);
   }
 });
+
+
+test('storage diagnostics verify that the temporary localStorage probe was deleted', async () => {
+  const runWith = async removeItem => {
+    const values = new Map();
+    const localStorage = {
+      setItem(k, v) { values.set(k, String(v)); },
+      getItem(k) { return values.get(k) ?? null; },
+      removeItem
+    };
+    const output = { innerHTML: '' };
+    const data = { schema_version: 1, cases: [], sources: [], claims: [], market_observations: [], customer_insights: [], strategy_items: [], kpi_results: [], handoffs: [], learning_records: [] };
+    const { fn: run } = load('runStorageDiagnostics', {
+      data, db: null, localStorage, valid: load('valid').fn,
+      normalizeCollections: load('normalizeCollections').fn,
+      $: () => output, esc: value => String(value)
+    });
+    await run();
+    return { output: output.innerHTML, values };
+  };
+  const pass = await runWith(key => values.delete(key));
+  assert.match(pass.output, /PASS — localStorage一時保存・読戻し・削除/);
+  assert.equal(pass.values.size, 0);
+  const fail = await runWith(() => {});
+  assert.match(fail.output, /FAIL — localStorage一時保存・読戻し・削除/);
+});
+
+test('storage diagnostics verify that the temporary IndexedDB probe was deleted', async () => {
+  const runWith = async deleteWorks => {
+    const values = new Map();
+    let complete;
+    const store = {
+      put(value, key) { values.set(key, value); },
+      get(key) {
+        const request = {};
+        setTimeout(() => { request.result = values.get(key); request.onsuccess?.(); }, 0);
+        return request;
+      },
+      delete(key) { if (deleteWorks) values.delete(key); }
+    };
+    const tx = { objectStore: () => store, abort() {} };
+    Object.defineProperty(tx, 'oncomplete', {
+      set(fn) { complete = fn; setTimeout(() => complete?.(), 10); }
+    });
+    const db = { transaction: () => tx };
+    const localStorage = { setItem() {}, getItem() { return null; }, removeItem() {} };
+    const output = { innerHTML: '' };
+    const data = { schema_version: 1, cases: [], sources: [], claims: [], market_observations: [], customer_insights: [], strategy_items: [], kpi_results: [], handoffs: [], learning_records: [] };
+    const { fn: run } = load('runStorageDiagnostics', {
+      data, db, localStorage, valid: load('valid').fn,
+      normalizeCollections: load('normalizeCollections').fn,
+      $: () => output, esc: value => String(value)
+    });
+    await run();
+    return output.innerHTML;
+  };
+  assert.match(await runWith(true), /PASS — IndexedDB一時保存・読戻し・削除/);
+  assert.match(await runWith(false), /FAIL — IndexedDB一時保存・読戻し・削除/);
+});
