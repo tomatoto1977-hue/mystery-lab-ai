@@ -318,12 +318,12 @@ test('all nine Research save forms retain their input when persistence fails', (
 
 
 test('storage diagnostics verify that the temporary localStorage probe was deleted', async () => {
-  const runWith = async removeItem => {
+  const runWith = async deleteWorks => {
     const values = new Map();
     const localStorage = {
       setItem(k, v) { values.set(k, String(v)); },
       getItem(k) { return values.get(k) ?? null; },
-      removeItem
+      removeItem(k) { if (deleteWorks) values.delete(k); }
     };
     const output = { innerHTML: '' };
     const data = { schema_version: 1, cases: [], sources: [], claims: [], market_observations: [], customer_insights: [], strategy_items: [], kpi_results: [], handoffs: [], learning_records: [] };
@@ -335,10 +335,10 @@ test('storage diagnostics verify that the temporary localStorage probe was delet
     await run();
     return { output: output.innerHTML, values };
   };
-  const pass = await runWith(key => values.delete(key));
+  const pass = await runWith(true);
   assert.match(pass.output, /PASS — localStorage一時保存・読戻し・削除/);
   assert.equal(pass.values.size, 0);
-  const fail = await runWith(() => {});
+  const fail = await runWith(false);
   assert.match(fail.output, /FAIL — localStorage一時保存・読戻し・削除/);
 });
 
