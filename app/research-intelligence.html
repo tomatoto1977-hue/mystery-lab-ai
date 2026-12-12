@@ -163,16 +163,16 @@ async function runStorageDiagnostics(){
  const key="__mystery_lab_selftest__"+Date.now()+"_"+Math.random().toString(36).slice(2);
  if(db){
   const idb=await new Promise(resolve=>{
-   let readback=null,settled=false;
+   let readback=null,deleted=false,settled=false;
    const finish=v=>{if(!settled){settled=true;resolve(v)}};
    try{
     const tx=db.transaction("workspace","readwrite"),store=tx.objectStore("workspace"),sample={probe:key,marker:"temporary-only"};
-    tx.oncomplete=()=>finish({name:"IndexedDB一時保存・読戻し・削除",ok:readback?.probe===key&&readback?.marker===sample.marker,detail:"一時キーのみを使用。mainデータは変更しない"});
+    tx.oncomplete=()=>finish({name:"IndexedDB一時保存・読戻し・削除",ok:readback?.probe===key&&readback?.marker===sample.marker&&deleted,detail:deleted?"一時キーの保存・読戻し・削除を確認。mainデータは変更しない":"一時キーの削除後確認に失敗"});
     tx.onerror=()=>finish({name:"IndexedDB一時保存・読戻し・削除",ok:false,detail:"transaction error"});
     tx.onabort=()=>finish({name:"IndexedDB一時保存・読戻し・削除",ok:false,detail:"transaction abort"});
     store.put(sample,key);
     const req=store.get(key);
-    req.onsuccess=()=>{readback=req.result||null;store.delete(key)};
+    req.onsuccess=()=>{readback=req.result||null;store.delete(key);const verify=store.get(key);verify.onsuccess=()=>{deleted=verify.result===undefined};verify.onerror=()=>{try{tx.abort()}catch(e){}}};
     req.onerror=()=>{try{tx.abort()}catch(e){}};
    }catch(e){finish({name:"IndexedDB一時保存・読戻し・削除",ok:false,detail:String(e)})}
   });
@@ -183,7 +183,8 @@ async function runStorageDiagnostics(){
   localStorage.setItem(storageKey,sample);
   const pass=localStorage.getItem(storageKey)===sample;
   localStorage.removeItem(storageKey);
-  results.push({name:"localStorage一時保存・読戻し・削除",ok:pass,detail:"一時キーのみを使用。既存データは変更しない"});
+  const deleted=localStorage.getItem(storageKey)===null;
+  results.push({name:"localStorage一時保存・読戻し・削除",ok:pass&&deleted,detail:deleted?"一時キーの保存・読戻し・削除を確認。既存データは変更しない":"一時キーの削除後確認に失敗"});
  }catch(e){try{localStorage.removeItem(key+"_local")}catch(ignore){}results.push({name:"localStorage一時保存・読戻し・削除",ok:false,detail:"保存領域にアクセスできない可能性: "+String(e)})}
  const labels=results.map(x=>(x.ok===true?"PASS":x.ok===false?"FAIL":"SKIP")+" — "+x.name+"： "+x.detail);
  const pass=results.filter(x=>x.ok===true).length,fail=results.filter(x=>x.ok===false).length,skip=results.filter(x=>x.ok===null).length;
