@@ -260,3 +260,13 @@ Fresh GitHub readback followed by isolated JavaScript execution against the fetc
 - DOM audit: 205 HTML IDs, 0 duplicates; 185 unique static script selectors, 0 unresolved IDs; 8 navigation tabs map to 8 sections; 9 forms have 9 submit handlers.
 - PR #21 remains Draft/Open and unmerged. It targets `main`; source branch is 5 commits ahead / 0 behind at the latest compare. No merge, deployment, GitHub Actions, paid service, credentials, external API, automatic posting, or live-user-data modification was performed.
 - Remaining release gates: native Node runner, iPhone Safari disposable-case Research workflow, real iPhone VTT/SRT/TXT file picker and analysis, JSON/CSV/Markdown round trips through iOS Files, storage-failure fault injection, and live HTTPS/CDN verification. Existing live records must not be overwritten for tests.
+
+
+### Cross-module regression and Pages source parity audit — 2026-12-12
+
+- Re-ran all five current application regression suites against freshly fetched `main` sources in isolated V8 execution harnesses: Research Intelligence 19/19, Creator Analysis Engine 17/17, Creator composite backup/caption picker 22/22, Creator UI 5/5, Creator CSV/download 6/6. Combined result: **69/69 callbacks PASS**.
+- Harnesses used compatibility shims for Node test/assert/VM and, where needed, a minimal URL shim. This is not native `node --test`, not GitHub Actions, and not real-browser/iPhone acceptance.
+- Re-fetched main and gh-pages for four deployed source assets. Blob SHA parity: Office `a1d3b5e4ed4cd156cfada413f6ffeebbb9b87af5`; Research `f888b28995a4a81e756694a306611fb1f670647a`; Creator `2d7fbb485b7efeca2e8ef6f04530a05eac270900`; Creator Analysis Engine `ab6e053c12767cb95583c742c0e13a6b86a4fc4e`.
+- Fresh syntax compilation: Office 1/1, Research 1/1, Creator 2/2 inline scripts, Engine 1/1. HTML ID audit: Office 98/98 unique, Research 205/205 unique, Creator 76/76 unique. Static DOM selector audit: Research 185 unique selectors / 0 missing IDs; Creator 35 unique selectors / 0 missing IDs.
+- GitHub branch parity does not establish that the public HTTPS URL or CDN cache is serving the same bytes to every device. Live URL/CDN and iPhone Safari acceptance remain open.
+- No source changes were made to Office, Creator, or the Creator Analysis Engine in this audit. No merge, deploy, GitHub Actions, credentials, external API, paid service, automatic posting, or real-data mutation was performed.
