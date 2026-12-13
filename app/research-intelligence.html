@@ -230,16 +230,44 @@ function mergeWorkspace(existing,incoming){
   }
  }
  const caseIds=new Set(merged.cases.map(x=>x.id));
- const sourceById=new Map(merged.sources.map(x=>[x.id,x]));
- for(const src of merged.sources)if(!caseIds.has(src.case_id))throw new Error('Source has missing case: '+src.id);
+ const byCollection=Object.fromEntries(collections.map(key=>[key,new Map(merged[key].map(row=>[row.id,row]))]));
+ const requireCase=(row,label)=>{
+  if(!caseIds.has(row.case_id))throw new Error(label+' has missing case: '+row.id);
+ };
+ const requireLinks=(row,field,target,label)=>{
+  const ids=String(row[field]||'').split(',').map(x=>x.trim()).filter(Boolean);
+  for(const id of ids){
+   const linked=byCollection[target].get(id);
+   if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid '+label+' link: '+row.id+' → '+id);
+  }
+ };
+ for(const key of collections.filter(key=>key!=='cases')){
+  for(const row of merged[key])requireCase(row,key);
+ }
+ for(const src of merged.sources){/* case reference checked above */}
  for(const claim of merged.claims){
-  if(!caseIds.has(claim.case_id))throw new Error('Claim has missing case: '+claim.id);
-  for(const field of ['evidence_for','evidence_against','evidence_qualifying','evidence_context']){
-   const ids=String(claim[field]||'').split(',').map(x=>x.trim()).filter(Boolean);
-   for(const id of ids){
-    const src=sourceById.get(id);
-    if(!src||src.case_id!==claim.case_id)throw new Error('Invalid claim evidence link: '+claim.id+' → '+id);
-   }
+  for(const field of ['evidence_for','evidence_against','evidence_qualifying','evidence_context'])requireLinks(claim,field,'sources','claim evidence');
+ }
+ for(const row of merged.market_observations)requireLinks(row,'source_ids','sources','market source');
+ for(const row of merged.customer_insights)requireLinks(row,'source_ids','sources','customer insight source');
+ for(const row of merged.strategy_items){
+  requireLinks(row,'source_ids','sources','strategy source');
+  requireLinks(row,'insight_ids','customer_insights','strategy insight');
+  requireLinks(row,'market_ids','market_observations','strategy market');
+ }
+ for(const row of merged.kpi_results){
+  if(row.strategy_id){const linked=byCollection.strategy_items.get(row.strategy_id);if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid KPI strategy link: '+row.id+' → '+row.strategy_id)}
+  if(row.source_id){const linked=byCollection.sources.get(row.source_id);if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid KPI source link: '+row.id+' → '+row.source_id)}
+ }
+ for(const row of merged.handoffs){
+  const linked=byCollection.strategy_items.get(row.strategy_id);
+  if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid handoff strategy link: '+row.id+' → '+row.strategy_id);
+ }
+ for(const row of merged.learning_records){
+  for(const [field,target,label] of [['kpi_result_id','kpi_results','learning KPI result'],['strategy_id','strategy_items','learning strategy'],['kpi_source_id','sources','learning KPI source']]){
+   if(!row[field])continue;
+   const linked=byCollection[target].get(row[field]);
+   if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid '+label+' link: '+row.id+' → '+row[field]);
   }
  }
  return {workspace:merged,counts};
