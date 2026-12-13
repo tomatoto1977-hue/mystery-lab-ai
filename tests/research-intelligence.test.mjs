@@ -36,6 +36,11 @@ function extractFunction(name) {
 
 function load(name, globals = {}) {
   const context = vm.createContext(globals);
+  if (name === 'mergeWorkspace') {
+    const helpers = vm.createContext({});
+    context.normalizeCollections = vm.runInContext('(' + extractFunction('normalizeCollections') + ')', helpers);
+    context.stableJson = vm.runInContext('(' + extractFunction('stableJson') + ')', helpers);
+  }
   return { fn: vm.runInContext('(' + extractFunction(name) + ')', context), context };
 }
 
