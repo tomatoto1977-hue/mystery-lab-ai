@@ -8,7 +8,7 @@ Status: acceptance procedure only. This document does not claim the full Node su
 - Branch: `feat/non-destructive-json-merge-20261213`
 - Feature: separate `JSONを追加統合` action; the existing replacement import remains separate.
 - Current baseline at document creation: PR #25 head `49a07b69637788381ec26ad66ad6784938eeae40`.
-- Node test file: `tests/research-intelligence.test.mjs` (36 test cases at the recorded baseline).
+- Node test file: `tests/research-intelligence.test.mjs` (41 test cases after the 2026-12-14 required-link regression additions).
 - App: `app/research-intelligence.html`.
 
 ## Free, Actions-free Node test
@@ -23,7 +23,7 @@ node --test tests/research-intelligence.test.mjs
 Acceptance criteria:
 
 1. Process exits with code 0.
-2. All 36 tests pass; zero failures, cancellations, or skips.
+2. All 41 tests pass; zero failures, cancellations, or skips.
 3. Record the exact Node version, test summary, and commit SHA.
 4. Do not run GitHub Actions as a substitute; this project keeps Actions unused unless the owner explicitly changes that instruction.
 5. Do not describe syntax checks or isolated helper checks as a full-suite pass.
@@ -77,3 +77,18 @@ A temporary Node.js v22.16.0 regression harness was run against verbatim copies 
 Covered: fully linked incoming graph, idempotent re-import, conflicting IDs, key-order-independent equality, duplicate incoming/existing IDs, orphaned case references, cross-case source references, missing handoff strategy, learning/KPI strategy mismatch, learning/KPI source mismatch, input immutability, and malformed optional collections.
 
 This is a focused execution of the merge logic, not the repository's full `tests/research-intelligence.test.mjs` suite. The full 36-case Node test suite remains pending until the exact repository files can be run together in a local checkout.
+
+## Required KPI/Learning reference validation — 2026-12-14
+
+- New records added by JSON merge must include a KPI result's `strategy_id`, and a learning record's `kpi_result_id` and `strategy_id`.
+- A newly imported learning record's `kpi_source_id` must exactly match the linked KPI result's `source_id`, including the empty/empty case.
+- Existing legacy learning records are not retroactively rejected solely because those fields are absent; the stricter required-field gate applies to newly appended records.
+- Added five Node regression cases: missing KPI strategy, missing Learning KPI reference, missing Learning strategy, missing/mismatched Learning KPI source, and preservation of existing legacy Learning records.
+- Test helper now explicitly injects `normalizeCollections` and `stableJson` into the isolated VM context when loading `mergeWorkspace`.
+- Updated fixtures to avoid ID collisions and to assert the actual seven non-case records added by the complete incoming graph.
+
+## Custom V8 compatibility harness — 2026-12-14
+
+- The exact current 41 test definitions were registered and executed in a custom V8 compatibility harness using lightweight shims for Node's `node:test`, `node:assert/strict`, `fs`, `path`, and `vm` interfaces.
+- Result: **41 passed, 0 failed** in that compatibility harness.
+- This is not the native Node.js `node --test` execution. The direct Node command above remains the required final local-suite gate and is still pending.
