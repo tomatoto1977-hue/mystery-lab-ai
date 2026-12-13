@@ -534,9 +534,9 @@ test('non-destructive merge rejects cross-case and missing linked records', () =
   };
   const bad = [
     { customer_insights: [{ id: 'INS-A', case_id: 'CASE-A', source_ids: 'SRC-MISSING' }] },
-    { strategy_items: [{ id: 'STR-A', case_id: 'CASE-A', source_ids: 'SRC-B' }] },
-    { strategy_items: [{ id: 'STR-A', case_id: 'CASE-A', insight_ids: 'INS-MISSING' }] },
-    { strategy_items: [{ id: 'STR-A', case_id: 'CASE-A', market_ids: 'MKT-A,MKT-MISSING' }] },
+    { strategy_items: [{ id: 'STR-NEW', case_id: 'CASE-A', source_ids: 'SRC-B' }] },
+    { strategy_items: [{ id: 'STR-NEW', case_id: 'CASE-A', insight_ids: 'INS-MISSING' }] },
+    { strategy_items: [{ id: 'STR-NEW', case_id: 'CASE-A', market_ids: 'MKT-A,MKT-MISSING' }] },
     { kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-MISSING' }] },
     { kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-A', source_id: 'SRC-B' }] },
     { handoffs: [{ id: 'HAND-A', case_id: 'CASE-A', strategy_id: 'STR-MISSING' }] },
