@@ -499,3 +499,64 @@ test('backup import rejects when IndexedDB and verified localStorage fallback bo
   const candidate = { schema_version: 1, cases: [{ id: 'EXPECTED' }], sources: [], claims: [] };
   await assert.rejects(persist(candidate), /localStorage fallback was not verified/);
 });
+
+test('non-destructive merge rejects orphaned case references in every record collection', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const base = { schema_version: 1, cases: [{ id: 'CASE-A' }], sources: [], claims: [] };
+  const invalid = [
+    ['market_observations', { id: 'MKT-1', case_id: 'CASE-MISSING' }],
+    ['customer_insights', { id: 'INS-1', case_id: 'CASE-MISSING' }],
+    ['strategy_items', { id: 'STR-1', case_id: 'CASE-MISSING' }],
+    ['kpi_results', { id: 'KPI-1', case_id: 'CASE-MISSING' }],
+    ['handoffs', { id: 'HAND-1', case_id: 'CASE-MISSING' }],
+    ['learning_records', { id: 'LRN-1', case_id: 'CASE-MISSING' }]
+  ];
+  for (const [collection, row] of invalid) {
+    const incoming = { schema_version: 1, cases: [], sources: [], claims: [], [collection]: [row] };
+    assert.throws(() => merge(base, incoming), /has missing case/);
+  }
+});
+
+test('non-destructive merge rejects cross-case and missing linked records', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const base = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }, { id: 'CASE-B' }],
+    sources: [{ id: 'SRC-B', case_id: 'CASE-B' }],
+    claims: [],
+    market_observations: [{ id: 'MKT-A', case_id: 'CASE-A' }]
+  };
+  const bad = [
+    { customer_insights: [{ id: 'INS-A', case_id: 'CASE-A', source_ids: 'SRC-MISSING' }] },
+    { strategy_items: [{ id: 'STR-A', case_id: 'CASE-A', source_ids: 'SRC-B' }] },
+    { strategy_items: [{ id: 'STR-A', case_id: 'CASE-A', insight_ids: 'INS-MISSING' }] },
+    { strategy_items: [{ id: 'STR-A', case_id: 'CASE-A', market_ids: 'MKT-A,MKT-MISSING' }] },
+    { kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-MISSING' }] },
+    { kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', source_id: 'SRC-B' }] },
+    { handoffs: [{ id: 'HAND-A', case_id: 'CASE-A', strategy_id: 'STR-MISSING' }] },
+    { learning_records: [{ id: 'LRN-A', case_id: 'CASE-A', kpi_result_id: 'KPI-MISSING' }] }
+  ];
+  for (const addition of bad) {
+    const incoming = { schema_version: 1, cases: [], sources: [], claims: [], ...addition };
+    assert.throws(() => merge(base, incoming), /Invalid .* link/);
+  }
+});
+
+test('non-destructive merge accepts fully linked records from one case', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [{ id: 'SRC-A', case_id: 'CASE-A' }],
+    claims: [],
+    customer_insights: [{ id: 'INS-A', case_id: 'CASE-A', source_ids: 'SRC-A' }],
+    market_observations: [{ id: 'MKT-A', case_id: 'CASE-A', source_ids: 'SRC-A' }],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A', source_ids: 'SRC-A', insight_ids: 'INS-A', market_ids: 'MKT-A' }],
+    kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-A', source_id: 'SRC-A' }],
+    handoffs: [{ id: 'HAND-A', case_id: 'CASE-A', strategy_id: 'STR-A' }],
+    learning_records: [{ id: 'LRN-A', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: 'STR-A', kpi_source_id: 'SRC-A' }]
+  };
+  const result = merge(existing, existing);
+  assert.equal(result.counts.added, 0);
+  assert.equal(result.counts.identical, 6);
+});
