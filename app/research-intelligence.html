@@ -205,6 +205,7 @@ function mergeWorkspace(existing,incoming){
  const incomingData=normalizeCollections(JSON.parse(JSON.stringify(incoming)));
  const collections=['cases','sources','claims','market_observations','customer_insights','strategy_items','kpi_results','handoffs','learning_records'];
  const counts={added:0,identical:0};
+ const addedIds=Object.fromEntries(collections.map(key=>[key,new Set()]));
  for(const key of collections){
   if(!Array.isArray(merged[key])||!Array.isArray(incomingData[key]))throw new Error('Invalid collection: '+key);
   const byId=new Map();
@@ -225,6 +226,7 @@ function mergeWorkspace(existing,incoming){
    }else{
     merged[key].push(row);
     byId.set(row.id,row);
+    addedIds[key].add(row.id);
     counts.added++;
    }
   }
@@ -256,6 +258,7 @@ function mergeWorkspace(existing,incoming){
   requireLinks(row,'market_ids','market_observations','strategy market');
  }
  for(const row of merged.kpi_results){
+  if(addedIds.kpi_results.has(row.id)&&!row.strategy_id)throw new Error('Missing KPI strategy link: '+row.id);
   if(row.strategy_id){const linked=byCollection.strategy_items.get(row.strategy_id);if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid KPI strategy link: '+row.id+' → '+row.strategy_id)}
   if(row.source_id){const linked=byCollection.sources.get(row.source_id);if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid KPI source link: '+row.id+' → '+row.source_id)}
  }
@@ -264,13 +267,17 @@ function mergeWorkspace(existing,incoming){
   if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid handoff strategy link: '+row.id+' → '+row.strategy_id);
  }
  for(const row of merged.learning_records){
+  const isNew=addedIds.learning_records.has(row.id);
+  if(isNew&&!row.kpi_result_id)throw new Error('Missing learning KPI result link: '+row.id);
   const result=row.kpi_result_id?byCollection.kpi_results.get(row.kpi_result_id):null;
   if(row.kpi_result_id&&(!result||result.case_id!==row.case_id))throw new Error('Invalid learning KPI result link: '+row.id+' → '+row.kpi_result_id);
+  if(isNew&&!row.strategy_id)throw new Error('Missing learning strategy link: '+row.id);
   if(row.strategy_id){
    const linked=byCollection.strategy_items.get(row.strategy_id);
    if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid learning strategy link: '+row.id+' → '+row.strategy_id);
    if(result&&result.strategy_id!==row.strategy_id)throw new Error('Learning strategy does not match KPI result: '+row.id);
   }
+  if(isNew&&result&&String(result.source_id||'')!==String(row.kpi_source_id||''))throw new Error('Learning source does not match KPI result: '+row.id);
   if(row.kpi_source_id){
    const linked=byCollection.sources.get(row.kpi_source_id);
    if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid learning KPI source link: '+row.id+' → '+row.kpi_source_id);
