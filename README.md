@@ -185,3 +185,8 @@ The probes use unique temporary keys and do not replace the real workspace recor
 - A follow-up audit repaired the Creator UI test fixture in draft PR #11: it now selects the first non-empty inline application script, provides a URL constructor in the VM sandbox, and supplies all required recipe reference fields.
 - The five Creator UI test cases passed in an isolated V8 harness against the fetched main HTML and corrected fixture. This is not native Node `node --test` and does not replace iPhone Safari acceptance.
 - Native Node.js verification was subsequently completed on 2026-12-13 with Node v22.16.0: `node --test tests/*.test.mjs` reports 72/72 PASS, 0 failures after correcting the Creator browser VM test harness. This does not replace iPhone Safari acceptance. Remaining: separate channel/recipe and analysis-history JSON backup round trips in a disposable iPhone Safari profile, CSV/Markdown export, Safari restart recovery, and real sample transcript analysis.
+
+
+### ZIP source cross-check — 2026-12-13
+
+The supplied 25-file ZIP was cross-checked against current `main`: the four core application assets and four of five test files match Git blob SHA exactly. `tests/creator-intelligence.test.mjs` differs from current `main`; the ZIP version was used for the native test run and the corrected browser VM harness is recorded in the open Draft PR #24. The ZIP is therefore not claimed to be byte-for-byte identical to all current `main` files.
