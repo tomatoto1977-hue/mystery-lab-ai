@@ -374,3 +374,41 @@ test('storage diagnostics verify that the temporary IndexedDB probe was deleted'
   assert.match(await runWith(true), /PASS — IndexedDB一時保存・読戻し・削除/);
   assert.match(await runWith(false), /FAIL — IndexedDB一時保存・読戻し・削除/);
 });
+
+
+test('non-destructive merge appends new records and keeps existing records', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-OLD', title: 'Keep me' }], sources: [], claims: [] };
+  const incoming = { schema_version: 1, cases: [{ id: 'CASE-NEW', title: 'Add me' }], sources: [], claims: [] };
+  const result = merge(existing, incoming);
+  assert.deepEqual(Array.from(result.workspace.cases, x => x.id), ['CASE-OLD', 'CASE-NEW']);
+  assert.deepEqual(result.counts, { added: 1, identical: 0 });
+});
+
+test('non-destructive merge is idempotent for identical records', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-A', title: 'Same' }], sources: [], claims: [] };
+  const result = merge(existing, existing);
+  assert.equal(result.workspace.cases.length, 1);
+  assert.deepEqual(result.counts, { added: 0, identical: 1 });
+});
+
+test('non-destructive merge rejects conflicting IDs without mutating input', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-A', title: 'Original' }], sources: [], claims: [] };
+  const incoming = { schema_version: 1, cases: [{ id: 'CASE-A', title: 'Changed' }], sources: [], claims: [] };
+  assert.throws(() => merge(existing, incoming), /ID conflict/);
+  assert.equal(existing.cases[0].title, 'Original');
+});
+
+test('non-destructive merge rejects broken claim evidence links', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-A' }], sources: [], claims: [] };
+  const incoming = {
+    schema_version: 1,
+    cases: [],
+    sources: [{ id: 'SRC-B', case_id: 'CASE-A' }],
+    claims: [{ id: 'CLM-A', case_id: 'CASE-A', evidence_context: 'SRC-MISSING' }]
+  };
+  assert.throws(() => merge(existing, incoming), /Invalid claim evidence link/);
+});
