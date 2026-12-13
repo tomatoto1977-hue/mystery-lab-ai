@@ -560,3 +560,26 @@ test('non-destructive merge accepts fully linked records from one case', () => {
   assert.equal(result.counts.added, 0);
   assert.equal(result.counts.identical, 8);
 });
+
+
+test('non-destructive merge rejects learning records that disagree with their KPI result', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const base = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [{ id: 'SRC-A', case_id: 'CASE-A' }, { id: 'SRC-B', case_id: 'CASE-A' }],
+    claims: [],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }, { id: 'STR-B', case_id: 'CASE-A' }],
+    kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-A', source_id: 'SRC-A' }]
+  };
+  const mismatchStrategy = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    learning_records: [{ id: 'LRN-A', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: 'STR-B', kpi_source_id: 'SRC-A' }]
+  };
+  const mismatchSource = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    learning_records: [{ id: 'LRN-B', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: 'STR-A', kpi_source_id: 'SRC-B' }]
+  };
+  assert.throws(() => merge(base, mismatchStrategy), /does not match KPI result/);
+  assert.throws(() => merge(base, mismatchSource), /does not match KPI result/);
+});
