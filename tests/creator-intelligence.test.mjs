@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../app/creator-intelligence.html', import.meta.url), 'utf8');
-const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(source => source.trim());
+const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(source => source.trim());
+const script = inlineScripts[0];
+const engineScript = fs.readFileSync(new URL('../app/creator-analysis-engine.js', import.meta.url), 'utf8');
 assert.ok(script, 'inline application script exists');
 
 function boot() {
@@ -13,22 +15,27 @@ function boot() {
     id, value: '', innerHTML: '', textContent: '', dataset: {}, files: [],
     listeners: {}, selectedOptions: [], classList: { toggle() {} },
     addEventListener(name, fn) { this.listeners[name] = fn; },
+    appendChild(child) { (this.children ||= []).push(child); return child; },
+    replaceChildren(...children) { this.children = children; },
     reset() {},
     click() { this.clicked = true; },
-    focus() {}, select() {}
+    focus() {}, select() {}, scrollIntoView() {}
   }]));
   const store = new Map();
   const storage = { setItem(k, v) { store.set(k, String(v)); }, getItem(k) { return store.get(k) ?? null; }, removeItem(k) { store.delete(k); } };
   const document = {
     getElementById(id) { if (!elements.has(id)) elements.set(id, { id, value: '', innerHTML: '', textContent: '', listeners: {}, addEventListener(n, f) { this.listeners[n] = f; }, reset() {}, click() {} }); return elements.get(id); },
     querySelectorAll() { return []; },
-    createElement() { return { click() {}, set href(v) {}, set download(v) {} }; }
+    createElement() { return { listeners: {}, addEventListener(n, f) { this.listeners[n] = f; }, appendChild() {}, click() {}, set href(v) {}, set download(v) {}, set textContent(v) {}, set className(v) {} }; }
   };
   const alerts = [];
   const TestURL = class extends URL {};
   TestURL.createObjectURL = () => 'blob:test';
   TestURL.revokeObjectURL = () => {};
-  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, setTimeout() {} });
+  const context = { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, setTimeout() {} };
+  context.window = context; // Browser scripts access globals through window; mirror that in the Node VM.
+  vm.runInNewContext(engineScript, context);
+  for (const source of inlineScripts) vm.runInNewContext(source, context);
   return { elements, store, alerts, storage };
 }
 
@@ -74,7 +81,7 @@ test('an editing recipe generates an original prompt from abstracted observation
   set('storyStructure', 'Question → evidence → reveal'); set('editingPace', 'Visual change every 2–4 seconds');
   set('whatToLearn', 'Use progressive disclosure'); set('originality', 'Write new dialogue and use licensed visuals');
   elements.get('recipeForm').listeners.submit({ preventDefault() {} });
-  const recipeId = [...elements.get('recipeList').innerHTML.matchAll(/data-edit-recipe="([^"]+)"/g)][0]?.[1];
+  const recipeId = [...elements.get('recipeList').innerHTML.matchAll(/data-edit-recipe="([^"]+)"/g))][0]?.[1];
   assert.ok(recipeId);
   set('promptRecipe', recipeId); set('promptTopic', 'An original mystery about a vanished lighthouse');
   set('promptAudience', 'Mystery fans'); set('promptPlatform', 'YouTube Shorts・縦型9:16・45〜60秒');
@@ -106,7 +113,7 @@ test('JSON restore rolls back the previous backup when storage readback fails', 
   const realSet = storage.setItem.bind(storage);
   let attemptedReplacement = false;
   storage.setItem = (k, v) => { realSet(k, v); if (String(v) !== previous) attemptedReplacement = true; };
-  storage.getItem = k => attemptedReplacement ? previous : realGet(k);
+  storage.getItem = k => attemptedReplacement && k === key ? previous : realGet(k);
   const imported = { schema_version: 1, channels: [{ id: 'c1', name: 'Candidate', url: 'https://www.youtube.com/@candidate', niche: 'Mystery', language: '日本語', monthlyViews: 1200, metricPeriod: '2026-11', metricSource: 'Public report', metricUrl: '', metricKind: 'estimated', metricKindLabel: '第三者推定', metricDate: '2026-12-11', format: 'Shorts中心', notes: '' }], recipes: [] };
   const fileInput = elements.get('fileInput');
   fileInput.files = [{ size: 100, async text() { return JSON.stringify(imported); } }];
