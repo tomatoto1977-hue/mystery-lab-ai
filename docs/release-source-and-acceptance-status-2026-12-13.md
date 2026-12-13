@@ -54,3 +54,14 @@
 - GitHub main README, Research HTML, Research test file and strategy blueprint fetched 2026-12-13 JST.
 - PR #9 and #14 metadata fetched 2026-12-13 JST; PR #21/#22/#23 merge records in the existing AI development log.
 - Existing Notion project plan and AI development log; last device and source audit evidence dated 2026-12-12 to 2026-12-13 JST.
+
+
+## 2026-12-13 follow-up — source retrieval and native test execution gate
+
+- GitHub REST Git Trees API returned the complete `main` tree with `truncated=false`: 25 tracked files. The repository source path is now reproducible through the connected GitHub API (tree inventory plus Contents API file fetch), rather than relying on an intermittent local `git clone`.
+- All five test files were fetched from current `main` and their imports inspected. They use Node built-ins only; no external npm package import or package.json is present. Inventory: Creator Analysis Engine 17, Creator composite backup/caption 22, Creator download/export 6, Creator UI 5, Research Intelligence 22 = **72 test declarations**. These are definitions, not pass results.
+- The five source test files and relevant app assets are present in the Git tree: `app/creator-analysis-engine.js`, `app/creator-intelligence.html`, `app/research-intelligence.html`. All five test sources were read back successfully via GitHub Contents API.
+- Runtime check: local Node.js v22.16.0 and npm 10.9.2 are installed. However, `git ls-remote https://github.com/tomatoto1977-hue/mystery-lab-ai.git refs/heads/main` fails with DNS resolution error (`Could not resolve host: github.com`). The repository archive cannot be downloaded into the local runtime through this network path, so **native `node --test` has not yet been executed**. Do not mark the 72 tests PASS based on source inspection or previous isolated V8 harness results.
+- Once the source tree is available locally, run from the repository root: `node --test tests/*.test.mjs`. No `npm install` is expected from the inspected imports. Capture Node version, full summary and exit code. GitHub Actions remains unused.
+- The local runtime has no direct DNS path to GitHub, but the connected GitHub API path has been confirmed for both recursive tree inventory and all 25 file listings. The stable fallback is API-based file retrieval; a binary ZIP/archive transfer into this runtime remains unresolved.
+- iPhone-only gates still require real Safari/Files interaction and cannot be truthfully marked PASS by source inspection: full Research workflow across the five functional areas; Creator VTT/SRT/TXT selection and analysis; actual JSON/CSV/Markdown export and re-open from Files; live HTTPS/CDN delivery; and live safety review. Existing browser records must remain untouched; use a disposable profile/case.
