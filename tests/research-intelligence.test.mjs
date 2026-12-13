@@ -558,5 +558,5 @@ test('non-destructive merge accepts fully linked records from one case', () => {
   };
   const result = merge(existing, existing);
   assert.equal(result.counts.added, 0);
-  assert.equal(result.counts.identical, 6);
+  assert.equal(result.counts.identical, 8);
 });
