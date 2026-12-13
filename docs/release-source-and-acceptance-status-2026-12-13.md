@@ -74,3 +74,14 @@
 - Re-fetched the four live-source branch counterparts from `gh-pages` and compared exact Git blob SHA against `main`: Office 1/1, Research 1/1, Creator 1/1, Creator Analysis Engine 1/1. Current parity is **4/4**. This confirms branch content, not HTTPS/CDN delivery.
 - PR #24 remains Draft/Open and unmerged; GitHub pull request metadata now reports `mergeable_state=clean`, `mergeable=true`, base SHA `ecae74579a7b1aca0534d3898d5ce37309cd6a8b`, head SHA `0f925b82782f08c485cd8be05077835dd429048e`, 2 files changed. No merge or publication was performed.
 - Public HTTPS routes were attempted through the available web retrieval path but were not accessible there. The container also cannot resolve GitHub's host. Live URL/CDN remains **unverified**, not failed.
+
+
+## 2026-12-13 follow-up — native Node.js test execution
+
+- User supplied the repository ZIP, which was extracted into the local runtime. Runtime: Node.js v22.16.0, npm 10.9.2. No package.json or external npm dependencies are present; the five test suites use Node built-ins.
+- First native run: 70/72 passed, 2 failed in the Creator UI suite because the test VM did not model the browser's window global and the harness did not execute the external analysis engine plus the second inline history script.
+- A focused test-only correction now loads the external engine and all inline scripts in browser order, aliases window to the VM global, and expands the DOM test doubles for the UI's initialization. A storage mock was also narrowed to the channel/recipe key; its previous broad interception falsely made the independent analysis-history store appear to fail rollback.
+- The application HTML and production JavaScript were not changed. Only tests/creator-intelligence.test.mjs was corrected.
+- Final native command: node --test tests/*.test.mjs — 72 tests, 72 pass, 0 fail, exit code 0. This is the native Node test runner, not an isolated V8 callback harness. It still does not establish real iPhone Safari, Files, live HTTPS/CDN, or full Research-to-Learning acceptance.
+- GitHub PR #24 branch is updated with the test harness correction and this result. PR remains Draft/Open/Unmerged. No GitHub Actions, merge, Pages publication, deployment, paid service, credentials, or external API was used.
+- Source: user-provided mystery-lab-ai-main 2.zip; local Node v22.16.0 execution log; GitHub branch readback. Verification date: 2026-12-13 JST.
