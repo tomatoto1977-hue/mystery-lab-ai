@@ -85,3 +85,10 @@
 - Final native command: node --test tests/*.test.mjs — 72 tests, 72 pass, 0 fail, exit code 0. This is the native Node test runner, not an isolated V8 callback harness. It still does not establish real iPhone Safari, Files, live HTTPS/CDN, or full Research-to-Learning acceptance.
 - GitHub PR #24 branch is updated with the test harness correction and this result. PR remains Draft/Open/Unmerged. No GitHub Actions, merge, Pages publication, deployment, paid service, credentials, or external API was used.
 - Source: user-provided mystery-lab-ai-main 2.zip; local Node v22.16.0 execution log; GitHub branch readback. Verification date: 2026-12-13 JST.
+
+
+## ZIP provenance cross-check — 2026-12-13
+
+- The uploaded ZIP contains 25 files, matching the 25-file main tree inventory by count. Blob SHA cross-check against current main confirms exact matches for the four core application assets (`app/index.html`, `app/research-intelligence.html`, `app/creator-intelligence.html`, `app/creator-analysis-engine.js`) and four of the five test files.
+- Exception: `tests/creator-intelligence.test.mjs` in the uploaded ZIP has a different blob SHA from the current `main` version. The ZIP version was used as the local test input; the PR #24 branch now contains the corrected browser VM harness version and was read back from GitHub. Do not describe the ZIP as byte-for-byte identical to all current main files.
+- This discrepancy does not affect the four core application source matches. It is recorded as source provenance, not a production application change.
