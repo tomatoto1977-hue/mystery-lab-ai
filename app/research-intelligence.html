@@ -264,10 +264,17 @@ function mergeWorkspace(existing,incoming){
   if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid handoff strategy link: '+row.id+' → '+row.strategy_id);
  }
  for(const row of merged.learning_records){
-  for(const [field,target,label] of [['kpi_result_id','kpi_results','learning KPI result'],['strategy_id','strategy_items','learning strategy'],['kpi_source_id','sources','learning KPI source']]){
-   if(!row[field])continue;
-   const linked=byCollection[target].get(row[field]);
-   if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid '+label+' link: '+row.id+' → '+row[field]);
+  const result=row.kpi_result_id?byCollection.kpi_results.get(row.kpi_result_id):null;
+  if(row.kpi_result_id&&(!result||result.case_id!==row.case_id))throw new Error('Invalid learning KPI result link: '+row.id+' → '+row.kpi_result_id);
+  if(row.strategy_id){
+   const linked=byCollection.strategy_items.get(row.strategy_id);
+   if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid learning strategy link: '+row.id+' → '+row.strategy_id);
+   if(result&&result.strategy_id!==row.strategy_id)throw new Error('Learning strategy does not match KPI result: '+row.id);
+  }
+  if(row.kpi_source_id){
+   const linked=byCollection.sources.get(row.kpi_source_id);
+   if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid learning KPI source link: '+row.id+' → '+row.kpi_source_id);
+   if(result&&String(result.source_id||'')!==row.kpi_source_id)throw new Error('Learning source does not match KPI result: '+row.id);
   }
  }
  return {workspace:merged,counts};
