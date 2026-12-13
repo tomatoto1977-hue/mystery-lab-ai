@@ -196,8 +196,8 @@ let importMode='replace';
 $('importJson').onclick=()=>{importMode='replace';$('fileInput').click()};
 $('mergeJson').onclick=()=>{importMode='merge';$('fileInput').click()};
 function mergeWorkspace(existing,incoming){
- const merged=normalizeCollections({...existing});
- const incomingData=normalizeCollections(incoming);
+ const merged=normalizeCollections(JSON.parse(JSON.stringify(existing)));
+ const incomingData=normalizeCollections(JSON.parse(JSON.stringify(incoming)));
  const collections=['cases','sources','claims','market_observations','customer_insights','strategy_items','kpi_results','handoffs','learning_records'];
  const counts={added:0,identical:0};
  for(const key of collections){
