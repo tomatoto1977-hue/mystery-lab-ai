@@ -65,3 +65,12 @@
 - Once the source tree is available locally, run from the repository root: `node --test tests/*.test.mjs`. No `npm install` is expected from the inspected imports. Capture Node version, full summary and exit code. GitHub Actions remains unused.
 - The local runtime has no direct DNS path to GitHub, but the connected GitHub API path has been confirmed for both recursive tree inventory and all 25 file listings. The stable fallback is API-based file retrieval; a binary ZIP/archive transfer into this runtime remains unresolved.
 - iPhone-only gates still require real Safari/Files interaction and cannot be truthfully marked PASS by source inspection: full Research workflow across the five functional areas; Creator VTT/SRT/TXT selection and analysis; actual JSON/CSV/Markdown export and re-open from Files; live HTTPS/CDN delivery; and live safety review. Existing browser records must remain untouched; use a disposable profile/case.
+
+
+## 2026-12-13 follow-up — static source and Pages branch parity
+
+- Parsed the inline application scripts from current main: Office 1/1, Research 1/1, Creator 2/2; all compiled successfully in the available JavaScript isolate.
+- Parsed all five Node test source files after removing ESM import declarations and replacing `import.meta.url` only for parser compatibility: 5/5 syntax checks passed. This is syntax validation only; it does not execute imports, filesystem reads, assertions, or native Node's test runner.
+- Re-fetched the four live-source branch counterparts from `gh-pages` and compared exact Git blob SHA against `main`: Office 1/1, Research 1/1, Creator 1/1, Creator Analysis Engine 1/1. Current parity is **4/4**. This confirms branch content, not HTTPS/CDN delivery.
+- PR #24 remains Draft/Open and unmerged; GitHub pull request metadata now reports `mergeable_state=clean`, `mergeable=true`, base SHA `ecae74579a7b1aca0534d3898d5ce37309cd6a8b`, head SHA `0f925b82782f08c485cd8be05077835dd429048e`, 2 files changed. No merge or publication was performed.
+- Public HTTPS routes were attempted through the available web retrieval path but were not accessible there. The container also cannot resolve GitHub's host. Live URL/CDN remains **unverified**, not failed.
