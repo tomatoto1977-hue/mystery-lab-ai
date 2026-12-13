@@ -443,3 +443,59 @@ test('non-destructive merge rejects duplicate IDs inside incoming backup', () =>
   const incoming = { schema_version: 1, cases: [{ id: 'CASE-A' }, { id: 'CASE-A' }], sources: [], claims: [] };
   assert.throws(() => merge(existing, incoming), /Duplicate incoming ID/);
 });
+
+
+test('backup import falls back when IndexedDB readback does not match the candidate', async () => {
+  const values = new Map();
+  const localStorage = { setItem(k, v) { values.set(k, String(v)); }, getItem(k) { return values.get(k) ?? null; } };
+  const fallbackSave = raw => {
+    localStorage.setItem('mystery-lab-research-v1', raw);
+    if (localStorage.getItem('mystery-lab-research-v1') !== raw) return false;
+    localStorage.setItem('mystery-lab-research-storage-mode', 'localStorage');
+    return localStorage.getItem('mystery-lab-research-storage-mode') === 'localStorage';
+  };
+  const tx = {
+    objectStore() {
+      return {
+        put() {},
+        get() {
+          const request = {};
+          queueMicrotask(() => {
+            request.result = { schema_version: 1, cases: [{ id: 'WRONG' }], sources: [], claims: [] };
+            request.onsuccess?.();
+          });
+          return request;
+        }
+      };
+    },
+    abort() { queueMicrotask(() => this.onabort?.()); }
+  };
+  const db = { transaction() { return tx; } };
+  const { fn: persist } = load('persistImportedWorkspace', { db, localStorage, fallbackSave });
+  const candidate = { schema_version: 1, cases: [{ id: 'EXPECTED' }], sources: [], claims: [] };
+  assert.equal(await persist(candidate), 'localStorage (IndexedDB fallback)');
+  assert.equal(values.get('mystery-lab-research-v1'), JSON.stringify(candidate));
+});
+
+test('backup import rejects when IndexedDB and verified localStorage fallback both fail', async () => {
+  const tx = {
+    objectStore() {
+      return {
+        put() {},
+        get() {
+          const request = {};
+          queueMicrotask(() => {
+            request.result = { schema_version: 1, cases: [{ id: 'WRONG' }], sources: [], claims: [] };
+            request.onsuccess?.();
+          });
+          return request;
+        }
+      };
+    },
+    abort() { queueMicrotask(() => this.onabort?.()); }
+  };
+  const db = { transaction() { return tx; } };
+  const { fn: persist } = load('persistImportedWorkspace', { db, fallbackSave: () => false });
+  const candidate = { schema_version: 1, cases: [{ id: 'EXPECTED' }], sources: [], claims: [] };
+  await assert.rejects(persist(candidate), /localStorage fallback was not verified/);
+});
