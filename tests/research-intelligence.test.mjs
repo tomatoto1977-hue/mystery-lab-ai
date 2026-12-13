@@ -542,11 +542,17 @@ test('non-destructive merge rejects cross-case and missing linked records', () =
   }
 });
 
-test('non-destructive merge accepts fully linked records from one case', () => {
+test('non-destructive merge accepts a fully linked graph contained entirely in the incoming backup', () => {
   const { fn: merge } = load('mergeWorkspace');
   const existing = {
     schema_version: 1,
     cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: []
+  };
+  const incoming = {
+    schema_version: 1,
+    cases: [],
     sources: [{ id: 'SRC-A', case_id: 'CASE-A' }],
     claims: [],
     customer_insights: [{ id: 'INS-A', case_id: 'CASE-A', source_ids: 'SRC-A' }],
@@ -556,9 +562,10 @@ test('non-destructive merge accepts fully linked records from one case', () => {
     handoffs: [{ id: 'HAND-A', case_id: 'CASE-A', strategy_id: 'STR-A' }],
     learning_records: [{ id: 'LRN-A', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: 'STR-A', kpi_source_id: 'SRC-A' }]
   };
-  const result = merge(existing, existing);
-  assert.equal(result.counts.added, 0);
-  assert.equal(result.counts.identical, 8);
+  const result = merge(existing, incoming);
+  assert.equal(result.counts.added, 8);
+  assert.equal(result.counts.identical, 0);
+  assert.equal(result.workspace.learning_records[0].kpi_result_id, 'KPI-A');
 });
 
 
