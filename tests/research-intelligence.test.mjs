@@ -412,3 +412,12 @@ test('non-destructive merge rejects broken claim evidence links', () => {
   };
   assert.throws(() => merge(existing, incoming), /Invalid claim evidence link/);
 });
+
+test('non-destructive merge preview does not mutate existing or incoming arrays', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-OLD', title: 'Keep me' }], sources: [], claims: [] };
+  const incoming = { schema_version: 1, cases: [{ id: 'CASE-NEW', title: 'Add me' }], sources: [], claims: [] };
+  merge(existing, incoming);
+  assert.deepEqual(Array.from(existing.cases, x => x.id), ['CASE-OLD']);
+  assert.deepEqual(Array.from(incoming.cases, x => x.id), ['CASE-NEW']);
+});
