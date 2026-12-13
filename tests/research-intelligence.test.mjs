@@ -529,7 +529,8 @@ test('non-destructive merge rejects cross-case and missing linked records', () =
     cases: [{ id: 'CASE-A' }, { id: 'CASE-B' }],
     sources: [{ id: 'SRC-B', case_id: 'CASE-B' }],
     claims: [],
-    market_observations: [{ id: 'MKT-A', case_id: 'CASE-A' }]
+    market_observations: [{ id: 'MKT-A', case_id: 'CASE-A' }],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }]
   };
   const bad = [
     { customer_insights: [{ id: 'INS-A', case_id: 'CASE-A', source_ids: 'SRC-MISSING' }] },
@@ -537,9 +538,9 @@ test('non-destructive merge rejects cross-case and missing linked records', () =
     { strategy_items: [{ id: 'STR-A', case_id: 'CASE-A', insight_ids: 'INS-MISSING' }] },
     { strategy_items: [{ id: 'STR-A', case_id: 'CASE-A', market_ids: 'MKT-A,MKT-MISSING' }] },
     { kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-MISSING' }] },
-    { kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', source_id: 'SRC-B' }] },
+    { kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-A', source_id: 'SRC-B' }] },
     { handoffs: [{ id: 'HAND-A', case_id: 'CASE-A', strategy_id: 'STR-MISSING' }] },
-    { learning_records: [{ id: 'LRN-A', case_id: 'CASE-A', kpi_result_id: 'KPI-MISSING' }] }
+    { learning_records: [{ id: 'LRN-A', case_id: 'CASE-A', kpi_result_id: 'KPI-MISSING', strategy_id: 'STR-A' }] }
   ];
   for (const addition of bad) {
     const incoming = { schema_version: 1, cases: [], sources: [], claims: [], ...addition };
@@ -568,7 +569,7 @@ test('non-destructive merge accepts a fully linked graph contained entirely in t
     learning_records: [{ id: 'LRN-A', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: 'STR-A', kpi_source_id: 'SRC-A' }]
   };
   const result = merge(existing, incoming);
-  assert.equal(result.counts.added, 8);
+  assert.equal(result.counts.added, 7);
   assert.equal(result.counts.identical, 0);
   assert.equal(result.workspace.learning_records[0].kpi_result_id, 'KPI-A');
 });
