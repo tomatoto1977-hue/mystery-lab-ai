@@ -1,6 +1,14 @@
 # Mystery Lab AI
 
 
+## Current status — 2026-12-13 (source readback)
+
+- Current verified `main` HEAD: `ecae74579a7b1aca0534d3898d5ce37309cd6a8b` (PR #23 merge). PRs #21, #22 and #23 are merged; old Draft PRs #9 and #14 remain open and are not treated as current release evidence.
+- Research test source on `main` defines 22 cases. The suite has **not** been verified with native `node --test`; previous isolated V8/compatibility-harness results must not be represented as native Node results.
+- Latest recorded source audit: 2026-12-12 cross-module 69/69 isolated callbacks passed; this is not full browser or device acceptance. Latest recorded main/Pages source parity was 4/4 on 2026-12-12; independent live HTTPS/CDN delivery remains unverified.
+- iPhone acceptance remains open for a disposable Research case across Research → Marketing/Insights → Strategy → KPI → Handoff → Learning; Creator real VTT/SRT/TXT file selection and analysis; JSON/CSV/Markdown Files round trips; Safari force-close/reopen recovery; and storage-failure behavior.
+- Browser data is device-local; there is no cross-device cloud sync. Export JSON backups. Do not import a full replacement backup into the live workspace for testing.
+- See [the dated release and acceptance status](docs/release-source-and-acceptance-status-2026-12-13.md) for evidence, remaining gates, and the staged completion forecast.
 ## Creator Intelligence v1 — merged to main (2026-12-11 status)
 
 - iPhone-first research module: `creator-intelligence.html` on GitHub Pages (source: `app/creator-intelligence.html`).
