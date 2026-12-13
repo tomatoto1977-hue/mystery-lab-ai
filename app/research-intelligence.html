@@ -13,7 +13,7 @@
 <div class="notice"><b>ローカル運用版 v0.1</b> — 入力データはこのブラウザ内に保存します。クラウド同期ではありません。端末・ブラウザのデータ消去や容量制限で失われる可能性があるため、JSONバックアップを定期的に書き出してください。シークレット情報は入力しないでください。調査結果や実績を自動で捏造する機能はありません。</div>
 <div class="stats"><div class="stat"><b id="caseCount">0</b><span>調査案件</span></div><div class="stat"><b id="sourceCount">0</b><span>資料・出典</span></div><div class="stat"><b id="claimCount">0</b><span>検証する主張</span></div></div>
 <nav aria-label="Research sections"><button class="active" data-tab="cases">案件管理</button><button data-tab="sources">出典台帳</button><button data-tab="claims">主張・根拠</button><button data-tab="market">競合比較</button><button data-tab="insights">顧客インサイト</button><button data-tab="strategy">戦略・実験</button><button data-tab="handoff">制作引き渡し・学習</button><button data-tab="report">レポート</button><a href="creator-intelligence.html">動画研究室 ↗</a></nav>
-<div class="toolbar"><button class="btn primary" id="exportJson">JSONバックアップ</button><button class="btn" id="importJson">JSON読込</button><button class="btn" id="exportCsv">CSV一括出力</button><button class="btn" id="runDiagnostics" type="button">保存機能セルフテスト</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div><div class="panel full"><h2>端末保存のセルフテスト</h2><p class="small muted">実データは変更せず、一時キーを使ってブラウザ内保存・読み戻し・削除を確認します。旧形式JSONの互換性も検査します。これはバックアップの代わりではありません。</p><div id="diagnosticsResult" class="small muted" aria-live="polite">未実行 — 「保存機能セルフテスト」を押してください。</div></div>
+<div class="toolbar"><button class="btn primary" id="exportJson">JSONバックアップ</button><button class="btn" id="importJson">JSON読込</button><button class="btn" id="mergeJson">JSONを追加統合</button><button class="btn" id="exportCsv">CSV一括出力</button><button class="btn" id="runDiagnostics" type="button">保存機能セルフテスト</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div><div class="panel full"><h2>端末保存のセルフテスト</h2><p class="small muted">実データは変更せず、一時キーを使ってブラウザ内保存・読み戻し・削除を確認します。旧形式JSONの互換性も検査します。これはバックアップの代わりではありません。</p><div id="diagnosticsResult" class="small muted" aria-live="polite">未実行 — 「保存機能セルフテスト」を押してください。</div></div>
 <section id="tab-cases">
 <div class="grid">
 <div class="panel"><h2>調査案件を登録</h2><form id="caseForm">
@@ -192,7 +192,45 @@ async function runStorageDiagnostics(){
 }
 $('runDiagnostics').addEventListener('click',runStorageDiagnostics);
 
-$('importJson').onclick=()=>$('fileInput').click();
+let importMode='replace';
+$('importJson').onclick=()=>{importMode='replace';$('fileInput').click()};
+$('mergeJson').onclick=()=>{importMode='merge';$('fileInput').click()};
+function mergeWorkspace(existing,incoming){
+ const merged=normalizeCollections({...existing});
+ const incomingData=normalizeCollections(incoming);
+ const collections=['cases','sources','claims','market_observations','customer_insights','strategy_items','kpi_results','handoffs','learning_records'];
+ const counts={added:0,identical:0};
+ for(const key of collections){
+  if(!Array.isArray(merged[key])||!Array.isArray(incomingData[key]))throw new Error('Invalid collection: '+key);
+  const byId=new Map(merged[key].map(row=>[row.id,row]));
+  for(const row of incomingData[key]){
+   if(!row||typeof row.id!=='string'||!row.id.trim())throw new Error('Missing record ID in '+key);
+   const prior=byId.get(row.id);
+   if(prior){
+    if(JSON.stringify(prior)!==JSON.stringify(row))throw new Error('ID conflict: '+key+' / '+row.id);
+    counts.identical++;
+   }else{
+    merged[key].push(row);
+    byId.set(row.id,row);
+    counts.added++;
+   }
+  }
+ }
+ const caseIds=new Set(merged.cases.map(x=>x.id));
+ const sourceById=new Map(merged.sources.map(x=>[x.id,x]));
+ for(const src of merged.sources)if(!caseIds.has(src.case_id))throw new Error('Source has missing case: '+src.id);
+ for(const claim of merged.claims){
+  if(!caseIds.has(claim.case_id))throw new Error('Claim has missing case: '+claim.id);
+  for(const field of ['evidence_for','evidence_against','evidence_qualifying','evidence_context']){
+   const ids=String(claim[field]||'').split(',').map(x=>x.trim()).filter(Boolean);
+   for(const id of ids){
+    const src=sourceById.get(id);
+    if(!src||src.case_id!==claim.case_id)throw new Error('Invalid claim evidence link: '+claim.id+' → '+id);
+   }
+  }
+ }
+ return {workspace:merged,counts};
+}
 async function persistImportedWorkspace(candidate){
  const raw=JSON.stringify(candidate);
  if(db){
@@ -226,12 +264,21 @@ $('fileInput').onchange=async e=>{
  try{
   const parsed=JSON.parse(await f.text());
   if(!valid(parsed))throw new Error('schema');
-  const candidate=normalizeCollections(parsed);
-  const counts='案件 '+candidate.cases.length+'件 / 出典 '+candidate.sources.length+'件 / 主張 '+candidate.claims.length+'件';
-  if(!confirm('現在のデータをバックアップ内容に置き換えます。読込内容：'+counts+'。保存先への書込みと読戻しが成功した場合だけ切り替えます。続けますか？'))return;
+  const imported=normalizeCollections(parsed);
+  let candidate,summary;
+  if(importMode==='merge'){
+   const result=mergeWorkspace(data,imported);
+   candidate=result.workspace;
+   summary='追加 '+result.counts.added+'件 / 同一ID・同一内容 '+result.counts.identical+'件';
+   if(!confirm('現在のデータは置き換えず、未登録レコードだけ追加します。ID衝突や参照切れがあれば中止します。'+summary+'。続けますか？'))return;
+  }else{
+   candidate=imported;
+   summary='案件 '+candidate.cases.length+'件 / 出典 '+candidate.sources.length+'件 / 主張 '+candidate.claims.length+'件';
+   if(!confirm('現在のデータをバックアップ内容に置き換えます。読込内容：'+summary+'。保存先への書込みと読戻しが成功した場合だけ切り替えます。続けますか？'))return;
+  }
   const mode=await persistImportedWorkspace(candidate);
   data=candidate;render();
-  alert('JSONバックアップを読み込みました（'+mode+' 書込み・読戻し確認済み）');
+  alert((importMode==='merge'?'JSONを追加統合しました':'JSONバックアップを読み込みました')+'（'+summary+' / '+mode+' 書込み・読戻し確認済み）');
  }catch(err){
   console.error('JSON import failed',err);
   alert('読み込み・保存確認に失敗しました。現在の画面データは切り替えていません。JSON形式とブラウザの保存領域を確認してください。');
