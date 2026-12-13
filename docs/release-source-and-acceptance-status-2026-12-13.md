@@ -1,0 +1,56 @@
+# Mystery Lab AI — Release and acceptance status
+
+**Checked:** 2026-12-13 JST  
+**Repository:** [tomatoto1977-hue/mystery-lab-ai](https://github.com/tomatoto1977-hue/mystery-lab-ai)  
+**Branch baseline:** `main` at `ecae74579a7b1aca0534d3898d5ce37309cd6a8b`  
+**Scope:** iPhone-first, free-first Research / Marketing / Strategy Planning workspace. Video creation, narration, editing, rendering and posting remain in separate production environments.
+
+## Verified source state
+
+- Public repository; default branch `main`.
+- Latest commit at inspection: `ecae74579a7b1aca0534d3898d5ce37309cd6a8b`, PR #23 merge.
+- PR #21, #22 and #23 are merged and closed.
+- PR #9 and #14 are still open Draft PRs. Their base SHAs predate the current main HEAD; both currently report `mergeable=false`. They are historical work items, not evidence of current main acceptance. Do not merge them without reviewing/rebasing their diffs against current main and receiving explicit approval.
+- Fresh source fetch in this session succeeded for README (blob `928ad6831fa42e0161d41ae721fdafcb1db59e20`), Research HTML (blob `6e60289ffe38b7ccf192a17b481f63210d027877`), Research tests (blob `ae746cb7695c6924dffcc0b814470d1843bb67eb`), and strategy blueprint (blob `f5a38aaaf63d6aa3929c5e8bfc5b9b119f807f34`).
+- Research test file currently contains 22 test definitions. This is a source count only; native `node --test` has not been run.
+- Latest recorded cross-module verification on 2026-12-12: 69/69 isolated V8 callback tests passed across Research, Creator Engine, Creator backup/caption, Creator UI and Creator CSV/download. These were not executed by native Node's test runner and do not replace iPhone acceptance.
+- Latest recorded main/Pages source parity was 4/4 on 2026-12-12. Git branch parity does not prove live HTTPS/CDN response or cache freshness.
+
+## Product scope and implementation status
+
+1. **Research Intelligence:** core case, source, claim, market observation, customer insight, strategy, KPI, handoff and learning records exist. Save-failure input retention and storage self-test cleanup fixes are merged. Full disposable-case workflow on iPhone remains unverified.
+2. **Marketing Intelligence:** customer insights and market observations are represented in the Research workspace; full real-case segmentation and insight-to-strategy acceptance remains open.
+3. **Strategy & Planning:** strategy/experiment records and prioritization logic exist; end-to-end decision workflow and real-case review remain open.
+4. **Production Handoff:** handoff records and Markdown reporting exist; external production handoff round trip remains open.
+5. **Performance & Learning:** KPI actuals and learning records exist; real-case KPI → handoff → learning validation remains open.
+
+## Remaining acceptance gates
+
+| Gate | Current evidence | Remaining work |
+|---|---|---|
+| Native test runner | 22 Research test definitions; isolated harness history | Run `node --test` locally/offline without GitHub Actions; capture exact output and Node version |
+| Research E2E | UI rendered and existing records loaded on iPhone in prior screenshot | Use a disposable case; complete case → source/claim → insight/market → strategy → KPI → handoff → learning → report |
+| Creator file flow | Creator page first-render evidence; engine isolated tests | Select user-owned sample VTT/SRT/TXT in iPhone Safari, run analysis, inspect report/history |
+| Files round trips | Partial prior JSON/CSV display evidence | Export actual app JSON/CSV/Markdown to Files, reopen and inspect Japanese text, values and links; restore only in a disposable profile |
+| Recovery | Save/readback logic and fallback source checks | Force-close Safari, reopen, verify disposable records; exercise storage failure safely |
+| Live delivery | main/Pages source parity 4/4 on 2026-12-12 | Open all public routes on iPhone and verify current build; independent CDN check if available |
+| Safety | Credential controls disabled; approval handlers locked in prior source audit | Recheck live UI: no API credentials, auto-approval, auto-posting or spending controls |
+
+## Staged completion forecast (planning estimate, not a guarantee)
+
+- **2026-12-20 — 80% practical MVP target:** reconcile release documentation, establish a no-Actions native Node test path, fix any deterministic test failures, and complete the disposable Research workflow plus the highest-priority iPhone file-flow checks. If a device-only gate cannot be verified without the user, record it as blocked rather than claiming PASS; ship the completed subset with a clear limitation list.
+- **2027-01-10 — 100% acceptance target:** close remaining iPhone Safari recovery, Creator file import/analysis, Files round trips, live route verification and final safety review. This date assumes the iPhone acceptance steps can be performed promptly and that GitHub/Pages remain accessible without paid services or credential changes.
+- If a gate misses its date, preserve the 80% usable deliverable and continue the remaining items as maintenance; do not leave the project with only a “blocked” status and no usable result.
+
+## Safe execution boundaries
+
+- No GitHub Actions, paid services, new credentials, API usage, automatic posting, merge, or Pages publication was performed for this status update.
+- This branch contains documentation only. Merge/publication requires separate explicit approval.
+- Do not modify or overwrite the user's live browser data during acceptance. Use disposable records/profiles and preserve backups.
+- Keep source code and implementation originals in GitHub; keep durable context and dated status in Notion.
+
+## Sources
+
+- GitHub main README, Research HTML, Research test file and strategy blueprint fetched 2026-12-13 JST.
+- PR #9 and #14 metadata fetched 2026-12-13 JST; PR #21/#22/#23 merge records in the existing AI development log.
+- Existing Notion project plan and AI development log; last device and source audit evidence dated 2026-12-12 to 2026-12-13 JST.
