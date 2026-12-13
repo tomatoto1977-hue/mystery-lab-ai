@@ -68,3 +68,12 @@ If an isolated persistent context is unavailable, stop before importing. Report 
 - Full quit/reopen recovery:
 - Original workspace unchanged:
 - Remaining blockers:
+
+
+## Additional isolated merge-logic check — 2026-12-14
+
+A temporary Node.js v22.16.0 regression harness was run against verbatim copies of the current branch's `normalizeCollections`, `stableJson`, and `mergeWorkspace` function bodies. Result: **13 passed, 0 failed, 0 skipped**.
+
+Covered: fully linked incoming graph, idempotent re-import, conflicting IDs, key-order-independent equality, duplicate incoming/existing IDs, orphaned case references, cross-case source references, missing handoff strategy, learning/KPI strategy mismatch, learning/KPI source mismatch, input immutability, and malformed optional collections.
+
+This is a focused execution of the merge logic, not the repository's full `tests/research-intelligence.test.mjs` suite. The full 36-case Node test suite remains pending until the exact repository files can be run together in a local checkout.
