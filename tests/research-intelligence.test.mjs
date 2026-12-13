@@ -590,3 +590,90 @@ test('non-destructive merge rejects learning records that disagree with their KP
   assert.throws(() => merge(base, mismatchStrategy), /does not match KPI result/);
   assert.throws(() => merge(base, mismatchSource), /does not match KPI result/);
 });
+
+
+test('non-destructive merge rejects a newly imported KPI result without a strategy link', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: [],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }]
+  };
+  const incoming = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    kpi_results: [{ id: 'KPI-NEW', case_id: 'CASE-A', strategy_id: '' }]
+  };
+  assert.throws(() => merge(existing, incoming), /Missing KPI strategy link/);
+});
+
+test('non-destructive merge rejects a newly imported learning record without a KPI result link', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: [],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }]
+  };
+  const incoming = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    learning_records: [{ id: 'LRN-NEW', case_id: 'CASE-A', strategy_id: 'STR-A', kpi_result_id: '' }]
+  };
+  assert.throws(() => merge(existing, incoming), /Missing learning KPI result link/);
+});
+
+test('non-destructive merge rejects a newly imported learning record without a strategy link', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: [],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }],
+    kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-A', source_id: '' }]
+  };
+  const incoming = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    learning_records: [{ id: 'LRN-NEW', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: '' }]
+  };
+  assert.throws(() => merge(existing, incoming), /Missing learning strategy link/);
+});
+
+test('non-destructive merge rejects a newly imported learning record when its KPI source link is missing', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [{ id: 'SRC-A', case_id: 'CASE-A' }],
+    claims: [],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }],
+    kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-A', source_id: 'SRC-A' }]
+  };
+  const incoming = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    learning_records: [{ id: 'LRN-NEW', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: 'STR-A', kpi_source_id: '' }]
+  };
+  assert.throws(() => merge(existing, incoming), /Learning source does not match KPI result/);
+});
+
+test('non-destructive merge preserves compatibility with existing legacy learning records', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: [],
+    learning_records: [{ id: 'LRN-LEGACY', case_id: 'CASE-A' }]
+  };
+  const incoming = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-B' }],
+    sources: [],
+    claims: []
+  };
+  const result = merge(existing, incoming);
+  assert.deepEqual(Array.from(result.workspace.learning_records, x => x.id), ['LRN-LEGACY']);
+  assert.deepEqual(Array.from(result.workspace.cases, x => x.id), ['CASE-A', 'CASE-B']);
+});
