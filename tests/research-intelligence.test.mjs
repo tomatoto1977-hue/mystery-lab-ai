@@ -421,3 +421,25 @@ test('non-destructive merge preview does not mutate existing or incoming arrays'
   assert.deepEqual(Array.from(existing.cases, x => x.id), ['CASE-OLD']);
   assert.deepEqual(Array.from(incoming.cases, x => x.id), ['CASE-NEW']);
 });
+
+
+test('non-destructive merge treats object key order as identical content', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-A', title: 'Same', meta: { first: 1, second: 2 } }], sources: [], claims: [] };
+  const incoming = { schema_version: 1, cases: [{ meta: { second: 2, first: 1 }, title: 'Same', id: 'CASE-A' }], sources: [], claims: [] };
+  const result = merge(existing, incoming);
+  assert.deepEqual(result.counts, { added: 0, identical: 1 });
+});
+
+test('non-destructive merge rejects duplicate IDs already present in workspace', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-A' }, { id: 'CASE-A' }], sources: [], claims: [] };
+  assert.throws(() => merge(existing, { schema_version: 1, cases: [], sources: [], claims: [] }), /Duplicate existing ID/);
+});
+
+test('non-destructive merge rejects duplicate IDs inside incoming backup', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [], sources: [], claims: [] };
+  const incoming = { schema_version: 1, cases: [{ id: 'CASE-A' }, { id: 'CASE-A' }], sources: [], claims: [] };
+  assert.throws(() => merge(existing, incoming), /Duplicate incoming ID/);
+});
