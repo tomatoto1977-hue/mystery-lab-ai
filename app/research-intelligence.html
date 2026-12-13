@@ -195,6 +195,11 @@ $('runDiagnostics').addEventListener('click',runStorageDiagnostics);
 let importMode='replace';
 $('importJson').onclick=()=>{importMode='replace';$('fileInput').click()};
 $('mergeJson').onclick=()=>{importMode='merge';$('fileInput').click()};
+function stableJson(value){
+ if(Array.isArray(value))return '['+value.map(stableJson).join(',')+']';
+ if(value&&typeof value==='object')return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+stableJson(value[k])).join(',')+'}';
+ return JSON.stringify(value);
+}
 function mergeWorkspace(existing,incoming){
  const merged=normalizeCollections(JSON.parse(JSON.stringify(existing)));
  const incomingData=normalizeCollections(JSON.parse(JSON.stringify(incoming)));
@@ -202,12 +207,20 @@ function mergeWorkspace(existing,incoming){
  const counts={added:0,identical:0};
  for(const key of collections){
   if(!Array.isArray(merged[key])||!Array.isArray(incomingData[key]))throw new Error('Invalid collection: '+key);
-  const byId=new Map(merged[key].map(row=>[row.id,row]));
+  const byId=new Map();
+  for(const row of merged[key]){
+   if(!row||typeof row.id!=='string'||!row.id.trim())throw new Error('Missing existing record ID in '+key);
+   if(byId.has(row.id))throw new Error('Duplicate existing ID: '+key+' / '+row.id);
+   byId.set(row.id,row);
+  }
+  const incomingIds=new Set();
   for(const row of incomingData[key]){
    if(!row||typeof row.id!=='string'||!row.id.trim())throw new Error('Missing record ID in '+key);
+   if(incomingIds.has(row.id))throw new Error('Duplicate incoming ID: '+key+' / '+row.id);
+   incomingIds.add(row.id);
    const prior=byId.get(row.id);
    if(prior){
-    if(JSON.stringify(prior)!==JSON.stringify(row))throw new Error('ID conflict: '+key+' / '+row.id);
+    if(stableJson(prior)!==stableJson(row))throw new Error('ID conflict: '+key+' / '+row.id);
     counts.identical++;
    }else{
     merged[key].push(row);
