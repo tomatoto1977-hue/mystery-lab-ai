@@ -119,3 +119,11 @@ Use only in an isolated persistent browser profile after the approved Research r
 - Native Node v22.16.0 is present in the available container, but network DNS resolution for GitHub source endpoints fails and no local checkout or attached source archive is available. Therefore the exact branch files could not be staged for native Node execution. GitHub Actions remain intentionally unused.
 - The real user JSON import pack was not recovered from the project page's file references, Notion search, Files search, or the first 1,000 Library items. No claim is made about the real workspace's legacy Handoff distribution.
 - PR #25 remains OPEN / Draft / Unmerged. Main remains unchanged (32 commits ahead / 0 behind at latest comparison). Native Node suite, real JSON pack inspection, and iPhone Safari acceptance remain release blockers.
+
+
+## Current 44-case compatibility run — 2026-12-15
+
+- Added `tests/fixtures/research-merge-legacy-handoff.json`, a synthetic schema-v1 backup containing one case and one Handoff with no `strategy_id`.
+- Added a regression test that validates the fixture as a legacy backup, uses it to seed a disposable workspace, then additively imports the complete valid fixture. Expected and asserted: 9 records added; the original Handoff remains present and still has no `strategy_id`.
+- Extended the iPhone acceptance checklist with the exact fixture sequence: replacement-import the legacy fixture only into an empty disposable persistent profile, then additive-import the valid fixture, then test conflict and broken-reference rejection. Never use the live Safari profile.
+- Test module now contains **44 test definitions**. Full native Node test execution remains pending; compatibility-runner result will be recorded separately after execution.
