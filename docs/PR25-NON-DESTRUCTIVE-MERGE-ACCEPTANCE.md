@@ -108,3 +108,14 @@ Use only in an isolated persistent browser profile after the approved Research r
 - Added an automated Node test that loads the three repository fixtures and checks schema validity, first import (9 added), idempotent re-import (0 added / 9 identical), ID-conflict rejection, and broken-reference rejection.
 - Current test file: 42 test definitions. Exact branch app/test/fixture snapshots were registered and executed in a custom V8 compatibility harness: **42 passed, 0 failed**.
 - The harness uses lightweight shims and is not native Node.js. The native `node --test tests/research-intelligence.test.mjs` command remains pending.
+
+
+## Current 43-case compatibility run — 2026-12-15
+
+- Added regression coverage for backward compatibility of legacy Handoff records: an existing handoff with no `strategy_id` is preserved during an unrelated additive import; a newly imported handoff without `strategy_id` is rejected; an existing non-empty but broken strategy reference is rejected.
+- Updated the iPhone acceptance checklist to include these three paths in a disposable workspace only.
+- Re-fetched the exact feature-branch app, test module, and all three synthetic fixture files. The full test module's **43 test callbacks were executed in an isolated V8 compatibility runner: 43 passed, 0 failed**.
+- The runner used lightweight compatibility shims for Node built-ins. This is not the native `node --test tests/research-intelligence.test.mjs` run.
+- Native Node v22.16.0 is present in the available container, but network DNS resolution for GitHub source endpoints fails and no local checkout or attached source archive is available. Therefore the exact branch files could not be staged for native Node execution. GitHub Actions remain intentionally unused.
+- The real user JSON import pack was not recovered from the project page's file references, Notion search, Files search, or the first 1,000 Library items. No claim is made about the real workspace's legacy Handoff distribution.
+- PR #25 remains OPEN / Draft / Unmerged. Main remains unchanged (32 commits ahead / 0 behind at latest comparison). Native Node suite, real JSON pack inspection, and iPhone Safari acceptance remain release blockers.
