@@ -28,6 +28,19 @@ This checklist is the release gate for the local-first Research Intelligence wor
 
 Record each item as PASS / FAIL / BLOCKED with evidence (screen recording or screenshots only if the user chooses to retain them). Note that Safari storage may be evicted; a JSON backup is still required. This checklist does not assert cross-device sync, cloud persistence, 24/7 uptime, source-truth validation, or production publishing.
 
+
+## PR #25 branch-only acceptance gate — 2026-12-15
+
+The published URL above serves the current `gh-pages` branch, not the unmerged PR #25 feature branch. Therefore it can be used for the existing published-app checks, but it **cannot** verify the new `JSONを追加統合` control or the four PR-only fixtures.
+
+For PR #25 acceptance:
+- Do not run steps 5a/5b against the published production route unless a separate, approved preview is confirmed to serve the exact PR head commit.
+- The preview must be isolated from the live workspace and must identify its exact source commit in the result record.
+- No GitHub Pages publication, deployment, merge, or live workspace import is authorized by this checklist.
+- Until an approved branch preview or another safe iPhone-accessible branch test method exists, mark PR #25 steps 5a/5b **BLOCKED**. Do not substitute the published main route or import fixtures into the user's real Safari profile.
+- The ordinary published-app checks above remain separate from PR #25 branch acceptance.
+
+
 ## Current known limits
 
 - Research and office data are stored in the browser on that device; there is no cloud sync.
