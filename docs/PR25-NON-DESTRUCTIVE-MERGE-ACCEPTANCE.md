@@ -76,7 +76,7 @@ A temporary Node.js v22.16.0 regression harness was run against verbatim copies 
 
 Covered: fully linked incoming graph, idempotent re-import, conflicting IDs, key-order-independent equality, duplicate incoming/existing IDs, orphaned case references, cross-case source references, missing handoff strategy, learning/KPI strategy mismatch, learning/KPI source mismatch, input immutability, and malformed optional collections.
 
-This is a focused execution of the merge logic, not the repository's full `tests/research-intelligence.test.mjs` suite. The full 36-case Node test suite remains pending until the exact repository files can be run together in a local checkout.
+This is a focused execution of the merge logic, not the repository's full `tests/research-intelligence.test.mjs` suite. At this earlier checkpoint, the full 36-case Node test suite remained pending. Subsequent required-reference regression additions expanded the suite to 41 test cases; the current full 41-case native Node `node --test` run remains pending until the exact repository files can be run together in a local checkout.
 
 ## Required KPI/Learning reference validation — 2026-12-14
 
