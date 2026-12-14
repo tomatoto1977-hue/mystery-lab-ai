@@ -683,3 +683,19 @@ test('non-destructive merge preserves compatibility with existing legacy learnin
   assert.deepEqual(Array.from(result.workspace.learning_records, x => x.id), ['LRN-LEGACY']);
   assert.deepEqual(Array.from(result.workspace.cases, x => x.id), ['CASE-A', 'CASE-B']);
 });
+
+test('PR #25 disposable fixtures validate successful merge, idempotency, and rejection paths', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const { fn: valid } = load('valid');
+  const readFixture = name => JSON.parse(fs.readFileSync(path.join(here, 'fixtures', name), 'utf8'));
+  const good = readFixture('research-merge-valid.json');
+  const conflict = readFixture('research-merge-id-conflict.json');
+  const broken = readFixture('research-merge-broken-reference.json');
+  assert.equal(valid(good), true);
+  const first = merge({ schema_version: 1, cases: [], sources: [], claims: [] }, good);
+  assert.deepEqual(first.counts, { added: 9, identical: 0 });
+  const second = merge(first.workspace, good);
+  assert.deepEqual(second.counts, { added: 0, identical: 9 });
+  assert.throws(() => merge(first.workspace, conflict), /ID conflict/);
+  assert.throws(() => merge(first.workspace, broken), /Invalid claim evidence link/);
+});
