@@ -770,3 +770,36 @@ test('JSON import mode is captured before asynchronous file reading', () => {
   assert.match(handler, /const storageMode=await persistImportedWorkspace\(candidate\)/);
   assert.ok(!handler.includes("importMode==='"), 'handler must not reread mutable import mode');
 });
+
+
+test('merge import reports ID conflicts as validation rejections without implying storage failure', () => {
+  const { fn: message } = load('importFailureMessage');
+  const result = message(new Error('ID conflict: cases / CASE-A'), 'merge');
+  assert.match(result, /追加統合を中止しました/);
+  assert.match(result, /ID conflict/);
+  assert.match(result, /既存データは変更していません/);
+  assert.ok(!result.includes('保存確認に失敗'));
+});
+
+test('merge import reports broken references as validation rejections', () => {
+  const { fn: message } = load('importFailureMessage');
+  const result = message(new Error('Invalid claim evidence link: CLM-A → SRC-MISSING'), 'merge');
+  assert.match(result, /追加統合を中止しました/);
+  assert.match(result, /Invalid claim evidence link/);
+  assert.match(result, /既存データは変更していません/);
+});
+
+test('import reports persistence failures separately from merge validation failures', () => {
+  const { fn: message } = load('importFailureMessage');
+  const result = message(new Error('localStorage import write/readback failed'), 'merge');
+  assert.match(result, /保存確認に失敗しました/);
+  assert.match(result, /既存データは切り替えていません/);
+});
+
+test('import reports malformed JSON separately from storage failures', () => {
+  const { fn: message } = load('importFailureMessage');
+  const result = message(new SyntaxError('Unexpected token'), 'merge');
+  assert.match(result, /JSONの読み込みに失敗しました/);
+  assert.match(result, /ファイル形式を確認/);
+  assert.ok(!result.includes('保存確認に失敗'));
+});
