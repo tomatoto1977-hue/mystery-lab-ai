@@ -8,7 +8,7 @@ Status: acceptance procedure only. This document does not claim the full Node su
 - Branch: `feat/non-destructive-json-merge-20261213`
 - Feature: separate `JSONを追加統合` action; the existing replacement import remains separate.
 - Current baseline at document creation: PR #25 head `49a07b69637788381ec26ad66ad6784938eeae40`.
-- Node test file: `tests/research-intelligence.test.mjs` (41 test cases after the 2026-12-14 required-link regression additions).
+- Node test file: `tests/research-intelligence.test.mjs` (42 test cases, including the disposable-fixture integration regression added on 2026-12-14).
 - App: `app/research-intelligence.html`.
 
 ## Free, Actions-free Node test
@@ -23,7 +23,7 @@ node --test tests/research-intelligence.test.mjs
 Acceptance criteria:
 
 1. Process exits with code 0.
-2. All 41 tests pass; zero failures, cancellations, or skips.
+2. All 42 tests pass; zero failures, cancellations, or skips.
 3. Record the exact Node version, test summary, and commit SHA.
 4. Do not run GitHub Actions as a substitute; this project keeps Actions unused unless the owner explicitly changes that instruction.
 5. Do not describe syntax checks or isolated helper checks as a full-suite pass.
@@ -76,7 +76,7 @@ A temporary Node.js v22.16.0 regression harness was run against verbatim copies 
 
 Covered: fully linked incoming graph, idempotent re-import, conflicting IDs, key-order-independent equality, duplicate incoming/existing IDs, orphaned case references, cross-case source references, missing handoff strategy, learning/KPI strategy mismatch, learning/KPI source mismatch, input immutability, and malformed optional collections.
 
-This is a focused execution of the merge logic, not the repository's full `tests/research-intelligence.test.mjs` suite. At this earlier checkpoint, the full 36-case Node test suite remained pending. Subsequent required-reference regression additions expanded the suite to 41 test cases; the current full 41-case native Node `node --test` run remains pending until the exact repository files can be run together in a local checkout.
+This is a focused execution of the merge logic, not the repository's full `tests/research-intelligence.test.mjs` suite. At the earlier checkpoint, the full 36-case Node test suite remained pending. Required-reference regression additions later expanded the suite to 41 cases; the disposable-fixture integration regression then expanded the current suite to 42 cases. The full 42-case native Node `node --test` run remains pending until the exact repository files can be run together in a local checkout.
 
 ## Required KPI/Learning reference validation — 2026-12-14
 
@@ -89,7 +89,7 @@ This is a focused execution of the merge logic, not the repository's full `tests
 
 ## Custom V8 compatibility harness — 2026-12-14
 
-- The exact current 41 test definitions were registered and executed in a custom V8 compatibility harness using lightweight shims for Node's `node:test`, `node:assert/strict`, `fs`, `path`, and `vm` interfaces.
+- At the earlier 41-case checkpoint, those 41 test definitions were registered and executed in a custom V8 compatibility harness using lightweight shims for Node's `node:test`, `node:assert/strict`, `fs`, `path`, and `vm` interfaces.
 - Result: **41 passed, 0 failed** in that compatibility harness.
 - This is not the native Node.js `node --test` execution. The direct Node command above remains the required final local-suite gate and is still pending.
 
@@ -102,3 +102,9 @@ The following synthetic fixtures contain no user workspace data and are stored i
 - `tests/fixtures/research-merge-broken-reference.json`: includes a claim linked to a deliberately missing source; it must be rejected before persistence.
 
 Use only in an isolated persistent browser profile after the approved Research route is available. Import the valid fixture twice with `JSONを追加統合`: the first import should add 9 records (1 in each of the 9 collections), and the second should add 0 and report 9 identical records. Then import the ID-conflict and broken-reference fixtures separately; both must be rejected and the disposable workspace counts must remain unchanged. Never import these fixtures into the user's original Safari profile. These branch-only fixtures are not yet deployed or directly accessible from the public route.
+
+## Current 42-case compatibility run — 2026-12-14
+
+- Added an automated Node test that loads the three repository fixtures and checks schema validity, first import (9 added), idempotent re-import (0 added / 9 identical), ID-conflict rejection, and broken-reference rejection.
+- Current test file: 42 test definitions. Exact branch app/test/fixture snapshots were registered and executed in a custom V8 compatibility harness: **42 passed, 0 failed**.
+- The harness uses lightweight shims and is not native Node.js. The native `node --test tests/research-intelligence.test.mjs` command remains pending.
