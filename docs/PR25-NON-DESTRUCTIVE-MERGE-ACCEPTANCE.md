@@ -92,3 +92,13 @@ This is a focused execution of the merge logic, not the repository's full `tests
 - The exact current 41 test definitions were registered and executed in a custom V8 compatibility harness using lightweight shims for Node's `node:test`, `node:assert/strict`, `fs`, `path`, and `vm` interfaces.
 - Result: **41 passed, 0 failed** in that compatibility harness.
 - This is not the native Node.js `node --test` execution. The direct Node command above remains the required final local-suite gate and is still pending.
+
+## Disposable iPhone acceptance fixtures — 2026-12-14
+
+The following synthetic fixtures contain no user workspace data and are stored in the PR branch:
+
+- `tests/fixtures/research-merge-valid.json`: one complete linked graph (case, source, claim, market observation, customer insight, strategy, KPI, handoff, learning).
+- `tests/fixtures/research-merge-id-conflict.json`: intentionally reuses the valid fixture's case ID with different content; import after the valid fixture must be rejected as an ID conflict.
+- `tests/fixtures/research-merge-broken-reference.json`: includes a claim linked to a deliberately missing source; it must be rejected before persistence.
+
+Use only in an isolated persistent browser profile after the approved Research route is available. Import the valid fixture twice with `JSONを追加統合`: the first import should add 9 records (1 in each of the 9 collections), and the second should add 0 and report 9 identical records. Then import the ID-conflict and broken-reference fixtures separately; both must be rejected and the disposable workspace counts must remain unchanged. Never import these fixtures into the user's original Safari profile. These branch-only fixtures are not yet deployed or directly accessible from the public route.
