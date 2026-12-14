@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "ML-PR25-LEGACY-CASE-20261215",
+      "title": "Disposable legacy Handoff compatibility case"
+    }
+  ],
+  "sources": [],
+  "claims": [],
+  "handoffs": [
+    {
+      "id": "ML-PR25-LEGACY-HANDOFF-20261215",
+      "case_id": "ML-PR25-LEGACY-CASE-20261215",
+      "title": "Legacy handoff without strategy_id",
+      "format": "short_video",
+      "status": "draft"
+    }
+  ]
+}
