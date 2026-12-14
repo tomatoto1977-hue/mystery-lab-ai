@@ -751,3 +751,15 @@ test('legacy Handoff fixture survives an unrelated valid additive merge', () => 
   assert.deepEqual(Array.from(result.workspace.handoffs, row => row.id), ['ML-PR25-LEGACY-HANDOFF-20261215', 'ML-PR25-FIXTURE-HANDOFF-20261214-A']);
   assert.equal(Object.hasOwn(result.workspace.handoffs[0], 'strategy_id'), false);
 });
+
+test('JSON import mode is captured before asynchronous file reading', () => {
+  const start = script.indexOf("$('fileInput').onchange=async e=>{");
+  const end = script.indexOf("\\n};", start);
+  assert.ok(start >= 0 && end > start, 'JSON file input handler exists');
+  const handler = script.slice(start, end);
+  assert.match(handler, /const mode=importMode;/);
+  assert.ok(handler.indexOf('const mode=importMode;') < handler.indexOf('await f.text()'));
+  assert.match(handler, /if\\(mode==='merge'\\)/);
+  assert.match(handler, /mode==='merge'\\?'JSONを追加統合しました'/);
+  assert.ok(!handler.includes("importMode==='"), 'handler must not reread mutable import mode');
+});
