@@ -748,6 +748,6 @@ test('legacy Handoff fixture survives an unrelated valid additive merge', () => 
   // Replacement import is used only to seed an empty disposable workspace.
   const result = merge(legacy, unrelated);
   assert.deepEqual(result.counts, { added: 9, identical: 0 });
-  assert.deepEqual(Array.from(result.workspace.handoffs, row => row.id), ['ML-PR25-LEGACY-HANDOFF-20261215']);
+  assert.deepEqual(Array.from(result.workspace.handoffs, row => row.id), ['ML-PR25-LEGACY-HANDOFF-20261215', 'ML-PR25-FIXTURE-HANDOFF-20261214-A']);
   assert.equal(Object.hasOwn(result.workspace.handoffs[0], 'strategy_id'), false);
 });
