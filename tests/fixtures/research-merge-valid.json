@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "ML-PR25-FIXTURE-CASE-20261214-A",
+      "title": "PR #25 disposable merge acceptance fixture",
+      "decision": "非破壊JSON追加統合の隔離受入",
+      "questions": "既存レコード保持・参照整合・再投入の冪等性を確認する",
+      "status": "draft"
+    }
+  ],
+  "sources": [
+    {
+      "id": "ML-PR25-FIXTURE-SOURCE-20261214-A",
+      "case_id": "ML-PR25-FIXTURE-CASE-20261214-A",
+      "publisher": "Fixture only",
+      "title": "Disposable source placeholder",
+      "source_type": "other",
+      "source_tier": "unknown",
+      "url": "",
+      "verification": "unreviewed"
+    }
+  ],
+  "claims": [
+    {
+      "id": "ML-PR25-FIXTURE-CLAIM-20261214-A",
+      "case_id": "ML-PR25-FIXTURE-CASE-20261214-A",
+      "claim_text": "Fixture claim for reference validation",
+      "claim_type": "hypothesis",
+      "evidence_for": "ML-PR25-FIXTURE-SOURCE-20261214-A",
+      "evidence_against": "",
+      "evidence_qualifying": "",
+      "evidence_context": ""
+    }
+  ],
+  "market_observations": [
+    {
+      "id": "ML-PR25-FIXTURE-MARKET-20261214-A",
+      "case_id": "ML-PR25-FIXTURE-CASE-20261214-A",
+      "competitor": "Fixture competitor",
+      "offering": "Fixture offer",
+      "segment": "Fixture segment",
+      "observed_at": "2026-12-14",
+      "source_ids": "ML-PR25-FIXTURE-SOURCE-20261214-A"
+    }
+  ],
+  "customer_insights": [
+    {
+      "id": "ML-PR25-FIXTURE-INSIGHT-20261214-A",
+      "case_id": "ML-PR25-FIXTURE-CASE-20261214-A",
+      "segment": "Fixture segment",
+      "insight_type": "hypothesis",
+      "insight_problem": "Fixture-only problem statement",
+      "observed_at": "2026-12-14",
+      "source_ids": "ML-PR25-FIXTURE-SOURCE-20261214-A",
+      "insight_confidence": "low"
+    }
+  ],
+  "strategy_items": [
+    {
+      "id": "ML-PR25-FIXTURE-STRATEGY-20261214-A",
+      "case_id": "ML-PR25-FIXTURE-CASE-20261214-A",
+      "title": "Fixture strategy",
+      "card_type": "experiment",
+      "segment": "Fixture segment",
+      "source_ids": "ML-PR25-FIXTURE-SOURCE-20261214-A",
+      "insight_ids": "ML-PR25-FIXTURE-INSIGHT-20261214-A",
+      "market_ids": "ML-PR25-FIXTURE-MARKET-20261214-A",
+      "status": "draft"
+    }
+  ],
+  "kpi_results": [
+    {
+      "id": "ML-PR25-FIXTURE-KPI-20261214-A",
+      "case_id": "ML-PR25-FIXTURE-CASE-20261214-A",
+      "strategy_id": "ML-PR25-FIXTURE-STRATEGY-20261214-A",
+      "value": "",
+      "unit": "",
+      "period_start": "",
+      "period_end": "",
+      "source_id": "ML-PR25-FIXTURE-SOURCE-20261214-A",
+      "decision": "unassessed"
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "ML-PR25-FIXTURE-HANDOFF-20261214-A",
+      "case_id": "ML-PR25-FIXTURE-CASE-20261214-A",
+      "strategy_id": "ML-PR25-FIXTURE-STRATEGY-20261214-A",
+      "title": "Fixture handoff",
+      "status": "draft"
+    }
+  ],
+  "learning_records": [
+    {
+      "id": "ML-PR25-FIXTURE-LEARNING-20261214-A",
+      "case_id": "ML-PR25-FIXTURE-CASE-20261214-A",
+      "kpi_result_id": "ML-PR25-FIXTURE-KPI-20261214-A",
+      "strategy_id": "ML-PR25-FIXTURE-STRATEGY-20261214-A",
+      "kpi_source_id": "ML-PR25-FIXTURE-SOURCE-20261214-A",
+      "observation": "Fixture only"
+    }
+  ]
+}
