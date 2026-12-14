@@ -664,6 +664,41 @@ test('non-destructive merge rejects a newly imported learning record when its KP
   assert.throws(() => merge(existing, incoming), /Learning source does not match KPI result/);
 });
 
+test('non-destructive merge preserves legacy handoffs but requires strategy links on new handoffs', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: [],
+    handoffs: [{ id: 'HOF-LEGACY', case_id: 'CASE-A' }]
+  };
+  const unrelatedIncoming = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-B' }],
+    sources: [],
+    claims: []
+  };
+  const result = merge(existing, unrelatedIncoming);
+  assert.deepEqual(Array.from(result.workspace.handoffs, x => x.id), ['HOF-LEGACY']);
+  assert.deepEqual(result.counts, { added: 1, identical: 0 });
+
+  const newHandoffWithoutStrategy = {
+    schema_version: 1,
+    cases: [],
+    sources: [],
+    claims: [],
+    handoffs: [{ id: 'HOF-NEW', case_id: 'CASE-A' }]
+  };
+  assert.throws(() => merge(existing, newHandoffWithoutStrategy), /Missing handoff strategy link/);
+
+  const invalidExistingStrategy = {
+    ...existing,
+    handoffs: [{ id: 'HOF-LEGACY', case_id: 'CASE-A', strategy_id: 'STR-MISSING' }]
+  };
+  assert.throws(() => merge(invalidExistingStrategy, unrelatedIncoming), /Invalid handoff strategy link/);
+});
+
 test('non-destructive merge preserves compatibility with existing legacy learning records', () => {
   const { fn: merge } = load('mergeWorkspace');
   const existing = {
