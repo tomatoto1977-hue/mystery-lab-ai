@@ -7,8 +7,8 @@ Status: acceptance procedure only. This document does not claim the full Node su
 - Repository: `tomatoto1977-hue/mystery-lab-ai`
 - Branch: `feat/non-destructive-json-merge-20261213`
 - Feature: separate `JSONを追加統合` action; the existing replacement import remains separate.
-- Current baseline at document creation: PR #25 head `49a07b69637788381ec26ad66ad6784938eeae40`.
-- Node test file: `tests/research-intelligence.test.mjs` (42 test cases, including the disposable-fixture integration regression added on 2026-12-14).
+- Latest verified branch head at this update: `f0134a89a662917f9448ed086e17f01d0985292d` (53 commits ahead / 0 behind `main`; `main` unchanged).
+- Node test file: `tests/research-intelligence.test.mjs` (49 test definitions; see the latest verification section below).
 - App: `app/research-intelligence.html`.
 
 ## Free, Actions-free Node test
@@ -23,7 +23,7 @@ node --test tests/research-intelligence.test.mjs
 Acceptance criteria:
 
 1. Process exits with code 0.
-2. All 42 tests pass; zero failures, cancellations, or skips.
+2. All 49 tests pass; zero failures, cancellations, or skips.
 3. Record the exact Node version, test summary, and commit SHA.
 4. Do not run GitHub Actions as a substitute; this project keeps Actions unused unless the owner explicitly changes that instruction.
 5. Do not describe syntax checks or isolated helper checks as a full-suite pass.
@@ -161,3 +161,15 @@ Use only in an isolated persistent browser profile after the approved Research r
 - This is native Node execution on the supplied source archive with the test-only corrections. It does not prove the uncorrected initial archive passes, and it is not an iPhone Safari acceptance result.
 - Still BLOCKED: read-only inspection of the user's real JSON backup (not supplied), isolated persistent iPhone Safari acceptance, and verification of a separately approved exact-head preview. The public `gh-pages` route is not a substitute for the PR branch.
 - Release boundary unchanged: no merge, deployment, publication, GitHub Actions, paid service, credential use, or import into the user's original browser workspace.
+
+
+## Latest correction and preview status — 2026-12-15
+
+- Latest branch head: `f0134a89a662917f9448ed086e17f01d0985292d`; app blob `f01acb43206e32c452753794b8a9249cbe77ca2d`; Research test blob `e1baf5ac8e416526bb3c267afb9e342f8668c971`.
+- Research test module now has 49 definitions. Exact latest app and test files parse successfully. A custom isolated V8 compatibility runner executed 48/49 callbacks; one storage-diagnostics test did not pass under its custom timer/IndexedDB shim. Do not treat that one shim result as an application failure, and do not report the suite as fully passed.
+- Latest-source direct execution of the actual app functions against the exact branch fixtures: first valid import 9 added; repeat import 0 added / 9 identical; ID conflict rejected; broken evidence reference rejected; legacy Handoff without `strategy_id` retained. New import error-message checks passed 4/4. These are targeted isolated V8 checks, not the native Node test runner.
+- App improvement: merge validation failures now tell the user that additive import was stopped and existing data was not changed. Persistence failures are reported separately from malformed JSON. This replaces the earlier generic error that could incorrectly imply a browser storage problem.
+- The previously recorded 95/95 native Node result belongs to a different supplied source archive and earlier head; it is not evidence for this latest head. Native `node --test tests/research-intelligence.test.mjs` on this exact source remains pending. GitHub Actions are not used.
+- The earlier “branch preview blocked” statement is superseded by the separately approved Render preview created for this PR. Render service `srv-dcg6r93ncjis73fpfg10`, URL [https://mystery-lab-ai-pr25-preview.onrender.com/](https://mystery-lab-ai-pr25-preview.onrender.com/), branch `feat/non-destructive-json-merge-20261213`, publish path `app`, auto-deploy OFF. Latest manual deploy `dep-dcg7qqbncjis73fta8ig` is LIVE and serves exact head `f0134a89a662917f9448ed086e17f01d0985292d`.
+- Earlier iPhone screenshots confirmed 4/4 storage self-test, valid import 9 added, repeat 0 added / 9 identical, rejection paths, unchanged visible 1/1/1 counts after invalid imports, and reload retention. The new explanatory error messages were added after those screenshots; recheck them on iPhone in a disposable persistent profile.
+- Remaining acceptance: exact-head native Node suite; updated iPhone conflict/broken-reference messages; JSON/CSV/Markdown Files export; full Safari quit/reopen recovery; read-only audit of the separate user import pack (the Library backup found so far is empty); final diff review. No merge or production publication without explicit owner approval.
