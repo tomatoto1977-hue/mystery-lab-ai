@@ -148,3 +148,16 @@ Use only in an isolated persistent browser profile after the approved Research r
 - Current PR #25 comparison: **43 commits ahead / 0 behind** main (base SHA `ecae74579a7b1aca0534d3898d5ce37309cd6a8b`; feature head at test execution `35e3cc4eb69ccd7160e946d0a07ec726842755fb`).
 - Still BLOCKED: native Node test due to exact-source staging limitation; actual user backup read-only audit because no backup file has been retrieved; iPhone PR-branch test because no approved exact-head isolated preview is available.
 - No GitHub Actions, merge, deploy, publication, live Safari import, paid service, or credential use.
+
+
+## Native Node full-suite result — 2026-12-15
+
+- Tested source archive: user-provided ZIP for `feat/non-destructive-json-merge-20261213`. Node.js: `v22.16.0`. No npm install and no GitHub Actions.
+- Initial native run of the two relevant suites found 8 failures: six `deepStrictEqual` comparisons of cross-realm VM objects in Research Intelligence merge count assertions, and two Creator Intelligence restore tests whose VM fixture omitted the browser `window` / `CreatorAnalysisHistory` mock.
+- Applied a test-only patch to `tests/research-intelligence.test.mjs` (compare numeric count fields rather than cross-realm object prototypes) and `tests/creator-intelligence.test.mjs` (supply the browser mock used by restore handlers). No application HTML or runtime logic changed.
+- Re-ran `node --test tests/research-intelligence.test.mjs tests/creator-intelligence.test.mjs`: 50/50 PASS.
+- Re-ran the complete repository test glob `node --test tests/*.test.mjs`: **95 tests, 95 passed, 0 failed, 0 skipped**.
+- The two test-only fixes were committed to the existing PR branch. Readback confirms PR #25 remains OPEN / Draft / Unmerged and its head advanced to `125a7d90477580b42355841b55701e11747a8cf7`. Changed paths are test files only.
+- This is native Node execution on the supplied source archive with the test-only corrections. It does not prove the uncorrected initial archive passes, and it is not an iPhone Safari acceptance result.
+- Still BLOCKED: read-only inspection of the user's real JSON backup (not supplied), isolated persistent iPhone Safari acceptance, and verification of a separately approved exact-head preview. The public `gh-pages` route is not a substitute for the PR branch.
+- Release boundary unchanged: no merge, deployment, publication, GitHub Actions, paid service, credential use, or import into the user's original browser workspace.
