@@ -734,3 +734,20 @@ test('PR #25 disposable fixtures validate successful merge, idempotency, and rej
   assert.throws(() => merge(first.workspace, conflict), /ID conflict/);
   assert.throws(() => merge(first.workspace, broken), /Invalid claim evidence link/);
 });
+
+
+test('legacy Handoff fixture survives an unrelated valid additive merge', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const { fn: valid } = load('valid');
+  const readFixture = name => JSON.parse(fs.readFileSync(path.join(here, 'fixtures', name), 'utf8'));
+  const legacy = readFixture('research-merge-legacy-handoff.json');
+  const unrelated = readFixture('research-merge-valid.json');
+  assert.equal(valid(legacy), true);
+  assert.equal(Object.hasOwn(legacy.handoffs[0], 'strategy_id'), false);
+
+  // Replacement import is used only to seed an empty disposable workspace.
+  const result = merge(legacy, unrelated);
+  assert.deepEqual(result.counts, { added: 9, identical: 0 });
+  assert.deepEqual(Array.from(result.workspace.handoffs, row => row.id), ['ML-PR25-LEGACY-HANDOFF-20261215']);
+  assert.equal(Object.hasOwn(result.workspace.handoffs[0], 'strategy_id'), false);
+});
