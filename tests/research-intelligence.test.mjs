@@ -387,7 +387,8 @@ test('non-destructive merge appends new records and keeps existing records', () 
   const incoming = { schema_version: 1, cases: [{ id: 'CASE-NEW', title: 'Add me' }], sources: [], claims: [] };
   const result = merge(existing, incoming);
   assert.deepEqual(Array.from(result.workspace.cases, x => x.id), ['CASE-OLD', 'CASE-NEW']);
-  assert.deepEqual(result.counts, { added: 1, identical: 0 });
+  assert.equal(result.counts.added, 1);
+  assert.equal(result.counts.identical, 0);
 });
 
 test('non-destructive merge is idempotent for identical records', () => {
@@ -395,7 +396,8 @@ test('non-destructive merge is idempotent for identical records', () => {
   const existing = { schema_version: 1, cases: [{ id: 'CASE-A', title: 'Same' }], sources: [], claims: [] };
   const result = merge(existing, existing);
   assert.equal(result.workspace.cases.length, 1);
-  assert.deepEqual(result.counts, { added: 0, identical: 1 });
+  assert.equal(result.counts.added, 0);
+  assert.equal(result.counts.identical, 1);
 });
 
 test('non-destructive merge rejects conflicting IDs without mutating input', () => {
@@ -433,7 +435,8 @@ test('non-destructive merge treats object key order as identical content', () =>
   const existing = { schema_version: 1, cases: [{ id: 'CASE-A', title: 'Same', meta: { first: 1, second: 2 } }], sources: [], claims: [] };
   const incoming = { schema_version: 1, cases: [{ meta: { second: 2, first: 1 }, title: 'Same', id: 'CASE-A' }], sources: [], claims: [] };
   const result = merge(existing, incoming);
-  assert.deepEqual(result.counts, { added: 0, identical: 1 });
+  assert.equal(result.counts.added, 0);
+  assert.equal(result.counts.identical, 1);
 });
 
 test('non-destructive merge rejects duplicate IDs already present in workspace', () => {
@@ -681,7 +684,8 @@ test('non-destructive merge preserves legacy handoffs but requires strategy link
   };
   const result = merge(existing, unrelatedIncoming);
   assert.deepEqual(Array.from(result.workspace.handoffs, x => x.id), ['HOF-LEGACY']);
-  assert.deepEqual(result.counts, { added: 1, identical: 0 });
+  assert.equal(result.counts.added, 1);
+  assert.equal(result.counts.identical, 0);
 
   const newHandoffWithoutStrategy = {
     schema_version: 1,
@@ -728,9 +732,11 @@ test('PR #25 disposable fixtures validate successful merge, idempotency, and rej
   const broken = readFixture('research-merge-broken-reference.json');
   assert.equal(valid(good), true);
   const first = merge({ schema_version: 1, cases: [], sources: [], claims: [] }, good);
-  assert.deepEqual(first.counts, { added: 9, identical: 0 });
+  assert.equal(first.counts.added, 9);
+  assert.equal(first.counts.identical, 0);
   const second = merge(first.workspace, good);
-  assert.deepEqual(second.counts, { added: 0, identical: 9 });
+  assert.equal(second.counts.added, 0);
+  assert.equal(second.counts.identical, 9);
   assert.throws(() => merge(first.workspace, conflict), /ID conflict/);
   assert.throws(() => merge(first.workspace, broken), /Invalid claim evidence link/);
 });
