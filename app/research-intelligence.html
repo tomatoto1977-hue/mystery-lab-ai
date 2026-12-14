@@ -326,7 +326,7 @@ $('fileInput').onchange=async e=>{
   if(!valid(parsed))throw new Error('schema');
   const imported=normalizeCollections(parsed);
   let candidate,summary;
-  if(mode==='merge'){
+  if(selectedImportMode==='merge'){
    const result=mergeWorkspace(data,imported);
    candidate=result.workspace;
    summary='追加 '+result.counts.added+'件 / 同一ID・同一内容 '+result.counts.identical+'件';
