@@ -263,8 +263,12 @@ function mergeWorkspace(existing,incoming){
   if(row.source_id){const linked=byCollection.sources.get(row.source_id);if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid KPI source link: '+row.id+' → '+row.source_id)}
  }
  for(const row of merged.handoffs){
-  const linked=byCollection.strategy_items.get(row.strategy_id);
-  if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid handoff strategy link: '+row.id+' → '+row.strategy_id);
+  const isNew=addedIds.handoffs.has(row.id);
+  if(isNew&&!row.strategy_id)throw new Error('Missing handoff strategy link: '+row.id);
+  if(row.strategy_id){
+   const linked=byCollection.strategy_items.get(row.strategy_id);
+   if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid handoff strategy link: '+row.id+' → '+row.strategy_id);
+  }
  }
  for(const row of merged.learning_records){
   const isNew=addedIds.learning_records.has(row.id);
