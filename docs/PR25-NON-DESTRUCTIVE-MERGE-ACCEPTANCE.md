@@ -137,3 +137,14 @@ Use only in an isolated persistent browser profile after the approved Research r
 - The new test confirms: legacy backup is schema-valid; the legacy Handoff starts without an own `strategy_id` property; unrelated valid merge adds 9 records; both the old legacy Handoff and the new fixture Handoff remain; the legacy Handoff still has no `strategy_id`.
 - Exact readback blob SHAs: test `655a8b2b00ffed340f00512680aa92ee059eb260`; app `b951b919f9cec555f5dbdc91c60c3795cf316baf`; legacy fixture `9eb606014dff6592e18d5cac38a03287aed1873d`; valid fixture `7b6bee1efa89c2b8715ccd2872ddacd7c95df7b4`; ID-conflict fixture `6773126076e7c22f76a5c416fc81165f9441ecfe`; broken-reference fixture `bd64b00107255c34ab92dbd8b9c70729588dec92`.
 - This remains a compatibility-runner result, not native `node --test`. Native Node runtime is present but GitHub endpoint DNS is unavailable from the container; Actions remain unused.
+
+
+## Current 45-case compatibility run — 2026-12-15 (latest checkpoint)
+
+- Exact source snapshots fetched from this feature branch: app blob `4f165b8e3a41aa37135117e6b67338a703888c3b`, test blob `16c0ec4c0d62570d489e4c224edf54099dea14fe`; all four synthetic JSON fixtures were also fetched from the same branch and parsed successfully.
+- Executed all **45 test callbacks: 45 passed, 0 failed** in an isolated V8 compatibility runner. The runner uses shims for Node's test/assert/fs/vm/path interfaces and executed the fetched test module against the fetched app and fixtures.
+- This is a full callback run in the compatibility harness, but **not** native Node.js `node --test`. The native Node 22 run remains pending.
+- No app/test source changes were made for this run. The previous PR description's statement that the 45-case suite was unexecuted is now superseded by this record.
+- Current PR #25 comparison: **43 commits ahead / 0 behind** main (base SHA `ecae74579a7b1aca0534d3898d5ce37309cd6a8b`; feature head at test execution `35e3cc4eb69ccd7160e946d0a07ec726842755fb`).
+- Still BLOCKED: native Node test due to exact-source staging limitation; actual user backup read-only audit because no backup file has been retrieved; iPhone PR-branch test because no approved exact-head isolated preview is available.
+- No GitHub Actions, merge, deploy, publication, live Safari import, paid service, or credential use.
