@@ -290,6 +290,13 @@ function mergeWorkspace(existing,incoming){
  }
  return {workspace:merged,counts};
 }
+function importFailureMessage(error,mode){
+ const detail=String(error?.message||error||'unknown error');
+ if(mode==='merge'&&detail==='schema')return 'JSON形式が対応していないため追加統合を中止しました。既存データは変更していません。';
+ if(mode==='merge'&&/^(?:Invalid collection:|Missing existing record ID|Duplicate existing ID|Missing record ID|Duplicate incoming ID|ID conflict:|[^:]+ has missing case:|Invalid [^:]+ link:|Missing [^:]+ link:|Learning .* does not match KPI result:)/.test(detail))return '追加統合を中止しました（'+detail+'）。既存データは変更していません。';
+ if(/^(?:IndexedDB import failed|localStorage import write\\/readback failed)/.test(detail))return '保存確認に失敗しました。既存データは切り替えていません。'+detail;
+ return 'JSONの読み込みに失敗しました。ファイル形式を確認してください。既存データは切り替えていません。'+detail;
+}
 async function persistImportedWorkspace(candidate){
  const raw=JSON.stringify(candidate);
  if(db){
@@ -341,7 +348,7 @@ $('fileInput').onchange=async e=>{
   alert((selectedImportMode==='merge'?'JSONを追加統合しました':'JSONバックアップを読み込みました')+'（'+summary+' / '+storageMode+' 書込み・読戻し確認済み）');
  }catch(err){
   console.error('JSON import failed',err);
-  alert('読み込み・保存確認に失敗しました。現在の画面データは切り替えていません。JSON形式とブラウザの保存領域を確認してください。');
+  alert(importFailureMessage(err,selectedImportMode));
  }finally{input.value=''}
 };
 function csv(rows,cols){const q=v=>{let value=String(v??'');if(/^[\s\uFEFF]*[=+\-@]/.test(value))value="'"+value;return '"'+value.replace(/"/g,'""')+'"'};return [cols.join(','),...rows.map(r=>cols.map(k=>q(r[k])).join(','))].join('\r\n')}
