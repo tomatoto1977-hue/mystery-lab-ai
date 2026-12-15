@@ -242,3 +242,18 @@ test('Creator CSV download retains its Blob URL long enough for mobile Safari', 
   assert.equal(delay, 60000);
   assert.equal(revoked, 'blob:creator-export');
 });
+
+
+test('JSON restore stops safely when the pre-import storage snapshot cannot be read', async () => {
+  const { elements, store, alerts, storage } = boot();
+  let writes = 0;
+  storage.getItem = () => { throw Error('storage unavailable'); };
+  storage.setItem = () => { writes++; };
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 100, async text() { return JSON.stringify({ schema_version: 1, channels: [], recipes: [] }); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.equal(writes, 0, 'no storage writes before a readable snapshot exists');
+  assert.equal(store.size, 0);
+  assert.match(alerts.at(-1), /復元前の保存データ確認に失敗/);
+  assert.equal(fileInput.value, '');
+});
