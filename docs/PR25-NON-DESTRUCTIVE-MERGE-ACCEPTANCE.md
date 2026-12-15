@@ -270,3 +270,8 @@ Use only in an isolated persistent browser profile after the approved Research r
 - User-provided iPhone evidence on the preview: save self-test 4 PASS / 0 FAIL / 0 SKIP; ordinary Safari force-quit/reopen restored the visible disposable case/source/claim records; JSON additive merge/rejection evidence was previously supplied; ZIP extraction and all nine CSV table previews were shown. The screenshots cover visible portions only, not every column/value.
 - Current fixture-only stage is intentional and user-confirmed; real research records are not a completion prerequisite. The nine CSVs are synthetic acceptance data, not researched findings.
 - Still open: exact-HEAD native Node Research + Creator suite without Actions; full browser DOM/payload testing; all-column/cell and Numbers round-trip checks; product-wide privacy/security review; final owner review and explicit release approval. No merge, main write, GitHub Actions, new deploy, production publication, or live user-data import.
+
+
+## Branch/app revision distinction — 2026-12-15 JST
+
+After the latest app preview deployment, two documentation-only commits updated the acceptance records. Current branch HEAD is `f4e8b27d6697a5e714e2c9330a1cab8bac0ebcb3`; the app blob remains `472837ec6930be45d7b8c1448de9726ae7c9e6b4` and the Research test blob remains `ee0af0c624f705791f5741238103ad144a3e9374` (51 definitions). The LIVE Render preview serves app commit `355a81340de3853fad7fb22db5a324acc609bba6`, which contains those same app/test sources; the later commits changed documentation only. Do not describe the deployed app commit as the current branch HEAD.
