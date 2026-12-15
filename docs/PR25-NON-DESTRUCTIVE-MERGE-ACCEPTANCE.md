@@ -261,3 +261,12 @@ Use only in an isolated persistent browser profile after the approved Research r
 
 - Regression-fixture refinement: two observations with mismatched geography now force the hostile value through the comparison-warning branch itself (not only the comparison-row renderer). Exact-source isolated V8 runtime check confirms the warning contains escaped `&lt;img ...&gt;` and no raw `<img>`; app inline JS and test-module parse checks PASS.
 - Latest Research test blob after this refinement: `ee0af0c624f705791f5741238103ad144a3e9374`. Test definitions remain 51.
+
+
+## Latest reconciled checkpoint — 2026-12-15 JST
+
+- Exact PR #25 HEAD: `355a81340de3853fad7fb22db5a324acc609bba6`; Research test module contains 51 test definitions. Native `node --test` on this exact HEAD has **not** been run. Historical native/compatibility results above refer to earlier source archives/heads and must not be treated as current-HEAD evidence.
+- Render readback: isolated service `mystery-lab-ai-pr25-preview` (`srv-dcg6r93ncjis73fpfg10`) is autoDeploy OFF. Latest LIVE deploy `dep-dcgjklq9lscs73d1tdig` serves the exact current PR HEAD `355a81340de3853fad7fb22db5a324acc609bba6`. This supersedes older statements above that the preview predates the current HEAD.
+- User-provided iPhone evidence on the preview: save self-test 4 PASS / 0 FAIL / 0 SKIP; ordinary Safari force-quit/reopen restored the visible disposable case/source/claim records; JSON additive merge/rejection evidence was previously supplied; ZIP extraction and all nine CSV table previews were shown. The screenshots cover visible portions only, not every column/value.
+- Current fixture-only stage is intentional and user-confirmed; real research records are not a completion prerequisite. The nine CSVs are synthetic acceptance data, not researched findings.
+- Still open: exact-HEAD native Node Research + Creator suite without Actions; full browser DOM/payload testing; all-column/cell and Numbers round-trip checks; product-wide privacy/security review; final owner review and explicit release approval. No merge, main write, GitHub Actions, new deploy, production publication, or live user-data import.
