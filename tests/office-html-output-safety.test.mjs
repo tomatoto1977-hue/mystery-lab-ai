@@ -96,3 +96,14 @@ test('organization duties are escaped before HTML insertion', () => {
   assert.equal(helpers.escapeHtml(hostile), '&lt;img src=x onerror=alert(1)&gt;');
   assert.ok(html.includes("\u0024{d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join('')}"));
 });
+
+test('safe demo office has no dormant external API or automatic approval path', () => {
+  assert.ok(!html.includes('callGeminiForStep'));
+  assert.ok(!html.includes('generativelanguage.googleapis.com'));
+  assert.ok(!html.includes("apiKey: ''"));
+  assert.ok(!html.includes("state.mode === 'api'"));
+  assert.ok(html.includes("localStorage.removeItem('mystery_lab_api_key')"));
+  assert.ok(html.includes('const isLegalPass = false'));
+  assert.ok(html.includes('const isQaPass = false'));
+  assert.ok(!html.includes('全自動承認'));
+});
