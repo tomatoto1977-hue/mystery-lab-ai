@@ -32,7 +32,7 @@ Record each item as PASS / FAIL / BLOCKED with evidence (screen recording or scr
 
 ## PR #25 branch-only acceptance gate — 2026-12-15
 
-The published URL above serves the current `gh-pages` branch, not the unmerged PR #25 feature branch. Therefore it can be used for the existing published-app checks, but it **cannot** verify the new `JSONを追加統合` control or the four PR-only fixtures.
+The published URL above serves the current `gh-pages` branch, not the unmerged PR #25 feature branch. Therefore it can be used for the existing published-app checks, but it **cannot** verify the new `JSONを追加統合` control or the six PR-only fixtures (including the two additional Handoff rejection cases added on 2026-12-15).
 
 For PR #25 acceptance:
 - Do not run steps 5a/5b against the published production route unless a separate, approved preview is confirmed to serve the exact PR head commit.
