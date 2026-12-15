@@ -4,10 +4,11 @@ This checklist is the release gate for the local-first Research Intelligence wor
 
 ## Preconditions
 
-- Open the published app in iPhone Safari: https://tomatoto1977-hue.github.io/mystery-lab-ai/
-- Open Research Intelligence from the office entry page.
-- Use a disposable test case only. Do not import over real records without exporting a backup first.
-- Keep the test browser tab open during the sequence; record iOS/Safari version and date with results.
+- For PR #25 branch-only acceptance, open the isolated preview in an ordinary (non-Private) iPhone Safari tab: https://mystery-lab-ai-pr25-preview.onrender.com/ . Do not use the published app for fixture imports.
+- Open Research Intelligence from the preview entry page.
+- Use disposable fixture data only. Export a JSON backup first if any user data exists; never replace real records with fixtures.
+- Keep the same ordinary Safari tab/profile for the entire sequence. Do not use Private Browsing for the restart-persistence test, do not close all Private tabs, and do not clear website data/history.
+- To test restart recovery, force-quit Safari and reopen the same preview URL in the same ordinary Safari profile. Confirm the disposable test records remain. Record iOS/Safari version and date with results.
 
 ## Acceptance sequence
 
@@ -22,7 +23,7 @@ This checklist is the release gate for the local-first Research Intelligence wor
 6. **JSON backup round trip:** Export a JSON backup to Files. Confirm the file exists. Import it into a disposable empty workspace or a second browser profile only after safeguarding any real records. Confirm counts and links survive.
 7. **CSV/Markdown:** Export CSV files and the case Markdown report. Open them in Files/Numbers and check Japanese text, commas, quotes, line breaks and formula-like text (for example `=1+1`) remain safe.
 8. **Recovery path:** With a test backup, exercise import while IndexedDB is unavailable or blocked if a safe test profile is available. Confirm the verified localStorage fallback is reported. If both storage paths fail, confirm the current workspace remains unchanged and an error is shown.
-9. **Restart recovery:** Close Safari fully, reopen the same URL, and confirm test records restore. Repeat after iOS restart only if convenient. Export a fresh JSON backup after acceptance.
+9. **Restart recovery:** In the same ordinary (non-Private) Safari profile, force-quit Safari without clearing website data, reopen the same preview URL, and confirm test records restore. A new Private Browsing session is a different storage context and is not a valid persistence test. Repeat after iOS restart only if convenient. Export a fresh JSON backup after acceptance.
 10. **Safety:** Confirm no API-key input, no external API execution, no automatic approval, no automatic posting, and no spend/deploy controls are active.
 
 ## Result record
