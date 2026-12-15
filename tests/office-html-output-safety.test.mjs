@@ -95,6 +95,7 @@ test('organization duties are escaped before HTML insertion', () => {
   const hostile = '<img src=x onerror=alert(1)>';
   assert.equal(helpers.escapeHtml(hostile), '&lt;img src=x onerror=alert(1)&gt;');
   assert.ok(html.includes("\u0024{d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join('')}"));
+  assert.ok(html.includes("document.getElementById('employeeDetailAvatar').src = safeAvatarUrl(d.avatar)"));
 });
 
 test('safe demo office has no dormant external API or automatic approval path', () => {
