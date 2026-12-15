@@ -237,3 +237,12 @@ Use only in an isolated persistent browser profile after the approved Research r
 - Safety: PR #25 remains Draft/Open/Unmerged; main unchanged; no GitHub Actions, production deploy, credentials or paid actions.
 
 - Follow-up iPhone usability improvement: changed the corrected archive filename to `MysteryLab-CSV-Export-fixed.zip` so it is visibly distinct from the previously downloaded defective archive. Confirm the iPhone preview is LIVE at the latest HEAD before asking for another download.
+
+
+## iPhone visual evidence — nine CSV exports — 2026-12-15 JST
+
+- The user supplied nine iPhone screenshots after the ZIP export flow. The visible table headers/fixture identifiers correspond to the nine exported collections: cases, strategy items, market observations, customer insights, sources, learning records, claims, handoffs, and KPI results.
+- Each screenshot shows a header row and the disposable PR #25 fixture row in a spreadsheet/table view. This is accepted as **visual content-open confirmation for 9/9 CSV collections** on the iPhone.
+- The first screenshot also shows the Research Intelligence screen with the disposable fixture case registered. No production research records are shown.
+- Evidence boundary: the screenshots do not expose the downloaded ZIP filename, full CSV contents, all columns beyond the visible horizontal crop, or binary CRC/BOM bytes. Those properties remain covered by the separate ZIP/source tests and uploaded-archive audit; this visual evidence alone does not prove every cell or file byte.
+- Updated acceptance status: iPhone visual opening of all nine CSV collection outputs = PASS (screenshot evidence); exact-HEAD native Node suite and final product-wide review remain pending. Do not mark PR #25 fully released.
