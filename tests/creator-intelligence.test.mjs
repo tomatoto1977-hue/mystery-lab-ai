@@ -286,3 +286,53 @@ test('Creator complete JSON backup exports channels, recipes, and analysis histo
   assert.ok(Array.isArray(backup.recipes));
   assert.deepEqual(Array.from(backup.reports, row => row.id), ['report-1']);
 });
+
+test('unknown monthly-view metrics render as unavailable, not as zero views', () => {
+  const { elements } = boot();
+  const set = (id, value) => { elements.get(id).value = String(value); };
+  set('channelName', 'Unknown metric sample');
+  set('channelUrl', 'https://www.youtube.com/@unknown-sample');
+  set('channelNiche', 'Mystery');
+  set('monthlyViews', '0');
+  set('metricPeriod', '月間再生数は未取得');
+  set('metricSource', 'Public channel page; monthly metric unavailable');
+  set('metricKind', 'unknown');
+  set('metricDate', '2026-12-16');
+  set('channelNotes', '0 is a schema sentinel for unavailable data, not a measured value.');
+  elements.get('channelForm').listeners.submit({ preventDefault() {} });
+  const rendered = elements.get('channelList').innerHTML;
+  assert.match(rendered, /<b>月間再生数未取得<\\/b>/);
+  assert.doesNotMatch(rendered, /<b>0 再生<\\/b>/);
+});
+
+test('sourced real-world sample backup imports and exports without losing channel-recipe links', async () => {
+  const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/creator-real-data-sample-backup.json', import.meta.url), 'utf8'));
+  let reportsRaw = JSON.stringify({ schema_version: 1, reports: [] });
+  const history = {
+    raw: () => reportsRaw,
+    validate: rows => Array.isArray(rows),
+    replace: rows => { reportsRaw = JSON.stringify({ schema_version: 1, reports: rows }); },
+    restore: raw => { reportsRaw = raw; },
+    exportReports: () => JSON.parse(reportsRaw).reports
+  };
+  const { elements, store, alerts, downloads, blobs } = boot(history);
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 100000, async text() { return JSON.stringify(fixture); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.equal(alerts.length, 0);
+  const library = JSON.parse(store.get('mystery-lab-creator-intelligence-v1'));
+  assert.equal(library.channels.length, 2);
+  assert.equal(library.recipes.length, 1);
+  assert.equal(library.recipes[0].channelId, library.channels[0].id);
+  assert.equal(library.channels.every(row => row.metricKind === 'unknown'), true);
+  assert.deepEqual(JSON.parse(reportsRaw).reports, []);
+  elements.get('exportJson').listeners.click();
+  assert.equal(downloads[0].filename, 'creator-intelligence-backup.json');
+  const roundTrip = JSON.parse(await blobs[0].text());
+  assert.equal(roundTrip.schema_version, 2);
+  assert.equal(roundTrip.channels.length, 2);
+  assert.equal(roundTrip.recipes.length, 1);
+  assert.equal(roundTrip.recipes[0].channelId, roundTrip.channels[0].id);
+  assert.deepEqual(Array.from(roundTrip.reports), []);
+});
+
