@@ -1,6 +1,6 @@
 # PR #25 — Non-destructive JSON merge acceptance
 
-Status: acceptance procedure only. This document does not claim the full Node suite or iPhone Safari acceptance has passed.
+Status: iPhone acceptance is substantially complete for the disposable workspace; the exact-HEAD native Node suite, independent JSON backup audit, and complete nine-file CSV verification remain release gates. This document records evidence and outstanding limits; it does not declare final release readiness.
 
 ## Source identity
 
