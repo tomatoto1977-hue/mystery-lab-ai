@@ -806,8 +806,8 @@ test('import reports malformed JSON separately from storage failures', () => {
 
 
 test('CSV export ZIP contains all nine UTF-8 CSV files in one valid store-only archive', async () => {
-  const { fn: zipStore } = load('zipStore', { TextEncoder, Uint8Array, DataView, Blob });
   const { fn: crc32 } = load('crc32', { Uint8Array });
+  const { fn: zipStore } = load('zipStore', { TextEncoder, Uint8Array, DataView, Blob, crc32 });
   assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
 
   const names = [
