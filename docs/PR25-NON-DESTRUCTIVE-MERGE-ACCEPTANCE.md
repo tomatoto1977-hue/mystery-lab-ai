@@ -7,7 +7,7 @@ Status: acceptance procedure only. This document does not claim the full Node su
 - Repository: `tomatoto1977-hue/mystery-lab-ai`
 - Branch: `feat/non-destructive-json-merge-20261213`
 - Feature: separate `JSONを追加統合` action; the existing replacement import remains separate.
-- Latest verified branch head at this update: `f0134a89a662917f9448ed086e17f01d0985292d` (53 commits ahead / 0 behind `main`; `main` unchanged).
+- Latest verified branch head at this update: `3ba5030aeb3f1795e25b67b84dceea76b480e580` (54 commits ahead / 0 behind `main`; `main` unchanged).
 - Node test file: `tests/research-intelligence.test.mjs` (49 test definitions; see the latest verification section below).
 - App: `app/research-intelligence.html`.
 
@@ -173,3 +173,18 @@ Use only in an isolated persistent browser profile after the approved Research r
 - The earlier “branch preview blocked” statement is superseded by the separately approved Render preview created for this PR. Render service `srv-dcg6r93ncjis73fpfg10`, URL [https://mystery-lab-ai-pr25-preview.onrender.com/](https://mystery-lab-ai-pr25-preview.onrender.com/), branch `feat/non-destructive-json-merge-20261213`, publish path `app`, auto-deploy OFF. Latest manual deploy `dep-dcg7qqbncjis73fta8ig` is LIVE and serves exact head `f0134a89a662917f9448ed086e17f01d0985292d`.
 - Earlier iPhone screenshots confirmed 4/4 storage self-test, valid import 9 added, repeat 0 added / 9 identical, rejection paths, unchanged visible 1/1/1 counts after invalid imports, and reload retention. The new explanatory error messages were added after those screenshots; recheck them on iPhone in a disposable persistent profile.
 - Remaining acceptance: exact-head native Node suite; updated iPhone conflict/broken-reference messages; JSON/CSV/Markdown Files export; full Safari quit/reopen recovery; read-only audit of the separate user import pack (the Library backup found so far is empty); final diff review. No merge or production publication without explicit owner approval.
+
+
+## Latest iPhone acceptance and release gate — 2026-12-15 JST
+
+- Supersedes earlier remaining-iPhone-acceptance statements above: user-provided iPhone Safari screenshots on the exact PR #25 preview show ID-conflict rejection and broken evidence-reference rejection with explicit Japanese messages stating that additive import stopped and existing data was unchanged.
+- iPhone Files evidence: a new JSON backup download was visible at 8:51 (3 KB); a Markdown report was generated, Safari prompted to download `mystery-lab-research-report.md`, and a new report file was visible in Files at 8:54 (4 KB). CSV output is confirmed for one CSV file only; all nine sequential CSV downloads have not been individually verified.
+- Safari was fully quit and reopened. The app then showed 1 case, 1 source, and 1 claim, with the same disposable PR #25 fixture visible in the case list and report. Persistence across full Safari restart: PASS for that disposable workspace.
+- The on-device storage diagnostics were executed and showed **4 PASS / 0 FAIL / 0 SKIP**, covering schema-v1 legacy collection compatibility, IndexedDB save/read/delete, localStorage fallback save/read/delete, and backup/restore-path checks. This is the app's own diagnostics result, not an independent byte-level audit of the downloaded JSON file.
+- Current PR branch head: `3ba5030aeb3f1795e25b67b84dceea76b480e580`; app blob `f01acb43206e32c452753794b8a9249cbe77ca2d`; Research test blob `e1baf5ac8e416526bb3c267afb9e342f8668c971`. Compare: 54 ahead / 0 behind; main SHA `ecae74579a7b1aca0534d3898d5ce37309cd6a8b` unchanged.
+- PR metadata readback: OPEN / Draft / Unmerged; mergeable=true; no submitted reviews and no review threads. Combined commit status contains no checks. GitHub Actions were not run.
+- Latest Research test module has 49 definitions. The latest-source isolated V8 compatibility run previously executed 48/49 callbacks; one storage-diagnostics callback did not pass under the custom timer/IndexedDB shim. This is not a native Node result and does not establish an application defect. Native `node --test tests/research-intelligence.test.mjs` on this exact HEAD remains unverified. The prior 95/95 native result was from a different source archive/head and is not evidence for this HEAD.
+- The available container has Node.js v22.16.0, but direct network access to GitHub is unavailable (DNS resolution fails), and no exact-HEAD source checkout is staged locally. Do not substitute GitHub Actions.
+- Files search recovered only an older 262-byte schema-v1 JSON backup with every collection empty. It is not the newly downloaded 3 KB iPhone backup and cannot substitute for the user's real import pack. The downloaded backup's bytes have not been independently retrieved or audited.
+- Remaining release gates: (1) exact-HEAD native Node suite; (2) independent read-only audit / safe round-trip of the actual 3 KB JSON backup; (3) individual confirmation of all nine CSV files; (4) final diff review. iPhone ID conflict, broken reference, JSON/Markdown download, Safari restart persistence, and storage diagnostics are now accepted.
+- Safety: PR remains OPEN / Draft / Unmerged; main unchanged; no GitHub Actions, merge, production deploy, public release, credentials, or paid services.
