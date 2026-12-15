@@ -101,6 +101,10 @@ test('organization duties are escaped before HTML insertion', () => {
   assert.ok(html.includes("document.getElementById('employeeDetailAvatar').src = safeAvatarUrl(d.avatar)"));
 });
 
+test('department room renderer guards an invalid selected department', () => {
+  assert.ok(html.includes("const d = state.departments[state.selectedRoom];\n        if (!d) return;"));
+});
+
 test('safe demo office has no dormant external API or automatic approval path', () => {
   assert.ok(!html.includes('callGeminiForStep'));
   assert.ok(!html.includes('generativelanguage.googleapis.com'));
