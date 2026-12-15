@@ -261,7 +261,7 @@ test('Creator CSV export prefixes spreadsheet formulas and preserves UTF-8 BOM a
   assert.match(output, /"'=1\+1"/);
   assert.match(output, /"'@SUM\(A1:A2\)"/);
   assert.match(output, /"'-2"/);
-  assert.match(output, /"'+CMD"/);
+  assert.match(output, /"'\+CMD"/);
   assert.match(output, /"Shorts, long-form"/);
 });
 
