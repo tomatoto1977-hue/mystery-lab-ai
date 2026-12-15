@@ -196,3 +196,28 @@ test('Creator channel cards escape untrusted names and niche text before HTML in
   assert.match(rendered, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.match(rendered, /&lt;svg onload=alert\(2\)&gt;/);
 });
+
+test('Creator CSV export prefixes spreadsheet formulas and preserves UTF-8 BOM and quoting', () => {
+  const start = script.indexOf('function buildChannelCsv(');
+  const end = script.indexOf('\\nfunction download(', start);
+  assert.ok(start >= 0 && end > start, 'CSV builder exists');
+  const buildChannelCsv = vm.runInNewContext('(' + script.slice(start, end).trim() + ')');
+  const output = buildChannelCsv([{
+    name: '=1+1',
+    url: 'https://example.test/channel',
+    niche: '@SUM(A1:A2)',
+    monthlyViews: 1200,
+    metricPeriod: '-2',
+    metricSource: '+CMD',
+    metricUrl: 'https://example.test/source',
+    metricKind: 'estimated',
+    metricDate: '2026-12-16',
+    format: 'Shorts, long-form'
+  }]);
+  assert.ok(output.startsWith('\\uFEFF'));
+  assert.match(output, /"'=1\\+1"/);
+  assert.match(output, /"'@SUM\\(A1:A2\\)"/);
+  assert.match(output, /"'-2"/);
+  assert.match(output, /"'+CMD"/);
+  assert.match(output, /"Shorts, long-form"/);
+});
