@@ -29,9 +29,9 @@ function extractFunction(name) {
 }
 
 const helpers = vm.runInNewContext(
-  'const CEO_AVATAR = "fallback-avatar";\\n' +
-  extractFunction('escapeHtml') + '\\n' +
-  extractFunction('safeAvatarUrl') + '\\n' +
+  'const CEO_AVATAR = "fallback-avatar";\n' +
+  extractFunction('escapeHtml') + '\n' +
+  extractFunction('safeAvatarUrl') + '\n' +
   '({ escapeHtml, safeAvatarUrl })'
 );
 
