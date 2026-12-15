@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const html = fs.readFileSync(path.join(here, '../app/index.html'), 'utf8');
+
+function extractFunction(name) {
+  const match = new RegExp('function\\s+' + name + '\\s*\\(').exec(html);
+  assert.ok(match, 'function exists: ' + name);
+  const start = html.indexOf('{', match.index);
+  let depth = 0, quote = null, escaped = false;
+  for (let i = start; i < html.length; i++) {
+    const c = html[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (c === '\\\\') escaped = true;
+      else if (c === quote) quote = null;
+      continue;
+    }
+    if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
+    if (c === '{') depth++;
+    if (c === '}' && --depth === 0) return html.slice(match.index, i + 1);
+  }
+  throw new Error('Unclosed function: ' + name);
+}
+
+const helpers = vm.runInNewContext(
+  'const CEO_AVATAR = "fallback-avatar";\\n' +
+  extractFunction('escapeHtml') + '\\n' +
+  extractFunction('safeAvatarUrl') + '\\n' +
+  '({ escapeHtml, safeAvatarUrl })'
+);
+
+test('escapeHtml encodes HTML text and quoted-attribute metacharacters', () => {
+  assert.equal(helpers.escapeHtml(`<&>"'\`), '&lt;&amp;&gt;&quot;&#39;');
+});
+
+test('escapeHtml safely handles nullish values', () => {
+  assert.equal(helpers.escapeHtml(null), '');
+  assert.equal(helpers.escapeHtml(undefined), '');
+});
+
+test('safeAvatarUrl accepts the current embedded JPEG data URL format', () => {
+  const valid = 'data:image/jpeg;base64,AAECAw==';
+  assert.equal(helpers.safeAvatarUrl(valid), valid);
+});
+
+for (const value of [
+  'javascript:alert(1)',
+  'data:text/html,<svg onload=alert(1)>',
+  'https://attacker.example/avatar.jpg',
+  '//attacker.example/avatar.jpg',
+  'data:image/png;base64,AA==',
+  'data:image/jpeg;base64,not base64!'
+]) {
+  test('safeAvatarUrl rejects unexpected source: ' + value.slice(0, 32), () => {
+    assert.equal(helpers.safeAvatarUrl(value), 'fallback-avatar');
+  });
+}
+
+test('Office dynamic template fields are escaped at their HTML sinks', () => {
+  const required = [
+    '${escapeHtml(d.workBubble)}',
+    '${safeAvatarUrl(d.avatar)}',
+    '${escapeHtml(d.fullName)}',
+    '${escapeHtml(d.dept)}',
+    '${escapeHtml(d.aiName)}',
+    '${escapeHtml(d.step)}',
+    "${escapeHtml(d.duties.join(' / '))}",
+    '${escapeHtml(d.deliverables)}',
+    '${escapeHtml(res.updatedAt)}',
+    '${escapeHtml(d.id)}',
+    '${escapeHtml(item.createdAt)}',
+    '${escapeHtml(item.id)}'
+  ];
+  for (const interpolation of required) assert.ok(html.includes(interpolation), interpolation);
+});
+
+test('archive topic and human memo retain their existing escaping', () => {
+  assert.ok(html.includes('${escapeHtml(item.topic)}'));
+  assert.ok(html.includes('${escapeHtml(item.humanMemo)}'));
+});
+
+test('editable prompt and generated step output retain their existing escaping', () => {
+  assert.ok(html.includes('${escapeHtml(d.prompt)}'));
+  assert.ok(html.includes('${escapeHtml(res.content)}'));
+});
