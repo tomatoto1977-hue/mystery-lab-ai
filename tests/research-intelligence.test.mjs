@@ -816,7 +816,7 @@ test('CSV export ZIP contains all nine UTF-8 CSV files in one valid store-only a
     'kpi-actual-results.csv', 'production-handoffs.csv',
     'learning-records.csv', 'claims.csv'
   ];
-  const blob = zipStore(names.map(name => ({ name, content: '\\uFEFFid,title\\r\\n1,test' })));
+  const blob = zipStore(names.map(name => ({ name, content: '\uFEFFid,title\r\n1,test' })));
   assert.equal(blob.type, 'application/zip');
   const bytes = new Uint8Array(await blob.arrayBuffer());
   const view = new DataView(bytes.buffer);
