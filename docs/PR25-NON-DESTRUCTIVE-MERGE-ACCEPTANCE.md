@@ -223,3 +223,15 @@ Use only in an isolated persistent browser profile after the approved Research r
 - Latest app blob: `c12f27c4a6437a8906ec1c64ec312025ac953eff`. Latest Research test blob: `15d6487239e13498581c8ea0297a868caaef8e24`. Research test definitions: 50.
 - Re-ran focused exact-source V8 validation after the format change: app inline script syntax PASS; test module syntax PASS; ZIP archive 1,191 bytes in the small fixture check; all 9 central entries, 9 local headers, 9 CRCs, 9 UTF-8 BOMs, 9 DOS dates, and end-of-directory PASS. Browser APIs were shimmed in the isolated runtime; this is not native Node and not iPhone Safari acceptance.
 - The previous preview deployment predates this latest app change. A new manual preview deploy must be checked against the exact latest branch commit before the user tests the ZIP.
+
+
+## Uploaded ZIP audit and UTF-8 BOM correction — 2026-12-15 JST
+
+- User-provided `MysteryLab-CSV-Export.zip` was inspected directly (4,618 bytes). ZIP CRC/integrity passed; all 9 expected CSV filenames were present, each with one fixture data row.
+- Defect found: each CSV began with the literal six-character sequence `\\ufeff` rather than the actual UTF-8 BOM bytes `EF BB BF`. This is a real export defect despite valid ZIP CRCs.
+- Fixed the export content prefix in `app/research-intelligence.html` from a double-escaped JavaScript string to the actual JavaScript Unicode escape `'\\ufeff'` (runtime U+FEFF). Updated the ZIP regression fixture in `tests/research-intelligence.test.mjs` so its existing byte-level BOM assertion now exercises a real BOM rather than escaped text.
+- New app blob SHA: `83f2ec233d4f1f76f6987e23fd8893504370e511`. New Research test blob SHA: `0c9788f3a0dc6fbc1dd7db89fefec100c284fe24`.
+- Re-fetched exact latest source. App inline script syntax PASS; Research test module syntax PASS. Focused ZIP test executed in isolated V8 with browser API shims: 9/9 real BOM prefixes, 9/9 CRC, UTF-8 flag, store method, valid DOS date, exact expected names, central directory PASS. This is not a native Node suite or iPhone acceptance.
+- User upload audit evidence: archive `MysteryLab-CSV-Export.zip`, 4,618 bytes, nine CSV files, ZIP integrity PASS; defect confirmed in all nine CSV headers. The user was not asked to repeat export before this source correction.
+- Next gate: deploy this correction to the already-approved temporary Render preview and verify exact HEAD LIVE; then user can download the corrected archive and attach it for byte-level verification.
+- Safety: PR #25 remains Draft/Open/Unmerged; main unchanged; no GitHub Actions, production deploy, credentials or paid actions.
