@@ -895,3 +895,26 @@ test('CSV export ZIP contains all nine UTF-8 CSV files in one valid store-only a
   }
   assert.deepEqual(found, names);
 });
+
+
+test('initiative insight selector escapes user-controlled problem text before HTML rendering', () => {
+  const output = { value: '', innerHTML: '' };
+  const data = {
+    customer_insights: [{
+      id: 'INS-1',
+      case_id: 'CASE-A',
+      segment: 'test segment',
+      insight_problem: '<img src=x onerror=alert(1)>'
+    }]
+  };
+  const render = load('renderInitiativeOptions', {
+    data,
+    $: () => output,
+    esc: value => String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[char])
+  }).fn;
+  render();
+  assert.ok(output.innerHTML.includes('&lt;img src=x onerror=alert(1)&gt;'));
+  assert.ok(!output.innerHTML.includes('<img src=x onerror=alert(1)>'));
+});
