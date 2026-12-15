@@ -175,3 +175,24 @@ test('composite JSON restore rolls back both stores when analysis-history replac
   assert.equal(reportsRaw, previousReports);
   assert.match(alerts.at(-1), /元の保存データは維持されています/);
 });
+
+
+test('Creator channel cards escape untrusted names and niche text before HTML insertion', () => {
+  const { elements } = boot();
+  const set = (id, value) => { elements.get(id).value = String(value); };
+  const payload = '<img src=x onerror=alert(1)>';
+  set('channelName', payload);
+  set('channelUrl', 'https://www.youtube.com/@safe');
+  set('channelNiche', '<svg onload=alert(2)>');
+  set('monthlyViews', 1200);
+  set('metricPeriod', '2026-11');
+  set('metricSource', 'Fixture');
+  set('metricKind', 'estimated');
+  set('metricDate', '2026-12-16');
+  elements.get('channelForm').listeners.submit({ preventDefault() {} });
+  const rendered = elements.get('channelList').innerHTML;
+  assert.doesNotMatch(rendered, /<img src=x onerror=alert\(1\)>/);
+  assert.doesNotMatch(rendered, /<svg onload=alert\(2\)>/);
+  assert.match(rendered, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.match(rendered, /&lt;svg onload=alert\(2\)&gt;/);
+});
