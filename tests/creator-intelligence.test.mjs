@@ -7,7 +7,7 @@ const html = fs.readFileSync(new URL('../app/creator-intelligence.html', import.
 const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(source => source.trim());
 assert.ok(script, 'inline application script exists');
 
-function boot(history = { raw: () => null, validate: () => true, replace() {}, restore() {} }) {
+function boot(history = { raw: () => null, validate: () => true, replace() {}, restore() {} }, search = '') {
   const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
   const elements = new Map(ids.map(id => [id, {
     id, value: '', innerHTML: '', textContent: '', dataset: {}, files: [],
@@ -33,7 +33,7 @@ function boot(history = { raw: () => null, validate: () => true, replace() {}, r
     downloads.push(anchor);
     return anchor;
   };
-  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, window: { scrollTo() {}, CreatorAnalysisHistory: history }, setTimeout() {} });
+  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, window: { scrollTo() {}, location: { search }, CreatorAnalysisHistory: history }, setTimeout() {} });
   return { elements, store, alerts, storage, downloads, blobs };
 }
 
@@ -315,12 +315,13 @@ test('sourced real-world sample backup imports and exports without losing channe
     restore: raw => { reportsRaw = raw; },
     exportReports: () => JSON.parse(reportsRaw).reports
   };
-  const { elements, store, alerts, downloads, blobs } = boot(history);
+  const { elements, store, alerts, downloads, blobs } = boot(history, '?creator-sample=1');
   const fileInput = elements.get('fileInput');
   fileInput.files = [{ size: 100000, async text() { return JSON.stringify(fixture); } }];
   await fileInput.listeners.change({ target: fileInput });
   assert.equal(alerts.length, 0);
-  const library = JSON.parse(store.get('mystery-lab-creator-intelligence-v1'));
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1'), undefined, 'normal Creator data namespace remains untouched');
+  const library = JSON.parse(store.get('mystery-lab-creator-intelligence-v1-sample'));
   assert.equal(library.channels.length, 2);
   assert.equal(library.recipes.length, 1);
   assert.equal(library.recipes[0].channelId, library.channels[0].id);
