@@ -117,6 +117,23 @@ test('incomplete editing recipe blocks prompt generation and leaves output empty
   assert.equal(store.get('mystery-lab-creator-intelligence-v1'), undefined, 'normal Creator data namespace remains untouched');
 });
 
+
+test('unobserved and unknown placeholders do not satisfy editing-recipe quality gates', async () => {
+  const channel = { id: 'sample-channel', name: 'Sample mystery channel', url: 'https://www.youtube.com/@sample', niche: 'Mystery', language: '日本語', monthlyViews: 0, metricPeriod: 'unknown', metricSource: 'fixture', metricUrl: '', metricKind: 'unknown', metricKindLabel: '未取得', metricDate: '2026-12-16', format: 'Long-form', notes: '' };
+  const recipe = { id: 'placeholder-recipe', channelId: channel.id, videoUrl: 'https://www.youtube.com/watch?v=sample', title: 'Sample reference', views: '未取得（観測時点の表示数を記録していない）', date: '2026-12-16', length: '未確認', hook: 'Question', storyStructure: 'Evidence then reveal', editingPace: 'Measured', visuals: '未観察。映像は未確認。', captions: '未観察', audio: '未観察', transitions: '未観察', retention: 'Progressive disclosure', ending: '未観察', whatToLearn: 'Structure', originality: 'Create original work' };
+  const fixture = { schema_version: 2, channels: [channel], recipes: [recipe], reports: [] };
+  const { elements, alerts } = boot(undefined, '?creator-sample=1');
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 1000, async text() { return JSON.stringify(fixture); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  elements.get('promptRecipe').value = recipe.id;
+  elements.get('promptTopic').value = 'An original mystery story';
+  elements.get('buildPrompt').listeners.click();
+  assert.equal(elements.get('promptOutput').value, '');
+  assert.match(alerts.at(-1), /未完成です/);
+  for (const field of ['views', 'length', 'visuals', 'captions', 'audio', 'transitions', 'ending']) assert.match(alerts.at(-1), new RegExp(field));
+});
+
 test('analysis report quality requires a registered channel identity', () => {
   const start = script.indexOf('function reportQuality(');
   const end = script.indexOf('\nfunction render()', start);
