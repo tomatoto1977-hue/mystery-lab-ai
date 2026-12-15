@@ -24,12 +24,17 @@ function boot(history = { raw: () => null, validate: () => true, replace() {}, r
     querySelectorAll() { return []; },
     createElement() { return { click() {}, set href(v) {}, set download(v) {} }; }
   };
-  const alerts = [];
+  const alerts = [], downloads = [], blobs = [];
   const TestURL = class extends URL {};
-  TestURL.createObjectURL = () => 'blob:test';
+  TestURL.createObjectURL = blob => { blobs.push(blob); return 'blob:test'; };
   TestURL.revokeObjectURL = () => {};
+  document.createElement = () => {
+    const anchor = { clicked: false, click() { this.clicked = true; }, set href(value) { this.url = value; }, set download(value) { this.filename = value; } };
+    downloads.push(anchor);
+    return anchor;
+  };
   vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, window: { scrollTo() {}, CreatorAnalysisHistory: history }, setTimeout() {} });
-  return { elements, store, alerts, storage };
+  return { elements, store, alerts, storage, downloads, blobs };
 }
 
 test('Creator Intelligence JavaScript parses and HTML IDs/references are consistent', () => {
@@ -256,4 +261,28 @@ test('JSON restore stops safely when the pre-import storage snapshot cannot be r
   assert.equal(store.size, 0);
   assert.match(alerts.at(-1), /復元前の保存データ確認に失敗/);
   assert.equal(fileInput.value, '');
+});
+
+
+test('Creator complete JSON backup exports channels, recipes, and analysis history together', async () => {
+  const reports = [{ id: 'report-1', title: 'Analysis snapshot' }];
+  const history = {
+    raw: () => JSON.stringify({ schema_version: 1, reports }),
+    validate: () => true,
+    replace() {},
+    restore() {},
+    exportReports: () => reports
+  };
+  const { elements, alerts, downloads, blobs } = boot(history);
+  elements.get('exportJson').listeners.click();
+  assert.equal(alerts.length, 0);
+  assert.equal(downloads.length, 1);
+  assert.equal(downloads[0].clicked, true);
+  assert.equal(downloads[0].filename, 'creator-intelligence-backup.json');
+  assert.equal(blobs.length, 1);
+  const backup = JSON.parse(await blobs[0].text());
+  assert.equal(backup.schema_version, 2);
+  assert.ok(Array.isArray(backup.channels));
+  assert.ok(Array.isArray(backup.recipes));
+  assert.deepEqual(Array.from(backup.reports, row => row.id), ['report-1']);
 });
