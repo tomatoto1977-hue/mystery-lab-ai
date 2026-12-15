@@ -279,10 +279,15 @@ test('Creator CSV download retains its Blob URL long enough for mobile Safari', 
   let clicked = false, revoked = null, delay = 0;
   const anchor = { set href(value) { this.url = value; }, set download(value) { this.filename = value; }, click() { clicked = true; } };
   const URLStub = { createObjectURL() { return 'blob:creator-export'; }, revokeObjectURL(value) { revoked = value; } };
+  const safeStart = script.indexOf('function safeDownloadFilename(');
+  const safeEnd = script.indexOf('\nfunction buildChannelCsv(', safeStart);
+  assert.ok(safeStart >= 0 && safeEnd > safeStart, 'safe filename helper exists');
+  const safeDownloadFilename = vm.runInNewContext('(' + script.slice(safeStart, safeEnd).trim() + ')');
   const context = {
     document: { createElement() { return anchor; } },
     URL: URLStub,
     Blob,
+    safeDownloadFilename,
     setTimeout(fn, ms) { delay = ms; fn(); }
   };
   vm.runInNewContext(script.slice(start, end), context);
