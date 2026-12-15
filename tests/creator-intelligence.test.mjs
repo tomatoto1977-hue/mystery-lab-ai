@@ -110,6 +110,24 @@ test('incomplete editing recipe blocks prompt generation and leaves output empty
   assert.equal(store.get('mystery-lab-creator-intelligence-v1'), undefined, 'normal Creator data namespace remains untouched');
 });
 
+test('analysis report quality requires a registered channel identity', () => {
+  const start = script.indexOf('function reportQuality(');
+  const end = script.indexOf('\nfunction render()', start);
+  assert.ok(start >= 0 && end > start, 'report quality gate exists');
+  const reportQuality = vm.runInNewContext('(' + script.slice(start, end).trim().replace(/^function reportQuality/, 'function reportQuality') + ')', {
+    data: { channels: [{ id: 'known', name: 'Registered Channel' }] },
+    validHttpsUrl: value => /^https:\/\//.test(String(value || ''))
+  });
+  const base = { video_url: 'https://www.youtube.com/watch?v=sample', title: 'Evidence review', evidence: { transcript_lines: 10 }, metrics: { confidence: '十分' } };
+  const blank = reportQuality({ ...base, channel: '' });
+  assert.equal(blank.hasChannel, false);
+  assert.equal(blank.complete, false, 'blank channel cannot pass quality gate');
+  const mismatch = reportQuality({ ...base, channel: 'Unregistered Channel' });
+  assert.equal(mismatch.hasChannel, false);
+  assert.equal(mismatch.mismatch, true, 'unknown channel name is flagged as mismatch');
+  assert.equal(mismatch.complete, false);
+});
+
 test('JSON restore rejects a non-HTTPS channel URL without replacing saved data', async () => {
   const { elements, store, alerts } = boot();
   const before = store.get('mystery-lab-creator-intelligence-v1');
