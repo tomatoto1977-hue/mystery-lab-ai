@@ -21,7 +21,7 @@ function extractFunction(name) {
       else if (c === quote) quote = null;
       continue;
     }
-    if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
+    if (c === "'" || c === '"' || c === String.fromCharCode(96)) { quote = c; continue; }
     if (c === '{') depth++;
     if (c === '}' && --depth === 0) return html.slice(match.index, i + 1);
   }
@@ -29,14 +29,14 @@ function extractFunction(name) {
 }
 
 const helpers = vm.runInNewContext(
-  'const CEO_AVATAR = "fallback-avatar";\n' +
-  extractFunction('escapeHtml') + '\n' +
-  extractFunction('safeAvatarUrl') + '\n' +
+  'const CEO_AVATAR = "fallback-avatar";\\n' +
+  extractFunction('escapeHtml') + '\\n' +
+  extractFunction('safeAvatarUrl') + '\\n' +
   '({ escapeHtml, safeAvatarUrl })'
 );
 
 test('escapeHtml encodes HTML text and quoted-attribute metacharacters', () => {
-  assert.equal(helpers.escapeHtml(`<&>"'\`), '&lt;&amp;&gt;&quot;&#39;');
+  assert.equal(helpers.escapeHtml("<&>\\"'"), '&lt;&amp;&gt;&quot;&#39;');
 });
 
 test('escapeHtml safely handles nullish values', () => {
@@ -64,28 +64,28 @@ for (const value of [
 
 test('Office dynamic template fields are escaped at their HTML sinks', () => {
   const required = [
-    '${escapeHtml(d.workBubble)}',
-    '${safeAvatarUrl(d.avatar)}',
-    '${escapeHtml(d.fullName)}',
-    '${escapeHtml(d.dept)}',
-    '${escapeHtml(d.aiName)}',
-    '${escapeHtml(d.step)}',
-    "${escapeHtml(d.duties.join(' / '))}",
-    '${escapeHtml(d.deliverables)}',
-    '${escapeHtml(res.updatedAt)}',
-    '${escapeHtml(d.id)}',
-    '${escapeHtml(item.createdAt)}',
-    '${escapeHtml(item.id)}'
+    '\u0024{escapeHtml(d.workBubble)}',
+    '\u0024{safeAvatarUrl(d.avatar)}',
+    '\u0024{escapeHtml(d.fullName)}',
+    '\u0024{escapeHtml(d.dept)}',
+    '\u0024{escapeHtml(d.aiName)}',
+    '\u0024{escapeHtml(d.step)}',
+    "\u0024{escapeHtml(d.duties.join(' / '))}",
+    '\u0024{escapeHtml(d.deliverables)}',
+    '\u0024{escapeHtml(res.updatedAt)}',
+    '\u0024{escapeHtml(d.id)}',
+    '\u0024{escapeHtml(item.createdAt)}',
+    '\u0024{escapeHtml(item.id)}'
   ];
   for (const interpolation of required) assert.ok(html.includes(interpolation), interpolation);
 });
 
 test('archive topic and human memo retain their existing escaping', () => {
-  assert.ok(html.includes('${escapeHtml(item.topic)}'));
-  assert.ok(html.includes('${escapeHtml(item.humanMemo)}'));
+  assert.ok(html.includes('\u0024{escapeHtml(item.topic)}'));
+  assert.ok(html.includes('\u0024{escapeHtml(item.humanMemo)}'));
 });
 
 test('editable prompt and generated step output retain their existing escaping', () => {
-  assert.ok(html.includes('${escapeHtml(d.prompt)}'));
-  assert.ok(html.includes('${escapeHtml(res.content)}'));
+  assert.ok(html.includes('\u0024{escapeHtml(d.prompt)}'));
+  assert.ok(html.includes('\u0024{escapeHtml(res.content)}'));
 });
