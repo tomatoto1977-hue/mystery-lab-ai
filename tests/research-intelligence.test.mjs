@@ -803,3 +803,40 @@ test('import reports malformed JSON separately from storage failures', () => {
   assert.match(result, /ファイル形式を確認/);
   assert.ok(!result.includes('保存確認に失敗'));
 });
+
+
+test('CSV export ZIP contains all nine UTF-8 CSV files in one valid store-only archive', async () => {
+  const { fn: zipStore } = load('zipStore', { TextEncoder, Uint8Array, DataView, Blob });
+  const { fn: crc32 } = load('crc32', { Uint8Array });
+  assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
+
+  const names = [
+    'cases.csv', 'sources.csv', 'customer-insights.csv',
+    'market-observations.csv', 'strategy-items.csv',
+    'kpi-actual-results.csv', 'production-handoffs.csv',
+    'learning-records.csv', 'claims.csv'
+  ];
+  const blob = zipStore(names.map(name => ({ name, content: '\\uFEFFid,title\\r\\n1,test' })));
+  assert.equal(blob.type, 'application/zip');
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  const u16 = (offset) => view.getUint16(offset, true);
+  const u32 = (offset) => view.getUint32(offset, true);
+  assert.equal(u32(0), 0x04034b50, 'local file header signature');
+  const end = bytes.length - 22;
+  assert.equal(u32(end), 0x06054b50, 'end of central directory signature');
+  assert.equal(u16(end + 8), 9, 'nine files in archive');
+  assert.equal(u16(end + 10), 9, 'nine entries in central directory');
+
+  let cursor = u32(end + 16);
+  const found = [];
+  for (let i = 0; i < 9; i++) {
+    assert.equal(u32(cursor), 0x02014b50, 'central directory signature');
+    const nameLength = u16(cursor + 28);
+    const extraLength = u16(cursor + 30);
+    const commentLength = u16(cursor + 32);
+    found.push(new TextDecoder().decode(bytes.slice(cursor + 46, cursor + 46 + nameLength)));
+    cursor += 46 + nameLength + extraLength + commentLength;
+  }
+  assert.deepEqual(found, names);
+});
