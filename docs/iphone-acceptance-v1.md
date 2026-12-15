@@ -123,3 +123,11 @@ Acceptance remains BLOCKED until tested on iPhone Safari. Do not import a backup
 - The reopened Research Intelligence page displays 1 investigation case, 1 source/material, 1 claim, and the registered record `PR #25 disposable merge acceptance fixture` (`ML-PR25-FIXTURE-CASE-20261214-A`).
 - Result: PASS for persistence and redisplay of these visible Research Intelligence records after Safari restart, following the documented ordinary-profile procedure. This screenshot confirms visible counts and the case title/ID; it does not prove every field in each record or all other storage collections.
 - CSV ZIP extraction was separately confirmed in iOS Files (nine CSV items). Opening and validating every CSV's contents on-device remains unverified.
+
+
+## iPhone CSV content inspection — 2026-12-15 (user screenshots)
+
+- User supplied nine iPhone screenshots showing CSV table previews from the exported ZIP. The visible headers/fixture rows correspond to all nine exported files: `cases.csv`, `sources.csv`, `customer-insights.csv`, `market-observations.csv`, `strategy-items.csv`, `kpi-actual-results.csv`, `production-handoffs.csv`, `learning-records.csv`, and `claims.csv`.
+- Result: PASS for opening/viewing all nine CSVs and confirming that each displays a header row plus the disposable fixture record(s). The screenshots show only the horizontally visible portion of wide tables; they do not prove every column/value, complete row counts, formulas/import behavior in Numbers, or semantic correctness of the fixture data.
+- The fixture rows intentionally contain placeholder text such as `Fixture only`, `Fixture segment`, and `unassessed`. They are test data, not researched market facts, verified evidence, or assessed KPIs.
+- Combined with the earlier iOS Files ZIP extraction screenshot (nine items) and ordinary Safari force-quit/reopen screenshot (visible case/source/claim counts restored), the user-device checks now establish: ZIP extraction PASS; nine CSV files opened and previewed PASS (visible portions only); Safari restart persistence PASS for visible Research case/source/claim records. Full-column inspection, actual Numbers import/edit round-trip, and complete record-field comparison remain unverified.
