@@ -55,7 +55,10 @@ for (const value of [
   'https://attacker.example/avatar.jpg',
   '//attacker.example/avatar.jpg',
   'data:image/png;base64,AA==',
-  'data:image/jpeg;base64,not base64!'
+  'data:image/jpeg;base64,not base64!',
+  'data:image/jpeg;base64,AA=',
+  'data:image/jpeg;base64,A=',
+  'data:image/jpeg;base64,AAAA='
 ]) {
   test('safeAvatarUrl rejects unexpected source: ' + value.slice(0, 32), () => {
     assert.equal(helpers.safeAvatarUrl(value), 'fallback-avatar');
