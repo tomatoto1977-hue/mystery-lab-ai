@@ -90,6 +90,26 @@ test('an editing recipe generates an original prompt from abstracted observation
   assert.match(prompt, /台本.*コピーしない/s);
 });
 
+test('incomplete editing recipe blocks prompt generation and leaves output empty', async () => {
+  const channel = { id: 'sample-channel', name: 'Sample mystery channel', url: 'https://www.youtube.com/@sample', niche: 'Mystery', language: '日本語', monthlyViews: 0, metricPeriod: 'unknown', metricSource: 'fixture', metricUrl: '', metricKind: 'unknown', metricKindLabel: '未取得', metricDate: '2026-12-16', format: 'Long-form', notes: '' };
+  const recipe = { id: 'incomplete-recipe', channelId: channel.id, videoUrl: 'https://www.youtube.com/watch?v=sample', title: 'Sample reference', views: 'unknown', date: '2026-12-16', length: '', hook: 'Question', storyStructure: 'Evidence then reveal', editingPace: 'Measured', visuals: 'Unobserved', captions: 'Unobserved', audio: 'Unobserved', transitions: 'Unobserved', retention: 'Progressive disclosure', ending: 'Unobserved', whatToLearn: 'Structure', originality: 'Create original work' };
+  const fixture = { schema_version: 2, channels: [channel], recipes: [recipe], reports: [] };
+  const { elements, alerts, store } = boot({}, '?creator-sample=1');
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 1000, async text() { return JSON.stringify(fixture); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.equal(alerts.length, 0);
+  elements.get('promptRecipe').value = recipe.id;
+  elements.get('promptTopic').value = 'An original mystery story';
+  elements.get('promptOutput').value = '';
+  const result = elements.get('buildPrompt').listeners.click();
+  assert.notEqual(result, true, 'incomplete recipe does not generate a prompt');
+  assert.equal(elements.get('promptOutput').value, '', 'prompt output remains empty');
+  assert.match(alerts.at(-1), /未完成です/);
+  assert.match(alerts.at(-1), /length/);
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1'), undefined, 'normal Creator data namespace remains untouched');
+});
+
 test('JSON restore rejects a non-HTTPS channel URL without replacing saved data', async () => {
   const { elements, store, alerts } = boot();
   const before = store.get('mystery-lab-creator-intelligence-v1');
