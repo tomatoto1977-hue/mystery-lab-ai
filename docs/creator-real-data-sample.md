@@ -41,3 +41,13 @@ Creator の現行スキーマでは `monthlyViews` が必須の整数です。�
 - iPhone Safariでの実際のダウンロード/インポート/再起動後保存は別途受入確認が必要です。
 - 動画の実視聴による映像・音声・字幕編集分析は未実施です。公開概要欄からの章構成メモを実視聴観察と混同しないでください。
 - YouTube検索スニペットの数値は取得時点の表示で、現在値を保証しません。
+
+## iPhoneでの安全な検証方法
+
+1. 通常のCreatorデータと分離するため、プレビューの `creator-intelligence.html?creator-sample=1` を開く。このモードは `mystery-lab-creator-intelligence-v1-sample` という別のlocalStorageキーを使用し、通常のCreator保存キーには書き込まない。
+2. [検証用JSONをRaw表示](https://raw.githubusercontent.com/tomatoto1977-hue/mystery-lab-ai/integration/research-office-creator-20261216/tests/fixtures/creator-real-data-sample-backup.json) し、Safariの共有メニューから「ファイルに保存」する。
+3. サンプルモードのCreatorで「JSON読込」を選び、Filesに保存したJSONを指定する。
+4. チャンネル2件・レシピ1件が表示され、月間再生数は「未取得」と表示されることを確認する。
+5. 「完全バックアップ(JSON)」で書き出し、再度JSONの件数とレシピのチャンネル紐付けを確認する。
+
+このサンプルモードも同じブラウザオリジン内の別キーであり、別端末との同期や永続性を保証するものではない。検証終了後にサンプルキーを削除する必要はない。通常データとは別に残る。
