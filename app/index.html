@@ -1491,7 +1491,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').split("'").join('&#39;');
+      return String(str ?? '').split('&').join('&amp;').split('<').join('&lt;').split('>').join('&gt;').split('"').join('&quot;').split("'").join('&#39;');
     }
 
     function safeAvatarUrl(value) {
