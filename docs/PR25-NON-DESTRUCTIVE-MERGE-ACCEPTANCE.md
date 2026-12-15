@@ -214,3 +214,12 @@ Use only in an isolated persistent browser profile after the approved Research r
 - iPhone acceptance still required: tap CSV一括出力（ZIP） once, confirm a single ZIP download in Files, open it, and confirm all nine CSV files are present. No user data needs to be uploaded to the public preview; use the disposable fixture only.
 - Render preview has autoDeploy OFF. Existing manual deploy authorization covers the temporary preview; after this app change a manual preview deploy is needed and will be verified by deploy commit. No production service is involved.
 - Remaining release gates: exact-HEAD native Node suite; iPhone confirmation of the single ZIP and its nine entries; final review. PR remains Draft/Open/Unmerged; no merge, main write, GitHub Actions, production deployment, or paid action.
+
+
+## ZIP format hardening — 2026-12-15 JST
+
+- Set a valid DOS timestamp (1980-01-01) in both local and central ZIP headers. Store-only ZIP format remains dependency-free.
+- Expanded the new test to validate each of the nine entries: matching local header, UTF-8 flag, store method, valid DOS date, CRC-32, UTF-8 BOM, and CSV content marker.
+- Latest app blob: `c12f27c4a6437a8906ec1c64ec312025ac953eff`. Latest Research test blob: `15d6487239e13498581c8ea0297a868caaef8e24`. Research test definitions: 50.
+- Re-ran focused exact-source V8 validation after the format change: app inline script syntax PASS; test module syntax PASS; ZIP archive 1,191 bytes in the small fixture check; all 9 central entries, 9 local headers, 9 CRCs, 9 UTF-8 BOMs, 9 DOS dates, and end-of-directory PASS. Browser APIs were shimmed in the isolated runtime; this is not native Node and not iPhone Safari acceptance.
+- The previous preview deployment predates this latest app change. A new manual preview deploy must be checked against the exact latest branch commit before the user tests the ZIP.
