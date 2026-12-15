@@ -83,7 +83,7 @@
 <script src="creator-analysis-engine.js"></script>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id),KEY='mystery-lab-creator-intelligence-v1',now=()=>new Date().toISOString(),today=()=>new Date().toISOString().slice(0,10),uid=p=>p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const $=id=>document.getElementById(id),KEY='mystery-lab-creator-intelligence-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''),now=()=>new Date().toISOString(),today=()=>new Date().toISOString().slice(0,10),uid=p=>p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
 let data={schema_version:1,channels:[],recipes:[]},storageBlocked=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const val=id=>$(id).value.trim(),set=(id,v)=>{$(id).value=v??''};
