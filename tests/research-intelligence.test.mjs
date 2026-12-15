@@ -210,6 +210,17 @@ test('comparison warnings escape user-controlled condition values before HTML re
       price_value: '10',
       observed_at: '2026-12-15',
       source_ids: 'SRC-1'
+    }, {
+      case_id: 'CASE-A',
+      geography: 'Tokyo',
+      segment: 'Segment A',
+      price_currency: 'USD',
+      price_period: 'monthly',
+      competitor: 'Second fixture competitor',
+      offering: 'Second fixture offer',
+      price_value: '12',
+      observed_at: '2026-12-15',
+      source_ids: 'SRC-2'
     }]
   };
   const start = script.indexOf("$('runCompare').onclick=");
