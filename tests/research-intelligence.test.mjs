@@ -835,7 +835,21 @@ test('CSV export ZIP contains all nine UTF-8 CSV files in one valid store-only a
     const nameLength = u16(cursor + 28);
     const extraLength = u16(cursor + 30);
     const commentLength = u16(cursor + 32);
-    found.push(new TextDecoder().decode(bytes.slice(cursor + 46, cursor + 46 + nameLength)));
+    const name = new TextDecoder().decode(bytes.slice(cursor + 46, cursor + 46 + nameLength));
+    const localOffset = u32(cursor + 42);
+    assert.equal(u32(localOffset), 0x04034b50, 'matching local file header');
+    assert.equal(u16(localOffset + 6), 0x0800, 'UTF-8 flag');
+    assert.equal(u16(localOffset + 8), 0, 'store method');
+    assert.equal(u16(localOffset + 12), 0x0021, 'valid DOS date');
+    const localNameLength = u16(localOffset + 26);
+    const localExtraLength = u16(localOffset + 28);
+    const bodyStart = localOffset + 30 + localNameLength + localExtraLength;
+    const bodySize = u32(cursor + 24);
+    const body = bytes.slice(bodyStart, bodyStart + bodySize);
+    assert.equal(crc32(body), u32(cursor + 16), name + ' CRC-32');
+    assert.deepEqual(Array.from(body.slice(0, 3)), [0xef, 0xbb, 0xbf], name + ' UTF-8 BOM');
+    assert.match(new TextDecoder().decode(body), /id,title/);
+    found.push(name);
     cursor += 46 + nameLength + extraLength + commentLength;
   }
   assert.deepEqual(found, names);
