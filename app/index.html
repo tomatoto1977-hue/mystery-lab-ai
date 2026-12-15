@@ -1041,6 +1041,7 @@
         `;
       } else {
         const d = state.departments[state.selectedRoom];
+        if (!d) return;
         badgeEl.textContent = `専門部門 ${d.step}・${d.fullName}`;
         titleEl.textContent = d.dept;
         descEl.textContent = d.deliverables;
