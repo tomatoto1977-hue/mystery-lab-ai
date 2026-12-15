@@ -1,13 +1,13 @@
 # PR #25 — Non-destructive JSON merge acceptance
 
-Status: iPhone acceptance is substantially complete for the disposable workspace; the exact-HEAD native Node suite, independent JSON backup audit, and complete nine-file CSV verification remain release gates. This document records evidence and outstanding limits; it does not declare final release readiness.
+Status: iPhone acceptance is substantially complete for the disposable workspace, and the actual 3,273-byte JSON backup has passed independent read-only structural/reference validation. Remaining release gates: exact-HEAD native Node suite, individual confirmation of all nine CSV downloads, and final release review. This document does not declare final release readiness.
 
 ## Source identity
 
 - Repository: `tomatoto1977-hue/mystery-lab-ai`
 - Branch: `feat/non-destructive-json-merge-20261213`
 - Feature: separate `JSONを追加統合` action; the existing replacement import remains separate.
-- Latest verified branch head at this update: `3ba5030aeb3f1795e25b67b84dceea76b480e580` (54 commits ahead / 0 behind `main`; `main` unchanged).
+- Latest verified branch head at this update: `860fc73f32e002d6a01b098575a1fa7e454789a0` (56 commits ahead / 0 behind `main`; `main` SHA `ecae74579a7b1aca0534d3898d5ce37309cd6a8b` unchanged).
 - Node test file: `tests/research-intelligence.test.mjs` (49 test definitions; see the latest verification section below).
 - App: `app/research-intelligence.html`.
 
@@ -188,3 +188,17 @@ Use only in an isolated persistent browser profile after the approved Research r
 - Files search recovered only an older 262-byte schema-v1 JSON backup with every collection empty. It is not the newly downloaded 3 KB iPhone backup and cannot substitute for the user's real import pack. The downloaded backup's bytes have not been independently retrieved or audited.
 - Remaining release gates: (1) exact-HEAD native Node suite; (2) independent read-only audit / safe round-trip of the actual 3 KB JSON backup; (3) individual confirmation of all nine CSV files; (4) final diff review. iPhone ID conflict, broken reference, JSON/Markdown download, Safari restart persistence, and storage diagnostics are now accepted.
 - Safety: PR remains OPEN / Draft / Unmerged; main unchanged; no GitHub Actions, merge, production deploy, public release, credentials, or paid services.
+
+
+## Final review checkpoint — 2026-12-15 JST
+
+- PR #25 remains OPEN / Draft / Unmerged, mergeable=true, 56 commits ahead / 0 behind; base main SHA `ecae74579a7b1aca0534d3898d5ce37309cd6a8b`; head `860fc73f32e002d6a01b098575a1fa7e454789a0`. Nine changed files: app HTML, acceptance docs, iPhone acceptance docs, one Creator test adjustment, four JSON fixtures, and Research Intelligence tests.
+- Exact branch app blob: `f01acb43206e32c452753794b8a9249cbe77ca2d`. Exact Research test blob: `e1baf5ac8e416526bb3c267afb9e342f8668c971` (49 test definitions). Exact Creator test blob: `1501b80d0ff80f874718da61e39f16230dd6b17a` (5 test definitions). All three source files passed V8 syntax parsing.
+- Re-executed 12 focused checks against verbatim helper bodies from the exact branch app and exact four PR fixtures: schema validation; nine-record first import; idempotent repeat; ID conflict rejection; broken evidence reference rejection; legacy Handoff preservation; required new KPI/Handoff/Learning references; conflict copy; malformed JSON copy. Result **12/12 PASS**. This is an isolated V8 check, not the native Node suite.
+- Full PR patch reviewed across all nine changed paths. Runtime app change is limited to additive JSON merge UI/validation/import flow; the Creator test change is one assertion-line adjustment. No production code changes in the Creator app. All four JSON fixtures parse.
+- Actual iPhone backup audit: `mystery-lab-research-backup 7.json`, 3,273 bytes, schema v1, nine records across nine collections, no duplicate IDs, no missing references. It is a disposable PR fixture, not real research records. Audit was read-only; no app import or data mutation.
+- CSV handler defines nine files and invokes nine downloads sequentially from one user click. Code path reviewed, but iOS Safari Files evidence establishes only a subset; all nine have not been individually confirmed.
+- Render preview remains LIVE: `dep-dcg7rd3l550s73e51300`, commit `3ba5030aeb3f1795e25b67b84dceea76b480e580`. App blob served is identical to current branch app blob; later head changes are documentation-only. Auto-deploy OFF.
+- Native `node --test tests/research-intelligence.test.mjs` on exact HEAD remains blocked: Node v22.16.0 is installed, but container DNS cannot resolve `raw.githubusercontent.com`; GitHub connector can read source but does not provide a local checkout or executable artifact. GitHub Actions remain unused. Earlier 48/49 custom compatibility harness is not native Node.
+- Remaining release gates: (1) exact-HEAD native Node test in an environment with repository checkout; (2) individually verify all nine CSV downloads on iPhone Safari (or improve export packaging if Safari blocks downloads); (3) final release review. JSON audit is no longer pending.
+- Safety: no merge, main-branch write, GitHub Actions, production deploy, public release, credentials, or paid actions. Preview remains unauthenticated and for synthetic fixture use only.
