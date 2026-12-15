@@ -918,3 +918,28 @@ test('initiative insight selector escapes user-controlled problem text before HT
   assert.ok(output.innerHTML.includes('&lt;img src=x onerror=alert(1)&gt;'));
   assert.ok(!output.innerHTML.includes('<img src=x onerror=alert(1)>'));
 });
+
+
+test('handoff learning KPI selector escapes user-controlled measurement fields', () => {
+  const elements = {
+    handoffStrategy: { value: '', innerHTML: '' },
+    learningResult: { value: '', innerHTML: '' },
+    handoffList: { innerHTML: '' },
+    learningList: { innerHTML: '' }
+  };
+  const data = {
+    strategy_items: [],
+    kpi_results: [{
+      id: 'KPI-1', strategy_id: 'ST-1',
+      value: '<img src=x onerror=alert(1)>',
+      unit: 'views', period_start: '2026-12-01', period_end: '2026-12-16'
+    }],
+    handoffs: [], learning_records: []
+  };
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+  load('renderHandoffLearning', { data, $: id => elements[id], esc }).fn();
+  assert.ok(elements.learningResult.innerHTML.includes('&lt;img src=x onerror=alert(1)&gt;'));
+  assert.ok(!elements.learningResult.innerHTML.includes('<img src=x onerror=alert(1)>'));
+});
