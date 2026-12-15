@@ -112,7 +112,8 @@ function qualifies(c){return Number(c.monthlyViews)>=30000000&&c.metricKind==='o
 function selectOptions(id,items,placeholder){const el=$(id),old=el.value;el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(items.some(x=>x.id===old))el.value=old}
 function recipeQuality(r){
  const fields=['title','views','length','hook','storyStructure','editingPace','visuals','captions','audio','transitions','retention','ending','whatToLearn','originality'];
- const missing=fields.filter(k=>!String(r[k]??'').trim());
+ const unknown=/^(?:未観察|未確認|未取得|不明|unknown|n\/a|not observed|not verified)(?:[。:：\s（(]|$)/i;
+ const missing=fields.filter(k=>{const value=String(r[k]??'').trim();return !value||unknown.test(value)});
  return {complete:missing.length===0,missing};
 }
 function reportQuality(r){
