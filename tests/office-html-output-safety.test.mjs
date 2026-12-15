@@ -92,6 +92,9 @@ test('editable prompt and generated step output retain their existing escaping',
 });
 
 test('organization duties are escaped before HTML insertion', () => {
+  assert.ok(html.includes('badgeEl.textContent = `専門部門 ${d.step}・${d.fullName}`'));
+  assert.ok(html.includes('titleEl.textContent = d.dept'));
+  assert.ok(html.includes('descEl.textContent = d.deliverables'));
   const hostile = '<img src=x onerror=alert(1)>';
   assert.equal(helpers.escapeHtml(hostile), '&lt;img src=x onerror=alert(1)&gt;');
   assert.ok(html.includes("\u0024{d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join('')}"));
