@@ -37,7 +37,7 @@ For PR #25 acceptance:
 - Do not run steps 5a/5b against the published production route unless a separate, approved preview is confirmed to serve the exact PR head commit.
 - The preview must be isolated from the live workspace and must identify its exact source commit in the result record.
 - No GitHub Pages publication, deployment, merge, or live workspace import is authorized by this checklist.
-- Until an approved branch preview or another safe iPhone-accessible branch test method exists, mark PR #25 steps 5a/5b **BLOCKED**. Do not substitute the published main route or import fixtures into the user's real Safari profile.
+- **Status update 2026-12-15 JST:** An isolated Render static-site preview is now confirmed LIVE at `https://mystery-lab-ai-pr25-preview.onrender.com/`, serving branch `feat/non-destructive-json-merge-20261213` at exact HEAD `cb85920e584a4a4bdba9b853477da284aec94bc8` (deploy `dep-dcg9h0ks728c73c92lfg`). Auto-deploy is OFF. The preview uses a separate origin from GitHub Pages, so its browser storage is separate; use disposable test data only and never import the user's production backup. PR #25 steps 5a/5b are now **READY FOR MANUAL IPHONE ACCEPTANCE**, not PASS. Verify the URL and visible branch-only `JSONを追加統合` control before testing. If the page does not load or the control is absent, stop and report BLOCKED.
 - The ordinary published-app checks above remain separate from PR #25 branch acceptance.
 
 
