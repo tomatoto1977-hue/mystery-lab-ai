@@ -246,3 +246,14 @@ Use only in an isolated persistent browser profile after the approved Research r
 - The first screenshot also shows the Research Intelligence screen with the disposable fixture case registered. No production research records are shown.
 - Evidence boundary: the screenshots do not expose the downloaded ZIP filename, full CSV contents, all columns beyond the visible horizontal crop, or binary CRC/BOM bytes. Those properties remain covered by the separate ZIP/source tests and uploaded-archive audit; this visual evidence alone does not prove every cell or file byte.
 - Updated acceptance status: iPhone visual opening of all nine CSV collection outputs = PASS (screenshot evidence); exact-HEAD native Node suite and final product-wide review remain pending. Do not mark PR #25 fully released.
+
+
+## Comparison-output HTML escaping regression — 2026-12-15 JST
+
+- A current-source sink audit found one unescaped user-controlled value path in the comparison result: geography/segment/currency/period warning values were concatenated into `compareOutput.innerHTML`.
+- Fixed by HTML-escaping the complete warning text with `esc(warnings.join('；'))` before interpolation. The comparison rows already escaped their displayed fields individually.
+- Added a regression test with hostile `<img src=x onerror=alert(1)>` geography text. The test asserts that the raw tag is absent and the escaped text is present in rendered output.
+- Exact app blob: `472837ec6930be45d7b8c1448de9726ae7c9e6b4`. Exact Research test blob: `686d0f9b71bfb740ac856321bf982a09d1db8012`. Test definitions: 51.
+- Current app inline JavaScript and test module parse checks: PASS. These are syntax/static checks only; the newly added test has not yet been run with native `node --test`.
+- PR #25 description updated to current source identity. PR remains OPEN / Draft / Unmerged. No merge, main write, Actions, deployment, or public release.
+- Remaining: native Node full suite at exact HEAD; verify the fix on an updated isolated iPhone preview; real-data operational acceptance and final security/privacy review.
