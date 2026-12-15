@@ -74,6 +74,7 @@ test('Office dynamic template fields are escaped at their HTML sinks', () => {
     '\u0024{escapeHtml(d.deliverables)}',
     '\u0024{escapeHtml(res.updatedAt)}',
     '\u0024{escapeHtml(d.id)}',
+    "\u0024{d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join('')}",
     '\u0024{escapeHtml(item.createdAt)}',
     '\u0024{escapeHtml(item.id)}'
   ];
@@ -88,4 +89,10 @@ test('archive topic and human memo retain their existing escaping', () => {
 test('editable prompt and generated step output retain their existing escaping', () => {
   assert.ok(html.includes('\u0024{escapeHtml(d.prompt)}'));
   assert.ok(html.includes('\u0024{escapeHtml(res.content)}'));
+});
+
+test('organization duties are escaped before HTML insertion', () => {
+  const hostile = '<img src=x onerror=alert(1)>';
+  assert.equal(helpers.escapeHtml(hostile), '&lt;img src=x onerror=alert(1)&gt;');
+  assert.ok(html.includes("\u0024{d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join('')}"));
 });
