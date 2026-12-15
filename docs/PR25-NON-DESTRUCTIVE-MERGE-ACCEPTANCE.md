@@ -7,7 +7,7 @@ Status: iPhone acceptance is substantially complete for the disposable workspace
 - Repository: `tomatoto1977-hue/mystery-lab-ai`
 - Branch: `feat/non-destructive-json-merge-20261213`
 - Feature: separate `JSONを追加統合` action; the existing replacement import remains separate.
-- Latest verified branch head at this update: `860fc73f32e002d6a01b098575a1fa7e454789a0` (56 commits ahead / 0 behind `main`; `main` SHA `ecae74579a7b1aca0534d3898d5ce37309cd6a8b` unchanged).
+- Latest verified branch head at this update: `d782d6a5d22b3db1896adfd08d710f15932ae9c2` (57 commits ahead / 0 behind `main`; `main` SHA `ecae74579a7b1aca0534d3898d5ce37309cd6a8b` unchanged).
 - Node test file: `tests/research-intelligence.test.mjs` (49 test definitions; see the latest verification section below).
 - App: `app/research-intelligence.html`.
 
@@ -192,7 +192,7 @@ Use only in an isolated persistent browser profile after the approved Research r
 
 ## Final review checkpoint — 2026-12-15 JST
 
-- PR #25 remains OPEN / Draft / Unmerged, mergeable=true, 56 commits ahead / 0 behind; base main SHA `ecae74579a7b1aca0534d3898d5ce37309cd6a8b`; head `860fc73f32e002d6a01b098575a1fa7e454789a0`. Nine changed files: app HTML, acceptance docs, iPhone acceptance docs, one Creator test adjustment, four JSON fixtures, and Research Intelligence tests.
+- PR #25 remains OPEN / Draft / Unmerged, mergeable=true, 57 commits ahead / 0 behind; base main SHA `ecae74579a7b1aca0534d3898d5ce37309cd6a8b`; head `d782d6a5d22b3db1896adfd08d710f15932ae9c2` (documentation-only update after implementation HEAD `860fc73f32e002d6a01b098575a1fa7e454789a0`). Nine changed files: app HTML, acceptance docs, iPhone acceptance docs, one Creator test adjustment, four JSON fixtures, and Research Intelligence tests.
 - Exact branch app blob: `f01acb43206e32c452753794b8a9249cbe77ca2d`. Exact Research test blob: `e1baf5ac8e416526bb3c267afb9e342f8668c971` (49 test definitions). Exact Creator test blob: `1501b80d0ff80f874718da61e39f16230dd6b17a` (5 test definitions). All three source files passed V8 syntax parsing.
 - Re-executed 12 focused checks against verbatim helper bodies from the exact branch app and exact four PR fixtures: schema validation; nine-record first import; idempotent repeat; ID conflict rejection; broken evidence reference rejection; legacy Handoff preservation; required new KPI/Handoff/Learning references; conflict copy; malformed JSON copy. Result **12/12 PASS**. This is an isolated V8 check, not the native Node suite.
 - Full PR patch reviewed across all nine changed paths. Runtime app change is limited to additive JSON merge UI/validation/import flow; the Creator test change is one assertion-line adjustment. No production code changes in the Creator app. All four JSON fixtures parse.
