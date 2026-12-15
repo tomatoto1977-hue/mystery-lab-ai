@@ -115,3 +115,11 @@ Acceptance remains BLOCKED until tested on iPhone Safari. Do not import a backup
 - User supplied an iPhone Safari screenshot after force-closing and reopening Safari. Creator Intelligence displayed 1 registered channel, 1 editing recipe, and a saved analysis report card in the report list.
 - Result: PASS for persistence and redisplay of these visible records after Safari restart. This is direct user-device evidence; it does not prove every report field is intact or that a fresh analysis can be rerun.
 - The screenshot does not verify CSV/Markdown export or opening those files in iOS Files. Those remain open.
+
+
+## Research Intelligence Safari restart persistence — 2026-12-15 (user screenshot)
+
+- User supplied the screen immediately after step 3 (force-quit Safari and reopen the same preview in the same ordinary Safari profile).
+- The reopened Research Intelligence page displays 1 investigation case, 1 source/material, 1 claim, and the registered record `PR #25 disposable merge acceptance fixture` (`ML-PR25-FIXTURE-CASE-20261214-A`).
+- Result: PASS for persistence and redisplay of these visible Research Intelligence records after Safari restart, following the documented ordinary-profile procedure. This screenshot confirms visible counts and the case title/ID; it does not prove every field in each record or all other storage collections.
+- CSV ZIP extraction was separately confirmed in iOS Files (nine CSV items). Opening and validating every CSV's contents on-device remains unverified.
