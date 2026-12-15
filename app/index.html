@@ -1318,7 +1318,7 @@
               <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e] font-bold">工程 ${escapeHtml(d.step)}</span>
             </div>
             <ul class="space-y-1 text-xs text-[#5c4a3e]">
-              ${d.duties.map(item => `<li>・${item}</li>`).join('')}
+              ${d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join('')}
             </ul>
             <div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs text-[#7a6859]">
               <strong>出力物：</strong>${escapeHtml(d.deliverables)}
@@ -1491,7 +1491,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').split("'").join('&#39;');
     }
 
     function safeAvatarUrl(value) {
