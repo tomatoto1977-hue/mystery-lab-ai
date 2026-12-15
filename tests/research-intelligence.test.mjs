@@ -36,6 +36,11 @@ function extractFunction(name) {
 
 function load(name, globals = {}) {
   const context = vm.createContext(globals);
+  if (name === 'mergeWorkspace') {
+    const helpers = vm.createContext({});
+    context.normalizeCollections = vm.runInContext('(' + extractFunction('normalizeCollections') + ')', helpers);
+    context.stableJson = vm.runInContext('(' + extractFunction('stableJson') + ')', helpers);
+  }
   return { fn: vm.runInContext('(' + extractFunction(name) + ')', context), context };
 }
 
@@ -187,6 +192,47 @@ test('backup import refuses to switch when localStorage write/readback fails', a
   await assert.rejects(() => persist({ schema_version: 1, cases: [], sources: [], claims: [] }), /localStorage import write\/readback failed/);
 });
 
+
+test('comparison warnings escape user-controlled condition values before HTML rendering', () => {
+  const elements = {
+    compareCase: { value: 'CASE-A' },
+    compareOutput: { innerHTML: '' }
+  };
+  const data = {
+    market_observations: [{
+      case_id: 'CASE-A',
+      geography: '<img src=x onerror=alert(1)>',
+      segment: 'Segment A',
+      price_currency: 'USD',
+      price_period: 'monthly',
+      competitor: 'Fixture competitor',
+      offering: 'Fixture offer',
+      price_value: '10',
+      observed_at: '2026-12-15',
+      source_ids: 'SRC-1'
+    }, {
+      case_id: 'CASE-A',
+      geography: 'Tokyo',
+      segment: 'Segment A',
+      price_currency: 'USD',
+      price_period: 'monthly',
+      competitor: 'Second fixture competitor',
+      offering: 'Second fixture offer',
+      price_value: '12',
+      observed_at: '2026-12-15',
+      source_ids: 'SRC-2'
+    }]
+  };
+  const start = script.indexOf("$('runCompare').onclick=");
+  const end = script.indexOf(";$('insightForm').addEventListener", start);
+  assert.ok(start >= 0 && end > start, 'comparison handler source exists');
+  const handler = script.slice(start, end);
+  const escape = load('esc').fn;
+  vm.runInNewContext(handler, { data, esc: escape, $: id => elements[id] });
+  elements.runCompare.onclick();
+  assert.doesNotMatch(elements.compareOutput.innerHTML, /<img src=x onerror=alert\(1\)>/);
+  assert.match(elements.compareOutput.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
+});
 
 test('all eight Research navigation tabs have matching content sections', () => {
   const tabs = [...html.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]);
@@ -373,4 +419,479 @@ test('storage diagnostics verify that the temporary IndexedDB probe was deleted'
   };
   assert.match(await runWith(true), /PASS — IndexedDB一時保存・読戻し・削除/);
   assert.match(await runWith(false), /FAIL — IndexedDB一時保存・読戻し・削除/);
+});
+
+
+test('non-destructive merge appends new records and keeps existing records', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-OLD', title: 'Keep me' }], sources: [], claims: [] };
+  const incoming = { schema_version: 1, cases: [{ id: 'CASE-NEW', title: 'Add me' }], sources: [], claims: [] };
+  const result = merge(existing, incoming);
+  assert.deepEqual(Array.from(result.workspace.cases, x => x.id), ['CASE-OLD', 'CASE-NEW']);
+  assert.equal(result.counts.added, 1);
+  assert.equal(result.counts.identical, 0);
+});
+
+test('non-destructive merge is idempotent for identical records', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-A', title: 'Same' }], sources: [], claims: [] };
+  const result = merge(existing, existing);
+  assert.equal(result.workspace.cases.length, 1);
+  assert.equal(result.counts.added, 0);
+  assert.equal(result.counts.identical, 1);
+});
+
+test('non-destructive merge rejects conflicting IDs without mutating input', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-A', title: 'Original' }], sources: [], claims: [] };
+  const incoming = { schema_version: 1, cases: [{ id: 'CASE-A', title: 'Changed' }], sources: [], claims: [] };
+  assert.throws(() => merge(existing, incoming), /ID conflict/);
+  assert.equal(existing.cases[0].title, 'Original');
+});
+
+test('non-destructive merge rejects broken claim evidence links', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-A' }], sources: [], claims: [] };
+  const incoming = {
+    schema_version: 1,
+    cases: [],
+    sources: [{ id: 'SRC-B', case_id: 'CASE-A' }],
+    claims: [{ id: 'CLM-A', case_id: 'CASE-A', evidence_context: 'SRC-MISSING' }]
+  };
+  assert.throws(() => merge(existing, incoming), /Invalid claim evidence link/);
+});
+
+test('non-destructive merge preview does not mutate existing or incoming arrays', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-OLD', title: 'Keep me' }], sources: [], claims: [] };
+  const incoming = { schema_version: 1, cases: [{ id: 'CASE-NEW', title: 'Add me' }], sources: [], claims: [] };
+  merge(existing, incoming);
+  assert.deepEqual(Array.from(existing.cases, x => x.id), ['CASE-OLD']);
+  assert.deepEqual(Array.from(incoming.cases, x => x.id), ['CASE-NEW']);
+});
+
+
+test('non-destructive merge treats object key order as identical content', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-A', title: 'Same', meta: { first: 1, second: 2 } }], sources: [], claims: [] };
+  const incoming = { schema_version: 1, cases: [{ meta: { second: 2, first: 1 }, title: 'Same', id: 'CASE-A' }], sources: [], claims: [] };
+  const result = merge(existing, incoming);
+  assert.equal(result.counts.added, 0);
+  assert.equal(result.counts.identical, 1);
+});
+
+test('non-destructive merge rejects duplicate IDs already present in workspace', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [{ id: 'CASE-A' }, { id: 'CASE-A' }], sources: [], claims: [] };
+  assert.throws(() => merge(existing, { schema_version: 1, cases: [], sources: [], claims: [] }), /Duplicate existing ID/);
+});
+
+test('non-destructive merge rejects duplicate IDs inside incoming backup', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = { schema_version: 1, cases: [], sources: [], claims: [] };
+  const incoming = { schema_version: 1, cases: [{ id: 'CASE-A' }, { id: 'CASE-A' }], sources: [], claims: [] };
+  assert.throws(() => merge(existing, incoming), /Duplicate incoming ID/);
+});
+
+
+test('backup import falls back when IndexedDB readback does not match the candidate', async () => {
+  const values = new Map();
+  const localStorage = { setItem(k, v) { values.set(k, String(v)); }, getItem(k) { return values.get(k) ?? null; } };
+  const fallbackSave = raw => {
+    localStorage.setItem('mystery-lab-research-v1', raw);
+    if (localStorage.getItem('mystery-lab-research-v1') !== raw) return false;
+    localStorage.setItem('mystery-lab-research-storage-mode', 'localStorage');
+    return localStorage.getItem('mystery-lab-research-storage-mode') === 'localStorage';
+  };
+  const tx = {
+    objectStore() {
+      return {
+        put() {},
+        get() {
+          const request = {};
+          queueMicrotask(() => {
+            request.result = { schema_version: 1, cases: [{ id: 'WRONG' }], sources: [], claims: [] };
+            request.onsuccess?.();
+          });
+          return request;
+        }
+      };
+    },
+    abort() { queueMicrotask(() => this.onabort?.()); }
+  };
+  const db = { transaction() { return tx; } };
+  const { fn: persist } = load('persistImportedWorkspace', { db, localStorage, fallbackSave });
+  const candidate = { schema_version: 1, cases: [{ id: 'EXPECTED' }], sources: [], claims: [] };
+  assert.equal(await persist(candidate), 'localStorage (IndexedDB fallback)');
+  assert.equal(values.get('mystery-lab-research-v1'), JSON.stringify(candidate));
+});
+
+test('backup import rejects when IndexedDB and verified localStorage fallback both fail', async () => {
+  const tx = {
+    objectStore() {
+      return {
+        put() {},
+        get() {
+          const request = {};
+          queueMicrotask(() => {
+            request.result = { schema_version: 1, cases: [{ id: 'WRONG' }], sources: [], claims: [] };
+            request.onsuccess?.();
+          });
+          return request;
+        }
+      };
+    },
+    abort() { queueMicrotask(() => this.onabort?.()); }
+  };
+  const db = { transaction() { return tx; } };
+  const { fn: persist } = load('persistImportedWorkspace', { db, fallbackSave: () => false });
+  const candidate = { schema_version: 1, cases: [{ id: 'EXPECTED' }], sources: [], claims: [] };
+  await assert.rejects(persist(candidate), /localStorage fallback was not verified/);
+});
+
+test('non-destructive merge rejects orphaned case references in every record collection', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const base = { schema_version: 1, cases: [{ id: 'CASE-A' }], sources: [], claims: [] };
+  const invalid = [
+    ['market_observations', { id: 'MKT-1', case_id: 'CASE-MISSING' }],
+    ['customer_insights', { id: 'INS-1', case_id: 'CASE-MISSING' }],
+    ['strategy_items', { id: 'STR-1', case_id: 'CASE-MISSING' }],
+    ['kpi_results', { id: 'KPI-1', case_id: 'CASE-MISSING' }],
+    ['handoffs', { id: 'HAND-1', case_id: 'CASE-MISSING' }],
+    ['learning_records', { id: 'LRN-1', case_id: 'CASE-MISSING' }]
+  ];
+  for (const [collection, row] of invalid) {
+    const incoming = { schema_version: 1, cases: [], sources: [], claims: [], [collection]: [row] };
+    assert.throws(() => merge(base, incoming), /has missing case/);
+  }
+});
+
+test('non-destructive merge rejects cross-case and missing linked records', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const base = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }, { id: 'CASE-B' }],
+    sources: [{ id: 'SRC-B', case_id: 'CASE-B' }],
+    claims: [],
+    market_observations: [{ id: 'MKT-A', case_id: 'CASE-A' }],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }]
+  };
+  const bad = [
+    { customer_insights: [{ id: 'INS-A', case_id: 'CASE-A', source_ids: 'SRC-MISSING' }] },
+    { strategy_items: [{ id: 'STR-NEW', case_id: 'CASE-A', source_ids: 'SRC-B' }] },
+    { strategy_items: [{ id: 'STR-NEW', case_id: 'CASE-A', insight_ids: 'INS-MISSING' }] },
+    { strategy_items: [{ id: 'STR-NEW', case_id: 'CASE-A', market_ids: 'MKT-A,MKT-MISSING' }] },
+    { kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-MISSING' }] },
+    { kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-A', source_id: 'SRC-B' }] },
+    { handoffs: [{ id: 'HAND-A', case_id: 'CASE-A', strategy_id: 'STR-MISSING' }] },
+    { learning_records: [{ id: 'LRN-A', case_id: 'CASE-A', kpi_result_id: 'KPI-MISSING', strategy_id: 'STR-A' }] }
+  ];
+  for (const addition of bad) {
+    const incoming = { schema_version: 1, cases: [], sources: [], claims: [], ...addition };
+    assert.throws(() => merge(base, incoming), /Invalid .* link/);
+  }
+});
+
+test('non-destructive merge accepts a fully linked graph contained entirely in the incoming backup', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: []
+  };
+  const incoming = {
+    schema_version: 1,
+    cases: [],
+    sources: [{ id: 'SRC-A', case_id: 'CASE-A' }],
+    claims: [],
+    customer_insights: [{ id: 'INS-A', case_id: 'CASE-A', source_ids: 'SRC-A' }],
+    market_observations: [{ id: 'MKT-A', case_id: 'CASE-A', source_ids: 'SRC-A' }],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A', source_ids: 'SRC-A', insight_ids: 'INS-A', market_ids: 'MKT-A' }],
+    kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-A', source_id: 'SRC-A' }],
+    handoffs: [{ id: 'HAND-A', case_id: 'CASE-A', strategy_id: 'STR-A' }],
+    learning_records: [{ id: 'LRN-A', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: 'STR-A', kpi_source_id: 'SRC-A' }]
+  };
+  const result = merge(existing, incoming);
+  assert.equal(result.counts.added, 7);
+  assert.equal(result.counts.identical, 0);
+  assert.equal(result.workspace.learning_records[0].kpi_result_id, 'KPI-A');
+});
+
+
+test('non-destructive merge rejects learning records that disagree with their KPI result', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const base = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [{ id: 'SRC-A', case_id: 'CASE-A' }, { id: 'SRC-B', case_id: 'CASE-A' }],
+    claims: [],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }, { id: 'STR-B', case_id: 'CASE-A' }],
+    kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-A', source_id: 'SRC-A' }]
+  };
+  const mismatchStrategy = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    learning_records: [{ id: 'LRN-A', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: 'STR-B', kpi_source_id: 'SRC-A' }]
+  };
+  const mismatchSource = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    learning_records: [{ id: 'LRN-B', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: 'STR-A', kpi_source_id: 'SRC-B' }]
+  };
+  assert.throws(() => merge(base, mismatchStrategy), /does not match KPI result/);
+  assert.throws(() => merge(base, mismatchSource), /does not match KPI result/);
+});
+
+
+test('non-destructive merge rejects a newly imported KPI result without a strategy link', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: [],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }]
+  };
+  const incoming = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    kpi_results: [{ id: 'KPI-NEW', case_id: 'CASE-A', strategy_id: '' }]
+  };
+  assert.throws(() => merge(existing, incoming), /Missing KPI strategy link/);
+});
+
+test('non-destructive merge rejects a newly imported learning record without a KPI result link', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: [],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }]
+  };
+  const incoming = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    learning_records: [{ id: 'LRN-NEW', case_id: 'CASE-A', strategy_id: 'STR-A', kpi_result_id: '' }]
+  };
+  assert.throws(() => merge(existing, incoming), /Missing learning KPI result link/);
+});
+
+test('non-destructive merge rejects a newly imported learning record without a strategy link', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: [],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }],
+    kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-A', source_id: '' }]
+  };
+  const incoming = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    learning_records: [{ id: 'LRN-NEW', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: '' }]
+  };
+  assert.throws(() => merge(existing, incoming), /Missing learning strategy link/);
+});
+
+test('non-destructive merge rejects a newly imported learning record when its KPI source link is missing', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [{ id: 'SRC-A', case_id: 'CASE-A' }],
+    claims: [],
+    strategy_items: [{ id: 'STR-A', case_id: 'CASE-A' }],
+    kpi_results: [{ id: 'KPI-A', case_id: 'CASE-A', strategy_id: 'STR-A', source_id: 'SRC-A' }]
+  };
+  const incoming = {
+    schema_version: 1, cases: [], sources: [], claims: [],
+    learning_records: [{ id: 'LRN-NEW', case_id: 'CASE-A', kpi_result_id: 'KPI-A', strategy_id: 'STR-A', kpi_source_id: '' }]
+  };
+  assert.throws(() => merge(existing, incoming), /Learning source does not match KPI result/);
+});
+
+test('non-destructive merge preserves legacy handoffs but requires strategy links on new handoffs', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: [],
+    handoffs: [{ id: 'HOF-LEGACY', case_id: 'CASE-A' }]
+  };
+  const unrelatedIncoming = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-B' }],
+    sources: [],
+    claims: []
+  };
+  const result = merge(existing, unrelatedIncoming);
+  assert.deepEqual(Array.from(result.workspace.handoffs, x => x.id), ['HOF-LEGACY']);
+  assert.equal(result.counts.added, 1);
+  assert.equal(result.counts.identical, 0);
+
+  const newHandoffWithoutStrategy = {
+    schema_version: 1,
+    cases: [],
+    sources: [],
+    claims: [],
+    handoffs: [{ id: 'HOF-NEW', case_id: 'CASE-A' }]
+  };
+  assert.throws(() => merge(existing, newHandoffWithoutStrategy), /Missing handoff strategy link/);
+
+  const invalidExistingStrategy = {
+    ...existing,
+    handoffs: [{ id: 'HOF-LEGACY', case_id: 'CASE-A', strategy_id: 'STR-MISSING' }]
+  };
+  assert.throws(() => merge(invalidExistingStrategy, unrelatedIncoming), /Invalid handoff strategy link/);
+});
+
+test('non-destructive merge preserves compatibility with existing legacy learning records', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const existing = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-A' }],
+    sources: [],
+    claims: [],
+    learning_records: [{ id: 'LRN-LEGACY', case_id: 'CASE-A' }]
+  };
+  const incoming = {
+    schema_version: 1,
+    cases: [{ id: 'CASE-B' }],
+    sources: [],
+    claims: []
+  };
+  const result = merge(existing, incoming);
+  assert.deepEqual(Array.from(result.workspace.learning_records, x => x.id), ['LRN-LEGACY']);
+  assert.deepEqual(Array.from(result.workspace.cases, x => x.id), ['CASE-A', 'CASE-B']);
+});
+
+test('PR #25 disposable fixtures validate successful merge, idempotency, and rejection paths', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const { fn: valid } = load('valid');
+  const readFixture = name => JSON.parse(fs.readFileSync(path.join(here, 'fixtures', name), 'utf8'));
+  const good = readFixture('research-merge-valid.json');
+  const conflict = readFixture('research-merge-id-conflict.json');
+  const broken = readFixture('research-merge-broken-reference.json');
+  assert.equal(valid(good), true);
+  const first = merge({ schema_version: 1, cases: [], sources: [], claims: [] }, good);
+  assert.equal(first.counts.added, 9);
+  assert.equal(first.counts.identical, 0);
+  const second = merge(first.workspace, good);
+  assert.equal(second.counts.added, 0);
+  assert.equal(second.counts.identical, 9);
+  assert.throws(() => merge(first.workspace, conflict), /ID conflict/);
+  assert.throws(() => merge(first.workspace, broken), /Invalid claim evidence link/);
+});
+
+
+test('legacy Handoff fixture survives an unrelated valid additive merge', () => {
+  const { fn: merge } = load('mergeWorkspace');
+  const { fn: valid } = load('valid');
+  const readFixture = name => JSON.parse(fs.readFileSync(path.join(here, 'fixtures', name), 'utf8'));
+  const legacy = readFixture('research-merge-legacy-handoff.json');
+  const unrelated = readFixture('research-merge-valid.json');
+  assert.equal(valid(legacy), true);
+  assert.equal(Object.hasOwn(legacy.handoffs[0], 'strategy_id'), false);
+
+  // Replacement import is used only to seed an empty disposable workspace.
+  const result = merge(legacy, unrelated);
+  assert.deepEqual(result.counts, { added: 9, identical: 0 });
+  assert.deepEqual(Array.from(result.workspace.handoffs, row => row.id), ['ML-PR25-LEGACY-HANDOFF-20261215', 'ML-PR25-FIXTURE-HANDOFF-20261214-A']);
+  assert.equal(Object.hasOwn(result.workspace.handoffs[0], 'strategy_id'), false);
+});
+
+test('JSON import mode is captured before asynchronous file reading', () => {
+  const start = script.indexOf("$('fileInput').onchange=async e=>{");
+  const end = script.indexOf("\n};", start);
+  assert.ok(start >= 0 && end > start, 'JSON file input handler exists');
+  const handler = script.slice(start, end);
+  assert.match(handler, /const selectedImportMode=importMode;/);
+  assert.ok(handler.indexOf('const selectedImportMode=importMode;') < handler.indexOf('await f.text()'));
+  assert.match(handler, /if\(selectedImportMode==='merge'\)/);
+  assert.match(handler, /selectedImportMode==='merge'\?'JSONを追加統合しました'/);
+  assert.match(handler, /const storageMode=await persistImportedWorkspace\(candidate\)/);
+  assert.ok(!handler.includes("importMode==='"), 'handler must not reread mutable import mode');
+});
+
+
+test('merge import reports ID conflicts as validation rejections without implying storage failure', () => {
+  const { fn: message } = load('importFailureMessage');
+  const result = message(new Error('ID conflict: cases / CASE-A'), 'merge');
+  assert.match(result, /追加統合を中止しました/);
+  assert.match(result, /ID conflict/);
+  assert.match(result, /既存データは変更していません/);
+  assert.ok(!result.includes('保存確認に失敗'));
+});
+
+test('merge import reports broken references as validation rejections', () => {
+  const { fn: message } = load('importFailureMessage');
+  const result = message(new Error('Invalid claim evidence link: CLM-A → SRC-MISSING'), 'merge');
+  assert.match(result, /追加統合を中止しました/);
+  assert.match(result, /Invalid claim evidence link/);
+  assert.match(result, /既存データは変更していません/);
+});
+
+test('import reports persistence failures separately from merge validation failures', () => {
+  const { fn: message } = load('importFailureMessage');
+  const result = message(new Error('localStorage import write/readback failed'), 'merge');
+  assert.match(result, /保存確認に失敗しました/);
+  assert.match(result, /既存データは切り替えていません/);
+});
+
+test('import reports malformed JSON separately from storage failures', () => {
+  const { fn: message } = load('importFailureMessage');
+  const result = message(new SyntaxError('Unexpected token'), 'merge');
+  assert.match(result, /JSONの読み込みに失敗しました/);
+  assert.match(result, /ファイル形式を確認/);
+  assert.ok(!result.includes('保存確認に失敗'));
+});
+
+
+test('CSV export ZIP contains all nine UTF-8 CSV files in one valid store-only archive', async () => {
+  const { fn: crc32 } = load('crc32', { Uint8Array });
+  const { fn: zipStore } = load('zipStore', { TextEncoder, Uint8Array, DataView, Blob, crc32 });
+  assert.equal(crc32(new TextEncoder().encode('123456789')), 0xcbf43926);
+
+  const names = [
+    'cases.csv', 'sources.csv', 'customer-insights.csv',
+    'market-observations.csv', 'strategy-items.csv',
+    'kpi-actual-results.csv', 'production-handoffs.csv',
+    'learning-records.csv', 'claims.csv'
+  ];
+  const blob = zipStore(names.map(name => ({ name, content: '\uFEFFid,title\r\n1,test' })));
+  assert.equal(blob.type, 'application/zip');
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const view = new DataView(bytes.buffer);
+  const u16 = (offset) => view.getUint16(offset, true);
+  const u32 = (offset) => view.getUint32(offset, true);
+  assert.equal(u32(0), 0x04034b50, 'local file header signature');
+  const end = bytes.length - 22;
+  assert.equal(u32(end), 0x06054b50, 'end of central directory signature');
+  assert.equal(u16(end + 8), 9, 'nine files in archive');
+  assert.equal(u16(end + 10), 9, 'nine entries in central directory');
+
+  let cursor = u32(end + 16);
+  const found = [];
+  for (let i = 0; i < 9; i++) {
+    assert.equal(u32(cursor), 0x02014b50, 'central directory signature');
+    const nameLength = u16(cursor + 28);
+    const extraLength = u16(cursor + 30);
+    const commentLength = u16(cursor + 32);
+    const name = new TextDecoder().decode(bytes.slice(cursor + 46, cursor + 46 + nameLength));
+    const localOffset = u32(cursor + 42);
+    assert.equal(u32(localOffset), 0x04034b50, 'matching local file header');
+    assert.equal(u16(localOffset + 6), 0x0800, 'UTF-8 flag');
+    assert.equal(u16(localOffset + 8), 0, 'store method');
+    assert.equal(u16(localOffset + 12), 0x0021, 'valid DOS date');
+    const localNameLength = u16(localOffset + 26);
+    const localExtraLength = u16(localOffset + 28);
+    const bodyStart = localOffset + 30 + localNameLength + localExtraLength;
+    const bodySize = u32(cursor + 24);
+    const body = bytes.slice(bodyStart, bodyStart + bodySize);
+    assert.equal(crc32(body), u32(cursor + 16), name + ' CRC-32');
+    assert.deepEqual(Array.from(body.slice(0, 3)), [0xef, 0xbb, 0xbf], name + ' UTF-8 BOM');
+    assert.match(new TextDecoder().decode(body), /id,title/);
+    found.push(name);
+    cursor += 46 + nameLength + extraLength + commentLength;
+  }
+  assert.deepEqual(found, names);
 });

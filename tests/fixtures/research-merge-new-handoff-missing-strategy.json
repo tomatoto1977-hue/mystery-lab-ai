@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "ML-PR25-NEW-HANDOFF-MISSING-STRATEGY-CASE",
+      "title": "Reject new handoff without strategy link"
+    }
+  ],
+  "sources": [],
+  "claims": [],
+  "handoffs": [
+    {
+      "id": "ML-PR25-NEW-HANDOFF-MISSING-STRATEGY",
+      "case_id": "ML-PR25-NEW-HANDOFF-MISSING-STRATEGY-CASE",
+      "title": "Must be rejected: missing strategy_id",
+      "format": "short_video",
+      "status": "draft"
+    }
+  ]
+}

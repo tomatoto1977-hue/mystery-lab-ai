@@ -28,7 +28,7 @@ function boot() {
   const TestURL = class extends URL {};
   TestURL.createObjectURL = () => 'blob:test';
   TestURL.revokeObjectURL = () => {};
-  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, setTimeout() {} });
+  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, window: { scrollTo() {}, CreatorAnalysisHistory: { raw: () => null, validate: () => true, replace() {}, restore() {} } }, setTimeout() {} });
   return { elements, store, alerts, storage };
 }
 

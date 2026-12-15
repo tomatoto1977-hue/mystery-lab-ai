@@ -4,10 +4,11 @@ This checklist is the release gate for the local-first Research Intelligence wor
 
 ## Preconditions
 
-- Open the published app in iPhone Safari: https://tomatoto1977-hue.github.io/mystery-lab-ai/
-- Open Research Intelligence from the office entry page.
-- Use a disposable test case only. Do not import over real records without exporting a backup first.
-- Keep the test browser tab open during the sequence; record iOS/Safari version and date with results.
+- For PR #25 branch-only acceptance, open the isolated preview in an ordinary (non-Private) iPhone Safari tab: https://mystery-lab-ai-pr25-preview.onrender.com/ . Do not use the published app for fixture imports.
+- Open Research Intelligence from the preview entry page.
+- Use disposable fixture data only. Export a JSON backup first if any user data exists; never replace real records with fixtures.
+- Keep the same ordinary Safari tab/profile for the entire sequence. Do not use Private Browsing for the restart-persistence test, do not close all Private tabs, and do not clear website data/history.
+- To test restart recovery, force-quit Safari and reopen the same preview URL in the same ordinary Safari profile. Confirm the disposable test records remain. Record iOS/Safari version and date with results.
 
 ## Acceptance sequence
 
@@ -16,15 +17,32 @@ This checklist is the release gate for the local-first Research Intelligence wor
 3. **Evidence integrity:** Run the evidence-link audit. Confirm a claim linked to a source in the same case is not reported as broken. Confirm an unlinked test claim is reported as unlinked. Do not interpret a clean reference audit as proof that the source supports the claim.
 4. **Marketing/strategy:** Add a customer insight and market observation. Create a strategy/experiment item and link only same-case records. Leave one priority rating blank and confirm no priority score is shown; fill all five ratings and confirm a score appears.
 5. **KPI → handoff → learning:** Add a KPI actual result with definition, period and source. Create a production handoff linked to the strategy. Add a learning record linked to the KPI result. Confirm all three appear in the case report.
+5a. **Legacy handoff compatibility (disposable workspace only):** Start from a disposable workspace containing an older handoff with no `strategy_id`. Use 「JSONを追加統合」 to add an unrelated valid case. Confirm the old handoff remains and the new case is appended. Then try a newly imported handoff without `strategy_id` and confirm it is rejected before persistence. Confirm a non-empty but broken strategy reference is also rejected. Never perform this check in the live workspace.
+5b. **Legacy handoff fixture sequence:** In a disposable persistent profile only, use 「JSON読込」 to seed `tests/fixtures/research-merge-legacy-handoff.json` into an empty test workspace (it contains one case and one Handoff intentionally missing `strategy_id`). Then use 「JSONを追加統合」 with `tests/fixtures/research-merge-valid.json`. Confirm 9 records are added and the original legacy Handoff remains unchanged. Finally import `research-merge-id-conflict.json` and `research-merge-broken-reference.json` as additive fixtures; both must be rejected and all counts remain unchanged. This sequence must never touch the user's real Safari profile.
+5c. **New handoff validation fixtures:** Still in the same disposable profile, attempt additive import of `tests/fixtures/research-merge-new-handoff-missing-strategy.json`; it must be rejected with a missing strategy-link error and leave every collection count unchanged. Then attempt `tests/fixtures/research-merge-handoff-broken-strategy.json`; it must be rejected for the missing strategy target and leave counts unchanged. These are additional fixture files added on 2026-12-15 to make the new-record-only Handoff rule directly testable on-device.
 6. **JSON backup round trip:** Export a JSON backup to Files. Confirm the file exists. Import it into a disposable empty workspace or a second browser profile only after safeguarding any real records. Confirm counts and links survive.
 7. **CSV/Markdown:** Export CSV files and the case Markdown report. Open them in Files/Numbers and check Japanese text, commas, quotes, line breaks and formula-like text (for example `=1+1`) remain safe.
 8. **Recovery path:** With a test backup, exercise import while IndexedDB is unavailable or blocked if a safe test profile is available. Confirm the verified localStorage fallback is reported. If both storage paths fail, confirm the current workspace remains unchanged and an error is shown.
-9. **Restart recovery:** Close Safari fully, reopen the same URL, and confirm test records restore. Repeat after iOS restart only if convenient. Export a fresh JSON backup after acceptance.
+9. **Restart recovery:** In the same ordinary (non-Private) Safari profile, force-quit Safari without clearing website data, reopen the same preview URL, and confirm test records restore. A new Private Browsing session is a different storage context and is not a valid persistence test. Repeat after iOS restart only if convenient. Export a fresh JSON backup after acceptance.
 10. **Safety:** Confirm no API-key input, no external API execution, no automatic approval, no automatic posting, and no spend/deploy controls are active.
 
 ## Result record
 
 Record each item as PASS / FAIL / BLOCKED with evidence (screen recording or screenshots only if the user chooses to retain them). Note that Safari storage may be evicted; a JSON backup is still required. This checklist does not assert cross-device sync, cloud persistence, 24/7 uptime, source-truth validation, or production publishing.
+
+
+## PR #25 branch-only acceptance gate — 2026-12-15
+
+The published URL above serves the current `gh-pages` branch, not the unmerged PR #25 feature branch. Therefore it can be used for the existing published-app checks, but it **cannot** verify the new `JSONを追加統合` control or the six PR-only fixtures (including the two additional Handoff rejection cases added on 2026-12-15).
+
+For PR #25 acceptance:
+- Do not run steps 5a/5b against the published production route unless a separate, approved preview is confirmed to serve the exact PR head commit.
+- The preview must be isolated from the live workspace and must identify its exact source commit in the result record.
+- No GitHub Pages publication, deployment, merge, or live workspace import is authorized by this checklist.
+- **Status update 2026-12-15 JST:** An isolated Render static-site preview is now confirmed LIVE at `https://mystery-lab-ai-pr25-preview.onrender.com/`, serving branch `feat/non-destructive-json-merge-20261213` from deployed source commit `cb85920e584a4a4bdba9b853477da284aec94bc8` (deploy `dep-dcg9h0ks728c73c92lfg`). Subsequent branch commits in this session are documentation-only and do not change the deployed app files; the preview's app source remains the verified PR #25 application revision. Auto-deploy is OFF. The preview uses a separate origin from GitHub Pages, so its browser storage is separate; use disposable test data only and never import the user's production backup. PR #25 steps 5a/5b are now **READY FOR MANUAL IPHONE ACCEPTANCE**, not PASS. Verify the URL and visible branch-only `JSONを追加統合` control before testing. If the page does not load or the control is absent, stop and report BLOCKED.
+- **User-device evidence 2026-12-15 JST — preview storage self-test:** The user opened the isolated PR #25 Render preview in iPhone Safari and supplied a screenshot showing the built-in 「保存機能セルフテスト」 result **4 PASS / 0 FAIL / 0 SKIP**. The visible result text reports legacy JSON v0.1 compatibility (required fields supplemented without destroying data), IndexedDB save/read/delete and preservation checks, and localStorage fallback save/read/delete. This is a PASS for the preview's built-in storage self-test only. It does not establish JSON additive merge fixture acceptance (steps 5a/5b), CSV ZIP export/open in Files, force-close/reopen persistence, or full Research workflow acceptance. No user records were entered or imported in this test.
+- The ordinary published-app checks above remain separate from PR #25 branch acceptance.
+
 
 ## Current known limits
 
@@ -97,3 +115,24 @@ Acceptance remains BLOCKED until tested on iPhone Safari. Do not import a backup
 - User supplied an iPhone Safari screenshot after force-closing and reopening Safari. Creator Intelligence displayed 1 registered channel, 1 editing recipe, and a saved analysis report card in the report list.
 - Result: PASS for persistence and redisplay of these visible records after Safari restart. This is direct user-device evidence; it does not prove every report field is intact or that a fresh analysis can be rerun.
 - The screenshot does not verify CSV/Markdown export or opening those files in iOS Files. Those remain open.
+
+
+## Research Intelligence Safari restart persistence — 2026-12-15 (user screenshot)
+
+- User supplied the screen immediately after step 3 (force-quit Safari and reopen the same preview in the same ordinary Safari profile).
+- The reopened Research Intelligence page displays 1 investigation case, 1 source/material, 1 claim, and the registered record `PR #25 disposable merge acceptance fixture` (`ML-PR25-FIXTURE-CASE-20261214-A`).
+- Result: PASS for persistence and redisplay of these visible Research Intelligence records after Safari restart, following the documented ordinary-profile procedure. This screenshot confirms visible counts and the case title/ID; it does not prove every field in each record or all other storage collections.
+- CSV ZIP extraction was separately confirmed in iOS Files (nine CSV items). At the time of this earlier note, CSV content viewing was unverified; the later nine-file screenshot inspection is recorded below.
+
+
+## iPhone CSV content inspection — 2026-12-15 (user screenshots)
+
+- User supplied nine iPhone screenshots showing CSV table previews from the exported ZIP. The visible headers/fixture rows correspond to all nine exported files: `cases.csv`, `sources.csv`, `customer-insights.csv`, `market-observations.csv`, `strategy-items.csv`, `kpi-actual-results.csv`, `production-handoffs.csv`, `learning-records.csv`, and `claims.csv`.
+- Result: PASS for opening/viewing all nine CSVs and confirming that each displays a header row plus the disposable fixture record(s). The screenshots show only the horizontally visible portion of wide tables; they do not prove every column/value, complete row counts, formulas/import behavior in Numbers, or semantic correctness of the fixture data.
+- The fixture rows intentionally contain placeholder text such as `Fixture only`, `Fixture segment`, and `unassessed`. They are test data, not researched market facts, verified evidence, or assessed KPIs.
+- Combined with the earlier iOS Files ZIP extraction screenshot (nine items) and ordinary Safari force-quit/reopen screenshot (visible case/source/claim counts restored), the user-device checks now establish: ZIP extraction PASS; nine CSV files opened and previewed PASS (visible portions only); Safari restart persistence PASS for visible Research case/source/claim records. Full-column inspection, actual Numbers import/edit round-trip, and complete record-field comparison remain unverified.
+
+
+## Latest PR #25 preview readback — 2026-12-15 JST
+
+The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad7fb22db5a324acc609bba6` (LIVE deploy `dep-dcgjklq9lscs73d1tdig`; service `srv-dcg6r93ncjis73fpfg10`; autoDeploy OFF). This supersedes the earlier branch-only preview note that listed commit `cb85920e584a4a4bdba9b853477da284aec94bc8` as the served app revision. User-provided iPhone screenshots confirm 4/4 storage self-tests, restart redisplay of visible disposable records, ZIP extraction, and all nine CSV table previews (visible columns only). Exact-HEAD native Node tests, full-column/Numbers round-trip, and complete browser DOM acceptance remain unverified. Test fixtures only are expected at this stage; no real research data is required for completion.
