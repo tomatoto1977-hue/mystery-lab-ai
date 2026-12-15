@@ -193,6 +193,36 @@ test('backup import refuses to switch when localStorage write/readback fails', a
 });
 
 
+test('comparison warnings escape user-controlled condition values before HTML rendering', () => {
+  const elements = {
+    compareCase: { value: 'CASE-A' },
+    compareOutput: { innerHTML: '' }
+  };
+  const data = {
+    market_observations: [{
+      case_id: 'CASE-A',
+      geography: '<img src=x onerror=alert(1)>',
+      segment: 'Segment A',
+      price_currency: 'USD',
+      price_period: 'monthly',
+      competitor: 'Fixture competitor',
+      offering: 'Fixture offer',
+      price_value: '10',
+      observed_at: '2026-12-15',
+      source_ids: 'SRC-1'
+    }]
+  };
+  const start = script.indexOf("$('runCompare').onclick=");
+  const end = script.indexOf(";$('insightForm').addEventListener", start);
+  assert.ok(start >= 0 && end > start, 'comparison handler source exists');
+  const handler = script.slice(start, end);
+  const escape = load('esc').fn;
+  vm.runInNewContext(handler, { data, esc: escape, $: id => elements[id] });
+  elements.runCompare.onclick();
+  assert.doesNotMatch(elements.compareOutput.innerHTML, /<img src=x onerror=alert\(1\)>/);
+  assert.match(elements.compareOutput.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
+});
+
 test('all eight Research navigation tabs have matching content sections', () => {
   const tabs = [...html.matchAll(/data-tab="([^"]+)"/g)].map(m => m[1]);
   const sections = [...html.matchAll(/<section id="tab-([^"]+)"/g)].map(m => m[1]);
