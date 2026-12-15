@@ -357,10 +357,10 @@ function zipStore(files){
  const write16=(view,pos,value)=>view.setUint16(pos,value,true),write32=(view,pos,value)=>view.setUint32(pos,value>>>0,true);
  for(const file of files){
   const name=encoder.encode(file.name),body=encoder.encode(file.content),crc=crc32(body),localHeader=new Uint8Array(30),lv=new DataView(localHeader.buffer);
-  write32(lv,0,0x04034b50);write16(lv,4,20);write16(lv,6,0x0800);write16(lv,8,0);write16(lv,10,0);write16(lv,12,0);write32(lv,14,crc);write32(lv,18,body.length);write32(lv,22,body.length);write16(lv,26,name.length);write16(lv,28,0);
+  write32(lv,0,0x04034b50);write16(lv,4,20);write16(lv,6,0x0800);write16(lv,8,0);write16(lv,10,0);write16(lv,12,0x0021);write32(lv,14,crc);write32(lv,18,body.length);write32(lv,22,body.length);write16(lv,26,name.length);write16(lv,28,0);
   local.push(localHeader,name,body);
   const centralHeader=new Uint8Array(46),cv=new DataView(centralHeader.buffer);
-  write32(cv,0,0x02014b50);write16(cv,4,20);write16(cv,6,20);write16(cv,8,0x0800);write16(cv,10,0);write16(cv,12,0);write16(cv,14,0);write32(cv,16,crc);write32(cv,20,body.length);write32(cv,24,body.length);write16(cv,28,name.length);write16(cv,30,0);write16(cv,32,0);write16(cv,34,0);write16(cv,36,0);write32(cv,38,0);write32(cv,42,offset);
+  write32(cv,0,0x02014b50);write16(cv,4,20);write16(cv,6,20);write16(cv,8,0x0800);write16(cv,10,0);write16(cv,12,0);write16(cv,14,0x0021);write32(cv,16,crc);write32(cv,20,body.length);write32(cv,24,body.length);write16(cv,28,name.length);write16(cv,30,0);write16(cv,32,0);write16(cv,34,0);write16(cv,36,0);write32(cv,38,0);write32(cv,42,offset);
   central.push(centralHeader,name);offset+=localHeader.length+name.length+body.length;
  }
  const centralSize=central.reduce((sum,part)=>sum+part.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
