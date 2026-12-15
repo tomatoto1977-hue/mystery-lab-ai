@@ -257,3 +257,7 @@ Use only in an isolated persistent browser profile after the approved Research r
 - Current app inline JavaScript and test module parse checks: PASS. These are syntax/static checks only; the newly added test has not yet been run with native `node --test`.
 - PR #25 description updated to current source identity. PR remains OPEN / Draft / Unmerged. No merge, main write, Actions, deployment, or public release.
 - Remaining: native Node full suite at exact HEAD; verify the fix on an updated isolated iPhone preview; real-data operational acceptance and final security/privacy review.
+
+
+- Regression-fixture refinement: two observations with mismatched geography now force the hostile value through the comparison-warning branch itself (not only the comparison-row renderer). Exact-source isolated V8 runtime check confirms the warning contains escaped `&lt;img ...&gt;` and no raw `<img>`; app inline JS and test-module parse checks PASS.
+- Latest Research test blob after this refinement: `ee0af0c624f705791f5741238103ad144a3e9374`. Test definitions remain 51.
