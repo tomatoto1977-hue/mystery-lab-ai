@@ -199,7 +199,7 @@ test('Creator channel cards escape untrusted names and niche text before HTML in
 
 test('Creator CSV export prefixes spreadsheet formulas and preserves UTF-8 BOM and quoting', () => {
   const start = script.indexOf('function buildChannelCsv(');
-  const end = script.indexOf('\\nfunction download(', start);
+  const end = script.indexOf('\nfunction download(', start);
   assert.ok(start >= 0 && end > start, 'CSV builder exists');
   const buildChannelCsv = vm.runInNewContext('(' + script.slice(start, end).trim() + ')');
   const output = buildChannelCsv([{
@@ -214,9 +214,9 @@ test('Creator CSV export prefixes spreadsheet formulas and preserves UTF-8 BOM a
     metricDate: '2026-12-16',
     format: 'Shorts, long-form'
   }]);
-  assert.ok(output.startsWith('\\uFEFF'));
-  assert.match(output, /"'=1\\+1"/);
-  assert.match(output, /"'@SUM\\(A1:A2\\)"/);
+  assert.ok(output.startsWith('\uFEFF'));
+  assert.match(output, /"'=1\+1"/);
+  assert.match(output, /"'@SUM\(A1:A2\)"/);
   assert.match(output, /"'-2"/);
   assert.match(output, /"'+CMD"/);
   assert.match(output, /"Shorts, long-form"/);
