@@ -194,9 +194,12 @@ $('importJson').addEventListener('click',()=>$('fileInput').click());
 $('fileInput').addEventListener('change',async e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  if(f.size>5*1024*1024){alert('JSONは5MB以下にしてください。');e.target.value='';return}
- const previousLibraryRaw=localStorage.getItem(KEY),previousReportsRaw=window.CreatorAnalysisHistory.raw();
+ let previousLibraryRaw,previousReportsRaw,snapshotsReady=false;
  let libraryWrite=false,reportsWrite=false;
  try{
+  previousLibraryRaw=localStorage.getItem(KEY);
+  previousReportsRaw=window.CreatorAnalysisHistory.raw();
+  snapshotsReady=true;
   const x=JSON.parse(await f.text()),isComposite=x&&x.schema_version===2;
   const valid=validateLibrary(isComposite?{schema_version:1,channels:x.channels,recipes:x.recipes}:x);
   if(!valid)throw Error('チャンネル/レシピの形式、必須項目、重複ID、日付、数値、HTTPS URL、または参照が不正です');
@@ -213,11 +216,16 @@ $('fileInput').addEventListener('change',async e=>{
   data=valid;storageBlocked=false;render();
   alert(isComposite?'完全バックアップを復元しました（チャンネル '+valid.channels.length+'件・編集レシピ '+valid.recipes.length+'件・分析レポート '+importedReports.length+'件）。':'旧形式のバックアップを復元しました（チャンネル・編集レシピ）。分析履歴は変更していません。');
  }catch(err){
-  let rollbackOK=true;
-  if(libraryWrite){try{if(previousLibraryRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousLibraryRaw);if(localStorage.getItem(KEY)!==previousLibraryRaw)rollbackOK=false}catch(e2){rollbackOK=false}}
-  if(reportsWrite||window.CreatorAnalysisHistory.raw()!==previousReportsRaw){try{window.CreatorAnalysisHistory.restore(previousReportsRaw)}catch(e2){rollbackOK=false}}
-  if(!rollbackOK){storageBlocked=true;alert('復元に失敗し、元データの完全な復元を確認できません。以後の編集を停止しました。別のバックアップを保持して、状態を確認してください。')}
-  else{data=validateLibrary(previousLibraryRaw?JSON.parse(previousLibraryRaw):{schema_version:1,channels:[],recipes:[]})||data;render();alert('復元を中止しました：'+err.message+' 元の保存データは維持されています。')}
+  if(!snapshotsReady){
+   storageBlocked=true;
+   alert('復元前の保存データ確認に失敗しました。保存先への書込みは行っていません。データ保護のため編集を停止しました：'+err.message);
+  }else{
+   let rollbackOK=true;
+   if(libraryWrite){try{if(previousLibraryRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousLibraryRaw);if(localStorage.getItem(KEY)!==previousLibraryRaw)rollbackOK=false}catch(e2){rollbackOK=false}}
+   if(reportsWrite||window.CreatorAnalysisHistory.raw()!==previousReportsRaw){try{window.CreatorAnalysisHistory.restore(previousReportsRaw)}catch(e2){rollbackOK=false}}
+   if(!rollbackOK){storageBlocked=true;alert('復元に失敗し、元データの完全な復元を確認できません。以後の編集を停止しました。別のバックアップを保持して、状態を確認してください。')}
+   else{data=validateLibrary(previousLibraryRaw?JSON.parse(previousLibraryRaw):{schema_version:1,channels:[],recipes:[]})||data;render();alert('復元を中止しました：'+err.message+' 元の保存データは維持されています。')}
+  }
  }
  e.target.value='';
 });
