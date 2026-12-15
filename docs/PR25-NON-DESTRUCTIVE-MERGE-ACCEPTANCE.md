@@ -235,3 +235,5 @@ Use only in an isolated persistent browser profile after the approved Research r
 - User upload audit evidence: archive `MysteryLab-CSV-Export.zip`, 4,618 bytes, nine CSV files, ZIP integrity PASS; defect confirmed in all nine CSV headers. The user was not asked to repeat export before this source correction.
 - Next gate: deploy this correction to the already-approved temporary Render preview and verify exact HEAD LIVE; then user can download the corrected archive and attach it for byte-level verification.
 - Safety: PR #25 remains Draft/Open/Unmerged; main unchanged; no GitHub Actions, production deploy, credentials or paid actions.
+
+- Follow-up iPhone usability improvement: changed the corrected archive filename to `MysteryLab-CSV-Export-fixed.zip` so it is visibly distinct from the previously downloaded defective archive. Confirm the iPhone preview is LIVE at the latest HEAD before asking for another download.
