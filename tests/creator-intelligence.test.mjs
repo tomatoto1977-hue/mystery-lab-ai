@@ -104,7 +104,8 @@ test('incomplete editing recipe blocks prompt generation and leaves output empty
   const fileInput = elements.get('fileInput');
   fileInput.files = [{ size: 1000, async text() { return JSON.stringify(fixture); } }];
   await fileInput.listeners.change({ target: fileInput });
-  assert.equal(alerts.length, 0);
+  assert.equal(alerts.length, 1);
+  assert.match(alerts[0], /完全バックアップを復元しました/);
   elements.get('promptRecipe').value = recipe.id;
   elements.get('promptTopic').value = 'An original mystery story';
   elements.get('promptOutput').value = '';
@@ -363,7 +364,8 @@ test('sourced real-world sample backup imports and exports without losing channe
   const fileInput = elements.get('fileInput');
   fileInput.files = [{ size: 100000, async text() { return JSON.stringify(fixture); } }];
   await fileInput.listeners.change({ target: fileInput });
-  assert.equal(alerts.length, 0);
+  assert.equal(alerts.length, 1);
+  assert.match(alerts[0], /完全バックアップを復元しました/);
   assert.equal(store.get('mystery-lab-creator-intelligence-v1'), undefined, 'normal Creator data namespace remains untouched');
   const library = JSON.parse(store.get('mystery-lab-creator-intelligence-v1-sample'));
   assert.equal(library.channels.length, 2);
