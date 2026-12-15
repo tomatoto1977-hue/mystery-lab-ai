@@ -122,7 +122,7 @@ Acceptance remains BLOCKED until tested on iPhone Safari. Do not import a backup
 - User supplied the screen immediately after step 3 (force-quit Safari and reopen the same preview in the same ordinary Safari profile).
 - The reopened Research Intelligence page displays 1 investigation case, 1 source/material, 1 claim, and the registered record `PR #25 disposable merge acceptance fixture` (`ML-PR25-FIXTURE-CASE-20261214-A`).
 - Result: PASS for persistence and redisplay of these visible Research Intelligence records after Safari restart, following the documented ordinary-profile procedure. This screenshot confirms visible counts and the case title/ID; it does not prove every field in each record or all other storage collections.
-- CSV ZIP extraction was separately confirmed in iOS Files (nine CSV items). Opening and validating every CSV's contents on-device remains unverified.
+- CSV ZIP extraction was separately confirmed in iOS Files (nine CSV items). At the time of this earlier note, CSV content viewing was unverified; the later nine-file screenshot inspection is recorded below.
 
 
 ## iPhone CSV content inspection — 2026-12-15 (user screenshots)
