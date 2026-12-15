@@ -77,6 +77,12 @@ test('an editing recipe generates an original prompt from abstracted observation
   set('referenceTitle', 'Sample reference video'); set('referenceViews', '1000000'); set('videoLength', '45 seconds');
   set('referenceDate', '2026-12-09'); set('hook', 'Open a specific unresolved question');
   set('storyStructure', 'Question → evidence → reveal'); set('editingPace', 'Visual change every 2–4 seconds');
+  set('visuals', 'Use original diagrams and licensed archival-style imagery');
+  set('captions', 'Highlight key phrases with readable Japanese captions');
+  set('audio', 'Use original narration and licensed ambient sound');
+  set('transitions', 'Use restrained cuts and occasional visual reveals');
+  set('retention', 'Open a question and resolve it progressively');
+  set('ending', 'Answer the opening question and close with a concise takeaway');
   set('whatToLearn', 'Use progressive disclosure'); set('originality', 'Write new dialogue and use licensed visuals');
   elements.get('recipeForm').listeners.submit({ preventDefault() {} });
   const recipeId = [...elements.get('recipeList').innerHTML.matchAll(/data-edit-recipe="([^"]+)"/g)][0]?.[1];
@@ -94,7 +100,7 @@ test('incomplete editing recipe blocks prompt generation and leaves output empty
   const channel = { id: 'sample-channel', name: 'Sample mystery channel', url: 'https://www.youtube.com/@sample', niche: 'Mystery', language: '日本語', monthlyViews: 0, metricPeriod: 'unknown', metricSource: 'fixture', metricUrl: '', metricKind: 'unknown', metricKindLabel: '未取得', metricDate: '2026-12-16', format: 'Long-form', notes: '' };
   const recipe = { id: 'incomplete-recipe', channelId: channel.id, videoUrl: 'https://www.youtube.com/watch?v=sample', title: 'Sample reference', views: 'unknown', date: '2026-12-16', length: '', hook: 'Question', storyStructure: 'Evidence then reveal', editingPace: 'Measured', visuals: 'Unobserved', captions: 'Unobserved', audio: 'Unobserved', transitions: 'Unobserved', retention: 'Progressive disclosure', ending: 'Unobserved', whatToLearn: 'Structure', originality: 'Create original work' };
   const fixture = { schema_version: 2, channels: [channel], recipes: [recipe], reports: [] };
-  const { elements, alerts, store } = boot({}, '?creator-sample=1');
+  const { elements, alerts, store } = boot(undefined, '?creator-sample=1');
   const fileInput = elements.get('fileInput');
   fileInput.files = [{ size: 1000, async text() { return JSON.stringify(fixture); } }];
   await fileInput.listeners.change({ target: fileInput });
