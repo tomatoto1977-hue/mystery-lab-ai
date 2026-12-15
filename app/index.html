@@ -639,9 +639,6 @@
 
     let state = {
       activeTab: 'workflow',
-      mode: 'demo',
-      apiKey: '',
-      model: 'gemini-2.5-flash',
       departments: JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS)),
       selectedStepIndex: 0,
       selectedRoom: 'ceo', // 'ceo' or dept index
@@ -655,11 +652,9 @@
     let radarChartInstance = null;
 
     try {
-      const savedModel = localStorage.getItem('mystery_lab_model');
       const savedPrompts = localStorage.getItem('mystery_lab_prompts');
       const savedArchive = localStorage.getItem('mystery_lab_archive');
       const savedWeekly = localStorage.getItem('mystery_lab_weekly');
-      if (savedModel) state.model = savedModel;
       try { localStorage.removeItem('mystery_lab_api_key'); } catch (e) {}
       if (savedPrompts) {
         const parsed = JSON.parse(savedPrompts);
@@ -818,43 +813,12 @@
       return demoNotice + (templates[dept.id] || '担当工程が未定義です。');
     }
 
-    async function callGeminiForStep(dept, topic, region, contextSummary) {
-      throw new Error('安全デモ版では外部API接続を停止しています。API接続の再開には、無料枠・課金条件・キー管理方式の確認が必要です。');
-      /* External API implementation intentionally disabled in this build.
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
-      const userPrompt = `【テーマ】${topic}\n【ジャンル】${region}\n【引き継ぎ】\n${contextSummary || 'なし'}\n\n${dept.dept}（${dept.fullName}）として「${dept.deliverables}」を出力してください。`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: dept.prompt }] },
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: { temperature: 0.7 }
-        })
-      });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `API Error (${res.status})`);
-      }
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('有効な応答がありませんでした。');
-      return text;
-      */
-    }
-
     async function runSingleStep(index) {
       const dept = state.departments[index];
       const topic = document.getElementById('topicInput').value.trim();
       const region = document.getElementById('regionSelect').value;
 
       if (!topic) { showToast('動画テーマを入力してください。'); return false; }
-      if (state.mode === 'api' && !state.apiKey.trim()) {
-        showToast('API設定からキーを入力してください。');
-        openApiModal();
-        return false;
-      }
-
       state.selectedStepIndex = index;
       state.selectedRoom = index;
       state.stepResults[dept.id] = { status: 'running', content: 'AI社員が作業中です...', passed: false };
@@ -862,16 +826,8 @@
       renderAllViews();
 
       try {
-        let outputText = '';
-        if (state.mode === 'demo') {
-          await new Promise(r => setTimeout(r, 620));
-          outputText = generateDemoOutput(dept, topic, region);
-        } else {
-          const prevSummary = state.departments.slice(0, index)
-            .map(d => state.stepResults[d.id]?.content ? `### ${d.dept}\n${state.stepResults[d.id].content.slice(0, 700)}` : '')
-            .filter(Boolean).join('\n\n');
-          outputText = await callGeminiForStep(dept, topic, region, prevSummary);
-        }
+        await new Promise(r => setTimeout(r, 620));
+        const outputText = generateDemoOutput(dept, topic, region);
 
         const isLegalPass = false; // Demo text is never legal approval
         const isQaPass = false; // Demo text is never factual/quality approval
@@ -949,17 +905,6 @@
           if (!ok) break;
         }
 
-        if (state.mode !== 'demo' && state.stepResults.legal?.passed && state.stepResults.qa?.passed) {
-          state.archive.unshift({
-            id: Date.now() + b,
-            topic: document.getElementById('topicInput').value.trim(),
-            region: document.getElementById('regionSelect').value,
-            humanMemo: '【全自動承認】全9部署とリーガル・品質ゲートを通過しました。',
-            createdAt: new Date().toLocaleString('ja-JP'),
-            results: JSON.parse(JSON.stringify(state.stepResults))
-          });
-          saveLocal('mystery_lab_archive', state.archive);
-        }
       }
 
       state.selectedRoom = 'ceo';
@@ -1535,17 +1480,14 @@
     }
 
     function setMode(mode) {
-      if (mode !== 'demo') { state.mode = 'demo'; showToast('安全デモ版ではAPI接続できません。'); mode = 'demo'; }
-      state.mode = mode;
+      if (mode !== 'demo') {
+        showToast('安全デモ版ではAPI接続できません。');
+        return;
+      }
       const demoBtn = document.getElementById('modeDemoBtn');
       const apiBtn = document.getElementById('modeApiBtn');
-      if (mode === 'demo') {
-        demoBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition bg-emerald-500 text-white shadow-sm';
-        apiBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition text-[#7a6859] hover:text-[#4a3b32]';
-      } else {
-        apiBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition bg-[#f48fb1] text-white shadow-sm';
-        demoBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition text-[#7a6859] hover:text-[#4a3b32]';
-      }
+      demoBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition bg-emerald-500 text-white shadow-sm';
+      apiBtn.className = 'px-2.5 py-1.5 rounded-lg font-bold transition text-[#7a6859] hover:text-[#4a3b32]';
     }
 
     function switchTab(target) {
