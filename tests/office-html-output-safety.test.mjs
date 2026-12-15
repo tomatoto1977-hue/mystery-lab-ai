@@ -29,14 +29,14 @@ function extractFunction(name) {
 }
 
 const helpers = vm.runInNewContext(
-  'const CEO_AVATAR = "fallback-avatar";\\n' +
-  extractFunction('escapeHtml') + '\\n' +
-  extractFunction('safeAvatarUrl') + '\\n' +
+  'const CEO_AVATAR = "fallback-avatar";\n' +
+  extractFunction('escapeHtml') + '\n' +
+  extractFunction('safeAvatarUrl') + '\n' +
   '({ escapeHtml, safeAvatarUrl })'
 );
 
 test('escapeHtml encodes HTML text and quoted-attribute metacharacters', () => {
-  assert.equal(helpers.escapeHtml("<&>\\"'"), '&lt;&amp;&gt;&quot;&#39;');
+  assert.equal(helpers.escapeHtml('<&>' + String.fromCharCode(34) + "'"), '&lt;&amp;&gt;&quot;&#39;');
 });
 
 test('escapeHtml safely handles nullish values', () => {
