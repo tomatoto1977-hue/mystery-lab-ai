@@ -1301,7 +1301,7 @@
     function openEmployeeDetail(deptId) {
       const d = state.departments.find(item => item.id === deptId);
       if (!d) return;
-      document.getElementById('employeeDetailAvatar').src = d.avatar;
+      document.getElementById('employeeDetailAvatar').src = safeAvatarUrl(d.avatar);
       document.getElementById('employeeDetailAvatar').alt = d.fullName;
       document.getElementById('employeeDetailDept').textContent = d.dept;
       document.getElementById('employeeDetailName').textContent = d.fullName;
