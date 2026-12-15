@@ -221,3 +221,24 @@ test('Creator CSV export prefixes spreadsheet formulas and preserves UTF-8 BOM a
   assert.match(output, /"'+CMD"/);
   assert.match(output, /"Shorts, long-form"/);
 });
+
+test('Creator CSV download retains its Blob URL long enough for mobile Safari', () => {
+  const start = script.indexOf('function download(');
+  const end = script.indexOf("\\n$('downloadPrompt')", start);
+  assert.ok(start >= 0 && end > start, 'download helper exists');
+  let clicked = false, revoked = null, delay = 0;
+  const anchor = { set href(value) { this.url = value; }, set download(value) { this.filename = value; }, click() { clicked = true; } };
+  const URLStub = { createObjectURL() { return 'blob:creator-export'; }, revokeObjectURL(value) { revoked = value; } };
+  const context = {
+    document: { createElement() { return anchor; } },
+    URL: URLStub,
+    Blob,
+    setTimeout(fn, ms) { delay = ms; fn(); }
+  };
+  vm.runInNewContext(script.slice(start, end), context);
+  vm.runInNewContext("download('creator-channels.csv', 'csv-data', 'text/csv;charset=utf-8')", context);
+  assert.equal(clicked, true);
+  assert.equal(anchor.filename, 'creator-channels.csv');
+  assert.equal(delay, 60000);
+  assert.equal(revoked, 'blob:creator-export');
+});
