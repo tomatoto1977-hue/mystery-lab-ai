@@ -7,7 +7,7 @@ const html = fs.readFileSync(new URL('../app/creator-intelligence.html', import.
 const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(source => source.trim());
 assert.ok(script, 'inline application script exists');
 
-function boot() {
+function boot(history = { raw: () => null, validate: () => true, replace() {}, restore() {} }) {
   const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
   const elements = new Map(ids.map(id => [id, {
     id, value: '', innerHTML: '', textContent: '', dataset: {}, files: [],
@@ -28,7 +28,7 @@ function boot() {
   const TestURL = class extends URL {};
   TestURL.createObjectURL = () => 'blob:test';
   TestURL.revokeObjectURL = () => {};
-  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, window: { scrollTo() {}, CreatorAnalysisHistory: { raw: () => null, validate: () => true, replace() {}, restore() {} } }, setTimeout() {} });
+  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, window: { scrollTo() {}, CreatorAnalysisHistory: history }, setTimeout() {} });
   return { elements, store, alerts, storage };
 }
 
@@ -112,5 +112,66 @@ test('JSON restore rolls back the previous backup when storage readback fails', 
   fileInput.files = [{ size: 100, async text() { return JSON.stringify(imported); } }];
   await fileInput.listeners.change({ target: fileInput });
   assert.equal(store.get(key), previous);
+  assert.match(alerts.at(-1), /元の保存データは維持されています/);
+});
+
+
+test('composite JSON restore validates and restores the library and analysis history together', async () => {
+  let reportsRaw = JSON.stringify({ schema_version: 1, reports: [{ id: 'previous' }] });
+  const history = {
+    raw: () => reportsRaw,
+    validate: rows => Array.isArray(rows) && rows.every(row => row && typeof row.id === 'string'),
+    replace: rows => { reportsRaw = JSON.stringify({ schema_version: 1, reports: rows }); },
+    restore: raw => { reportsRaw = raw; }
+  };
+  const { elements, store, alerts } = boot(history);
+  const incoming = { schema_version: 2, channels: [], recipes: [], reports: [{ id: 'restored' }] };
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 100, async text() { return JSON.stringify(incoming); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.deepEqual(JSON.parse(store.get('mystery-lab-creator-intelligence-v1')), { schema_version: 1, channels: [], recipes: [] });
+  assert.deepEqual(JSON.parse(reportsRaw).reports, [{ id: 'restored' }]);
+  assert.match(alerts.at(-1), /完全バックアップを復元しました/);
+});
+
+test('composite JSON restore rejects invalid analysis history before changing either store', async () => {
+  const previousLibrary = JSON.stringify({ schema_version: 1, channels: [], recipes: [] });
+  const previousReports = JSON.stringify({ schema_version: 1, reports: [{ id: 'keep' }] });
+  let reportsRaw = previousReports;
+  const history = {
+    raw: () => reportsRaw,
+    validate: () => false,
+    replace: rows => { reportsRaw = JSON.stringify({ schema_version: 1, reports: rows }); },
+    restore: raw => { reportsRaw = raw; }
+  };
+  const { elements, store, alerts, storage } = boot(history);
+  storage.setItem('mystery-lab-creator-intelligence-v1', previousLibrary);
+  const incoming = { schema_version: 2, channels: [], recipes: [], reports: [{ id: 'invalid' }] };
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 100, async text() { return JSON.stringify(incoming); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1'), previousLibrary);
+  assert.equal(reportsRaw, previousReports);
+  assert.match(alerts.at(-1), /分析レポートの形式/);
+});
+
+test('composite JSON restore rolls back both stores when analysis-history replacement fails', async () => {
+  const previousLibrary = JSON.stringify({ schema_version: 1, channels: [], recipes: [] });
+  const previousReports = JSON.stringify({ schema_version: 1, reports: [{ id: 'keep' }] });
+  let reportsRaw = previousReports;
+  const history = {
+    raw: () => reportsRaw,
+    validate: rows => Array.isArray(rows),
+    replace: rows => { reportsRaw = JSON.stringify({ schema_version: 1, reports: rows }); throw Error('simulated partial history write'); },
+    restore: raw => { reportsRaw = raw; }
+  };
+  const { elements, store, alerts, storage } = boot(history);
+  storage.setItem('mystery-lab-creator-intelligence-v1', previousLibrary);
+  const incoming = { schema_version: 2, channels: [], recipes: [], reports: [{ id: 'candidate' }] };
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 100, async text() { return JSON.stringify(incoming); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1'), previousLibrary);
+  assert.equal(reportsRaw, previousReports);
   assert.match(alerts.at(-1), /元の保存データは維持されています/);
 });
