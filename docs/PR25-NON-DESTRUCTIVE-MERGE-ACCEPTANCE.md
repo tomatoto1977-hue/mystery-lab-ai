@@ -202,3 +202,15 @@ Use only in an isolated persistent browser profile after the approved Research r
 - Native `node --test tests/research-intelligence.test.mjs` on exact HEAD remains blocked: Node v22.16.0 is installed, but container DNS cannot resolve `raw.githubusercontent.com`; GitHub connector can read source but does not provide a local checkout or executable artifact. GitHub Actions remain unused. Earlier 48/49 custom compatibility harness is not native Node.
 - Remaining release gates: (1) exact-HEAD native Node test in an environment with repository checkout; (2) individually verify all nine CSV downloads on iPhone Safari (or improve export packaging if Safari blocks downloads); (3) final release review. JSON audit is no longer pending.
 - Safety: no merge, main-branch write, GitHub Actions, production deploy, public release, credentials, or paid actions. Preview remains unauthenticated and for synthetic fixture use only.
+
+
+## iPhone CSV export hardening — 2026-12-15 JST
+
+- Replaced the nine sequential browser download calls with one ZIP download named `mystery-lab-research-csv.zip`, containing the same nine UTF-8/BOM CSV exports. This avoids relying on iOS Safari accepting nine downloads from one gesture.
+- ZIP is generated locally in the browser using the ZIP store method (no compression dependency, CDN, API, or server upload). Each entry includes CRC-32 and local/central directory records; the archive uses UTF-8 filename flags. Existing CSV column definitions and formula-injection neutralization are retained.
+- Added a Research test definition for ZIP integrity: known CRC-32 vector, local header, end-of-directory, nine central-directory entries, and exact expected filenames. Research test definitions now total 50.
+- Exact current app blob: `e5f5acf719b413ec4dbbbd3d3ced9a9971410a3e`. Exact current Research test blob: `823b7dea7d7090c48bb25be0ef6f9129847e77ee`.
+- Focused runtime verification using the exact fetched helper bodies: app inline script syntax PASS; generated archive MIME `application/zip`; archive parsed with nine expected CSV entries; local header, central directory, end record, and standard CRC-32 test vector PASS. This is an isolated V8 test with browser API shims, not native Node test and not iPhone Safari acceptance.
+- iPhone acceptance still required: tap CSV一括出力（ZIP） once, confirm a single ZIP download in Files, open it, and confirm all nine CSV files are present. No user data needs to be uploaded to the public preview; use the disposable fixture only.
+- Render preview has autoDeploy OFF. Existing manual deploy authorization covers the temporary preview; after this app change a manual preview deploy is needed and will be verified by deploy commit. No production service is involved.
+- Remaining release gates: exact-HEAD native Node suite; iPhone confirmation of the single ZIP and its nine entries; final review. PR remains Draft/Open/Unmerged; no merge, main write, GitHub Actions, production deployment, or paid action.
