@@ -274,7 +274,7 @@ test('Creator CSV export prefixes spreadsheet formulas and preserves UTF-8 BOM a
 
 test('Creator CSV download retains its Blob URL long enough for mobile Safari', () => {
   const start = script.indexOf('function download(');
-  const end = script.indexOf("\\n$('downloadPrompt')", start);
+  const end = script.indexOf("\n$('downloadPrompt')", start);
   assert.ok(start >= 0 && end > start, 'download helper exists');
   let clicked = false, revoked = null, delay = 0;
   const anchor = { set href(value) { this.url = value; }, set download(value) { this.filename = value; }, click() { clicked = true; } };
