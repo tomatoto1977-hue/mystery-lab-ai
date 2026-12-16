@@ -45,6 +45,14 @@ test('Creator Intelligence JavaScript parses and HTML IDs/references are consist
   for (const id of new Set(refs)) assert.ok(ids.includes(id), 'missing element: ' + id);
 });
 
+test('Creator sample mode isolates analysis history and reads its matching channel namespace', () => {
+  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]);
+  const historyScript = scripts.at(-1) || '';
+  assert.match(historyScript, /mystery-lab-creator-analysis-reports-v1'\\s*\\+\\s*\\(window\\.location\\?\\.search\\?\\.includes\\('creator-sample=1'\\)\\?'-sample':''\\)/);
+  assert.match(historyScript, /mystery-lab-creator-intelligence-v1'\\s*\\+\\s*\\(window\\.location\\?\\.search\\?\\.includes\\('creator-sample=1'\\)\\?'-sample':''\\)/);
+  assert.ok(!historyScript.includes("localStorage.getItem('mystery-lab-creator-intelligence-v1')||'null'"));
+});
+
 test('30M threshold requires creator-provided Analytics, not a third-party estimate', () => {
   const { elements, store } = boot();
   const set = (id, value) => { elements.get(id).value = String(value); };
