@@ -120,7 +120,7 @@ test('incomplete editing recipe blocks prompt generation and leaves output empty
 
 test('unobserved and unknown placeholders do not satisfy editing-recipe quality gates', async () => {
   const channel = { id: 'sample-channel', name: 'Sample mystery channel', url: 'https://www.youtube.com/@sample', niche: 'Mystery', language: '日本語', monthlyViews: 0, metricPeriod: 'unknown', metricSource: 'fixture', metricUrl: '', metricKind: 'unknown', metricKindLabel: '未取得', metricDate: '2026-12-16', format: 'Long-form', notes: '' };
-  const recipe = { id: 'placeholder-recipe', channelId: channel.id, videoUrl: 'https://www.youtube.com/watch?v=sample', title: 'Sample reference', views: '未取得（観測時点の表示数を記録していない）', date: '2026-12-16', length: '未確認', hook: 'Question', storyStructure: 'Evidence then reveal', editingPace: 'Measured', visuals: '未観察。映像は未確認。', captions: '未観察', audio: '未観察', transitions: '未観察', retention: 'Progressive disclosure', ending: '未観察', whatToLearn: 'Structure', originality: 'Create original work' };
+  const recipe = { id: 'placeholder-recipe', channelId: channel.id, videoUrl: 'https://www.youtube.com/watch?v=sample', title: 'Sample reference', views: '未取得（観測時点の表示数を記録していない）', date: '2026-12-16', length: '未確認', hook: 'Question', storyStructure: 'Evidence then reveal', editingPace: 'Measured', visuals: '映像は未観察。', captions: '未観察', audio: '未観察', transitions: '章区切りは確認。映像転換は未観察。', retention: 'Progressive disclosure', ending: '最終章は確認。CTAは未確認。', whatToLearn: 'Structure', originality: 'Create original work' };
   const fixture = { schema_version: 2, channels: [channel], recipes: [recipe], reports: [] };
   const { elements, alerts } = boot(undefined, '?creator-sample=1');
   const fileInput = elements.get('fileInput');
