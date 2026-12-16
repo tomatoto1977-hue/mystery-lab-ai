@@ -251,7 +251,7 @@ load();render();
 })();
 </script><script>
 (()=>{'use strict';
-const KEY='mystery-lab-creator-analysis-reports-v1', $=id=>document.getElementById(id);
+const KEY='mystery-lab-creator-analysis-reports-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''), $=id=>document.getElementById(id);
 let reports=[],current=null,historyBlocked=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function validStoredReport(r){
@@ -343,7 +343,7 @@ $('runCreatorAnalysis').addEventListener('click',()=>{
  const title=$('analysisTitle').value.trim();if(!title){showMessage('動画タイトルを入力してください。分析履歴を後から識別できるよう、タイトルは必須です。');$('analysisTitle').focus();return}
  let channel=$('analysisChannel').value.trim();
  if(!channel){
-  try{const library=JSON.parse(localStorage.getItem('mystery-lab-creator-intelligence-v1')||'null');if(library&&Array.isArray(library.channels)&&library.channels.length===1){channel=String(library.channels[0].name||'').trim();if(channel)$('analysisChannel').value=channel}}catch(e){}
+  try{const library=JSON.parse(localStorage.getItem('mystery-lab-creator-intelligence-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''))||'null');if(library&&Array.isArray(library.channels)&&library.channels.length===1){channel=String(library.channels[0].name||'').trim();if(channel)$('analysisChannel').value=channel}}catch(e){}
  }
  if(!channel){showMessage('チャンネル名を入力してください。登録チャンネルが1件だけの場合は自動入力されます。');$('analysisChannel').focus();return}
  const duration=Number($('analysisDuration').value)||0;if(duration<0){showMessage('動画尺は0以上で入力してください。');return}
