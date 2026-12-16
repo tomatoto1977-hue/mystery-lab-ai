@@ -46,10 +46,10 @@ test('Creator Intelligence JavaScript parses and HTML IDs/references are consist
 });
 
 test('Creator sample mode isolates analysis history and reads its matching channel namespace', () => {
-  const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]);
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
   const historyScript = scripts.at(-1) || '';
-  assert.match(historyScript, /mystery-lab-creator-analysis-reports-v1'\\s*\\+\\s*\\(window\\.location\\?\\.search\\?\\.includes\\('creator-sample=1'\\)\\?'-sample':''\\)/);
-  assert.match(historyScript, /mystery-lab-creator-intelligence-v1'\\s*\\+\\s*\\(window\\.location\\?\\.search\\?\\.includes\\('creator-sample=1'\\)\\?'-sample':''\\)/);
+  assert.match(historyScript, /mystery-lab-creator-analysis-reports-v1'\s*\+\s*\(window\.location\?\.search\?\.includes\('creator-sample=1'\)\?'-sample':''\)/);
+  assert.match(historyScript, /mystery-lab-creator-intelligence-v1'\s*\+\s*\(window\.location\?\.search\?\.includes\('creator-sample=1'\)\?'-sample':''\)/);
   assert.ok(!historyScript.includes("localStorage.getItem('mystery-lab-creator-intelligence-v1')||'null'"));
 });
 
