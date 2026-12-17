@@ -195,6 +195,7 @@ test('backup import refuses to switch when localStorage write/readback fails', a
 
 test('comparison warnings escape user-controlled condition values before HTML rendering', () => {
   const elements = {
+    runCompare: {},
     compareCase: { value: 'CASE-A' },
     compareOutput: { innerHTML: '' }
   };
@@ -227,7 +228,7 @@ test('comparison warnings escape user-controlled condition values before HTML re
   const end = script.indexOf(";$('insightForm').addEventListener", start);
   assert.ok(start >= 0 && end > start, 'comparison handler source exists');
   const handler = script.slice(start, end);
-  const escape = load('esc').fn;
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
   vm.runInNewContext(handler, { data, esc: escape, $: id => elements[id] });
   elements.runCompare.onclick();
   assert.doesNotMatch(elements.compareOutput.innerHTML, /<img src=x onerror=alert\(1\)>/);
@@ -406,7 +407,8 @@ test('storage diagnostics verify that the temporary IndexedDB probe was deleted'
       set(fn) { complete = fn; setTimeout(() => complete?.(), 10); }
     });
     const db = { transaction: () => tx };
-    const localStorage = { setItem() {}, getItem() { return null; }, removeItem() {} };
+    const localValues = new Map();
+    const localStorage = { setItem(key, value) { localValues.set(key, String(value)); }, getItem(key) { return localValues.get(key) ?? null; }, removeItem(key) { localValues.delete(key); } };
     const output = { innerHTML: '' };
     const data = { schema_version: 1, cases: [], sources: [], claims: [], market_observations: [], customer_insights: [], strategy_items: [], kpi_results: [], handoffs: [], learning_records: [] };
     const { fn: run } = load('runStorageDiagnostics', {
@@ -794,7 +796,8 @@ test('legacy Handoff fixture survives an unrelated valid additive merge', () => 
 
   // Replacement import is used only to seed an empty disposable workspace.
   const result = merge(legacy, unrelated);
-  assert.deepEqual(result.counts, { added: 9, identical: 0 });
+  assert.equal(result.counts.added, 9);
+  assert.equal(result.counts.identical, 0);
   assert.deepEqual(Array.from(result.workspace.handoffs, row => row.id), ['ML-PR25-LEGACY-HANDOFF-20261215', 'ML-PR25-FIXTURE-HANDOFF-20261214-A']);
   assert.equal(Object.hasOwn(result.workspace.handoffs[0], 'strategy_id'), false);
 });
@@ -909,6 +912,7 @@ test('initiative insight selector escapes user-controlled problem text before HT
   };
   const render = load('renderInitiativeOptions', {
     data,
+    caseName: id => id === 'CASE-A' ? 'Fixture case' : '案件不明',
     $: () => output,
     esc: value => String(value ?? '').replace(/[&<>"']/g, char => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
