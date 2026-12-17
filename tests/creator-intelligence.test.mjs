@@ -159,6 +159,26 @@ test('analysis report quality requires a registered channel identity', () => {
   assert.equal(mismatch.mismatch, true, 'unknown channel name is flagged as mismatch');
   assert.equal(mismatch.complete, false);
 });
+ 
+test('analysis report quality treats the optional video URL as reference metadata', () => {
+  const start = script.indexOf('function reportQuality(');
+  const end = script.indexOf('\\nfunction render()', start);
+  const reportQuality = vm.runInNewContext('(' + script.slice(start, end).trim() + ')', {
+    data: { channels: [{ id: 'known', name: 'Registered Channel' }] },
+    validHttpsUrl: value => /^https:\\/\\//.test(String(value || ''))
+  });
+  const report = {
+    channel: 'Registered Channel',
+    title: 'Transcript analysis without link',
+    video_url: '',
+    evidence: { transcript_lines: 124 },
+    metrics: { confidence: '十分' }
+  };
+  const result = reportQuality(report);
+  assert.equal(result.complete, true, 'a sufficient transcript analysis does not require an optional URL');
+  assert.equal(result.hasVideo, false, 'missing URL remains visible as reference metadata');
+});
+
 
 test('JSON restore rejects a non-HTTPS channel URL without replacing saved data', async () => {
   const { elements, store, alerts } = boot();
