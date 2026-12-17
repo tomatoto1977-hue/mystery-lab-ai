@@ -4,7 +4,7 @@ This checklist is the release gate for the local-first Research Intelligence wor
 
 ## Preconditions
 
-- For PR #25 branch-only acceptance, open the isolated preview in an ordinary (non-Private) iPhone Safari tab: https://mystery-lab-ai-pr25-preview.onrender.com/ . Do not use the published app for fixture imports.
+- For the current PR #32 integration acceptance, open the isolated preview in an ordinary (non-Private) iPhone Safari tab: https://mystery-lab-ai-integration-pr32-preview.onrender.com/ . Do not use the published app for fixture imports. Confirm the page is serving commit `978d9331862e0bcd3cf8127438a606f91d052c18` before importing disposable fixtures.
 - Open Research Intelligence from the preview entry page.
 - Use disposable fixture data only. Export a JSON backup first if any user data exists; never replace real records with fixtures.
 - Keep the same ordinary Safari tab/profile for the entire sequence. Do not use Private Browsing for the restart-persistence test, do not close all Private tabs, and do not clear website data/history.
@@ -136,3 +136,13 @@ Acceptance remains BLOCKED until tested on iPhone Safari. Do not import a backup
 ## Latest PR #25 preview readback — 2026-12-15 JST
 
 The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad7fb22db5a324acc609bba6` (LIVE deploy `dep-dcgjklq9lscs73d1tdig`; service `srv-dcg6r93ncjis73fpfg10`; autoDeploy OFF). This supersedes the earlier branch-only preview note that listed commit `cb85920e584a4a4bdba9b853477da284aec94bc8` as the served app revision. User-provided iPhone screenshots confirm 4/4 storage self-tests, restart redisplay of visible disposable records, ZIP extraction, and all nine CSV table previews (visible columns only). Exact-HEAD native Node tests, full-column/Numbers round-trip, and complete browser DOM acceptance remain unverified. Test fixtures only are expected at this stage; no real research data is required for completion.
+
+
+## PR #32 integration acceptance route — 2026-12-17
+
+- Current isolated preview: `https://mystery-lab-ai-integration-pr32-preview.onrender.com/` (Render service `srv-dcgqq2dbedkc73c8a450`, autoDeploy OFF).
+- Verified branch: `integration/research-office-creator-20261216`; verified source commit: `978d9331862e0bcd3cf8127438a606f91d052c18`. GitHub branch-to-commit comparison is identical (ahead 0 / behind 0); Render LIVE deploy metadata identifies the same commit (`dep-dch4nketlv9c73809jd0`). This confirms source/deploy metadata parity, not browser acceptance.
+- Use this route for the Research/Office integration sequence above and the Creator sequence below, with synthetic/disposable records only. The preview allowlist is `0.0.0.0/0`; never enter personal, confidential, or production records.
+- PR #25 URLs and acceptance evidence elsewhere in this document are historical records and must not be used as the current PR #32 test route.
+- Current status: READY FOR MANUAL IPHONE ACCEPTANCE, not PASS. Record iOS/Safari version, date, each result as PASS/FAIL/BLOCKED, and evidence. Stop if the visible app does not match the Office/Research/Creator integration or if the deployed commit cannot be verified.
+- No production publish, merge, GitHub Actions run, or automatic deployment is authorized by this checklist.
