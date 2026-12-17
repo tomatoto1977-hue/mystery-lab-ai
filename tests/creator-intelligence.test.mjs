@@ -413,3 +413,28 @@ test('sourced real-world sample backup imports and exports without losing channe
   assert.deepEqual(Array.from(roundTrip.reports), []);
 });
 
+
+
+test('Creator transcript parser joins OCR timestamp-only rows and removes sync/music overlay noise', () => {
+  const engine = fs.readFileSync(new URL('../app/creator-analysis-engine.js', import.meta.url), 'utf8');
+  const context = { window: {} };
+  vm.runInNewContext(engine, context);
+  const rows = context.window.CreatorAnalysisEngine.parseTranscript([
+    '0:01',
+    'もしあなたが嘘をついていると',
+    '疑われ、数十万人の前で真実を証明しなければならないと［音楽］したら',
+    '動画に同期',
+    '0:10 19日韓国ソウル特別市午前8時20分頃',
+    'YouTube上では配信機材が取り囲む様子が映され［音楽］ていました。',
+    '0:18',
+    '会場ではジヌという32歳の男性が',
+    '動画に同期'
+  ].join('\\n'));
+  assert.equal(rows.length, 3);
+  assert.deepEqual(Array.from(rows, row => row.time), [1, 10, 18]);
+  assert.match(rows[0].text, /真実を証明/);
+  assert.doesNotMatch(rows[0].text, /音楽|動画に同期/);
+  assert.match(rows[1].text, /午前8時20分頃.*配信機材/);
+  assert.match(rows[2].text, /32歳の男性/);
+  assert.equal(rows[0].line, 1);
+});
