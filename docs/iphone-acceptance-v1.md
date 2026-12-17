@@ -4,7 +4,7 @@ This checklist is the release gate for the local-first Research Intelligence wor
 
 ## Preconditions
 
-- For the current PR #32 integration acceptance, open the isolated preview in an ordinary (non-Private) iPhone Safari tab: https://mystery-lab-ai-integration-pr32-preview.onrender.com/ . Do not use the published app for fixture imports. The latest recorded isolated-preview deployment is `dep-dchniak0916s73du8r7g` (LIVE, 2026-12-17 05:54:58 UTC), serving application commit `a28c2bc5483b14a0e0de46837bbb36d7ca0d7115`. This is deployment metadata, not browser acceptance. Confirm the current preview before importing disposable fixtures; use synthetic/disposable data only.
+- For the current PR #32 integration acceptance, open the isolated preview in an ordinary (non-Private) iPhone Safari tab: https://mystery-lab-ai-integration-pr32-preview.onrender.com/ . Do not use the published app for fixture imports. Latest Render readback (2026-12-17 07:58:24 UTC): deployment `dep-dchpc6ivcj2c73cqpl40` is LIVE and serves application commit `aa717fd11d4b756ee0aa7e338554629eb16cbede`. This is deployment metadata, not browser acceptance. Confirm the current preview before importing disposable fixtures; use synthetic/disposable data only.
 - Open Research Intelligence from the preview entry page.
 - Use disposable fixture data only. Export a JSON backup first if any user data exists; never replace real records with fixtures.
 - Keep the same ordinary Safari tab/profile for the entire sequence. Do not use Private Browsing for the restart-persistence test, do not close all Private tabs, and do not clear website data/history.
