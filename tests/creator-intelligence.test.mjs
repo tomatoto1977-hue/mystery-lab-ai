@@ -162,10 +162,10 @@ test('analysis report quality requires a registered channel identity', () => {
  
 test('analysis report quality treats the optional video URL as reference metadata', () => {
   const start = script.indexOf('function reportQuality(');
-  const end = script.indexOf('\\nfunction render()', start);
+  const end = script.indexOf('\nfunction render()', start);
   const reportQuality = vm.runInNewContext('(' + script.slice(start, end).trim() + ')', {
     data: { channels: [{ id: 'known', name: 'Registered Channel' }] },
-    validHttpsUrl: value => /^https:\\/\\//.test(String(value || ''))
+    validHttpsUrl: value => /^https:\/\//.test(String(value || ''))
   });
   const report = {
     channel: 'Registered Channel',
@@ -449,7 +449,7 @@ test('Creator transcript parser joins OCR timestamp-only rows and removes sync/m
     '0:18',
     '会場ではジヌという32歳の男性が',
     '動画に同期'
-  ].join('\\n'));
+  ].join('\n'));
   assert.equal(rows.length, 3);
   assert.deepEqual(Array.from(rows, row => row.time), [1, 10, 18]);
   assert.match(rows[0].text, /真実を証明/);
