@@ -146,3 +146,40 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - PR #25 URLs and acceptance evidence elsewhere in this document are historical records and must not be used as the current PR #32 test route.
 - Current status: READY FOR MANUAL IPHONE ACCEPTANCE, not PASS. Record iOS/Safari version, date, each result as PASS/FAIL/BLOCKED, and evidence. Stop if the visible app does not match the Office/Research/Creator integration or if the deployed commit cannot be verified.
 - No production publish, merge, GitHub Actions run, or automatic deployment is authorized by this checklist.
+
+
+## Current PR #32 acceptance evidence and release gate — 2026-12-17 JST
+
+### Exact source and preview identity
+- Repository: `tomatoto1977-hue/mystery-lab-ai`; PR #32 remains OPEN / DRAFT / UNMERGED.
+- Branch: `integration/research-office-creator-20261216`; current documentation HEAD before this update: `ceb9a3b2d8255176cc6ae2d039da12bf03371201` (README status refresh); app baseline: `a28c2bc5483b14a0e0de46837bbb36d7ca0d7115`.
+- App blobs read from current branch: Office `3e7024657f8654b0a3653d7e2d52b247d95545e2`, Research `bcfad95eb27042b303e3091eedb8dce2a3ff4e85`, Creator `90c90a5caf9c01cfdcb6765b6e1bc8db411ae9a6`, Creator engine `1458abe7612ac8f2b85809c428d1eb35bc9d360b`.
+- Render isolated preview: https://mystery-lab-ai-integration-pr32-preview.onrender.com/ ; service `srv-dcgqq2dbedkc73c8a450`, autoDeploy OFF. Latest deployment `dep-dchniak0916s73du8r7g` is LIVE and reports app commit `a28c2bc...`. Deployment metadata is not a substitute for full browser acceptance.
+- Preview IP allowlist is `0.0.0.0/0`; use synthetic/disposable records only. No personal, confidential, or production data.
+
+### User-device acceptance evidence — 2026-12-17
+- Creator detail report: PASS. User screenshot shows channel 「あるごめとりい」, title 「生配信で実力を証明するはずだった韓国の天才受験生」, analysis timestamp 2026/12/17 14:48:44, data sufficiency 「十分」, 124 caption rows, 124 timecodes, 2,133 words, estimated 113 words/min.
+- Creator reload persistence: PASS for visible history record. After Safari reload, the same report card and details remained visible. Evidence files: IMG_7977.png (detail), IMG_7979.jpeg (history list after reload), IMG_7980.png (same detail redisplayed after reload).
+- The 100/100 structural signal is explicitly marked 「比較用」; it is not a quality certification score. The screenshots do not expose the complete history-card quality predicate or prove every stored field.
+- Earlier Research device evidence remains scoped: Safari restart redisplay of visible disposable records; ZIP extraction and opening all nine CSV files in iOS Files. Full Numbers edit/import round-trip, hidden columns and complete value parity remain unverified.
+
+### Current test-source inventory
+- Creator: 23 test definitions; Research: 53; Office HTML safety: 10; navigation: 1 definition covering two routes. Total: 87 definitions. These are source counts, not execution results.
+- Native `node --test`: NOT RUN. GitHub Actions intentionally unused.
+- Earlier isolated V8 harness results are historical and must not be represented as native Node suite results or as proof that all current-head test definitions were executed.
+
+### Static and security review status
+- Last exact-source syntax scan: Office, Research and Creator inline scripts parsed; duplicate HTML IDs were zero.
+- Office references Tailwind CDN, Chart.js CDN, Lucide CDN and Google Fonts. No Content-Security-Policy meta was found in the three HTML documents.
+- Full browser DOM/XSS execution, source-wide sink audit, CSP compatibility design, CDN/supply-chain integrity review, privacy, offline behavior and storage-expiry assessment remain OPEN.
+
+### Remaining release blockers
+1. Run native `node --test` for the four current suites in a supported local/test environment without invoking GitHub Actions.
+2. On the current app baseline, finish Creator sample import, incomplete-recipe generation rejection, schema-v2 JSON save/re-import, CSV save/open, and analysis-history empty/unregistered-channel behavior.
+3. Reconfirm Research additive merge/replacement and nine-file CSV export on the current preview; do not overstate the earlier visible-fixture evidence.
+4. Complete security/privacy/CDN/CSP review and record owner release decision.
+
+### Safety boundary
+- PR #32 remains OPEN / DRAFT / UNMERGED. No merge, production publication, auto-deploy enablement, GitHub Actions, credential use, paid service, external API or automatic posting.
+- This checklist records verified results and open gaps; it does not authorize release.
+- Source/evidence date: 2026-12-17 JST. User-provided screenshots and GitHub/Render readbacks are the evidence sources.
