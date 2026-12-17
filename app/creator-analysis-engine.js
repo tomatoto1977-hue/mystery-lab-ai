@@ -7,7 +7,7 @@ function parse(raw){
  const source=String(raw||'').replace(/\r/g,'').split('\n');
  const rows=[];
  let pending=null;
- const clean=s=>String(s||'').replace(/\[音楽\]|\[music\]/gi,' ').replace(/\s+/g,' ').trim();
+ const clean=s=>String(s||'').replace(/[\[［](?:音楽|music)[\]］]/gi,' ').replace(/\s+/g,' ').trim();
  const flush=()=>{if(pending){pending.text=clean(pending.text);if(pending.text&&pending.text!=='動画に同期')rows.push(pending);pending=null;}};
  source.forEach((rawLine,i)=>{
   const s=rawLine.trim();
