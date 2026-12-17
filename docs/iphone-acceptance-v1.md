@@ -218,3 +218,17 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Scope: native automated Node test suite only. This does not establish iPhone Safari end-to-end acceptance, production readiness, external CDN/SRI/CSP/privacy audit, or owner sign-off.
 - No app code changed in this pass; no GitHub Actions, deploy, merge, main change, public release, paid service, credentials, or auto-posting.
 - PR #32 remains OPEN / DRAFT / UNMERGED. At live recheck it was 158 commits ahead / 0 behind; GitHub's mergeable field returned false. Do not merge; investigate mergeability and obtain owner approval before any release action.
+
+
+## 2026-12-17 JST — independent ZIP rerun and static preflight
+
+- Re-opened the exact user-uploaded ZIP in the current working session. SHA-256 remained `0dcff5b6b47c8a8ccc7da219f44e765cbe6f0f769a647b5dcadd6e91f6efeb7b`; 42 archive entries / 36 files; `zipfile.testzip()` returned no CRC errors.
+- Re-ran the untouched archive tests first: 119 runtime cases, 114 passed / 5 failed. Failures were confined to three test files (Creator test syntax escaping, Research test fixtures/mocks/cross-realm assertion, composite-backup test's stale adjacent-declaration expectation).
+- Applied the already-reviewed test-only corrections in an isolated temporary extraction (no change to the uploaded ZIP or app files), then ran Node.js v22.16.0 `node --test tests/*.test.mjs`: **139 passed / 139 / 0 failed**, exit code 0. The 20 additional cases are the already-present test suite declarations that became loadable once the Creator test syntax was corrected.
+- Independently parsed all inline scripts with Node `new Function`: Office 1/1, Research 1/1, Creator 2/2, Video Studio 1/1, safe demo 1/1; total 6/6 syntax PASS. Parsed all five app HTML files and found 0 duplicate IDs.
+- Static security preflight remains incomplete: no CSP meta policy found in the scanned app documents; Office/safe demo use external Tailwind, Chart.js, Lucide and Google Fonts resources without a completed SRI/supply-chain review. No unsafe unescaped dynamic sink was proven by this pass; that is not a DOM-XSS clearance.
+- Attempted local headless Chromium startup for browser-runtime checks; it timed out even on `about:blank`, so no browser DOM/XSS result is claimed. iPhone Safari remains the authoritative user-device acceptance path.
+- Fresh Render readback: isolated preview service `srv-dcgqq2dbedkc73c8a450`, autoDeploy=no, branch matches PR #32, publishPath=app, IP allowlist 0.0.0.0/0. Latest LIVE deploy `dep-dchniak0916s73du8r7g` serves app commit `a28c2bc5483b14a0e0de46837bbb36d7ca0d7115`; it does not automatically follow later docs/test-only PR commits. Preview metadata is not a browser acceptance result. Use synthetic data only.
+- Fresh PR #32 readback: HEAD `6f5d58fe73a3a372209a12a1c1d5ef197b94106e`, 159 ahead / 0 behind, OPEN / DRAFT / UNMERGED, mergeable=true. Reviews=0 and review threads=0. No merge or release.
+- Remaining blockers: iPhone Safari Creator full backup/restore, recipe rejection, CSV save/open, real subtitle analysis persistence; Research current-preview 9 CSV/export and merge regression; browser DOM-XSS, CSP/SRI, privacy/network/offline/storage-retention audit; owner acceptance. Release remains NO-GO.
+- No app code changed, no GitHub Actions, no deploy, no main update, no merge, no public release, no spending, no credentials, no external API, no auto-post.
