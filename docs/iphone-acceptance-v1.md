@@ -232,3 +232,11 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Fresh PR #32 metadata is read from the live GitHub API rather than pinned in this document, because each documentation commit advances the branch. Latest separate read confirmed OPEN / DRAFT / UNMERGED; no merge or release.
 - Remaining blockers: iPhone Safari Creator full backup/restore, recipe rejection, CSV save/open, real subtitle analysis persistence; Research current-preview 9 CSV/export and merge regression; browser DOM-XSS, CSP/SRI, privacy/network/offline/storage-retention audit; owner acceptance. Release remains NO-GO.
 - No app code changed, no GitHub Actions, no deploy, no main update, no merge, no public release, no spending, no credentials, no external API, no auto-post.
+
+
+## Creator editing-recipe save gate — 2026-12-17 JST
+
+- Save-time validation now requires a registered channel, HTTPS reference URL, title, observed view count, observation date, video duration, and all 11 observation/learning fields to be non-empty.
+- Incomplete recipe submission must show a validation alert and must not add a recipe or increment the recipe count. A disposable VM regression test covers this exact behavior; it does not touch the user's browser storage.
+- Imported legacy/incomplete recipes remain readable so existing backups are not discarded. They are visibly marked incomplete and remain blocked from prompt generation until corrected.
+- iPhone manual acceptance remains pending on the deployed preview: use only a disposable channel/recipe in a separate test profile. Submit one missing observation field and confirm rejection/count unchanged; then submit a complete fixture and confirm it saves. Do not edit or delete the user's existing recipe.
