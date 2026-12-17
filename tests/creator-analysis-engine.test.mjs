@@ -114,7 +114,7 @@ test('empty and untimed TXT caption files remain safe to analyze',()=>{
 
 
 test('timestamp parser rejects invalid minute and second ranges',()=>{
- const rows=engine.parseTranscript('[00:59] valid final minute\\n[00:00:60] invalid seconds\\n[00:60:00] invalid minutes\\n[1:60] invalid two-part seconds');
+ const rows=engine.parseTranscript('[00:59] valid final minute\n[00:00:60] invalid seconds\n[00:60:00] invalid minutes\n[1:60] invalid two-part seconds');
  assert.equal(rows[0].time,59);
  assert.equal(rows[1].time,null);
  assert.equal(rows[2].time,null);
@@ -122,7 +122,7 @@ test('timestamp parser rejects invalid minute and second ranges',()=>{
 });
 
 test('timestamp parser accepts valid hour-minute-second boundaries',()=>{
- const rows=engine.parseTranscript('[00:00:00] start\\n[01:59:59] end of hour');
+ const rows=engine.parseTranscript('[00:00:00] start\n[01:59:59] end of hour');
  assert.equal(rows[0].time,0);
  assert.equal(rows[1].time,7199);
 });
