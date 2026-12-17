@@ -500,5 +500,7 @@ test('incomplete editing recipe is rejected at save time and not persisted', () 
   assert.equal(saved.channels.length, 1);
   assert.equal(saved.recipes.length, 0, 'incomplete recipe is not persisted');
   assert.equal(String(elements.get('recipeCount').textContent), '0');
-  assert.match(alerts.at(-1), /11項目すべての観察内容/);
+  assert.match(alerts.at(-1), /保存できません。次の必須項目を確認してください：/);
+  assert.match(alerts.at(-1), /冒頭0〜3秒のフック/);
+  assert.match(alerts.at(-1), /真似しない要素・独自化方針/);
 });
