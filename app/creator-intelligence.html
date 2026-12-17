@@ -124,7 +124,9 @@ function reportQuality(r){
  const hasTitle=String(r.title||'').trim().length>0;
  const transcript=Number(r.evidence?.transcript_lines||0);
  const mismatch=Boolean(channelName&&data.channels.length&&!channel);
- const complete=Boolean(hasChannel&&hasVideo&&hasTitle&&transcript>0&&r.metrics?.confidence==='十分');
+ // Video URL is optional in the analysis form. It is a reference-link field,
+ // not evidence quality; do not mark an otherwise complete transcript analysis incomplete.
+ const complete=Boolean(hasChannel&&!mismatch&&hasTitle&&transcript>0&&r.metrics?.confidence==='十分');
  return {complete,hasChannel,mismatch,hasVideo,hasTitle,transcript};
 }
 function render(){ $('channelCount').textContent=data.channels.length;$('qualifiedCount').textContent=data.channels.filter(qualifies).length;$('recipeCount').textContent=data.recipes.length;
@@ -332,7 +334,7 @@ function renderHistory(){
  if(!reports.length){addText(box,'div','分析レポートはまだありません。','empty');return}
  reports.slice().sort((a,b)=>b.analyzed_at.localeCompare(a.analyzed_at)).forEach(r=>{
   const item=document.createElement('article');item.className='item';
-  addText(item,'h3',r.title||'無題');addText(item,'p',(r.channel||'チャンネル未記録')+' ・ '+new Date(r.analyzed_at).toLocaleString('ja-JP')+' ・ '+r.metrics.structural_signal_score+'/100 ・ '+r.metrics.confidence,'meta');const q=reportQuality(r);addText(item,'p',q.complete?'品質判定：分析情報が揃っています':'品質判定：未完成・要確認','small muted');if(q.mismatch)addText(item,'p','注意：登録済みチャンネルと一致しません。別チャンネルの分析結果として混在させず、対象を確認してください。','small danger');if(!q.hasChannel||!q.hasVideo||!q.hasTitle||q.transcript===0||r.metrics.confidence!=='十分')addText(item,'p','不足：'+[!q.hasChannel?'登録チャンネル名/照合':null,!q.hasVideo?'動画URL':null,!q.hasTitle?'動画タイトル':null,q.transcript===0?'字幕行':null,r.metrics.confidence!=='十分'?'分析信頼度':null].filter(Boolean).join('・'),'small muted');
+  addText(item,'h3',r.title||'無題');addText(item,'p',(r.channel||'チャンネル未記録')+' ・ '+new Date(r.analyzed_at).toLocaleString('ja-JP')+' ・ '+r.metrics.structural_signal_score+'/100 ・ '+r.metrics.confidence,'meta');const q=reportQuality(r);addText(item,'p',q.complete?'分析品質：十分':'分析品質：未完成・要確認','small muted');if(!q.hasVideo)addText(item,'p','参考リンク：動画URL未登録（任意・後から追加できます）','small muted');if(q.mismatch)addText(item,'p','注意：登録済みチャンネルと一致しません。別チャンネルの分析結果として混在させず、対象を確認してください。','small danger');if(!q.hasChannel||!q.hasTitle||q.transcript===0||r.metrics.confidence!=='十分')addText(item,'p','不足：'+[!q.hasChannel?'登録チャンネル名/照合':null,!q.hasTitle?'動画タイトル':null,q.transcript===0?'字幕行':null,r.metrics.confidence!=='十分'?'分析信頼度':null].filter(Boolean).join('・'),'small muted');
   const actions=document.createElement('div');actions.className='item-actions';
   const open=document.createElement('button');open.className='btn';open.textContent='表示';open.addEventListener('click',()=>{current=r;renderReport(r);$('analysisOutput').scrollIntoView({behavior:'smooth',block:'start'})});actions.appendChild(open);
   item.appendChild(actions);box.appendChild(item);
