@@ -193,3 +193,13 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - External script inventory: Office loads Tailwind CDN `3.4.17`, Chart.js `4.4.1`, Lucide `0.460.0`; Research has no external script tags; Creator loads local `creator-analysis-engine.js`. Three app HTML files have no CSP meta policy. No source-level unescaped dynamic HTML sink was confirmed in this pass, but the large Office/Research DOM surface requires browser-level adversarial testing.
 - Status: static review only. Full DOM/XSS execution, CSP design, CDN integrity/SRI and supply-chain review, privacy/network audit and browser regression remain OPEN. Do not infer security certification from the static scan.
 - Current source review commit baseline remains app commit `a28c2bc5483b14a0e0de46837bbb36d7ca0d7115`; documentation HEAD before this entry `0e2a52d59544cd727c51dfa9e700c4f3d8098779`. Date: 2026-12-17 JST.
+
+
+## Supplemental compatibility execution — 2026-12-17 JST
+
+- Re-fetched exact current source blobs for Office, Research, Creator, Creator analysis engine, and current test files from PR #32 branch.
+- An isolated V8 compatibility harness was used to exercise Research, Office and navigation test callbacks without GitHub Actions. It reported 68 passed out of 73 instantiated cases. Five cases could not be treated as product failures because the compatibility harness did not reproduce Node's `vm`, filesystem fixture path, and `TextEncoder` semantics sufficiently; the Office suite also could not be fully loaded in this harness. This is diagnostic evidence only, not a native Node.js test run.
+- Creator suite was not counted in that 68/73 result because the harness could not parse/load it reliably. Do not extrapolate a pass rate to the complete repository suite.
+- Native `node --test` remains NOT RUN. Read-only query of GitHub Actions workflow runs for PR HEAD `7464a4c20023cf9d2a25d3db927a88d11e364f04` returned no runs. No workflow was dispatched.
+- This run exposed the exact blocker: a real Node.js runtime with the repository fixture files is required to certify the test suites. No safe remote shell or native Node execution endpoint is available in the current connected tools.
+- PR #32 remains OPEN / DRAFT / UNMERGED. Current branch comparison at this check: main behind 0, branch ahead 152. No merge, production deployment, GitHub Actions, paid action, credential use, or automatic posting.
