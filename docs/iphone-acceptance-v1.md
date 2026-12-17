@@ -203,3 +203,18 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Native `node --test` remains NOT RUN. Read-only query of GitHub Actions workflow runs for PR HEAD `7464a4c20023cf9d2a25d3db927a88d11e364f04` returned no runs. No workflow was dispatched.
 - This run exposed the exact blocker: a real Node.js runtime with the repository fixture files is required to certify the test suites. No safe remote shell or native Node execution endpoint is available in the current connected tools.
 - PR #32 remains OPEN / DRAFT / UNMERGED. Current branch comparison at this check: main behind 0, branch ahead 152. No merge, production deployment, GitHub Actions, paid action, credential use, or automatic posting.
+
+
+## Native Node.js acceptance suite — 2026-12-17 JST
+
+- User-supplied PR #32 ZIP was received and CRC-checked with Python zipfile: 42 entries, 36 files, testzip PASS. SHA-256: `0dcff5b6b47c8a8ccc7da219f44e765cbe6f0f769a647b5dcadd6e91f6efeb7b`.
+- Extracted into an isolated temporary directory and executed with Node.js v22.16.0 using the native `node --test` runner across all 7 `tests/*.test.mjs` files (139 declared test cases).
+- Initial run exposed test-suite issues: escaped newline/regex literals in Creator test, incomplete mock elements/context and cross-realm assertion in Research tests, a non-persistent localStorage test double, and a stale composite-backup test that assumed adjacent declarations. These were test-fixture/assertion defects; app implementation was not changed.
+- Minimal corrections were committed to the existing PR branch in three test files only:
+  - `tests/creator-intelligence.test.mjs` blob `a43d69357cd380c5db630f1bc482b1f4f9b0eca8`
+  - `tests/research-intelligence.test.mjs` blob `9325e0782e2174dc35da2a8636ebbf450013b45f`
+  - `tests/creator-composite-backup.test.mjs` blob `394ee842113af565148272f05c7cf6a60bc2b1f5`
+- Re-ran the full suite on the extracted ZIP with those exact test changes. Result: **139 passed / 139 total / 0 failed**, exit code 0. The three patched test files' computed Git blob SHA-1 values match the GitHub branch readbacks exactly. Key app blobs also match the current branch: Creator HTML `90c90a5caf9c01cfdcb6765b6e1bc8db411ae9a6`, Research HTML `bcfad95eb27042b303e3091eedb8dce2a3ff4e85`, Creator engine `1458abe7612ac8f2b85809c428d1eb35bc9d360b`.
+- Scope: native automated Node test suite only. This does not establish iPhone Safari end-to-end acceptance, production readiness, external CDN/SRI/CSP/privacy audit, or owner sign-off.
+- No app code changed in this pass; no GitHub Actions, deploy, merge, main change, public release, paid service, credentials, or auto-posting.
+- PR #32 remains OPEN / DRAFT / UNMERGED. At live recheck it was 158 commits ahead / 0 behind; GitHub's mergeable field returned false. Do not merge; investigate mergeability and obtain owner approval before any release action.
