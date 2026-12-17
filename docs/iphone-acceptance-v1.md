@@ -240,3 +240,13 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Incomplete recipe submission must show a validation alert and must not add a recipe or increment the recipe count. A disposable VM regression test covers this exact behavior; it does not touch the user's browser storage.
 - Imported legacy/incomplete recipes remain readable so existing backups are not discarded. They are visibly marked incomplete and remain blocked from prompt generation until corrected.
 - iPhone manual acceptance remains pending on the deployed preview: use only a disposable channel/recipe in a separate test profile. Submit one missing observation field and confirm rejection/count unchanged; then submit a complete fixture and confirm it saves. Do not edit or delete the user's existing recipe.
+
+
+## Current test-source inventory clarification — 2026-12-18 JST
+
+- Re-read all seven test files from the current PR branch and counted top-level Node `test()` declarations directly: Creator Analysis Engine 19; Creator composite backup 22; Creator download/export 6; Creator Intelligence UI 24; navigation 1; Office HTML output safety 10; Research Intelligence 53. Total: **135 top-level test declarations**.
+- Exact branch blob SHAs at this readback: `b1d687dd0d47340cc36762a195bb3ca2590a5c62`, `394ee842113af565148272f05c7cf6a60bc2b1f5`, `590c490e7efe51a530cb56d4d2f46f5af96f142e`, `c39ec3d867883661eedf4d9590b1d4a57ce1eeec`, `b4186bcb92459b167b6905826252bfb9f6b73321`, `584fc2f08e3e022e2833bec000e66bd9f2da11ac`, `9325e0782e2174dc35da2a8636ebbf450013b45f`.
+- The previously recorded **142/142** is the isolated V8 compatibility harness's reported check count, not the number of top-level `test()` declarations. Keep those metrics separate. The historical native Node.js v22.16.0 139/139 run came from an earlier user-supplied ZIP plus test-only corrections; it is not proof of execution on the current exact HEAD.
+- Current exact-HEAD native `node --test` remains unverified. GitHub direct download and DNS access were unavailable in the execution environment; GitHub Actions remain intentionally unused. Do not claim native full-suite PASS from the V8 count.
+- Release remains NO-GO pending exact-HEAD native suite in an approved no-Actions environment, remaining iPhone Safari acceptance, browser security/privacy/storage audit, and owner release decision.
+- Source: GitHub branch file readbacks for all seven test files; 2026-12-18 JST.
