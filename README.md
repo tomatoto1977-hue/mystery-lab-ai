@@ -1,3 +1,12 @@
+## Current PR #32 integration status — 2026-12-17 JST
+
+- Current integration candidate: Draft PR #32, branch `integration/research-office-creator-20261216`; keep it unmerged pending owner approval and acceptance.
+- Application source at `978d9331862e0bcd3cf8127438a606f91d052c18` is the verified app baseline. The branch has one later documentation-only commit, `4f5ca69351c46ec21f92f4eef067f488319622bf`, updating `docs/iphone-acceptance-v1.md`; no app source files changed in that commit.
+- Isolated Render preview: https://mystery-lab-ai-integration-pr32-preview.onrender.com/ (service `srv-dcgqq2dbedkc73c8a450`, autoDeploy OFF). Last verified LIVE deploy `dep-dch4nketlv9c73809jd0` reports app commit `978d9331862e0bcd3cf8127438a606f91d052c18`. This is deployment metadata parity, not browser/runtime acceptance.
+- The preview allowlist is `0.0.0.0/0`; use synthetic/disposable data only. Do not enter personal, confidential, or production records.
+- Current gate: READY FOR MANUAL IPHONE ACCEPTANCE, not PASS. Native `node --test`, exact-branch runtime/browser DOM and XSS checks, complete iPhone Safari Office/Research/Creator workflow, and release security review remain incomplete.
+- No production publish, merge, GitHub Actions run, automatic deploy, credentials, external API, or paid service was used for this status update.
+
 # Mystery Lab AI
 
 
