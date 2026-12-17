@@ -2,7 +2,7 @@
 'use strict';
 const stop=new Set('これ それ あれ この その あの ここ そこ ため こと もの よう です ます した して いる ある なる から まで そして しかし また でも ので という など について つまり とき ほう 自分 今回 動画 チャンネル'.split(' '));
 const rx={hook:/なぜ|どうして|まさか|実は|知らない|衝撃|驚|秘密|真相|理由|結末|最後|もし|本当に|一体|たった|わずか|危険|異常|謎|突然/,question:/\?|？|なぜ|どうして|でしょうか|なのか|何が|誰が|どこで|いつ/,reveal:/実は|ところが|しかし|意外|判明|明らか|発覚|真相|正体|結論|つまり|実際/,evidence:/資料|記録|証言|報告|調査|研究|統計|データ|映像|写真|文書|出典|公式|確認/,transition:/次に|一方|ところで|その後|さらに|では|続いて|そして|ところが|しかし|最後に/,emotion:/恐ろし|怖|衝撃|悲劇|残酷|驚|不気味|異常|危険|感動|怒り|悲し/,cta:/チャンネル登録|高評価|コメント|フォロー|次の動画|ご覧ください|概要欄|通知/};
-function toSec(s){const m=String(s).match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/);return m?Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]):null}
+function toSec(s){const m=String(s).match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/);if(!m)return null;const minutes=Number(m[2]),seconds=Number(m[3]);if(minutes>59||seconds>59)return null;return Number(m[1]||0)*3600+minutes*60+seconds}
 function parse(raw){
  const source=String(raw||'').replace(/\r/g,'').split('\n');
  const rows=[];
