@@ -183,3 +183,13 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - PR #32 remains OPEN / DRAFT / UNMERGED. No merge, production publication, auto-deploy enablement, GitHub Actions, credential use, paid service, external API or automatic posting.
 - This checklist records verified results and open gaps; it does not authorize release.
 - Source/evidence date: 2026-12-17 JST. User-provided screenshots and GitHub/Render readbacks are the evidence sources.
+
+
+## Additional source security review — 2026-12-17 JST
+
+- Re-read the exact current app blobs (Office `3e7024657f8654b0a3653d7e2d52b247d95545e2`, Research `bcfad95eb27042b303e3091eedb8dce2a3ff4e85`, Creator `90c90a5caf9c01cfdcb6765b6e1bc8db411ae9a6`).
+- Static sink inventory: Office has 22 `.innerHTML =` sites; Research 28; Creator 4. No `insertAdjacentHTML`, `eval(`, `new Function`, or `document.write` found in these three app files. Research defines `esc()` encoding ampersand, angle brackets, both quote types and uses it for user-controlled HTML fragments. Creator uses `esc()` for dynamic text/attribute values; channel/recipe URLs are constrained to HTTPS by validation. Office dynamic render paths use `escapeHtml()` for editable/user-controlled text and `safeAvatarUrl()` restricts avatar sources to embedded JPEG data URLs.
+- Current Office safety suite contains 10 named tests for escaping, nullish input, avatar allowlist, dynamic sinks, archive/prompt/step output, department duties, invalid department selection, and dormant API/approval paths. Test definitions only; suite not executed natively.
+- External script inventory: Office loads Tailwind CDN `3.4.17`, Chart.js `4.4.1`, Lucide `0.460.0`; Research has no external script tags; Creator loads local `creator-analysis-engine.js`. Three app HTML files have no CSP meta policy. No source-level unescaped dynamic HTML sink was confirmed in this pass, but the large Office/Research DOM surface requires browser-level adversarial testing.
+- Status: static review only. Full DOM/XSS execution, CSP design, CDN integrity/SRI and supply-chain review, privacy/network audit and browser regression remain OPEN. Do not infer security certification from the static scan.
+- Current source review commit baseline remains app commit `a28c2bc5483b14a0e0de46837bbb36d7ca0d7115`; documentation HEAD before this entry `0e2a52d59544cd727c51dfa9e700c4f3d8098779`. Date: 2026-12-17 JST.
