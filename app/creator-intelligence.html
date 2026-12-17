@@ -253,6 +253,22 @@ load();render();
 (()=>{'use strict';
 const KEY='mystery-lab-creator-analysis-reports-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''), $=id=>document.getElementById(id);
 let reports=[],current=null,historyBlocked=false;
+function reportQuality(r){
+ let channels=[];
+ try{
+  const suffix=window.location?.search?.includes('creator-sample=1')?'-sample':'';
+  const library=JSON.parse(localStorage.getItem('mystery-lab-creator-intelligence-v1'+suffix)||'null');
+  if(library&&Array.isArray(library.channels))channels=library.channels;
+ }catch(e){}
+ const channelName=String(r.channel||'').trim();
+ const hasChannel=channels.some(c=>String(c.name||'').trim()===channelName);
+ const hasVideo=/^https:\/\/[^\s]+$/i.test(String(r.video_url||'').trim());
+ const hasTitle=String(r.title||'').trim().length>0;
+ const transcript=Number(r.evidence?.transcript_lines||0);
+ const mismatch=Boolean(channelName&&channels.length&&!hasChannel);
+ const complete=Boolean(hasChannel&&hasVideo&&hasTitle&&transcript>0&&r.metrics?.confidence==='十分');
+ return {complete,hasChannel,mismatch,hasVideo,hasTitle,transcript};
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function validStoredReport(r){
  if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||r.id.length>120||typeof r.analyzed_at!=='string'||r.analyzed_at.length>80||!Number.isFinite(Date.parse(r.analyzed_at)))return false;
