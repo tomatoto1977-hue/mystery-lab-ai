@@ -458,3 +458,47 @@ test('Creator transcript parser joins OCR timestamp-only rows and removes sync/m
   assert.match(rows[2].text, /32歳の男性/);
   assert.equal(rows[0].line, 1);
 });
+
+
+test('incomplete editing recipe is rejected at save time and not persisted', () => {
+  const { elements, store, alerts } = boot();
+  const set = (id, value) => { elements.get(id).value = String(value); };
+  set('channelName', 'Disposable test channel');
+  set('channelUrl', 'https://www.youtube.com/@disposable');
+  set('channelNiche', 'Mystery');
+  set('monthlyViews', '1000');
+  set('metricPeriod', '2026-11');
+  set('metricSource', 'manual fixture');
+  set('metricKind', 'estimated');
+  set('metricDate', '2026-12-17');
+  elements.get('channelForm').listeners.submit({ preventDefault() {} });
+  const channelId = [...elements.get('channelList').innerHTML.matchAll(/data-edit-channel="([^"]+)"/g)][0]?.[1];
+  assert.ok(channelId, 'disposable channel fixture is saved');
+
+  set('recipeChannel', channelId);
+  set('referenceVideo', 'https://www.youtube.com/watch?v=test');
+  set('referenceTitle', 'Disposable recipe validation test');
+  set('referenceViews', '100');
+  set('referenceDate', '2026-12-17');
+  set('videoLength', '30 seconds');
+  set('hook', '');
+  for (const [id, value] of Object.entries({
+    storyStructure: 'question then evidence',
+    editingPace: 'moderate',
+    visuals: 'observed',
+    captions: 'observed',
+    audio: 'observed',
+    transitions: 'observed',
+    retention: 'open loop',
+    ending: 'answer',
+    whatToLearn: 'structure',
+    originality: 'original'
+  })) set(id, value);
+
+  elements.get('recipeForm').listeners.submit({ preventDefault() {} });
+  const saved = JSON.parse(store.get('mystery-lab-creator-intelligence-v1'));
+  assert.equal(saved.channels.length, 1);
+  assert.equal(saved.recipes.length, 0, 'incomplete recipe is not persisted');
+  assert.equal(String(elements.get('recipeCount').textContent), '0');
+  assert.match(alerts.at(-1), /11項目すべての観察内容/);
+});
