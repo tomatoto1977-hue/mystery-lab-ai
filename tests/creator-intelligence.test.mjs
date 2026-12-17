@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../app/creator-intelligence.html', import.meta.url), 'utf8');
 const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(source => source.trim());
+const downloadScript = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(source => source.includes('function download('));
 assert.ok(script, 'inline application script exists');
 
 function boot(history = { raw: () => null, validate: () => true, replace() {}, restore() {} }, search = '') {
@@ -318,14 +319,14 @@ test('Creator CSV export prefixes spreadsheet formulas and preserves UTF-8 BOM a
 });
 
 test('Creator CSV download retains its Blob URL long enough for mobile Safari', () => {
-  const start = script.indexOf('function download(');
-  const end = script.indexOf("\n$('downloadPrompt')", start);
+  const start = downloadScript.indexOf('function download(');
+  const end = downloadScript.indexOf("\n$('downloadPrompt')", start);
   assert.ok(start >= 0 && end > start, 'download helper exists');
   let clicked = false, revoked = null, delay = 0;
   const anchor = { set href(value) { this.url = value; }, set download(value) { this.filename = value; }, click() { clicked = true; } };
   const URLStub = { createObjectURL() { return 'blob:creator-export'; }, revokeObjectURL(value) { revoked = value; } };
-  const safeStart = script.indexOf('function safeDownloadFilename(');
-  const safeEnd = script.indexOf('\nfunction buildChannelCsv(', safeStart);
+  const safeStart = downloadScript.indexOf('function safeDownloadFilename(');
+  const safeEnd = downloadScript.indexOf('\nfunction buildChannelCsv(', safeStart);
   assert.ok(safeStart >= 0 && safeEnd > safeStart, 'safe filename helper exists');
   const safeDownloadFilename = vm.runInNewContext('(' + script.slice(safeStart, safeEnd).trim() + ')');
   const context = {
