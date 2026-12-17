@@ -1,11 +1,14 @@
 ## Current PR #32 integration status — 2026-12-17 JST
 
-- Current integration candidate: Draft PR #32, branch `integration/research-office-creator-20261216`; keep it unmerged pending owner approval and acceptance.
-- Application source at `978d9331862e0bcd3cf8127438a606f91d052c18` is the verified app baseline. The branch contains multiple documentation-only commits after the app baseline, updating `docs/iphone-acceptance-v1.md` and this README status note. None changes app source files.
-- Isolated Render preview: https://mystery-lab-ai-integration-pr32-preview.onrender.com/ (service `srv-dcgqq2dbedkc73c8a450`, autoDeploy OFF). Last verified LIVE deploy `dep-dch4nketlv9c73809jd0` reports app commit `978d9331862e0bcd3cf8127438a606f91d052c18`. This is deployment metadata parity, not browser/runtime acceptance.
-- The preview allowlist is `0.0.0.0/0`; use synthetic/disposable data only. Do not enter personal, confidential, or production records.
-- Current gate: READY FOR MANUAL IPHONE ACCEPTANCE, not PASS. Native `node --test`, exact-branch runtime/browser DOM and XSS checks, complete iPhone Safari Office/Research/Creator workflow, and release security review remain incomplete.
-- No production publish, merge, GitHub Actions run, automatic deploy, credentials, external API, or paid service was used for this status update.
+- Integration candidate: Draft PR #32, branch `integration/research-office-creator-20261216`; current branch HEAD `1b077a41c136b9f7b07166b18138620d41292df7` (documentation-only update after app baseline). PR remains OPEN / DRAFT / UNMERGED; mergeable metadata is true, but this is not release approval.
+- Application baseline: `a28c2bc5483b14a0e0de46837bbb36d7ca0d7115`. Current app blobs read from the branch: Office `3e7024657f8654b0a3653d7e2d52b247d95545e2`, Research `bcfad95eb27042b303e3091eedb8dce2a3ff4e85`, Creator `90c90a5caf9c01cfdcb6765b6e1bc8db411ae9a6`, Creator engine `1458abe7612ac8f2b85809c428d1eb35bc9d360b`.
+- Isolated Render preview: https://mystery-lab-ai-integration-pr32-preview.onrender.com/ (service `srv-dcgqq2dbedkc73c8a450`, autoDeploy OFF). Latest verified LIVE deploy `dep-dchniak0916s73du8r7g` reports app commit `a28c2bc5483b14a0e0de46837bbb36d7ca0d7115`. This is deploy metadata parity, not full browser/runtime acceptance.
+- User iPhone evidence (2026-12-17): Creator report details display (title/channel/time, 124 caption rows, 124 timecodes, 2,133 words, 113 words/min); same report card and details remain visible after Safari reload. PASS for Creator detail rendering and history persistence/redisplay. The 100/100 metric is explicitly labelled comparison-only, not a quality certification score.
+- Research evidence from earlier user iPhone sessions: Safari restart persistence for visible disposable records; ZIP extraction and preview of all nine CSV files. Full Numbers edit/import round-trip and all hidden columns/values remain unverified.
+- Current test source contains 23 Creator, 53 Research, 10 Office safety, and 1 navigation test definitions (87 total). These definitions are not a test-run result. Native `node --test` remains NOT RUN; GitHub Actions intentionally unused. Earlier isolated V8 harness evidence is documented separately and is not native Node execution.
+- Static source review: Office, Research, and Creator inline scripts parse; duplicate HTML IDs were 0 at last source scan. Office references Tailwind CDN, Chart.js CDN, Lucide CDN and Google Fonts; no CSP meta was found in the three app documents. Full DOM/XSS, CSP/supply-chain, privacy, offline and storage-expiry review remains open.
+- Preview IP allowlist is `0.0.0.0/0`; use synthetic/disposable data only. Do not enter personal, confidential, or production records.
+- Release gate remains NO-GO pending native test execution (without GitHub Actions), exact-head iPhone workflow checks for Creator JSON/CSV and recipe refusal, current-head Research export/merge regression, and security/owner review. Do not merge, publish to production, enable auto-deploy, run Actions, use credentials, incur charges, or post automatically without explicit approval.
 
 # Mystery Lab AI
 
