@@ -3,7 +3,27 @@
 const stop=new Set('これ それ あれ この その あの ここ そこ ため こと もの よう です ます した して いる ある なる から まで そして しかし また でも ので という など について つまり とき ほう 自分 今回 動画 チャンネル'.split(' '));
 const rx={hook:/なぜ|どうして|まさか|実は|知らない|衝撃|驚|秘密|真相|理由|結末|最後|もし|本当に|一体|たった|わずか|危険|異常|謎|突然/,question:/\?|？|なぜ|どうして|でしょうか|なのか|何が|誰が|どこで|いつ/,reveal:/実は|ところが|しかし|意外|判明|明らか|発覚|真相|正体|結論|つまり|実際/,evidence:/資料|記録|証言|報告|調査|研究|統計|データ|映像|写真|文書|出典|公式|確認/,transition:/次に|一方|ところで|その後|さらに|では|続いて|そして|ところが|しかし|最後に/,emotion:/恐ろし|怖|衝撃|悲劇|残酷|驚|不気味|異常|危険|感動|怒り|悲し/,cta:/チャンネル登録|高評価|コメント|フォロー|次の動画|ご覧ください|概要欄|通知/};
 function toSec(s){const m=String(s).match(/^(?:(\d{1,2}):)?(\d{1,2}):(\d{2})$/);return m?Number(m[1]||0)*3600+Number(m[2])*60+Number(m[3]):null}
-function parse(raw){return String(raw||'').split(/\r?\n/).map((s,i)=>{s=s.trim();if(!s)return null;const m=s.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?\s*(?:[-–—|：:]\s*)?(.+)$/);return m?{time:toSec(m[1]),stamp:m[1],text:m[2].trim(),line:i+1}:{time:null,stamp:null,text:s,line:i+1}}).filter(Boolean)}
+function parse(raw){
+ const source=String(raw||'').replace(/\r/g,'').split('\n');
+ const rows=[];
+ let pending=null;
+ const clean=s=>String(s||'').replace(/\[音楽\]|\[music\]/gi,' ').replace(/\s+/g,' ').trim();
+ const flush=()=>{if(pending){pending.text=clean(pending.text);if(pending.text&&pending.text!=='動画に同期')rows.push(pending);pending=null;}};
+ source.forEach((rawLine,i)=>{
+  const s=rawLine.trim();
+  if(!s||s==='動画に同期')return;
+  const m=s.match(/^\[?(\d{1,2}:\d{2}(?::\d{2})?)\]?(?:\s*[-–—|：:]\s*|\s+)?(.*)$/);
+  if(m&&toSec(m[1])!==null){
+   flush();
+   pending={time:toSec(m[1]),stamp:m[1],text:m[2]||'',line:i+1};
+   return;
+  }
+  if(pending){pending.text+=' '+s;}
+  else rows.push({time:null,stamp:null,text:clean(s),line:i+1});
+ });
+ flush();
+ return rows;
+}
 function tokens(s){if(typeof Intl!=='undefined'&&Intl.Segmenter){const seg=new Intl.Segmenter('ja',{granularity:'word'});return Array.from(seg.segment(String(s||''))).filter(x=>x.isWordLike&&x.segment.length>=2).map(x=>x.segment)}return String(s||'').match(/[一-龯ぁ-んァ-ヶー]{2,}|[a-zA-Z0-9]{3,}/g)||[]}
 function parseCaptionFile(raw){const text=String(raw||'').replace(/^\uFEFF/,'').replace(/\r/g,'');const blocks=text.split(/\n\s*\n/);const out=[];for(const block of blocks){const lines=block.split('\n').map(x=>x.trim()).filter(Boolean);const ti=lines.findIndex(x=>/^(?:\d{2}:)?\d{2}:\d{2}[,.]\d{3}\s*-->/.test(x));if(ti>=0){const m=lines[ti].match(/^((?:\d{2}:)?\d{2}:\d{2})[,.]\d{3}/);if(m){let stamp=m[1];if(stamp.split(':').length===2)stamp='00:'+stamp;out.push('['+stamp+'] '+lines.slice(ti+1).filter(x=>!/^\d+$/.test(x)&&!/^WEBVTT/.test(x)).join(' '));}}}if(out.length)return out.join('\n');return text.replace(/^WEBVTT[^\n]*\n?/,'').trim();}
 function hits(s){return Object.keys(rx).filter(k=>rx[k].test(s))}
