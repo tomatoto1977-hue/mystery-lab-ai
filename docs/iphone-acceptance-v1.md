@@ -375,3 +375,13 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Evidence is user-provided screenshots in the 2026-12-18 conversation. This does not establish Safari force-quit/reopen persistence, browser storage quota/eviction behavior, or full release readiness.
 - Next outstanding device acceptance: preserve the existing data and backup; close Safari fully, reopen the same preview URL, and verify both existing Research cases remain. Do not clear website data or delete records.
 - PR remains OPEN / DRAFT / UNMERGED; release NO-GO until remaining acceptance/security gates close. No app code, deployment, merge, Actions, or user data were changed for this evidence record.
+
+
+## Safari force-quit/reopen persistence — user screenshot 2026-12-18 JST
+
+- Following the request to fully close Safari and reopen the same PR #32 preview URL, the user supplied an iPhone screenshot showing the Research page with the two previously imported case cards still present (dashboard: 2 cases / 0 sources / 0 claims).
+- Acceptance result: **PASS — visible Research case persistence after the requested Safari close/reopen cycle**. No JSON re-import, new case entry, or data clearing is indicated in the screenshot sequence.
+- Scope limitation: screenshot proves the two visible records remained available after the reported reopen; it does not independently prove browser process termination mechanics, long-term storage durability, quota/eviction resistance, or every record collection.
+- This closes the outstanding Research Safari restart persistence UI acceptance item for the two existing cases. Research core iPhone acceptance is now complete for the tested scope: built-in storage self-test, JSON backup download/parse, JSON restore with IndexedDB readback, CSV ZIP export (9 CSV files), additive merge idempotency, and visible two-case persistence after Safari reopen.
+- Remaining release gates are broader security/privacy/CDN/CSP/offline/storage-retention review and Creator Intelligence iPhone acceptance. PR #32 remains OPEN / DRAFT / UNMERGED; release NO-GO until these are resolved and owner explicitly approves release.
+- Evidence source: user-provided iPhone screenshot IMG_8105.png, received 2026-12-18 JST, after requested Safari reopen.
