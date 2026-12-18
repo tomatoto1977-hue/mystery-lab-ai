@@ -105,6 +105,17 @@ test('an editing recipe generates an original prompt from abstracted observation
   assert.match(prompt, /台本.*コピーしない/s);
 });
 
+test('empty recipe submission bypasses native browser validation and shows the app validation message', () => {
+  const { elements, alerts, store } = boot(undefined, '?creator-sample=1');
+  const formMarkup = html.match(/<form id="recipeForm"[^>]*>/)?.[0] || '';
+  assert.match(formMarkup, /\\bnovalidate\\b/, 'custom validation must run instead of silent native required-field blocking');
+  elements.get('recipeForm').listeners.submit({ preventDefault() {} });
+  assert.equal(alerts.length, 1, 'an explanatory validation message is shown');
+  assert.match(alerts[0], /保存できません/);
+  assert.match(alerts[0], /対象チャンネル/);
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1-sample'), undefined, 'empty submission does not write data');
+});
+
 test('incomplete editing recipe blocks prompt generation and leaves output empty', async () => {
   const channel = { id: 'sample-channel', name: 'Sample mystery channel', url: 'https://www.youtube.com/@sample', niche: 'Mystery', language: '日本語', monthlyViews: 0, metricPeriod: 'unknown', metricSource: 'fixture', metricUrl: '', metricKind: 'unknown', metricKindLabel: '未取得', metricDate: '2026-12-16', format: 'Long-form', notes: '' };
   const recipe = { id: 'incomplete-recipe', channelId: channel.id, videoUrl: 'https://www.youtube.com/watch?v=sample', title: 'Sample reference', views: 'unknown', date: '2026-12-16', length: '', hook: 'Question', storyStructure: 'Evidence then reveal', editingPace: 'Measured', visuals: 'Unobserved', captions: 'Unobserved', audio: 'Unobserved', transitions: 'Unobserved', retention: 'Progressive disclosure', ending: 'Unobserved', whatToLearn: 'Structure', originality: 'Create original work' };
