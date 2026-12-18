@@ -1237,7 +1237,7 @@
             <img src="${escapeHtml(d.avatar)}" alt="${escapeHtml(d.fullName)}" class="w-12 h-12 rounded-2xl object-cover border border-[#e6d5c1]" />
             <div>
               <div class="flex items-center gap-2">
-                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e]">工程 ${d.step}</span>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e]">工程 ${escapeHtml(d.step)}</span>
                 <h3 class="text-base font-extrabold text-[#4a3b32]">${escapeHtml(d.dept)} — ${escapeHtml(d.fullName)}</h3>
               </div>
               <p class="text-xs text-[#8c7a6b] mt-0.5">担当：${escapeHtml(d.duties.join(' / '))}</p>
