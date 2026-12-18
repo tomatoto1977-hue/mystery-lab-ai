@@ -323,3 +323,13 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Acceptance result: **PASS — Research JSON backup download and file readability**. This establishes that the JSON backup was downloaded to the user-provided file attachment and is parseable. It does not establish import/restore, additive merge/replacement, or cross-session persistence.
 - No app source changed and no restore/import was performed. PR #32 remains OPEN / DRAFT / UNMERGED; release remains NO-GO pending remaining acceptance items.
 - Evidence sources: user-provided screenshot IMG_8094.png and uploaded JSON file `mystery-lab-research-backup 12.json`; reviewed 2026-12-18 JST.
+
+
+## Research JSON restore/import — user iPhone screenshot 2026-12-18 JST
+
+- User supplied iPhone screenshots from the PR #32 isolated preview. The success dialog explicitly reports: JSON backup imported (2 cases / 0 sources / 0 claims / IndexedDB write and readback verified). The page immediately after the dialog displays 2 cases, 0 sources/materials, and 0 verified claims.
+- Acceptance result: **PASS — Research JSON backup import into IndexedDB with write/readback verification**. This is a successful restore/import operation, distinct from the previously recorded download and JSON parseability check.
+- A separate subsequent screenshot shows a confirmation dialog warning that current data will be replaced by backup contents. That dialog alone does not establish that replacement was confirmed or completed. Do not count replacement-mode behavior as tested; if no further replacement test is intended, cancel rather than confirming a destructive overwrite.
+- Still unverified: additive merge behavior, explicit replacement-mode success, CSV ZIP download/extraction/content inspection, and Safari force-quit/reopen persistence beyond the import dialog's IndexedDB readback.
+- No app source changed. No merge, deploy, Actions, or publication performed. PR #32 remains OPEN / DRAFT / UNMERGED; release remains NO-GO.
+- Evidence source: user-provided iPhone screenshots IMG_8096.png, IMG_8097.png, IMG_8095.png; reviewed 2026-12-18 JST.
