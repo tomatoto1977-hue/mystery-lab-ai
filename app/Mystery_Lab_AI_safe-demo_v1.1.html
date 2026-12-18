@@ -1020,10 +1020,10 @@
           <button type="button" data-vnode-idx="${idx}" class="vnode-btn relative text-center p-2 rounded-2xl border-2 transition bg-white flex flex-col items-center justify-between ${borderCls}">
             ${badge}
             <div class="w-full aspect-square rounded-xl overflow-hidden bg-[#faf3e8] mb-1.5">
-              <img src="${d.avatar}" alt="${d.fullName}" class="w-full h-full object-cover ${animCls}" />
+              <img src="${escapeHtml(d.avatar)}" alt="${escapeHtml(d.fullName)}" class="w-full h-full object-cover ${animCls}" />
             </div>
-            <div class="text-[10px] font-bold text-[#8c7a6b] truncate w-full leading-tight">${d.dept}</div>
-            <div class="text-xs sm:text-sm font-extrabold text-[#4a3b32] truncate w-full leading-tight mt-0.5">${d.aiName}</div>
+            <div class="text-[10px] font-bold text-[#8c7a6b] truncate w-full leading-tight">${escapeHtml(d.dept)}</div>
+            <div class="text-xs sm:text-sm font-extrabold text-[#4a3b32] truncate w-full leading-tight mt-0.5">${escapeHtml(d.aiName)}</div>
           </button>
         `;
       }).join('');
@@ -1088,7 +1088,7 @@
 
       if (runningIdx >= 0) {
         const rd = state.departments[runningIdx];
-        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#f48fb1] text-xs font-extrabold text-[#d85a87] animate-pulse">${rd.dept}：${rd.workBubble}</span>`;
+        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#f48fb1] text-xs font-extrabold text-[#d85a87] animate-pulse">${escapeHtml(rd.dept)}：${escapeHtml(rd.workBubble)}</span>`;
       } else if (doneDepts.length === 9) {
         doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-emerald-300 text-xs font-extrabold text-emerald-700">社長室：最終確認OK</span>`;
       } else {
@@ -1096,7 +1096,7 @@
       }
 
       todoEl.innerHTML = todoDepts.length
-        ? todoDepts.slice(0, 3).map(d => `<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">${d.dept}</span>`).join('')
+        ? todoDepts.slice(0, 3).map(d => `<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">${escapeHtml(d.dept)}</span>`).join('')
         : '<span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">全部署完了！</span>';
 
       consultEl.innerHTML = `
@@ -1186,10 +1186,10 @@
         return `
           <button type="button" data-step-idx="${idx}" class="step-select-btn w-full text-left p-2.5 rounded-2xl border-2 transition flex items-center justify-between gap-2 ${isSelected ? 'bg-white border-[#f48fb1] shadow-sm' : 'bg-[#fdfaf2] border-[#e6d5c1] hover:bg-white'}">
             <div class="flex items-center gap-2.5 min-w-0">
-              <img src="${d.avatar}" alt="${d.aiName}" class="w-8 h-8 rounded-xl object-cover shrink-0 border border-[#e6d5c1]" />
+              <img src="${escapeHtml(d.avatar)}" alt="${escapeHtml(d.aiName)}" class="w-8 h-8 rounded-xl object-cover shrink-0 border border-[#e6d5c1]" />
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-[#4a3b32] truncate">0${d.step} ${d.dept}</div>
-                <div class="text-[11px] text-[#8c7a6b] truncate">${d.fullName}</div>
+                <div class="text-xs font-extrabold text-[#4a3b32] truncate">0${d.step} ${escapeHtml(d.dept)}</div>
+                <div class="text-[11px] text-[#8c7a6b] truncate">${escapeHtml(d.fullName)}</div>
               </div>
             </div>
             <div class="shrink-0">${badge}</div>
@@ -1215,13 +1215,13 @@
       panel.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e6d5c1] pb-3.5">
           <div class="flex items-center gap-3">
-            <img src="${d.avatar}" alt="${d.fullName}" class="w-12 h-12 rounded-2xl object-cover border border-[#e6d5c1]" />
+            <img src="${escapeHtml(d.avatar)}" alt="${escapeHtml(d.fullName)}" class="w-12 h-12 rounded-2xl object-cover border border-[#e6d5c1]" />
             <div>
               <div class="flex items-center gap-2">
                 <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e]">工程 ${d.step}</span>
-                <h3 class="text-base font-extrabold text-[#4a3b32]">${d.dept} — ${d.fullName}</h3>
+                <h3 class="text-base font-extrabold text-[#4a3b32]">${escapeHtml(d.dept)} — ${escapeHtml(d.fullName)}</h3>
               </div>
-              <p class="text-xs text-[#8c7a6b] mt-0.5">担当：${d.duties.join(' / ')}</p>
+              <p class="text-xs text-[#8c7a6b] mt-0.5">担当：${escapeHtml(d.duties.join(' / '))}</p>
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -1240,8 +1240,8 @@
 
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs font-bold text-[#7a6859]">
-            <span>出力物（${d.deliverables}）</span>
-            ${res?.updatedAt ? `<span>更新: ${res.updatedAt}</span>` : ''}
+            <span>出力物（${escapeHtml(d.deliverables)}）</span>
+            ${res?.updatedAt ? `<span>更新: ${escapeHtml(res.updatedAt)}</span>` : ''}
           </div>
           ${res?.content ? `
             <textarea id="stepOutputTextarea" rows="11" class="w-full p-3.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] leading-relaxed focus:outline-none focus:border-[#f48fb1]">${escapeHtml(res.content)}</textarea>
@@ -1318,26 +1318,26 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <img src="${d.avatar}" alt="${d.fullName}" class="w-12 h-12 rounded-2xl object-cover border border-[#e6d5c1]" />
+                <img src="${escapeHtml(d.avatar)}" alt="${escapeHtml(d.fullName)}" class="w-12 h-12 rounded-2xl object-cover border border-[#e6d5c1]" />
                 <div>
-                  <div class="text-xs font-bold text-[#8c7a6b]">${d.dept}</div>
-                  <div class="text-sm font-extrabold text-[#4a3b32]">${d.fullName}</div>
+                  <div class="text-xs font-bold text-[#8c7a6b]">${escapeHtml(d.dept)}</div>
+                  <div class="text-sm font-extrabold text-[#4a3b32]">${escapeHtml(d.fullName)}</div>
                 </div>
               </div>
               <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e] font-bold">工程 ${d.step}</span>
             </div>
             <ul class="space-y-1 text-xs text-[#5c4a3e]">
-              ${d.duties.map(item => `<li>・${item}</li>`).join('')}
+              ${d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join('')}
             </ul>
             <div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs text-[#7a6859]">
-              <strong>出力物：</strong>${d.deliverables}
+              <strong>出力物：</strong>${escapeHtml(d.deliverables)}
             </div>
             <div class="space-y-1">
               <div class="flex items-center justify-between">
                 <label class="text-xs font-bold text-[#7a6859]">AI社員プロンプト</label>
-                <button type="button" data-copy-prompt="${d.id}" class="text-[11px] font-bold text-[#d85a87]">コピー</button>
+                <button type="button" data-copy-prompt="${escapeHtml(d.id)}" class="text-[11px] font-bold text-[#d85a87]">コピー</button>
               </div>
-              <textarea data-edit-prompt="${d.id}" rows="4" class="w-full p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-xs text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]">${escapeHtml(d.prompt)}</textarea>
+              <textarea data-edit-prompt="${escapeHtml(d.id)}" rows="4" class="w-full p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-xs text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]">${escapeHtml(d.prompt)}</textarea>
             </div>
           </div>
         </div>
@@ -1453,7 +1453,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/\'/g, '&#39;');
     }
 
     function showToast(msg) {
