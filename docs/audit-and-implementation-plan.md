@@ -92,3 +92,14 @@ Research → Evidence Review → Audience/Market Insight → Strategy Decision �
 - Authenticated gateway currently emits `Content-Security-Policy-Report-Only`, not enforced CSP. Its restrictive policy is not compatible with current external CDN and inline-script usage; enforcing it unchanged would likely break the app. CSP-compatible asset/script refactor plus browser verification is required.
 - Static scan counted 65 `.innerHTML =` assignments across app HTML/JS. Native suite includes escaping regressions, but the complete context-by-context sink review is not yet done. Test pass is not a DOM-XSS certification.
 - Release remains NO-GO pending complete sink review, CSP/SRI strategy with Safari verification, privacy/network/offline/iOS storage review, and full cross-department browser workflow acceptance.
+
+
+## 2026-12-19 JST — HTML output safety follow-up
+
+- A context-specific review of the safe-demo organization-card template found one raw dynamic interpolation: `d.step` was inserted into HTML without `escapeHtml()`. The value is currently a fixed workflow step, but the sink was hardened rather than relying on that assumption.
+- Minimal fix: `工程 ${escapeHtml(d.step)}` in `app/Mystery_Lab_AI_safe-demo_v1.1.html`.
+- Regression coverage added to `tests/office-html-output-safety.test.mjs`: assert the organization-card sink contains the escaped interpolation and that the raw interpolation is absent.
+- GitHub commits: app `a91a05c7273d19869fdc89117b1b65395100e0be`; test `4468eeb7fc7ea743369385a644da434e42dd9c44`.
+- Local Node.js v22.16.0 full suite rerun after the change: 152 PASS / 0 FAIL / 0 skipped. The change adds assertions to an existing test, so the total test count remains 152.
+- GitHub readback blob hashes match the locally tested files: app `c00cf845170ee76a7c9d0ba217e7a92c2f389700`; test `f3a02ebf8a3d8e6496e8bd6f7b33ac59fc5c350c`.
+- Scope: this closes one identified raw interpolation, not all 65 previously inventoried `innerHTML` sinks. External CDN/SRI and enforced CSP work, complete DOM-XSS review, privacy/network/offline/iOS storage review, and cross-department browser E2E remain open. PR #32 remains OPEN / DRAFT / UNMERGED; no deploy, merge, Actions, or public release.
