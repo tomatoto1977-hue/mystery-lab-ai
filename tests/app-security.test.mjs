@@ -73,3 +73,23 @@ test('Creator Intelligence escapes HTML and rejects non-HTTPS links', () => {
   assert.equal(validHttpsUrl('data:text/html,<script>alert(1)</script>'), false);
   assert.equal(validHttpsUrl('https://user:pass@example.com/'), false);
 });
+
+
+test('Research import validation accepts legacy-shaped records and rejects unsafe structures', () => {
+  const safeRecordValue = declaration(research, 'safeRecordValue');
+  const safeRecordCollection = declaration(research, 'safeRecordCollection');
+  const valid = declaration(research, 'valid');
+  const context = vm.createContext({});
+  vm.runInContext(safeRecordValue + '\\n' + safeRecordCollection + '\\n' + valid, context);
+  const check = context.valid;
+  const base = { schema_version: 1, cases: [{ id: 'CASE-1', title: 'Example' }], sources: [], claims: [] };
+  assert.equal(check(base), true);
+  assert.equal(check({ ...base, cases: [null] }), false);
+  assert.equal(check({ ...base, sources: ['not-a-record'] }), false);
+  assert.equal(check({ ...base, market_observations: {} }), false);
+  assert.equal(check({ ...base, cases: [{ id: 'CASE-1', nested: { deeper: { bad: 1 } } }] }), true);
+  const polluted = JSON.parse('{"schema_version":1,"cases":[{"id":"x","__proto__":{"polluted":true}}],"sources":[],"claims":[]}');
+  assert.equal(check(polluted), false);
+  assert.equal(check({ ...base, cases: [{ id: 'x', value: 'x'.repeat(100001) }] }), false);
+  assert.equal(check({ ...base, cases: [{ id: 'x', nested: { a: { b: { c: { d: { e: { f: { g: { h: { i: 1 } } } } } } } } }] }), false);
+});
