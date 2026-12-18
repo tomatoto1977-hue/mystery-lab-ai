@@ -936,7 +936,7 @@ test('handoff learning KPI selector escapes user-controlled measurement fields',
     kpi_results: [{
       id: 'KPI-1', strategy_id: 'ST-1',
       value: '<img src=x onerror=alert(1)>',
-      unit: 'views', period_start: '2026-12-01', period_end: '2026-12-16'
+      unit: '<svg onload=alert(2)>', period_start: '2026-12-01', period_end: '2026-12-16'
     }],
     handoffs: [], learning_records: []
   };
@@ -945,7 +945,9 @@ test('handoff learning KPI selector escapes user-controlled measurement fields',
   })[char]);
   load('renderHandoffLearning', { data, $: id => elements[id], esc }).fn();
   assert.ok(elements.learningResult.innerHTML.includes('&lt;img src=x onerror=alert(1)&gt;'));
+  assert.ok(elements.learningResult.innerHTML.includes('&lt;svg onload=alert(2)&gt;'));
   assert.ok(!elements.learningResult.innerHTML.includes('<img src=x onerror=alert(1)>'));
+  assert.ok(!elements.learningResult.innerHTML.includes('<svg onload=alert(2)>'));
 });
 
 
