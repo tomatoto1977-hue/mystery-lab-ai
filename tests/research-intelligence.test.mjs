@@ -947,3 +947,24 @@ test('handoff learning KPI selector escapes user-controlled measurement fields',
   assert.ok(elements.learningResult.innerHTML.includes('&lt;img src=x onerror=alert(1)&gt;'));
   assert.ok(!elements.learningResult.innerHTML.includes('<img src=x onerror=alert(1)>'));
 });
+
+
+test('initiative insight options escape hostile imported segment and problem text', () => {
+  const output = { value: '', innerHTML: '' };
+  const payload = '<img src=x onerror=alert(1)>';
+  const data = {
+    cases: [{ id: 'CASE-A', title: 'Fixture case' }],
+    customer_insights: [{
+      id: 'INS-XSS', case_id: 'CASE-A', segment: payload,
+      insight_problem: payload
+    }]
+  };
+  const esc = value => String(value ?? '').replace(/[&<>]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[char]);
+  const render = load('renderInitiativeOptions', {
+    data, $: () => output, esc,
+    caseName: id => id === 'CASE-A' ? 'Fixture case' : '案件不明'
+  }).fn;
+  render();
+  assert.ok(output.innerHTML.includes('&lt;img src=x onerror=alert(1)&gt;'));
+  assert.ok(!output.innerHTML.includes(payload));
+});
