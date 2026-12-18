@@ -75,3 +75,12 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - Added regression cases for missing required collections, invalid source/claim rows, optional learning-record structure, acceptance at 10,000 records, and rejection at 10,001 records.
 - Commits: app `17743599897d1f26b997e250a570299954c56d8b`; tests `268068a0eeed884e53dd65c0fbd86a0b226bc453`.
 - These tests are added but have not been executed on the current branch in this environment. No PASS claim is made; release remains NO-GO.
+
+
+## Backup restore relationship validation — 2026-12-18
+
+- The replace/restore path now calls `validateWorkspaceReferences()` before confirmation and persistence. It checks non-empty unique record IDs, valid case ownership for every non-case row, and all present cross-record links for claims, market observations, customer insights, strategy items, KPI results, handoffs, and learning records.
+- Optional links remain optional so older backups are not rejected merely for omitting newer relationship fields. Any supplied link must resolve to a record in the same case; malformed link-field types are rejected.
+- Added regression cases for a fully linked workspace, legacy optional-link omission, missing source/case references, cross-case references, duplicate IDs, invalid strategy links, and malformed link fields.
+- Commits: app `0cebaeef7596dabe359908fc05a858a473040523`; tests `df8719625b324da3ea1f80c21f8bb7fa65803410`.
+- These new tests have not been executed in the repository runtime. They are written, not verified PASS. The release remains NO-GO pending exact-HEAD test execution and the other release gates above.
