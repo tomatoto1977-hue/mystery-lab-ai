@@ -333,3 +333,14 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Still unverified: additive merge behavior, explicit replacement-mode success, CSV ZIP download/extraction/content inspection, and Safari force-quit/reopen persistence beyond the import dialog's IndexedDB readback.
 - No app source changed. No merge, deploy, Actions, or publication performed. PR #32 remains OPEN / DRAFT / UNMERGED; release remains NO-GO.
 - Evidence source: user-provided iPhone screenshots IMG_8096.png, IMG_8097.png, IMG_8095.png; reviewed 2026-12-18 JST.
+
+
+## Research CSV ZIP export — user iPhone download and uploaded archive 2026-12-18 JST
+
+- The user supplied the iPhone Safari download prompt screenshot IMG_8099.png showing `MysteryLab-CSV-Export-fixed.zip` from the PR #32 preview host, and then supplied the downloaded ZIP archive `MysteryLab-CSV-Export-fixed 7.zip` for inspection.
+- Archive integrity check (`ZipFile.testzip`) passed. Archive contains exactly 9 CSV files; all files decoded as UTF-8 with BOM handling and parsed successfully. Header widths: cases 13, sources 14, customer-insights 16, market-observations 15, strategy-items 33, kpi-actual-results 11, production-handoffs 17, learning-records 24, claims 13.
+- Parsed data rows: cases 2; each of the other eight CSV files 0 rows. These counts match the Research UI state (2 cases, 0 sources, 0 claims); empty dependent collections are expected for this test dataset.
+- Acceptance result: **PASS — Research CSV ZIP download, archive integrity, all 9 CSV entries and CSV parsing**. This verifies the exported archive itself. It does not claim that the user opened/extracted it in iOS Files; the archive was programmatically inspected after user upload.
+- Still unverified: JSON additive merge behavior, explicit replacement-mode success, and Safari force-quit/reopen persistence. No need to repeat completed JSON download/import or built-in storage self-test.
+- No app source changed; no user data was modified. PR #32 remains OPEN / DRAFT / UNMERGED; release remains NO-GO pending remaining gates.
+- Evidence sources: user screenshot IMG_8099.png; uploaded archive `MysteryLab-CSV-Export-fixed 7.zip`; local ZIP CRC and CSV parse verification; reviewed 2026-12-18 JST.
