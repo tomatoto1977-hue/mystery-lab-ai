@@ -174,7 +174,7 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 
 ## CSP dependency inventory — 2026-12-19 JST
 
-Source inspection covered all five HTML files on `feat/secure-preview-basic-auth-20261218` at HEAD `d96499f5bee1f433248f58a2693b1d0e3c1b0d0f`.
+Source inspection covered all five HTML files on `feat/secure-preview-basic-auth-20261218` at source HEAD `d96499f5bee1f433248f58a2693b1d0e3c1b0d0f` (inventory unchanged by following documentation-only commit).
 
 | HTML file | External dependencies | Inline script blocks | Inline style blocks |
 |---|---|---:|---:|
@@ -189,3 +189,11 @@ Source inspection covered all five HTML files on `feat/secure-preview-basic-auth
 - The active Report-Only policy has `script-src 'self'` and `style-src 'self'`; therefore it will report inline script/style violations across all five pages, plus the external script/font violations on Office and Safe Demo. Report-Only does not block execution.
 - This is a static markup inventory, not an exhaustive audit of dynamically constructed URLs, fetch/XHR/WebSocket destinations, imported resources, runtime violations, SRI integrity, DOM-XSS, or browser behavior. No live CSP report endpoint exists. Do not enforce the current policy yet.
 - Next safe steps: decide whether to self-host pinned CDN assets, remove inline code into local files or implement nonces/hashes, add explicit required-origin policy only after reviewing runtime network calls, then run browser and iPhone Safari acceptance before enforcement.
+
+
+## CSP Report-Only response regression — 2026-12-19 JST
+
+- Exact GitHub-readback `server.js` and `tests/preview-gateway.test.mjs` were reproduced in an isolated Node.js fixture. `node --check server.js`: PASS. `node --test tests/preview-gateway.test.mjs`: 10/10 PASS, including the new assertion that a static CSS asset response carries `Content-Security-Policy-Report-Only`.
+- This is a focused gateway suite only. The full repository suite (10 files / 166 declared test cases) remains NOT RUN. Browser runtime and iPhone Safari CSP violation capture remain NOT RUN.
+- The source inventory above confirms that the present Report-Only policy will generate expected inline and CDN/font violations. It remains diagnostic only; enforcement is not safe until dependencies and nonce/hash strategy are resolved.
+- Latest documentation checkpoint references branch HEAD after the inventory commit; no app code changed in that documentation-only commit.
