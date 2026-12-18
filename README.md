@@ -6,7 +6,7 @@
 - Added a regression fixture that creates an app-local symlink to an outside file and asserts 404 without disclosing its contents. The gateway tests also cover public health GET/HEAD and rejection of POST.
 - Verified GitHub blobs: `server.js` `c05787b0dccd2069ed4d123c0cf0ae1184c2e665`; `tests/preview-gateway.test.mjs` `5b80ca0e7141672c25edc77bf9151affee8029bd`.
 - Security review document update: `ca31a12897a0ba3efe741a3c7c4ea1fd677a630d`. This records the symlink risk, fix, and unexecuted regression test.
-- Test inventory: 10 files, 165 declared test cases. The full native command `node --test tests/*.test.mjs` has NOT been run on this exact branch HEAD. New tests are committed and read back, not claimed as executed PASS.
+- Test inventory: 10 files, 165 declared test cases. The exact GitHub-readback `server.js` passes `node --check`; the focused gateway suite `node --test tests/preview-gateway.test.mjs` passes 8/8 in an isolated local fixture, including symlink escape denial. The full native command `node --test tests/*.test.mjs` across all app and gateway tests has NOT been run on this exact branch HEAD.
 - Existing PR #32 remains OPEN / DRAFT / UNMERGED; `main` is unchanged. Render auto-deploy remains OFF; do not infer that these latest branch changes are deployed.
 - Release remains NO-GO pending exact-HEAD native suite, full app security/browser review, independent live HTTP verification, iPhone Safari acceptance, privacy/storage/offline review, and owner approval. No Actions, merge, deploy, publication, credential use, or spending.
 
