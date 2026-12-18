@@ -56,3 +56,14 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - Branch: `feat/secure-preview-basic-auth-20261218`.
 - Existing PR #32 remains OPEN / DRAFT / UNMERGED; main is unchanged.
 - No credentials or secret values are included in this document.
+
+
+## Follow-up hardening — Research import record structure (2026-12-18)
+
+- The Research Intelligence import/local-load validator now checks all required and optional collections that are present. Collection entries must be non-array objects; collection sizes are bounded (cases 3,000; other collections 10,000).
+- Nested record values are limited to JSON-like primitives, arrays and plain objects; non-finite numbers, unsupported value types, oversized strings, excessive nesting, excessive object key counts/key lengths, and prototype-sensitive keys (`__proto__`, `prototype`, `constructor`) are rejected.
+- This is a structural safety/robustness layer, not a complete per-field business schema. It does not prove every field has the expected domain-specific type, valid relationship, URL, or semantic content. Full taint review remains open.
+- Added regression cases in `tests/app-security.test.mjs` for a valid legacy-shaped dataset, invalid collection rows, non-array optional collections, prototype-sensitive keys, oversized strings and excessive nesting.
+- GitHub commit: `7c0b1b55a8e9e72d5abd8a66ab975e7a7f6d344b` (app validator); `a94f19557e7991323632246f563d3b6a7bc62e7c` (security regression tests). Both files were fetched back from GitHub and blob SHAs verified.
+- Test execution remains pending: GitHub raw source retrieval from the available container failed due DNS, and GitHub Actions was not run. The new tests are written but not PASS until executed on the exact branch HEAD.
+- Render autoDeploy remains OFF; this app change has not been deployed. The currently live authenticated preview still runs prior commit `1b31a264bbe0d88f7069fc47ff7639dd3ea8ce2c`.
