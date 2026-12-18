@@ -125,6 +125,7 @@ test('safe demo department fields are escaped before dynamic HTML insertion', ()
     '${escapeHtml(d.aiName)}',
     '${escapeHtml(rd.dept)}',
     '${escapeHtml(rd.workBubble)}',
+    '${escapeHtml(d.workBubble)}',
     '${escapeHtml(d.duties.join(\' / \'))}',
     '${escapeHtml(d.deliverables)}',
     '${escapeHtml(res.updatedAt)}',
