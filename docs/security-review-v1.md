@@ -88,3 +88,13 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 
 - Additional consistency check: when a learning record supplies both a KPI result and strategy/source links, the supplied strategy and source must match the KPI result's own references. Legacy rows that omit these optional fields remain accepted. Regression cases added for both mismatch directions and legacy omission.
 - Follow-up commits: app `a3c6a2e9386dac5048c0eb0133380909ee9d1882`; tests `e8e0b694941f6708471ecf71a683dd053435c809`. Test execution remains pending.
+
+
+## Cross-page static validation checkpoint — 2026-12-18
+
+- Re-fetched the Office, Research Intelligence, Creator Intelligence, Video Studio HTML and Creator Analysis Engine from the isolated branch. All five inline JavaScript blocks (Office 1, Research 1, Creator 2, Video Studio 1) compiled successfully with the available V8 syntax compiler; this is a source parse check, not browser execution or the repository Node test suite.
+- Re-executed the exact fetched `validateWorkspaceReferences()` function in an isolated V8 context against seven cases: complete valid dataset, legacy optional-link omission, missing case, missing evidence source, duplicate IDs, learning-strategy mismatch, and learning-source mismatch. All seven manual checks behaved as expected. This does not substitute for `npm test`.
+- Confirmed Creator Intelligence uses `validateLibrary()` with unique IDs, schema/array caps, field-length checks, HTTPS URL validation, and fail-closed behavior on malformed local storage. Creator's external analysis engine is a local app script, not a remote script.
+- Confirmed Office's API modal explicitly states that API-key entry/storage/use are disabled; the API mode control is disabled and legacy localStorage API-key value is removed at startup. Office, Research, Creator, and Video Studio each visibly label demo/local-only limitations.
+- External CDN scripts in Office remain without Subresource Integrity, and strict CSP is not yet enabled because the app contains inline scripts/handlers. These remain release blockers, along with live HTTP auth verification, exact-HEAD repository test execution, browser/iPhone acceptance, and storage/recovery checks.
+- No production deployment, PR merge, Actions run, paid service, API call, or external publishing was performed. Release remains NO-GO.
