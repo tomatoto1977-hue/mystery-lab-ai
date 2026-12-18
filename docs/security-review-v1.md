@@ -137,3 +137,11 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - `node --test tests/preview-gateway.test.mjs`: 8/8 PASS, covering public health GET/HEAD, health POST rejection, unauthenticated 401, valid Basic Auth and headers, invalid credentials, authenticated method restriction, dotfile/traversal/symlink denial, and static asset MIME type.
 - This is the focused preview-gateway suite only. The complete `node --test tests/*.test.mjs` suite across all 10 test files / 165 declared cases has not been executed on the exact branch HEAD. Do not generalize 8/8 into full-suite PASS.
 - Browser/iPhone acceptance, independent live HTTP verification, exhaustive application DOM-XSS review, CSP/CDN/SRI, and privacy/storage/offline review remain outstanding. Release remains NO-GO.
+
+
+## Canonical-path streaming follow-up — 2026-12-19
+
+- After resolving and validating the real file path, the gateway now streams from that canonical `realFile` path rather than reopening the original request path. This narrows the symlink-swap time-of-check/time-of-use window between validation and file opening.
+- Re-ran the exact gateway fixture after this change: `node --check server.js` PASS and `node --test tests/preview-gateway.test.mjs` 8/8 PASS. The full 10-file / 165-case suite remains unrun.
+- GitHub server commit: `a1db2067ab8d2848902713f7b489e8b644c405a4`. The source change is limited to streaming the already-validated canonical path.
+- This does not close application DOM-XSS, CSP/CDN/SRI, live-host, iPhone acceptance, privacy/storage/offline, or full-suite gates. Release remains NO-GO.
