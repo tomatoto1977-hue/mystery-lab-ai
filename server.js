@@ -49,7 +49,10 @@ function send(res, status, body, extra = {}) {
 }
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/healthz') return send(res, 200, 'ok');
+  if (req.url === '/healthz') {
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed.', { Allow: 'GET, HEAD' });
+    return send(res, 200, 'ok');
+  }
   if (!USER || PASSWORD.length < 20) return send(res, 503, 'Preview authentication is not configured.');
   if (!authorized(req)) return send(res, 401, 'Authentication required.', {
     'WWW-Authenticate': 'Basic realm="Mystery Lab AI Preview", charset="UTF-8"'
