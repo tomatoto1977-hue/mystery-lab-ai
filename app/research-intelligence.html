@@ -130,7 +130,7 @@ function safeRecordValue(value,depth=0){
  function safeRecordCollection(value,max=10000){return Array.isArray(value)&&value.length<=max&&value.every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&safeRecordValue(row))}
  function valid(v){
   if(!v||typeof v!=='object'||Array.isArray(v)||v.schema_version!==1)return false;
-  const limits={cases:3000,sources:9999,claims:9999,market_observations:10000,customer_insights:10000,strategy_items:10000,kpi_results:10000,handoffs:10000,learning_records:10000};
+  const limits={cases:3000,sources:10000,claims:10000,market_observations:10000,customer_insights:10000,strategy_items:10000,kpi_results:10000,handoffs:10000,learning_records:10000};
   for(const [key,max] of Object.entries(limits)){
    if(key in v&&!safeRecordCollection(v[key],max))return false;
    if(['cases','sources','claims'].includes(key)&&!Array.isArray(v[key]))return false;
