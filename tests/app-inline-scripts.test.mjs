@@ -24,9 +24,9 @@ test('all inline JavaScript blocks in app HTML parse without execution', async (
 
   for (const file of files) {
     const html = await readFile(file, 'utf8');
-    const scriptTag = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi;
+    const scriptTag = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
     for (const match of html.matchAll(scriptTag)) {
-      if (/\\bsrc\\s*=/.test(match[1])) continue;
+      if (/\bsrc\s*=/.test(match[1])) continue;
       const source = match[2].trim();
       if (!source) continue;
       inlineCount += 1;
