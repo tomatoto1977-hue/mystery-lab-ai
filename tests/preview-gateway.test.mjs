@@ -41,8 +41,14 @@ after(async () => {
   if (root) await rm(root, { recursive: true, force: true });
 });
 
-test('health check is public and returns only ok', async () => {
+test('health check is public for GET and HEAD and returns only ok', async () => {
   const r = await fetch(`${base}/healthz`); assert.equal(r.status, 200); assert.equal(await r.text(), 'ok');
+  const head = await fetch(`${base}/healthz`, { method: 'HEAD' }); assert.equal(head.status, 200); assert.equal(await head.text(), '');
+});
+
+test('health check rejects methods other than GET and HEAD', async () => {
+  const r = await fetch(`${base}/healthz`, { method: 'POST' });
+  assert.equal(r.status, 405); assert.equal(r.headers.get('allow'), 'GET, HEAD');
 });
 
 test('app content requires Basic Auth', async () => {
