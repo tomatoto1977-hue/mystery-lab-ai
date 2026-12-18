@@ -145,3 +145,11 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - Re-ran the exact gateway fixture after this change: `node --check server.js` PASS and `node --test tests/preview-gateway.test.mjs` 8/8 PASS. The full 10-file / 165-case suite remains unrun.
 - GitHub server commit: `a1db2067ab8d2848902713f7b489e8b644c405a4`. The source change is limited to streaming the already-validated canonical path.
 - This does not close application DOM-XSS, CSP/CDN/SRI, live-host, iPhone acceptance, privacy/storage/offline, or full-suite gates. Release remains NO-GO.
+
+
+## Encoded single-backslash path hardening — 2026-12-19
+
+- Source inspection found the path guard compared against two consecutive backslash characters. On the Linux preview host this was not a demonstrated traversal exploit, but it was weaker than the intended cross-platform path-separator rejection.
+- Tightened the guard to reject any decoded backslash (pathname.includes with a single backslash) and added a regression request using encoded single backslashes (%5c..%5cserver.js).
+- Verified exact updated GitHub blobs after write: server source and gateway test are read back from the hardening branch. Local isolated Node verification: node --check server.js PASS; focused gateway tests 8/8 PASS, including encoded backslash traversal and symlink escape denial.
+- This is focused gateway evidence only; the full 10-file / 166-case app suite remains unexecuted. Application DOM-XSS, CSP/CDN/SRI, independent live-host HTTP verification, full iPhone module acceptance, privacy/storage/offline review remain release gates. Release remains NO-GO.
