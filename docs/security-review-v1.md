@@ -197,3 +197,12 @@ Source inspection covered all five HTML files on `feat/secure-preview-basic-auth
 - This is a focused gateway suite only. The full repository suite (10 files / 166 declared test cases) remains NOT RUN. Browser runtime and iPhone Safari CSP violation capture remain NOT RUN.
 - The source inventory above confirms that the present Report-Only policy will generate expected inline and CDN/font violations. It remains diagnostic only; enforcement is not safe until dependencies and nonce/hash strategy are resolved.
 - Latest documentation checkpoint references branch HEAD after the inventory commit; no app code changed in that documentation-only commit.
+
+
+## Application network boundary review — 2026-12-19 JST
+
+- Re-read all five HTML files and the local Creator Analysis Engine from the current hardening branch. No active `fetch()`, XMLHttpRequest, WebSocket, EventSource, or `navigator.sendBeacon()` call was found in executable app scripts by the static scan.
+- The Safe Demo still contains a legacy Gemini endpoint/fetch implementation only inside a block comment after an unconditional throw in `callGeminiForStep()`. The live provider path therefore fails closed; this is source inspection, not runtime proof. No API key or credential value was found in the inspected source segment.
+- Added `tests/network-boundary.test.mjs` to guard the five pages against newly introduced active network APIs and assert the Safe Demo provider adapter remains disabled. The test file was fetched back from GitHub and inspected; it has NOT been executed.
+- This check does not cover browser navigation from user-clicked links, image loads, CSS imports, browser extensions, dynamically generated content not represented in the static source, or runtime network traffic. External CDN and Google Fonts dependencies remain as listed in the CSP inventory.
+- Latest branch HEAD at this checkpoint: `833fdc74b63ca0cefae04074bcdc05722429f7db`. Exact-current-HEAD full suite and both new CSP/network tests remain NOT RUN. Release remains NO-GO.
