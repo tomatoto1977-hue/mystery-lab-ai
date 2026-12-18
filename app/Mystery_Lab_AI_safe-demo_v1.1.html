@@ -1315,7 +1315,7 @@
                   <div class="text-sm font-extrabold text-[#4a3b32]">${escapeHtml(d.fullName)}</div>
                 </div>
               </div>
-              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e] font-bold">工程 ${d.step}</span>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e] font-bold">工程 ${escapeHtml(d.step)}</span>
             </div>
             <ul class="space-y-1 text-xs text-[#5c4a3e]">
               ${d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join('')}
