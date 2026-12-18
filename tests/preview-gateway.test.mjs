@@ -80,6 +80,7 @@ test('only GET and HEAD are allowed after authentication', async () => {
 test('dotfiles, traversal paths, and symlink escapes are not served', async () => {
   const hidden = await fetch(`${base}/.env`, { headers: { Authorization: auth } }); assert.equal(hidden.status, 404);
   const traversal = await fetch(`${base}/%2e%2e/server.js`, { headers: { Authorization: auth } }); assert.equal(traversal.status, 404);
+  const backslashTraversal = await fetch(`${base}/%5c..%5cserver.js`, { headers: { Authorization: auth } }); assert.equal(backslashTraversal.status, 404);
   const symlinkEscape = await fetch(`${base}/leak.txt`, { headers: { Authorization: auth } });
   assert.equal(symlinkEscape.status, 404);
   assert.doesNotMatch(await symlinkEscape.text(), /must-not-leak/);
