@@ -141,3 +141,23 @@ test('Research backup restore validates record IDs, case ownership, and optional
   assert.throws(() => check({ ...base, handoffs: [{ id: 'H1', case_id: 'C1', strategy_id: 'ST-MISSING' }] }), /Invalid handoff strategy link/);
   assert.throws(() => check({ ...base, customer_insights: [{ id: 'I1', case_id: 'C1', source_ids: ['S1'] }] }), /Invalid customer insight source link format/);
 });
+
+test('Research backup restore rejects learning records inconsistent with their KPI result', () => {
+  const research = read('../app/research-intelligence.html');
+  const validate = declaration(research, 'validateWorkspaceReferences');
+  const context = vm.createContext({});
+  vm.runInContext(validate, context);
+  const check = context.validateWorkspaceReferences;
+  const base = {
+    cases: [{ id: 'C1' }],
+    sources: [{ id: 'S1', case_id: 'C1' }, { id: 'S2', case_id: 'C1' }],
+    claims: [],
+    strategy_items: [{ id: 'ST1', case_id: 'C1' }, { id: 'ST2', case_id: 'C1' }],
+    kpi_results: [{ id: 'K1', case_id: 'C1', strategy_id: 'ST1', source_id: 'S1' }],
+    learning_records: [{ id: 'L1', case_id: 'C1', kpi_result_id: 'K1', strategy_id: 'ST1', kpi_source_id: 'S1' }]
+  };
+  assert.equal(check(base), true);
+  assert.throws(() => check({ ...base, learning_records: [{ ...base.learning_records[0], strategy_id: 'ST2' }] }), /Learning strategy does not match KPI result/);
+  assert.throws(() => check({ ...base, learning_records: [{ ...base.learning_records[0], kpi_source_id: 'S2' }] }), /Learning source does not match KPI result/);
+  assert.equal(check({ ...base, learning_records: [{ id: 'L1', case_id: 'C1', kpi_result_id: 'K1' }] }), true, 'legacy optional learning fields remain optional');
+});
