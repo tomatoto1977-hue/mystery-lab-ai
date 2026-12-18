@@ -1,0 +1,80 @@
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { mkdtemp, mkdir, writeFile, rm, copyFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import net from 'node:net';
+
+let child, root, base, port;
+const username = 'preview-test-user';
+const password = 'test-only-password-that-is-long-enough';
+const auth = 'Basic ' + Buffer.from(`${username}:${password}`).toString('base64');
+
+async function freePort() {
+  const s = net.createServer(); s.listen(0, '127.0.0.1');
+  await once(s, 'listening'); const p = s.address().port; await new Promise(r => s.close(r)); return p;
+}
+
+before(async () => {
+  root = await mkdtemp(path.join(tmpdir(), 'mystery-preview-'));
+  await mkdir(path.join(root, 'app'));
+  await copyFile(new URL('../server.js', import.meta.url), path.join(root, 'server.js'));
+  await writeFile(path.join(root, 'app', 'index.html'), '<!doctype html><title>preview-test</title>');
+  await writeFile(path.join(root, 'app', 'asset.css'), 'body{}');
+  port = await freePort(); base = `http://127.0.0.1:${port}`;
+  child = spawn(process.execPath, [path.join(root, 'server.js')], {
+    cwd: root, env: { ...process.env, PORT: String(port), PREVIEW_AUTH_USER: username, PREVIEW_AUTH_PASSWORD: password },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('server startup timeout')), 5000);
+    child.stdout.once('data', () => { clearTimeout(timer); resolve(); });
+    child.once('error', reject);
+    child.once('exit', code => reject(new Error(`server exited ${code}`)));
+  });
+});
+
+after(async () => {
+  if (child && child.exitCode === null) { child.kill('SIGTERM'); await once(child, 'exit'); }
+  if (root) await rm(root, { recursive: true, force: true });
+});
+
+test('health check is public and returns only ok', async () => {
+  const r = await fetch(`${base}/healthz`); assert.equal(r.status, 200); assert.equal(await r.text(), 'ok');
+});
+
+test('app content requires Basic Auth', async () => {
+  const r = await fetch(base); assert.equal(r.status, 401); assert.match(r.headers.get('www-authenticate'), /^Basic /);
+});
+
+test('valid credentials serve index with no-store and hardening headers', async () => {
+  const r = await fetch(base, { headers: { Authorization: auth, 'x-forwarded-proto': 'https' } });
+  assert.equal(r.status, 200); assert.match(await r.text(), /preview-test/);
+  assert.equal(r.headers.get('cache-control'), 'no-store');
+  assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal(r.headers.get('x-frame-options'), 'DENY');
+  assert.equal(r.headers.get('cross-origin-resource-policy'), 'same-origin');
+  assert.equal(r.headers.get('strict-transport-security'), 'max-age=31536000; includeSubDomains');
+});
+
+test('wrong credentials are rejected', async () => {
+  const r = await fetch(base, { headers: { Authorization: 'Basic ' + Buffer.from('bad:bad').toString('base64') } });
+  assert.equal(r.status, 401);
+});
+
+test('only GET and HEAD are allowed after authentication', async () => {
+  const r = await fetch(base, { method: 'POST', headers: { Authorization: auth } });
+  assert.equal(r.status, 405); assert.equal(r.headers.get('allow'), 'GET, HEAD');
+});
+
+test('dotfiles and traversal paths are not served', async () => {
+  const hidden = await fetch(`${base}/.env`, { headers: { Authorization: auth } }); assert.equal(hidden.status, 404);
+  const traversal = await fetch(`${base}/%2e%2e/server.js`, { headers: { Authorization: auth } }); assert.equal(traversal.status, 404);
+});
+
+test('static assets receive their expected MIME type', async () => {
+  const r = await fetch(`${base}/asset.css`, { headers: { Authorization: auth } });
+  assert.equal(r.status, 200); assert.match(r.headers.get('content-type'), /^text\\/css/);
+});
