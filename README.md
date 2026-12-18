@@ -1,7 +1,7 @@
 ## Latest secure-preview hardening checkpoint — 2026-12-19 JST
 
 - Verified repository owner and name: `tomatoto1977-hue/mystery-lab-ai`. Target branch: `feat/secure-preview-basic-auth-20261218`.
-- Source baseline HEAD before this README correction: `b844a98c21b647f5f8cc7d2204f9e5d8c227b13f` (`docs: record safe demo provider code removal`), parent `f2a28cde30b5a61c135b0a79f382233232d12e30`. This README-only correction was committed as `06b669597c1ef4f8be67ac92a27e32da3e645864`; that is the current branch HEAD after readback.
+- Source baseline HEAD before this README correction: `b844a98c21b647f5f8cc7d2204f9e5d8c227b13f` (`docs: record safe demo provider code removal`), parent `f2a28cde30b5a61c135b0a79f382233232d12e30`. The first README-only correction was `06b669597c1ef4f8be67ac92a27e32da3e645864`; a follow-up lineage clarification is `43b4e1bf089c7f8563906f325c965abe4efacea6`. Current branch HEAD at this checkpoint is `43b4e1bf089c7f8563906f325c965abe4efacea6`.
 - The recursive Git tree at that exact HEAD is complete (`truncated=false`) and contains 49 entries, including 12 test files and the app, docs, templates, `package.json`, and `server.js`.
 - `package.json` defines `npm test` as `node --test tests/*.test.mjs` and requires Node.js >=20. Local runtime availability checked 2026-12-19 JST: Node v22.16.0 / npm 10.9.2.
 - Static test declaration inventory from the 12 exact-HEAD test blobs: 167 `test()` registrations (the navigation test is declared in a two-page loop). This is an inventory count only, NOT executed test results.
