@@ -1,8 +1,8 @@
 # Mystery Lab AI — Security Review v1
 
-**Review date:** 2026-12-18 JST  
-**Scope:** isolated branch `feat/secure-preview-basic-auth-20261218`, source snapshot `1b31a264bbe0d88f7069fc47ff7639dd3ea8ce2c`.  
-**Decision:** Preview gateway deployment is live; application release remains **NO-GO**. This is a static source triage, not a penetration test or security certification.
+**Review date:** 2026-12-19 JST (incremental checkpoint)  
+**Scope:** isolated branch `feat/secure-preview-basic-auth-20261218`; gateway source and regression tests read back from the branch on 2026-12-19. The original application source review below remains based on its recorded snapshots and is not a fresh exhaustive audit.  
+**Decision:** An older Preview Gateway deployment is known to be live, but the latest hardening-branch changes are not confirmed deployed (Render autoDeploy is OFF); application release remains **NO-GO**. This is a static source triage, not a penetration test or security certification.
 
 ## Confirmed implementation
 
@@ -10,7 +10,7 @@
 - `/healthz` is intentionally unauthenticated and returns only `ok` for platform health checks.
 - Authenticated application requests are limited to GET/HEAD; path normalization and root containment are enforced.
 - Responses include `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Cross-Origin-Resource-Policy: same-origin`, and a restrictive `Permissions-Policy`. HSTS is added only when the forwarded protocol is HTTPS.
-- Gateway integration tests: 7/7 PASS on the isolated fixture (health check, 401 challenge, authenticated content, response headers, bad credentials, method restriction, dotfile/traversal denial, and CSS MIME handling). These tests do not cover the complete application.
+- Gateway integration tests: 10/10 PASS in an isolated local Node.js fixture reconstructed from GitHub-readback source/test files on 2026-12-19. Coverage includes health GET/HEAD and POST rejection, unauthenticated 401, valid/invalid Basic Auth, response headers, method restriction, dotfile/traversal/encoded-backslash/symlink denial, MIME type, malformed percent-encoding, and authenticated HEAD. This is focused gateway evidence only; it does not cover the complete application or constitute a full-repository test run.
 
 ## Application source review
 
