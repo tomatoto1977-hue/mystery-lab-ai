@@ -132,6 +132,8 @@ test('safe demo department fields are escaped before dynamic HTML insertion', ()
     '${d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join(\'\')}'
   ];
   for (const interpolation of required) assert.ok(safeDemoHtml.includes(interpolation), interpolation);
+  assert.ok(safeDemoHtml.includes('>工程 ${escapeHtml(d.step)}</span>'), 'the organization-card step label must be escaped at its own sink');
+  assert.ok(!safeDemoHtml.includes('>工程 ${d.step}</span>'), 'no raw department step interpolation may remain in organization cards');
   assert.ok(safeDemoHtml.includes(".replace(/\\'/g, '&#39;')"));
 });
 
