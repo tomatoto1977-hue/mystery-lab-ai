@@ -67,9 +67,13 @@ test('valid credentials serve index with no-store and hardening headers', async 
   assert.equal(r.headers.get('strict-transport-security'), 'max-age=31536000; includeSubDomains');
 });
 
-test('wrong credentials are rejected', async () => {
-  const r = await fetch(base, { headers: { Authorization: 'Basic ' + Buffer.from('bad:bad').toString('base64') } });
-  assert.equal(r.status, 401);
+test('wrong credentials and malformed Basic Auth encodings are rejected', async () => {
+  const wrong = await fetch(base, { headers: { Authorization: 'Basic ' + Buffer.from('bad:bad').toString('base64') } });
+  assert.equal(wrong.status, 401);
+  for (const encoded of [auth.slice(6) + '%%%', auth.slice(6) + 'garbage', ' ' + auth.slice(6)]) {
+    const r = await fetch(base, { headers: { Authorization: 'Basic ' + encoded } });
+    assert.equal(r.status, 401, `malformed encoding accepted: ${encoded}`);
+  }
 });
 
 test('only GET and HEAD are allowed after authentication', async () => {
