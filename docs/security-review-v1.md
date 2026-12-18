@@ -108,3 +108,13 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - Directly re-executed the exact fetched validator in an isolated V8 context: 10/10 manual cases behaved as expected. Re-parsed all app inline scripts: 5/5 syntax compile. These checks are not browser execution or the repository test suite.
 - GitHub commits: app `d1a6fa9329ce64a1fc26a59fdebea8784a1a2476`, regex correction `f6782ac93b75e6b056a9f349e59aa71591f4db72`, tests `e8e58aafc8c8eae99e1f8cbef5186fd1fe0c32a4`. Latest file blobs were read back from GitHub after the commits.
 - Remaining: run `npm test` on exact branch HEAD, browser/iPhone Safari acceptance, export/render/download verification, live authenticated preview 401/200/header verification, CDN SRI/CSP strategy, and privacy/storage/offline review. Release remains NO-GO; no merge, production deployment, Actions, API connection, paid operation, or publishing.
+
+
+## Office demo pipeline failure recovery — 2026-12-18
+
+- Fixed `runAutoPilot()` so a failed department step stops the current batch and all later batches, rather than silently continuing. Batch count is bounded to 1–3. The UI status distinguishes stopped/failed from completed draft generation.
+- Added `try/catch/finally` cleanup so the running flag and both demo controls are restored after expected failure or unexpected exceptions. Completion messages remain explicit that this is demo draft output, not factual approval, publication approval, or finished video.
+- Fixed `runAllSteps()` with equivalent failure-specific status and `finally` cleanup for its running flag/button.
+- Added two regression tests for first-failure stop, batch upper bound, error status, and control restoration. Test cases committed but full `npm test` is still not run in this environment.
+- Directly invoked the exact fetched `runAutoPilot()` function in an isolated JS context with a simulated first-step failure: one step invoked, no second batch, running flag reset, both controls re-enabled, stopped status shown, render/archive refresh executed. This is a focused manual harness, not browser acceptance or Node test runner.
+- GitHub app commits: `8ff1603bd43bbb460d0bf8960a1a30dbbc3cb71f`, `c2a651a726488f1ac4fe6c8788d16f4ec6d65381`; test commit `7853f1b5f9e18d5b704fcfc7d1872aad23561a53`.
