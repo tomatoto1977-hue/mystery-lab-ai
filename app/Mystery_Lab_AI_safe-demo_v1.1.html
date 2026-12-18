@@ -1422,13 +1422,13 @@
             <div>
               <div class="flex items-center gap-2 text-xs">
                 <span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">承認済み</span>
-                <span class="text-[#8c7a6b]">${item.createdAt}</span>
+                <span class="text-[#8c7a6b]">${escapeHtml(item.createdAt)}</span>
               </div>
               <h3 class="text-base font-extrabold text-[#4a3b32] mt-1">${escapeHtml(item.topic)}</h3>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" data-download-archive="${item.id}" class="px-3 py-1.5 rounded-xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-xs font-bold text-[#5c4a3e] border border-[#e6d5c1]">MD保存</button>
-              <button type="button" data-delete-archive="${item.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 border border-rose-200">削除</button>
+              <button type="button" data-download-archive="${escapeHtml(item.id)}" class="px-3 py-1.5 rounded-xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-xs font-bold text-[#5c4a3e] border border-[#e6d5c1]">MD保存</button>
+              <button type="button" data-delete-archive="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 border border-rose-200">削除</button>
             </div>
           </div>
           ${item.humanMemo ? `<div class="text-xs p-2.5 rounded-2xl bg-[#fef8d4] border border-[#ebd99f] text-[#5c4a3e]">メモ：${escapeHtml(item.humanMemo)}</div>` : ''}
