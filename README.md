@@ -1,15 +1,12 @@
 ## Latest secure-preview hardening checkpoint — 2026-12-19 JST
 
-- Branch: `feat/secure-preview-basic-auth-20261218`.
-- Latest security code commits: `df275d15a8e311f78aeaa62b0547f3649ccc1ef7` (real-path containment) and `a1db2067ab8d2848902713f7b489e8b644c405a4` (stream only the canonical validated path); regression test commit: `79add14e9c0170208994ce38cbd6c9b3e47d4c1f`.
-- Security correction: after lexical path containment, the gateway resolves the requested file and app root with `fs.realpathSync` and rejects any resolved file outside the real app root. This prevents an app-local symlink from exposing files outside the app directory.
-- Added a regression fixture that creates an app-local symlink to an outside file and asserts 404 without disclosing its contents. The gateway tests also cover public health GET/HEAD and rejection of POST.
-- Verified GitHub blobs: `server.js` `c05787b0dccd2069ed4d123c0cf0ae1184c2e665`; `tests/preview-gateway.test.mjs` `5b80ca0e7141672c25edc77bf9151affee8029bd`.
-- Security review document updates: `ca31a12897a0ba3efe741a3c7c4ea1fd677a630d` (symlink risk/fix) and `52cf799ff7c25e874fdb1a64b5af488512b0a2a5` (canonical-path streaming and focused runtime verification).
-- Test inventory: 10 files, 165 declared test cases. The exact GitHub-readback `server.js` passes `node --check`; the focused gateway suite `node --test tests/preview-gateway.test.mjs` passes 8/8 in an isolated local fixture, including symlink escape denial. The full native command `node --test tests/*.test.mjs` across all app and gateway tests has NOT been run on this exact branch HEAD.
-- Existing PR #32 remains OPEN / DRAFT / UNMERGED; `main` is unchanged. Render auto-deploy remains OFF; do not infer that these latest branch changes are deployed.
-- Release remains NO-GO pending exact-HEAD native suite, full app security/browser review, independent live HTTP verification, iPhone Safari acceptance, privacy/storage/offline review, and owner approval. No Actions, merge, deploy, publication, credential use, or spending.
-
+- Branch: `feat/secure-preview-basic-auth-20261218`. Latest code commits: `351cd0893abcc43dbe1a48f5a412fe3825fcac31` (reject decoded single-backslash path separators) and `a1db2067ab8d2848902713f7b489e8b644c405a4` (stream only the canonical checked file path); regression test commit: `8e097b5c1132f08453b8c0c7eb500ab91f9f2682`.
+- Gateway path defense now combines URL decoding, dot-segment rejection, lexical root containment, real-path containment, canonical-path streaming, and rejection of any decoded backslash. The regression suite covers encoded single-backslash traversal and symlink escape denial.
+- Local isolated verification against the GitHub-readback gateway source/test: `node --check server.js` PASS; `node --test tests/preview-gateway.test.mjs` 8/8 PASS. This is the focused gateway suite only.
+- Test inventory: 10 files / 166 declared test cases. The complete `node --test tests/*.test.mjs` suite has NOT been run on the exact current branch HEAD.
+- Current security review update: `0a4c6d8d502d47a5c5e44f665cfda8f79deb2329`. Latest source and test files have been read back from GitHub.
+- Existing PR #32 remains OPEN / DRAFT / UNMERGED; `main` unchanged. Render auto-deploy OFF; latest branch changes are not assumed deployed.
+- Release remains NO-GO pending exact-HEAD full suite, full application DOM-XSS/browser review, CSP/CDN/SRI, independent live HTTP verification, iPhone Safari acceptance, privacy/storage/offline review, and owner approval. No Actions, merge, deploy, publication, credential use, or spending.
 
 ---
 
