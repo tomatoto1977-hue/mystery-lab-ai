@@ -161,3 +161,12 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - Exact GitHub-readback gateway source and test fixture were reproduced in an isolated local Node.js fixture. `node --check server.js` PASS; `node --test tests/preview-gateway.test.mjs` 10/10 PASS. Coverage includes health GET/HEAD and POST rejection, unauthenticated 401, valid/invalid Basic Auth, response headers, method restriction, dotfile/traversal/encoded-backslash/symlink denial, MIME type, malformed percent-encoding, and authenticated HEAD.
 - The repository now contains 10 test files / 168 declared test cases. The full `node --test tests/*.test.mjs` suite has NOT been executed on exact current branch HEAD; 10/10 applies only to the isolated gateway fixture.
 - Current application security review, CSP/CDN/SRI, full DOM-XSS source-to-sink audit, independent live HTTP verification, full iPhone Safari acceptance, and privacy/storage/offline review remain open. Release remains NO-GO.
+
+
+## Strict Basic Auth encoding validation — 2026-12-19
+
+- Node.js `Buffer.from(value, 'base64')` accepts some malformed Base64 input by ignoring invalid characters. To avoid permissive parsing, the gateway now requires canonical standard Base64 syntax, verifies round-trip canonical encoding, and rejects invalid UTF-8 byte sequences before comparing credentials.
+- Added a regression case for wrong credentials and malformed Basic Auth values (invalid characters, appended garbage, and leading whitespace).
+- GitHub commits: `server.js` `ff8d7d942f16caaca078fa444ddebea3538a32b7`; gateway tests `d7767c5424f2e1adbdb976884dc5bdfc29e07939`. Readback blobs: server `622c4f376ddd91ad025803b875974e9e4a3bcc66`; test `85e6b4cc745cc50f555ced45dd05756f6a79a6b7`.
+- Reconstructed an isolated fixture from the current GitHub-readback gateway source and test behavior. `node --check server.js` PASS; `node --test tests/preview-gateway.test.mjs` 10/10 PASS. This is gateway-only verification; the repository-wide suite has not been executed at the exact current branch HEAD.
+- Render autoDeploy remains OFF; this hardening is not confirmed live. Release remains NO-GO pending full suite, app-wide DOM-XSS/CSP/CDN review, independent live HTTP checks, iPhone Safari acceptance, privacy/storage/offline checks, and owner approval.
