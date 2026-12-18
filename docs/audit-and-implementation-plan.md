@@ -74,3 +74,13 @@ Research → Evidence Review → Audience/Market Insight → Strategy Decision �
 - V8 parse-only check: five app HTML files, six inline scripts, 6/6 parse PASS. Static scan found no active `fetch()` in those HTML files, no Gemini endpoint, and no API-key guard in the Safe Demo. This is not browser execution or a complete network/XSS audit.
 - Native full suite and the new network-boundary test have not been executed on this branch. PR #32 remains OPEN / DRAFT / UNMERGED. No Actions, merge, deployment, public release, credential use, or spending.
 - Release remains NO-GO pending full native test execution, browser/iPhone acceptance, and remaining security/privacy gates.
+
+
+## 2026-12-19 JST — owner-supplied ZIP exact-source native suite
+
+- The owner supplied the integration branch ZIP. SHA comparison against GitHub branch readback matched all six application files and all eight native test files (14/14 blobs).
+- Initial `node --test tests/*.test.mjs` on Node.js v22.16.0: 151 PASS / 1 FAIL. The failing assertion in `tests/creator-intelligence.test.mjs` used an over-escaped word-boundary regex for the existing `novalidate` attribute. The application markup and custom validation implementation were already correct.
+- Corrected only the test regex to `/\bnovalidate\b/`; commit `eee004f478d37db5718eb5b3d3b514528521ae7e`. No runtime source changed.
+- Re-run: 152 PASS / 0 FAIL / 0 skipped. This closes the native Node.js test-suite gate for the exact app/test source set represented by the supplied ZIP and verified against the branch.
+- Remaining: iPhone/browser end-to-end cross-department workflow; enforced CSP, CDN/SRI, complete DOM-XSS review, privacy/network, offline, and iOS storage checks; owner release approval. PR #32 remains OPEN / DRAFT / UNMERGED. No GitHub Actions, merge, or production publication.
+- Sources: owner-supplied ZIP; local Node.js v22.16.0 test output; GitHub blob SHA readback; 2026-12-19 JST.
