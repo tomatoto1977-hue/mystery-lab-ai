@@ -51,7 +51,6 @@ function send(res, status, body, extra = {}) {
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
     'X-Frame-Options': 'DENY', 'Cross-Origin-Resource-Policy': 'same-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
-      'Content-Security-Policy-Report-Only': CSP_REPORT_ONLY,
     'Content-Security-Policy-Report-Only': CSP_REPORT_ONLY,
     ...extra
   });
@@ -90,7 +89,8 @@ const server = http.createServer((req, res) => {
       'Content-Length': stat.size, 'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
       'X-Frame-Options': 'DENY', 'Cross-Origin-Resource-Policy': 'same-origin',
-      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()'
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      'Content-Security-Policy-Report-Only': CSP_REPORT_ONLY
     };
     if (req.headers['x-forwarded-proto'] === 'https') headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
     res.writeHead(200, headers);
