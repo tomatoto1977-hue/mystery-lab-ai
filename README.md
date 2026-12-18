@@ -1,3 +1,15 @@
+## Current secure-preview hardening candidate — 2026-12-19 JST
+
+- Canonical hardening branch: `feat/secure-preview-basic-auth-20261218`; source HEAD before this README-only checkpoint: `242d47227e8867afb612f8608e0ccdbeb169b9c5`.
+- This branch descends directly from PR #32 integration HEAD `1ce224c4bcfcab4d509c8a497173c4fea7c972be` and is 30 commits ahead / 0 behind it. It contains the current Research import/restore validation, Video Studio atomic JSON validation, Office demo failure recovery, app security helper tests, inline-script parse test, and the Basic Auth preview gateway.
+- Preview route: https://mystery-lab-ai-secure-preview.onrender.com/ (Render service `srv-dcihn65bedkc73eu01p0`). The documented live deployment is still an earlier source commit `1b31a264bbe0d88f7069fc47ff7639dd3ea8ce2c`; auto-deploy is OFF. Do not infer that the latest branch HEAD is deployed.
+- Native test command: `node --test tests/*.test.mjs` (Node >=20). The current tree contains 10 test files and 163 declared test cases. The full native suite has NOT been run on this exact HEAD; GitHub Actions remain intentionally unused.
+- Focused verification in the current review: six inline HTML script blocks compile; nine direct V8 runtime checks passed for Office escaping/avatar validation, Research import structure and cross-record references, Creator HTTPS URL validation and transcript/evidence analysis, Video Studio project validation, and Office failure recovery. These are focused checks, not the native Node suite, browser acceptance, or a security certification.
+- Release remains NO-GO. Remaining gates: exact-HEAD native Node suite; exhaustive DOM source-to-sink review; CSP/report-only and CDN/SRI or self-host strategy; independent live HTTP 401/200 and header verification; full iPhone Safari module acceptance; privacy, offline, storage/recovery review; and owner release approval.
+- PR #32 remains OPEN / DRAFT / UNMERGED; main is unchanged. This README update does not merge, deploy, publish production, run Actions, change access controls, use credentials, or incur costs.
+
+---
+
 ## Current PR #32 integration status — 2026-12-18 JST
 
 - Repository: `tomatoto1977-hue/mystery-lab-ai` (Public). Integration branch: `integration/research-office-creator-20261216`; verified source HEAD: `f63d3cda30beb696505cc8b42dcd2fe855e72e46`. PR #32 is OPEN / DRAFT / UNMERGED; mergeability is not release approval.
