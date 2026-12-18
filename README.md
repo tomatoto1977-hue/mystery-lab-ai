@@ -190,3 +190,14 @@ The probes use unique temporary keys and do not replace the real workspace recor
 - A follow-up audit repaired the Creator UI test fixture in draft PR #11: it now selects the first non-empty inline application script, provides a URL constructor in the VM sandbox, and supplies all required recipe reference fields.
 - The five Creator UI test cases passed in an isolated V8 harness against the fetched main HTML and corrected fixture. This is not native Node `node --test` and does not replace iPhone Safari acceptance.
 - Remaining: native Node test runner, separate channel/recipe and analysis-history JSON backup round trips in a disposable iPhone Safari profile, CSV/Markdown export, Safari restart recovery, and real sample transcript analysis.
+
+
+## 2026-12-18 JST — supplemental hostile-import rendering regression
+
+- Added a Research UI regression test that injects hostile HTML into imported customer-insight segment and problem fields, then exercises the initiative selector renderer. The output contains escaped text and no raw executable tag.
+- Native Node.js v22.16.0 full suite after the test addition: `node --test tests/*.test.mjs` — **143 PASS / 0 FAIL / 0 skipped**. The previous 142-case suite plus one new regression case. No dependency installation and no GitHub Actions.
+- No application source changed. The test exercises the existing `esc()` call in `renderInitiativeOptions()`; it is regression coverage, not a claim of full browser DOM-XSS certification.
+- Rechecked source inventory: Office 22, Research 28, Creator 4 `innerHTML` assignments; no `fetch`, XHR, WebSocket, EventSource or `sendBeacon` calls in the four app source files. This does not imply no network access: Office loads Tailwind/Chart.js/Lucide from CDNs and Google Fonts; Creator provides external YouTube/Google links. CSP meta and SRI attributes remain absent.
+- Chromium headless retry with `--no-sandbox`, isolated profile and disabled background networking still timed out on `about:blank`; browser-runtime DOM/XSS verification remains blocked. iPhone Safari acceptance remains open for Creator import/recipe/JSON/CSV/report and Research merge/replace/nine-CSV checks.
+- Current GitHub PR #32 API readback before this documentation sync: OPEN / DRAFT / UNMERGED; mergeable=false. Do not infer merge readiness. Keep main unchanged; no merge, deploy, Actions, credentials, spending, or publication.
+- Release remains NO-GO pending device acceptance, browser/security/privacy and hosting-header review, and explicit owner release decision.
