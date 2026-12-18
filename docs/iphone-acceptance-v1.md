@@ -411,3 +411,13 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Safety: no header policy was changed and no deploy was triggered. Do not add a simplistic CSP: Office uses inline scripts/styles and external CDNs; a compatible CSP/SRI rollout needs a separately reviewed hosting-header plan and browser regression. Keep preview inputs synthetic/disposable; do not use the test fixture containing real public channel names in the public preview.
 - Still required from actual iPhone Safari: Creator disposable-profile acceptance of incomplete recipe save/generation rejection, synthetic complete recipe save, schema-v2 full backup download/re-import, CSV save/open in iOS Files, empty/unregistered analysis-history behavior, and persistence after Safari close/reopen. Automated tests and source inspection do not substitute for these device checks.
 - PR #32 remains OPEN / DRAFT / UNMERGED; release NO-GO pending Creator iPhone acceptance, hosting/browser security/privacy review, and explicit owner release approval. No app source change, deploy, merge, Actions, spending, credentials, or publication performed.
+
+
+## Creator recipe validation feedback fix — 2026-12-18 JST
+
+- User reported tapping the empty “編集レシピを保存” button on iPhone Safari produced no message. Readback of the current Creator form showed native HTML constraint validation (required on the channel select, reference URL, and observation date) could prevent the submit event from reaching the app's custom alert validation handler. This is consistent with the reported no-visible-custom-message behavior.
+- Minimal fix: add novalidate only to #recipeForm, allowing the existing custom validation handler to run and list missing fields. No other form or existing records are changed.
+- Regression added: empty recipe submission must show the app validation message, identify the missing target channel, and write no data. The test also asserts the form has novalidate.
+- Local Node.js v22.16.0 run after fix: Creator UI test file 23 PASS / 0 FAIL; complete seven-file suite 144 PASS / 0 FAIL / 0 skipped.
+- App commit: 52afb7c474be96a46c27eeaba9a9a513be8ee9ac, blob 7b023f35da7c680fda8e8d23b2d14d244786ea97. Test commit: c31d8603d066b4557da252128057e3d49b868230, blob 90639452994df1448ccab480e5bea8a6cabd54fd. Both updates target the existing integration branch; no merge, deploy, Actions, or production publication.
+- iPhone Safari retest is still needed against a served build. Render auto-deploy remains disabled; no deploy was triggered. PR remains OPEN / DRAFT / UNMERGED, release NO-GO.
