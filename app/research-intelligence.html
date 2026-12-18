@@ -137,6 +137,46 @@ function safeRecordValue(value,depth=0){
   }
   return true;
  }
+function validateWorkspaceReferences(v){
+ const collections=['cases','sources','claims','market_observations','customer_insights','strategy_items','kpi_results','handoffs','learning_records'];
+ const rows=Object.fromEntries(collections.map(key=>[key,Array.isArray(v[key])?v[key]:[]]));
+ const ids=Object.fromEntries(collections.map(key=>[key,new Map()]));
+ for(const key of collections){
+  for(const row of rows[key]){
+   if(!row||typeof row.id!=='string'||!row.id.trim())throw new Error('Missing record ID in '+key);
+   if(ids[key].has(row.id))throw new Error('Duplicate record ID: '+key+' / '+row.id);
+   ids[key].set(row.id,row);
+  }
+ }
+ const caseIds=new Set(ids.cases.keys());
+ for(const key of collections.filter(key=>key!=='cases')){
+  for(const row of rows[key]){
+   if(typeof row.case_id!=='string'||!caseIds.has(row.case_id))throw new Error(key+' has missing case: '+row.id);
+  }
+ }
+ const links=(row,field,target,label)=>{
+  if(!Object.prototype.hasOwnProperty.call(row,field)||row[field]==null||row[field]==='')return;
+  if(typeof row[field]!=='string')throw new Error('Invalid '+label+' link format: '+row.id);
+  for(const id of row[field].split(',').map(x=>x.trim()).filter(Boolean)){
+   const linked=ids[target].get(id);
+   if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid '+label+' link: '+row.id+' → '+id);
+  }
+ };
+ const single=(row,field,target,label)=>{
+  if(!Object.prototype.hasOwnProperty.call(row,field)||row[field]==null||row[field]==='')return;
+  if(typeof row[field]!=='string')throw new Error('Invalid '+label+' link format: '+row.id);
+  const linked=ids[target].get(row[field]);
+  if(!linked||linked.case_id!==row.case_id)throw new Error('Invalid '+label+' link: '+row.id+' → '+row[field]);
+ };
+ for(const row of rows.claims)for(const field of ['evidence_for','evidence_against','evidence_qualifying','evidence_context'])links(row,field,'sources','claim evidence');
+ for(const row of rows.market_observations)links(row,'source_ids','sources','market source');
+ for(const row of rows.customer_insights)links(row,'source_ids','sources','customer insight source');
+ for(const row of rows.strategy_items){links(row,'source_ids','sources','strategy source');links(row,'insight_ids','customer_insights','strategy insight');links(row,'market_ids','market_observations','strategy market');}
+ for(const row of rows.kpi_results){single(row,'strategy_id','strategy_items','KPI strategy');single(row,'source_id','sources','KPI source');}
+ for(const row of rows.handoffs)single(row,'strategy_id','strategy_items','handoff strategy');
+ for(const row of rows.learning_records){single(row,'kpi_result_id','kpi_results','learning KPI result');single(row,'strategy_id','strategy_items','learning strategy');single(row,'kpi_source_id','sources','learning KPI source');}
+ return true;
+}
 function normalizeCollections(v){const out={...v};["market_observations","customer_insights","strategy_items","kpi_results","handoffs","learning_records"].forEach(k=>{if(Object.prototype.hasOwnProperty.call(out,k)&&!Array.isArray(out[k]))throw new Error("Invalid collection: "+k);if(!Object.prototype.hasOwnProperty.call(out,k))out[k]=[]});return out}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function options(el,all,first){const old=el.value;el.innerHTML='<option value="">'+esc(first)+'</option>'+all.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+' ('+esc(x.id)+')</option>').join('');if(all.some(x=>x.id===old))el.value=old}
@@ -360,6 +400,7 @@ $('fileInput').onchange=async e=>{
    summary='追加 '+result.counts.added+'件 / 同一ID・同一内容 '+result.counts.identical+'件';
    if(!confirm('現在のデータは置き換えず、未登録レコードだけ追加します。ID衝突や参照切れがあれば中止します。'+summary+'。続けますか？'))return;
   }else{
+   validateWorkspaceReferences(imported);
    candidate=imported;
    summary='案件 '+candidate.cases.length+'件 / 出典 '+candidate.sources.length+'件 / 主張 '+candidate.claims.length+'件';
    if(!confirm('現在のデータをバックアップ内容に置き換えます。読込内容：'+summary+'。保存先への書込みと読戻しが成功した場合だけ切り替えます。続けますか？'))return;
