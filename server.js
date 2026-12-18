@@ -9,6 +9,7 @@ const ROOT = path.resolve(__dirname, 'app');
 const PORT = Number(process.env.PORT || 3000);
 const USER = process.env.PREVIEW_AUTH_USER || '';
 const PASSWORD = process.env.PREVIEW_AUTH_PASSWORD || '';
+const CSP_REPORT_ONLY = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -50,6 +51,8 @@ function send(res, status, body, extra = {}) {
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer',
     'X-Frame-Options': 'DENY', 'Cross-Origin-Resource-Policy': 'same-origin',
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+      'Content-Security-Policy-Report-Only': CSP_REPORT_ONLY,
+    'Content-Security-Policy-Report-Only': CSP_REPORT_ONLY,
     ...extra
   });
   res.end(body);

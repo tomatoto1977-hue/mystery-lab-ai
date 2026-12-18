@@ -64,6 +64,9 @@ test('valid credentials serve index with no-store and hardening headers', async 
   assert.equal(r.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(r.headers.get('x-frame-options'), 'DENY');
   assert.equal(r.headers.get('cross-origin-resource-policy'), 'same-origin');
+  const csp = r.headers.get('content-security-policy-report-only');
+  assert.ok(csp, 'CSP report-only baseline must be present');
+  for (const directive of ["default-src 'self'", "script-src 'self'", "style-src 'self'", "object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'"]) assert.ok(csp.includes(directive), `missing CSP directive: ${directive}`);
   assert.equal(r.headers.get('strict-transport-security'), 'max-age=31536000; includeSubDomains');
 });
 
