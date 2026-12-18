@@ -2,7 +2,7 @@ import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtemp, mkdir, writeFile, rm, copyFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, rm, copyFile, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import net from 'node:net';
@@ -23,6 +23,8 @@ before(async () => {
   await copyFile(new URL('../server.js', import.meta.url), path.join(root, 'server.js'));
   await writeFile(path.join(root, 'app', 'index.html'), '<!doctype html><title>preview-test</title>');
   await writeFile(path.join(root, 'app', 'asset.css'), 'body{}');
+  await writeFile(path.join(root, 'outside-secret.txt'), 'must-not-leak');
+  await symlink(path.join(root, 'outside-secret.txt'), path.join(root, 'app', 'leak.txt'));
   port = await freePort(); base = `http://127.0.0.1:${port}`;
   child = spawn(process.execPath, [path.join(root, 'server.js')], {
     cwd: root, env: { ...process.env, PORT: String(port), PREVIEW_AUTH_USER: username, PREVIEW_AUTH_PASSWORD: password },
@@ -75,9 +77,12 @@ test('only GET and HEAD are allowed after authentication', async () => {
   assert.equal(r.status, 405); assert.equal(r.headers.get('allow'), 'GET, HEAD');
 });
 
-test('dotfiles and traversal paths are not served', async () => {
+test('dotfiles, traversal paths, and symlink escapes are not served', async () => {
   const hidden = await fetch(`${base}/.env`, { headers: { Authorization: auth } }); assert.equal(hidden.status, 404);
   const traversal = await fetch(`${base}/%2e%2e/server.js`, { headers: { Authorization: auth } }); assert.equal(traversal.status, 404);
+  const symlinkEscape = await fetch(`${base}/leak.txt`, { headers: { Authorization: auth } });
+  assert.equal(symlinkEscape.status, 404);
+  assert.doesNotMatch(await symlinkEscape.text(), /must-not-leak/);
 });
 
 test('static assets receive their expected MIME type', async () => {
