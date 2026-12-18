@@ -888,33 +888,44 @@
       const statusEl = document.getElementById('autoPilotStatusText');
       const autoBtn = document.getElementById('autoPilotBtn');
       const batchBtn = document.getElementById('autoBatchBtn');
+      let completedBatches = 0;
+      let failed = false;
+      const requestedBatches = Number.isInteger(batchCount) ? Math.max(1, Math.min(3, batchCount)) : 1;
       autoBtn.disabled = true;
       batchBtn.disabled = true;
-
-      for (let b = 0; b < batchCount; b++) {
-        if (autoPickTopic) {
-          const picked = AUTO_TOPICS[(state.archive.length + b) % AUTO_TOPICS.length];
-          document.getElementById('topicInput').value = picked.topic;
-          document.getElementById('regionSelect').value = picked.region;
+      try {
+        for (let b = 0; b < requestedBatches; b++) {
+          if (autoPickTopic) {
+            const picked = AUTO_TOPICS[(state.archive.length + b) % AUTO_TOPICS.length];
+            document.getElementById('topicInput').value = picked.topic;
+            document.getElementById('regionSelect').value = picked.region;
+          }
+          state.stepResults = {};
+          if (statusEl) statusEl.textContent = requestedBatches > 1 ? `デモ下書き作成中 (${b + 1}/${requestedBatches}本目)` : 'デモオフィス稼働中…';
+          let batchOK = true;
+          for (let i = 0; i < state.departments.length; i++) {
+            if (!await runSingleStep(i)) { batchOK = false; break; }
+          }
+          if (!batchOK) { failed = true; break; }
+          completedBatches++;
         }
-        state.stepResults = {};
-        if (statusEl) statusEl.textContent = batchCount > 1 ? `デモ下書き作成中 (${b + 1}/${batchCount}本目)` : 'デモオフィス稼働中…';
-
-        for (let i = 0; i < state.departments.length; i++) {
-          const ok = await runSingleStep(i);
-          if (!ok) break;
-        }
-
+        state.selectedRoom = 'ceo';
+        if (statusEl) statusEl.textContent = failed
+          ? `処理停止：${completedBatches}件完了・失敗した工程を確認してください`
+          : `${completedBatches}件のデモ下書き生成が終了・承認待ち`;
+        renderAllViews();
+        renderArchive();
+        showToast(failed
+          ? 'エラーのため処理を停止しました。失敗した工程を確認してください。公開承認・実動画完成ではありません。'
+          : 'デモ下書き処理が終了しました。公開承認・実動画完成ではありません。');
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '予期しないエラーで停止しました。画面を再読み込みする前に保存状態を確認してください。';
+        showToast('処理を停止しました。保存状態とエラーを確認してください。');
+      } finally {
+        autoBtn.disabled = false;
+        batchBtn.disabled = false;
+        state.isRunning = false;
       }
-
-      state.selectedRoom = 'ceo';
-      if (statusEl) statusEl.textContent = batchCount > 1 ? `${batchCount}件のデモ下書き生成が終了・承認待ち` : 'デモ下書き生成終了・承認待ち';
-      autoBtn.disabled = false;
-      batchBtn.disabled = false;
-      state.isRunning = false;
-      renderAllViews();
-      renderArchive();
-      showToast('デモ下書き処理が終了しました。公開承認・実動画完成ではありません。');
     }
 
     function resetPipeline() {
