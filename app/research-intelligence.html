@@ -174,7 +174,14 @@ function validateWorkspaceReferences(v){
  for(const row of rows.strategy_items){links(row,'source_ids','sources','strategy source');links(row,'insight_ids','customer_insights','strategy insight');links(row,'market_ids','market_observations','strategy market');}
  for(const row of rows.kpi_results){single(row,'strategy_id','strategy_items','KPI strategy');single(row,'source_id','sources','KPI source');}
  for(const row of rows.handoffs)single(row,'strategy_id','strategy_items','handoff strategy');
- for(const row of rows.learning_records){single(row,'kpi_result_id','kpi_results','learning KPI result');single(row,'strategy_id','strategy_items','learning strategy');single(row,'kpi_source_id','sources','learning KPI source');}
+ for(const row of rows.learning_records){
+  single(row,'kpi_result_id','kpi_results','learning KPI result');
+  single(row,'strategy_id','strategy_items','learning strategy');
+  single(row,'kpi_source_id','sources','learning KPI source');
+  const result=row.kpi_result_id?ids.kpi_results.get(row.kpi_result_id):null;
+  if(result&&row.strategy_id&&result.strategy_id!==row.strategy_id)throw new Error('Learning strategy does not match KPI result: '+row.id);
+  if(result&&row.kpi_source_id&&String(result.source_id||'')!==row.kpi_source_id)throw new Error('Learning source does not match KPI result: '+row.id);
+ }
  return true;
 }
 function normalizeCollections(v){const out={...v};["market_observations","customer_insights","strategy_items","kpi_results","handoffs","learning_records"].forEach(k=>{if(Object.prototype.hasOwnProperty.call(out,k)&&!Array.isArray(out[k]))throw new Error("Invalid collection: "+k);if(!Object.prototype.hasOwnProperty.call(out,k))out[k]=[]});return out}
