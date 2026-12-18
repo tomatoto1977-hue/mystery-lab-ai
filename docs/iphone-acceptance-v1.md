@@ -282,3 +282,11 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Creator JSON import validation checks channel and reference-video URLs as HTTPS and rejects non-HTTPS URLs; existing regression coverage includes a `javascript:` channel URL rejection. This source/test evidence does not replace iPhone Safari import acceptance.
 - No application source was changed in this supplemental pass. No GitHub Actions, merge, deployment, Render configuration change, credential use, paid action, or production publication occurred.
 - Release remains **NO-GO** pending the listed real-device acceptance, browser/hosting security review, and explicit owner release decision.
+
+
+## Supplemental KPI hostile-field regression — 2026-12-18 JST
+- Extended the Research handoff/learning KPI selector regression so both imported `value` and `unit` fields contain hostile HTML payloads (`<img>` and `<svg>`). The test asserts both are escaped and neither raw tag is emitted.
+- Exact current branch test file blob: `eb55397ca7c896ed2183366d216897e8a7662fa0`; commit: `64ef74be0925adc459c5a8dcf4bcae698f6517db`.
+- Reconstructed the current branch test source from the user-supplied ZIP and verified the changed test file's Git blob SHA matches GitHub exactly. Native Node.js v22.16.0: `node --test tests/*.test.mjs` — **143 PASS / 0 FAIL / 0 cancelled / 0 skipped**. No dependencies installed.
+- This is automated helper-level regression coverage only; it does not certify browser DOM-XSS or real iPhone Safari behavior. App source blobs remain unchanged.
+- PR #32 remains OPEN / DRAFT / UNMERGED. Release remains NO-GO pending real-device acceptance, browser/hosting security and privacy review, and owner approval. No merge, production publish, GitHub Actions, Render configuration change, or manual deployment was initiated in this step.
