@@ -465,3 +465,16 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - The test uses synthetic fixture values only and an isolated VM localStorage mock; no user browser storage or existing records were changed.
 - Remaining: exact-current-HEAD native suite, iPhone Preview complete recipe save/reload, schema-v2 backup/re-import, CSV save/open, Research current-Preview merge/export device checks, and browser/security/privacy review. Release remains NO-GO.
 - No Actions, merge, production deployment, credentials, spending, or auto-posting.
+
+## Safe Demo storage isolation hardening — 2026-12-18 JST
+
+- Static source audit found that `app/Mystery_Lab_AI_safe-demo_v1.1.html` used the same localStorage keys as the non-demo Office page for model, prompts, archive, weekly records, and checkpoint. The Safe Demo also removed `mystery_lab_api_key` on startup. On the same origin, this could mix demo data with existing app data and delete a pre-existing API key.
+- Minimal isolation fix committed on the existing integration branch: Safe Demo now uses `mystery_lab_safe_demo_*` keys for all five stored data groups. It no longer reads or writes the original app's keys and no longer reads or deletes `mystery_lab_api_key`.
+- Regression added to `tests/office-html-output-safety.test.mjs` to assert all five isolated keys are present, all five legacy keys are absent as direct storage keys, and the API-key read/delete calls are absent.
+- App commit: `6b7d6057e507686880e84e226c2a87c3e92e700d`; app blob `2380ed2ff6506c240d5cfc4d365a67f3dc3f3caf`.
+- Regression commit / current branch HEAD: `cf6192bad10a7156c137b67b5d62fd4fc4d594d1`; test blob `82b20fb5f657ba0c5b53b61406f721012d7fdc8c`.
+- GitHub branch readback confirms the exact HEAD and parent chain. File readback confirms the expected isolated keys and absence of legacy key access/API-key deletion. These are source-level assertions only; the Node test suite has not yet been executed against this exact HEAD.
+- Existing legacy keys and stored values are intentionally left untouched. No migration, deletion, browser storage mutation, or existing-user-data modification was performed.
+- Preview has not been redeployed to this new HEAD. The previous approval covered the earlier exact commit; obtain explicit approval before a new deploy. Current deployed Preview remains on `729d56a...`.
+- PR #32 remains OPEN / DRAFT / UNMERGED; release NO-GO pending exact-HEAD native tests, current-preview iPhone acceptance, and browser/security/privacy review.
+- No GitHub Actions, merge, production release, credentials, paid action, or auto-posting.
