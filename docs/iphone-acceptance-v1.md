@@ -454,3 +454,14 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Next safe engineering gate: add a dedicated complete-recipe form success/readback regression and execute the full seven-file native Node suite before treating the Creator success path as code-verified. Do not use GitHub Actions. Until that exact test run and the iPhone disposable-data save/backup/export checks are complete, Creator acceptance remains partial.
 - Current Preview service remains static, branch-linked, autoDeploy OFF and publicly reachable. Its verified LIVE deployment remains `dep-dcibfnon74is73fngkng` at commit `446ce128eaefbed59e7c7452a513fcd762bab42c`; this is the already-approved Preview, not production. No deployment or Render setting was changed in this audit.
 - Source: GitHub Contents readback of the four exact branch assets and Creator UI test file; Render service/deploy readback; 2026-12-18 JST.
+
+
+## Creator complete-recipe save regression — 2026-12-18 JST
+
+- Added a dedicated UI regression to `tests/creator-intelligence.test.mjs`: create a synthetic channel, submit a fully populated 17-field recipe, then assert that exactly one recipe is persisted, its `channelId` matches the selected channel, its title/reference URL are preserved, and the rendered recipe list contains the saved ID.
+- Branch commit: `c0109eec1f28b0f07adb514fd993cda62496a177`; current branch test blob: `09dcc2b0bae98e529a329e11b58c36c5c56e346f`.
+- Local native Node.js v22.16.0 run against the user-provided ZIP snapshot plus this regression: Creator UI **23/23 PASS**; all seven test files **143/143 PASS**, 0 failures, 0 skipped. ZIP SHA-256: `9d013845ca5cdccf0fe1d7d7fbec767950d3db41a54dd99a30d13ad54045be63`.
+- Important source boundary: the supplied ZIP's Creator app blob is `337a8b3bb6852ff96ba2d5ffcf31309dc5a6a126`, whereas the current PR branch Creator app blob is `7b023f35da7c680fda8e8d23b2d14d244786ea97`. Therefore 143/143 is a successful native run on the supplied ZIP snapshot and added test, **not** an exact-current-HEAD run. The latest branch test file was updated separately; current-HEAD native rerun remains required.
+- The test uses synthetic fixture values only and an isolated VM localStorage mock; no user browser storage or existing records were changed.
+- Remaining: exact-current-HEAD native suite, iPhone Preview complete recipe save/reload, schema-v2 backup/re-import, CSV save/open, Research current-Preview merge/export device checks, and browser/security/privacy review. Release remains NO-GO.
+- No Actions, merge, production deployment, credentials, spending, or auto-posting.
