@@ -182,3 +182,50 @@ test('Video Studio project import validates all fields before accepting a projec
   assert.equal(check({ ...base, fps: 60 }), null);
   assert.equal(check({ ...base, scenes: Array.from({ length: 21 }, () => scene) }), null);
 });
+
+
+test('Office demo batch runner stops on first failed step and restores controls', async () => {
+  const office = read('../app/index.html');
+  const source = declaration(office, 'runAutoPilot');
+  const status = { textContent: '' }, auto = { disabled: false }, batch = { disabled: false }, topic = { value: '' }, region = { value: '' };
+  const elements = { autoPilotStatusText: status, autoPilotBtn: auto, autoBatchBtn: batch, topicInput: topic, regionSelect: region };
+  let calls = 0, rendered = 0, archived = 0, toast = '';
+  const context = vm.createContext({
+    state: { isRunning: false, archive: [], departments: [{ id: 'a' }, { id: 'b' }], stepResults: {}, selectedRoom: '' },
+    AUTO_TOPICS: [{ topic: 'Sample', region: 'Region' }],
+    document: { getElementById: (id) => elements[id] },
+    runSingleStep: async () => { calls++; return false; },
+    renderAllViews: () => { rendered++; }, renderArchive: () => { archived++; }, showToast: (message) => { toast = message; }
+  });
+  const run = vm.runInContext('(' + source + ')', context);
+  await run(true, 3);
+  assert.equal(calls, 1, 'must stop at the first failed step and not start another batch');
+  assert.equal(context.state.isRunning, false);
+  assert.equal(auto.disabled, false);
+  assert.equal(batch.disabled, false);
+  assert.match(status.textContent, /処理停止/);
+  assert.match(toast, /エラー/);
+  assert.equal(rendered, 1);
+  assert.equal(archived, 1);
+});
+
+test('Office demo runner clamps batch count and unlocks its control after an unexpected error', async () => {
+  const office = read('../app/index.html');
+  const source = declaration(office, 'runAutoPilot');
+  const status = { textContent: '' }, auto = { disabled: false }, batch = { disabled: false }, topic = { value: '' }, region = { value: '' };
+  const elements = { autoPilotStatusText: status, autoPilotBtn: auto, autoBatchBtn: batch, topicInput: topic, regionSelect: region };
+  let calls = 0;
+  const context = vm.createContext({
+    state: { isRunning: false, archive: [], departments: [{ id: 'a' }], stepResults: {}, selectedRoom: '' },
+    AUTO_TOPICS: [{ topic: 'Sample', region: 'Region' }],
+    document: { getElementById: (id) => elements[id] },
+    runSingleStep: async () => { calls++; throw new Error('simulated'); },
+    renderAllViews: () => {}, renderArchive: () => {}, showToast: () => {}
+  });
+  await vm.runInContext('(' + source + ')', context)(true, 999);
+  assert.equal(calls, 1);
+  assert.equal(context.state.isRunning, false);
+  assert.equal(auto.disabled, false);
+  assert.equal(batch.disabled, false);
+  assert.match(status.textContent, /予期しないエラー/);
+});
