@@ -1,6 +1,6 @@
 ## Latest secure-preview hardening checkpoint — 2026-12-19 JST
 
-- Branch: `feat/secure-preview-basic-auth-20261218`. Latest gateway code: `351cd0893abcc43dbe1a48f5a412fe3825fcac31` (reject decoded single-backslash path separators); latest gateway regression additions: `8bff080f4ce0e95d814f12e433af3785d0ce9b86` (malformed percent-encoding and authenticated HEAD).
+- Branch: `feat/secure-preview-basic-auth-20261218`. Latest gateway code: `ff8d7d942f16caaca078fa444ddebea3538a32b7` (strict canonical Base64 and UTF-8 validation for Basic Auth); latest gateway regression additions: `d7767c5424f2e1adbdb976884dc5bdfc29e07939` (malformed Basic Auth encoding rejection). Earlier path hardening remains in `351cd0893abcc43dbe1a48f5a412fe3825fcac31`.
 - Gateway path defense combines URL decoding, malformed-encoding rejection, dot-segment rejection, decoded-backslash rejection, lexical root containment, real-path containment, and canonical-path streaming.
 - Basic Auth now rejects malformed/non-canonical Base64 and invalid UTF-8 credentials before comparison; regression coverage includes invalid characters, appended garbage, and leading whitespace.
 - Local isolated Node verification against GitHub-readback source: `node --check server.js` PASS; `node --test tests/preview-gateway.test.mjs` 10/10 PASS. The 10 cases cover health methods, Basic Auth, response headers, traversal/symlink, MIME, malformed percent-encoding, and authenticated HEAD.
