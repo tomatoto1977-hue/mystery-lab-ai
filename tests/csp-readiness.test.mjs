@@ -22,22 +22,22 @@ const approvedRemoteAssets = new Set([
 test('CSP readiness inventory stays within the reviewed five-page baseline', async () => {
   for (const item of expected) {
     const html = await readFile(new URL('../' + item.file, import.meta.url), 'utf8');
-    const inlineScripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi)]
-      .filter((match) => !/\\bsrc\\s*=/.test(match[1]) && match[2].trim()).length;
-    const styleBlocks = [...html.matchAll(/<style\\b/gi)].length;
-    const styleAttributes = [...html.matchAll(/\\sstyle\\s*=/gi)].length;
+    const inlineScripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)]
+      .filter((match) => !/\bsrc\s*=/.test(match[1]) && match[2].trim()).length;
+    const styleBlocks = [...html.matchAll(/<style\b/gi)].length;
+    const styleAttributes = [...html.matchAll(/\sstyle\s*=/gi)].length;
 
     assert.equal(inlineScripts, item.inlineScripts, item.file + ': inline script inventory changed; re-review CSP');
     assert.equal(styleBlocks, item.styleBlocks, item.file + ': style block inventory changed; re-review CSP');
     assert.equal(styleAttributes, item.styleAttributes, item.file + ': style attribute inventory changed; re-review CSP');
 
-    assert.doesNotMatch(html, /\\son[a-z]+\\s*=/i, item.file + ': inline event handler attribute requires security review');
-    assert.doesNotMatch(html, /<iframe\\b/i, item.file + ': iframe requires security review');
+    assert.doesNotMatch(html, /\son[a-z]+\s*=/i, item.file + ': inline event handler attribute requires security review');
+    assert.doesNotMatch(html, /<iframe\b/i, item.file + ': iframe requires security review');
 
-    const tags = [...html.matchAll(/<(?:script|link)\\b([^>]*)>/gi)];
+    const tags = [...html.matchAll(/<(?:script|link)\b([^>]*)>/gi)];
     for (const tag of tags) {
-      const url = tag[1].match(/\\b(?:src|href)\\s*=\\s*["']([^"']+)["']/i)?.[1];
-      if (!url || !/^https?:\\/\\//i.test(url)) continue;
+      const url = tag[1].match(/\b(?:src|href)\s*=\s*["']([^"']+)["']/i)?.[1];
+      if (!url || !/^https?:\/\//i.test(url)) continue;
       assert.ok(approvedRemoteAssets.has(url), item.file + ': unreviewed external asset ' + url);
     }
   }
