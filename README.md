@@ -1,3 +1,13 @@
+## Latest secure-preview hardening checkpoint — 2026-12-19 JST
+
+- Branch: `feat/secure-preview-basic-auth-20261218`. Latest code commits: `5a43eb4ec4d2eeafa7a2cc8b8aa4fe7997fc35a2` (restrict public `/healthz` to GET/HEAD) and `ab9730508aa7afd8eb4bdd86b17da8b71e82eb48` (regression coverage).
+- Security correction: the unauthenticated health endpoint previously accepted every HTTP method. It now returns 405 with `Allow: GET, HEAD` for other methods; the health probe remains public for GET/HEAD and returns only `ok`.
+- Added explicit regression coverage for public GET, public HEAD, and rejection of POST. GitHub readback verified both updated files and their blob SHAs: `server.js` `908caac1ed29a2c87828db7648035cadda07066b`; `tests/preview-gateway.test.mjs` `74ae1d0043db03b7eb66555802b79dbfbc452e00`.
+- Test inventory remains 10 files; declared test count increases by one from 163 to 164. The full native command `node --test tests/*.test.mjs` has NOT been run on this exact branch HEAD. The added tests are written and read back, not claimed as executed PASS.
+- Release remains NO-GO pending exact-HEAD native suite, full app security/browser review, independent live HTTP verification, iPhone Safari acceptance, privacy/storage/offline review, and owner approval. Existing PR #32 remains OPEN / DRAFT / UNMERGED. No Actions, merge, deploy, publication, credential use, or spending.
+
+---
+
 ## Current secure-preview hardening candidate — 2026-12-19 JST
 
 - Canonical hardening branch: `feat/secure-preview-basic-auth-20261218`; source HEAD before this README-only checkpoint: `242d47227e8867afb612f8608e0ccdbeb169b9c5`.
