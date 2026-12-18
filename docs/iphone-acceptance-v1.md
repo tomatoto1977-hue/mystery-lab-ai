@@ -313,3 +313,13 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Acceptance result: **PASS — Research built-in storage self-test**. Keep all separate file-export/import, merge, CSV, and end-to-end persistence items open until their own evidence is supplied.
 - No application source changed. No user records were edited/deleted/imported by this check. PR #32 remains OPEN / DRAFT / UNMERGED; release remains NO-GO.
 - Evidence source: user-provided iPhone screenshot IMG_8093.png; reviewed 2026-12-18 JST.
+
+
+## Research JSON backup file download — user iPhone evidence 2026-12-18 JST
+
+- User supplied an iPhone Safari screenshot showing the native download confirmation for `mystery-lab-research-backup.json` from `mystery-lab-ai-integration-pr32-preview.onrender.com`, with the user selecting/confirming download as evidenced by the subsequently attached JSON file.
+- The user-uploaded file `mystery-lab-research-backup 12.json` was opened and parsed successfully as JSON. It is 1,490 bytes, schema_version 1, updated_at `2026-12-17T03:31:45.844Z`, and contains 2 cases, 0 sources, 0 claims, and 0 records in market_observations, customer_insights, strategy_items, kpi_results, handoffs, and learning_records.
+- The two case IDs are `CASE-mxpf2ses-korxa` and `CASE-mxr06981-d041x`; the file's collection counts match the Research page screenshot (2 cases, 0 sources/materials, 0 verified claims).
+- Acceptance result: **PASS — Research JSON backup download and file readability**. This establishes that the JSON backup was downloaded to the user-provided file attachment and is parseable. It does not establish import/restore, additive merge/replacement, or cross-session persistence.
+- No app source changed and no restore/import was performed. PR #32 remains OPEN / DRAFT / UNMERGED; release remains NO-GO pending remaining acceptance items.
+- Evidence sources: user-provided screenshot IMG_8094.png and uploaded JSON file `mystery-lab-research-backup 12.json`; reviewed 2026-12-18 JST.
