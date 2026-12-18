@@ -120,6 +120,7 @@ test('safe demo department fields are escaped before dynamic HTML insertion', ()
   const required = [
     '${escapeHtml(d.avatar)}',
     '${escapeHtml(d.fullName)}',
+    '${escapeHtml(d.step)}',
     '${escapeHtml(d.dept)}',
     '${escapeHtml(d.aiName)}',
     '${escapeHtml(rd.dept)}',
