@@ -271,3 +271,14 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Chromium headless retry with `--no-sandbox`, isolated profile and disabled background networking still timed out on `about:blank`; browser-runtime DOM/XSS verification remains blocked. iPhone Safari acceptance remains open for Creator import/recipe/JSON/CSV/report and Research merge/replace/nine-CSV checks.
 - Current GitHub PR #32 API readback before this documentation sync: OPEN / DRAFT / UNMERGED; mergeable=false. Do not infer merge readiness. Keep main unchanged; no merge, deploy, Actions, credentials, spending, or publication.
 - Release remains NO-GO pending device acceptance, browser/security/privacy and hosting-header review, and explicit owner release decision.
+
+
+## Supplemental exact-branch source checks — 2026-12-18 JST
+
+- Re-read the four application source files at the current PR branch and confirmed their Git blob identities: Office `3e7024657f8654b0a3653d7e2d52b247d95545e2`, Research `bcfad95eb27042b303e3091eedb8dce2a3ff4e85`, Creator `337a8b3bb6852ff96ba2d5ffcf31309dc5a6a126`, Creator Analysis Engine `9cba1a71da62a4215c567a8994b2439d8939c5c6`.
+- Fresh syntax check: all four inline JavaScript blocks (Office 1, Research 1, Creator 2) and the separate Creator Analysis Engine parsed successfully (5/5). HTML ID scan: Office 98, Research 207, Creator 76; duplicate IDs 0 in all three pages.
+- Targeted isolated runtime check supplied hostile imported KPI measurement value and unit strings (`<img>` / `<svg>`) to Research `renderHandoffLearning()`. Both were HTML-escaped in the generated option text; no raw tags appeared. This is a targeted helper check, not browser DOM-XSS certification.
+- Source-level scan of the three app pages found no direct `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, or `sendBeacon` calls. This does **not** mean the pages are network-independent: Office loads Tailwind CDN, Chart.js CDN, Lucide CDN, and Google Fonts. CSP/SRI, CDN supply-chain, browser network/privacy, offline, and storage-retention review remain open.
+- Creator JSON import validation checks channel and reference-video URLs as HTTPS and rejects non-HTTPS URLs; existing regression coverage includes a `javascript:` channel URL rejection. This source/test evidence does not replace iPhone Safari import acceptance.
+- No application source was changed in this supplemental pass. No GitHub Actions, merge, deployment, Render configuration change, credential use, paid action, or production publication occurred.
+- Release remains **NO-GO** pending the listed real-device acceptance, browser/hosting security review, and explicit owner release decision.
