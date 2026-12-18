@@ -12,19 +12,19 @@ function declaration(source, name) {
     const c = source[i], n = source[i + 1];
     if (quote) {
       if (escaped) escaped = false;
-      else if (c === '\\\\') escaped = true;
+      else if (c === '\\') escaped = true;
       else if (c === quote) quote = null;
       continue;
     }
     if (template) {
       if (escaped) escaped = false;
-      else if (c === '\\\\') escaped = true;
+      else if (c === '\\') escaped = true;
       else if (c === '`') template = false;
       continue;
     }
     if (c === '"' || c === "'") { quote = c; continue; }
     if (c === '`') { template = true; continue; }
-    if (c === '/' && n === '/') { while (i < source.length && source[i] !== '\\n') i++; continue; }
+    if (c === '/' && n === '/') { while (i < source.length && source[i] !== '\n') i++; continue; }
     if (c === '/' && n === '*') { i += 2; while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) i++; i++; continue; }
     if (c === '{') depth++;
     if (c === '}' && --depth === 0) return source.slice(start, i + 1);
