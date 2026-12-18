@@ -98,3 +98,13 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - Confirmed Office's API modal explicitly states that API-key entry/storage/use are disabled; the API mode control is disabled and legacy localStorage API-key value is removed at startup. Office, Research, Creator, and Video Studio each visibly label demo/local-only limitations.
 - External CDN scripts in Office remain without Subresource Integrity, and strict CSP is not yet enabled because the app contains inline scripts/handlers. These remain release blockers, along with live HTTP auth verification, exact-HEAD repository test execution, browser/iPhone acceptance, and storage/recovery checks.
 - No production deployment, PR merge, Actions run, paid service, API call, or external publishing was performed. Release remains NO-GO.
+
+
+## Video Studio project restore hardening — 2026-12-18
+
+- Replaced the Video Studio JSON restore's permissive inline coercion with `validateProjectData()`. The complete project is normalized and validated before any live editor state is changed, so malformed later scenes no longer leave a partially changed title or scene state.
+- Validation now requires the expected app/version, bounded title, 24/30 fps, 1–20 scene records, bounded title/subtitle/image-name strings, integer duration 1–30 seconds, canonical six-digit hex color, PNG/JPEG/WebP/GIF base64 data URLs only, per-image 7 MiB cap, and aggregate image-data 20 MiB cap. Malformed image payloads are rejected instead of silently dropped. The enclosing JSON file remains capped at 25 MiB.
+- Added regression cases for valid project/image, null scene, invalid/fractional duration, unsafe color, HTML data URL, malformed base64, unsupported FPS, and >20 scenes. Tests are committed but not run via Node in this environment.
+- Directly re-executed the exact fetched validator in an isolated V8 context: 10/10 manual cases behaved as expected. Re-parsed all app inline scripts: 5/5 syntax compile. These checks are not browser execution or the repository test suite.
+- GitHub commits: app `d1a6fa9329ce64a1fc26a59fdebea8784a1a2476`, regex correction `f6782ac93b75e6b056a9f349e59aa71591f4db72`, tests `e8e58aafc8c8eae99e1f8cbef5186fd1fe0c32a4`. Latest file blobs were read back from GitHub after the commits.
+- Remaining: run `npm test` on exact branch HEAD, browser/iPhone Safari acceptance, export/render/download verification, live authenticated preview 401/200/header verification, CDN SRI/CSP strategy, and privacy/storage/offline review. Release remains NO-GO; no merge, production deployment, Actions, API connection, paid operation, or publishing.
