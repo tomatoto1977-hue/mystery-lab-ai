@@ -90,3 +90,16 @@ test('static assets receive their expected MIME type', async () => {
   const r = await fetch(`${base}/asset.css`, { headers: { Authorization: auth } });
   assert.equal(r.status, 200); assert.match(r.headers.get('content-type'), /^text\\/css/);
 });
+
+test('malformed percent-encoding is rejected without serving a file', async () => {
+  const r = await fetch(`${base}/%E0%A4%A`, { headers: { Authorization: auth } });
+  assert.equal(r.status, 400);
+  assert.match(await r.text(), /Bad request/);
+});
+
+test('authenticated HEAD requests return headers without a response body', async () => {
+  const r = await fetch(base, { method: 'HEAD', headers: { Authorization: auth } });
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type'), /^text\\/html/);
+  assert.equal(await r.text(), '');
+});
