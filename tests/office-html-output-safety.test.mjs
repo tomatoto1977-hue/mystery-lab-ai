@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(here, '../app/index.html'), 'utf8');
 const safeDemoHtml = fs.readFileSync(path.join(here, '../app/Mystery_Lab_AI_safe-demo_v1.1.html'), 'utf8');
+const videoStudioHtml = fs.readFileSync(path.join(here, '../app/video-studio.html'), 'utf8');
 
 function extractFunction(name, source = html) {
   const match = new RegExp('function\\s+' + name + '\\s*\\(').exec(source);
@@ -161,6 +162,14 @@ test('safe demo rejects malformed persisted weekly metrics before HTML rendering
   ]);
   assert.ok(safeDemoHtml.includes('CTR ${v.ctr.toFixed(1)}% ・ 維持率 ${v.retention.toFixed(1)}%'));
   assert.ok(safeDemoHtml.includes('${v.views.toFixed(1)}万回'));
+});
+
+test('Video Studio renders imported filenames as text and restricts image payloads to bounded raster data URLs', () => {
+  assert.ok(videoStudioHtml.includes('textContent=s.imageName?`選択中：${String(s.imageName).slice(0,200)}`'));
+  assert.ok(!videoStudioHtml.includes('選択中：${s.imageName}'));
+  assert.ok(videoStudioHtml.includes("['image/png','image/jpeg','image/webp','image/gif'].includes(file.type)"));
+  assert.ok(videoStudioHtml.includes("/^data:image\\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/"));
+  assert.ok(videoStudioHtml.includes('s.imageData.length<=7*1024*1024'));
 });
 
 test('safe demo uses isolated storage keys and never deletes the existing API key', () => {
