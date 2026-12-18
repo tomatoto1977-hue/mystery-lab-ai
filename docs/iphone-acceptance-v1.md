@@ -434,3 +434,12 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Actual iPhone Safari confirmation against this newly deployed Preview remains outstanding. Retest the empty recipe Save button and verify the Japanese missing-fields message; then continue Creator synthetic complete-recipe save, schema-v2 backup/re-import, CSV save/open, and empty/unregistered analysis-history checks. Research additive merge/replacement and nine-CSV export still need current-preview device confirmation. Do not use the real-channel sample fixture on this public Preview.
 - Correction to the preceding section's historical statement: the earlier entry was written before the owner's Preview deployment approval. The deployment above was subsequently triggered and verified LIVE; the historical entry is retained as a time-of-writing record.
 - Release remains **NO-GO** pending actual iPhone Safari acceptance, browser/security/privacy review, and explicit owner release approval. No merge, main update, production publication, Actions, credentials, paid service, auto-post, or existing user-data modification was performed.
+
+
+## Creator empty-recipe validation — iPhone Safari screenshot — 2026-12-18 JST
+
+- User supplied screenshot `IMG_8109.png` from the isolated PR #32 Render Preview, showing the app's Japanese alert after tapping 「編集レシピを保存」 with required fields empty.
+- Visible alert begins 「保存できません。次の必須項目を確認してください」 and enumerates the missing channel, reference URL, video title, view count, duration, hook, story structure, editing tempo/cuts, visual/inset assets, captions/text, audio/BGM/SFX, zoom/transitions/screen changes, retention mechanism, ending/CTA, reusable editing principles, and originality policy.
+- Result: **PASS — empty recipe submission produces the intended Japanese missing-fields feedback on iPhone Safari**. This closes the device retest item for the `novalidate` fix.
+- Evidence boundary: this screenshot proves the empty-submit feedback only. It does not prove successful complete-recipe persistence, schema-v2 backup/re-import, CSV save/open in iOS Files, or analysis-history empty/unregistered-channel behavior.
+- No user data was entered, replaced, deleted, or exported in this screenshot check. No app source, Render configuration, production release, merge, or GitHub Actions were changed.
