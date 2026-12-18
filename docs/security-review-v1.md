@@ -206,3 +206,12 @@ Source inspection covered all five HTML files on `feat/secure-preview-basic-auth
 - Added `tests/network-boundary.test.mjs` to guard the five pages against newly introduced active network APIs and assert the Safe Demo provider adapter remains disabled. The test file was fetched back from GitHub and inspected; it has NOT been executed.
 - This check does not cover browser navigation from user-clicked links, image loads, CSS imports, browser extensions, dynamically generated content not represented in the static source, or runtime network traffic. External CDN and Google Fonts dependencies remain as listed in the CSP inventory.
 - Latest implementation checkpoint before this documentation correction: `833fdc74b63ca0cefae04074bcdc05722429f7db`. Current documentation commit updates this record only. Exact-current-HEAD full suite and both new CSP/network tests remain NOT RUN. Release remains NO-GO.
+
+
+## Safe Demo provider code removal — 2026-12-19 JST
+
+- Removed the dormant, commented Gemini endpoint/fetch implementation from `app/Mystery_Lab_AI_safe-demo_v1.1.html`. The active `callGeminiForStep()` fail-closed throw remains; no API provider call is implemented in this Safe Demo build.
+- Updated `tests/network-boundary.test.mjs` to assert that the legacy Gemini endpoint and API-key access string do not reappear.
+- GitHub readback confirms the endpoint string and `await fetch(endpoint)` are absent, the fail-closed throw remains, and the test includes the regression assertion. This is source readback only; the regression test has not been executed.
+- App HTML commit: `f2a28cde30b5a61c135b0a79f382233232d12e30`. Current branch HEAD at the start of this documentation update: `f2a28cde30b5a61c135b0a79f382233232d12e30`.
+- No provider credentials were used, no external API was called, and no paid action or deployment occurred. Release remains NO-GO pending test execution, browser/iPhone acceptance, and remaining security gates.
