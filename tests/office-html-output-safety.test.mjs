@@ -144,7 +144,7 @@ test('safe demo office has no dormant external API or automatic approval path', 
   assert.ok(!html.includes('全自動承認'));
 });
 
-const normalizeWeeklyVideos = vm.runInNewContext(extractFunction('normalizeWeeklyVideos', safeDemoHtml) + '\\nnormalizeWeeklyVideos');
+const normalizeWeeklyVideos = vm.runInNewContext(extractFunction('normalizeWeeklyVideos', safeDemoHtml) + '\nnormalizeWeeklyVideos');
 
 test('safe demo rejects malformed persisted weekly metrics before HTML rendering', () => {
   const normalized = JSON.parse(JSON.stringify(normalizeWeeklyVideos([
