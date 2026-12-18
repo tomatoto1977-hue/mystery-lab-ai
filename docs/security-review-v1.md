@@ -67,3 +67,11 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - GitHub commit: `7c0b1b55a8e9e72d5abd8a66ab975e7a7f6d344b` (app validator); `a94f19557e7991323632246f563d3b6a7bc62e7c` (security regression tests). Both files were fetched back from GitHub and blob SHAs verified.
 - Test execution remains pending: GitHub raw source retrieval from the available container failed due DNS, and GitHub Actions was not run. The new tests are written but not PASS until executed on the exact branch HEAD.
 - Render autoDeploy remains OFF; this app change has not been deployed. The currently live authenticated preview still runs prior commit `1b31a264bbe0d88f7069fc47ff7639dd3ea8ce2c`.
+
+
+## Research import boundary follow-up — 2026-12-18
+
+- Corrected the `sources` and `claims` maximum from 9,999 to the documented inclusive limit of 10,000, matching the other non-case collections.
+- Added regression cases for missing required collections, invalid source/claim rows, optional learning-record structure, acceptance at 10,000 records, and rejection at 10,001 records.
+- Commits: app `17743599897d1f26b997e250a570299954c56d8b`; tests `268068a0eeed884e53dd65c0fbd86a0b226bc453`.
+- These tests are added but have not been executed on the current branch in this environment. No PASS claim is made; release remains NO-GO.
