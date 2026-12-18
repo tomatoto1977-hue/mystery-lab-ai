@@ -115,6 +115,24 @@ test('safe demo archive metadata and action IDs are escaped at HTML sinks', () =
   assert.ok(safeDemoHtml.includes('data-delete-archive="${escapeHtml(item.id)}"'));
 });
 
+test('safe demo department fields are escaped before dynamic HTML insertion', () => {
+  const required = [
+    '${escapeHtml(d.avatar)}',
+    '${escapeHtml(d.fullName)}',
+    '${escapeHtml(d.dept)}',
+    '${escapeHtml(d.aiName)}',
+    '${escapeHtml(rd.dept)}',
+    '${escapeHtml(rd.workBubble)}',
+    '${escapeHtml(d.duties.join(\' / \'))}',
+    '${escapeHtml(d.deliverables)}',
+    '${escapeHtml(res.updatedAt)}',
+    '${escapeHtml(d.id)}',
+    '${d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join(\'\')}'
+  ];
+  for (const interpolation of required) assert.ok(safeDemoHtml.includes(interpolation), interpolation);
+  assert.ok(safeDemoHtml.includes(".replace(/\\\\'/g, '&#39;')"));
+});
+
 test('safe demo office has no dormant external API or automatic approval path', () => {
   assert.ok(!html.includes('callGeminiForStep'));
   assert.ok(!html.includes('generativelanguage.googleapis.com'));
