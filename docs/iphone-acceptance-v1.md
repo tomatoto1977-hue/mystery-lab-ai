@@ -302,3 +302,14 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Acceptance result: **PARTIAL PASS — PR #32 visual render confirmed; functional operations remain unverified**. The PR #32 iPhone screen-render check is now attributed to the isolated preview based on the user's confirmation. Keep JSON/CSV/save/merge/persistence and other functional acceptance items open until operation results are supplied.
 - No app source was changed by this evidence update. PR #32 remains OPEN / DRAFT / UNMERGED; release remains NO-GO. No merge, deploy, Actions, publication, credentials, paid service, or existing user-data mutation was performed.
 - Evidence source: four user-provided iPhone screenshots; reviewed 2026-12-18 JST.
+
+
+## Research Intelligence storage self-test — user iPhone screenshot 2026-12-18 JST
+
+- User supplied a screenshot from the PR #32 isolated preview and confirmed the preview attribution in the immediately preceding exchange.
+- The visible built-in 「端末保存のセルフテスト」 result is **4 PASS / 0 FAIL / 0 SKIP**.
+- The visible result summary covers: legacy JSON compatibility (required fields supplemented without destroying existing data); IndexedDB save/read/delete and preservation checks; localStorage fallback save/read/delete. This is a PASS for the built-in storage self-test only.
+- This screenshot does not establish JSON backup file download to iOS Files, restore into a separate/disposable browser profile, additive JSON merge/replacement, CSV ZIP download/extraction/content inspection, or force-quit/reopen persistence.
+- Acceptance result: **PASS — Research built-in storage self-test**. Keep all separate file-export/import, merge, CSV, and end-to-end persistence items open until their own evidence is supplied.
+- No application source changed. No user records were edited/deleted/imported by this check. PR #32 remains OPEN / DRAFT / UNMERGED; release remains NO-GO.
+- Evidence source: user-provided iPhone screenshot IMG_8093.png; reviewed 2026-12-18 JST.
