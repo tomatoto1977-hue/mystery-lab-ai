@@ -38,8 +38,22 @@ $('addScene').onclick=()=>{if(state.scenes.length>=20){status('シーンは最�
 $('previewBtn').onclick=updatePreview;
 $('projectTitle').addEventListener('input',e=>state.title=e.target.value);
 function projectObject(){return {app:'Mystery Lab AI Video Studio',version:1,title:$('projectTitle').value.slice(0,100),fps:Number($('fps').value),scenes:state.scenes.map(s=>({...s}))}}
+function validateProjectData(p){
+ if(!p||typeof p!=='object'||Array.isArray(p)||p.app!=='Mystery Lab AI Video Studio'||p.version!==1||typeof p.title!=='string'||p.title.length>100||![24,30].includes(p.fps)||!Array.isArray(p.scenes)||p.scenes.length<1||p.scenes.length>20)return null;
+ let imageBytes=0;const scenes=[];
+ for(const s of p.scenes){
+  if(!s||typeof s!=='object'||Array.isArray(s)||typeof s.title!=='string'||s.title.length>100||typeof s.subtitle!=='string'||s.subtitle.length>400||!Number.isFinite(s.duration)||s.duration<1||s.duration>30||!Number.isInteger(s.duration)||typeof s.bg!=='string'||!/^#[0-9a-fA-F]{6}$/.test(s.bg)||typeof s.imageName!=='string'||s.imageName.length>200)return null;
+  let imageData=null;
+  if(s.imageData!==null&&s.imageData!==undefined&&s.imageData!==''){
+   if(typeof s.imageData!=='string'||s.imageData.length>7*1024*1024||!/^data:image\\/(?:png|jpeg|webp|gif);base64,(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(s.imageData))return null;
+   imageBytes+=s.imageData.length;if(imageBytes>20*1024*1024)return null;imageData=s.imageData;
+  }
+  scenes.push({title:s.title,subtitle:s.subtitle,duration:s.duration,bg:s.bg,imageData,imageName:s.imageName});
+ }
+ return {title:p.title,fps:p.fps,scenes};
+}
 $('saveProject').onclick=()=>{const blob=new Blob([JSON.stringify(projectObject(),null,2)],{type:'application/json'});downloadBlob(blob,'mystery-lab-video-project.json');status('プロジェクトJSONを保存しました。画像データも含まれる場合があります。')};
-$('loadProject').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>25*1024*1024){status('JSONは25MB以下にしてください。');return}try{const p=JSON.parse(await file.text());if(p.app!=='Mystery Lab AI Video Studio'||p.version!==1||!Array.isArray(p.scenes)||p.scenes.length<1||p.scenes.length>20)throw Error('形式が一致しません');state.title=String(p.title||'').slice(0,100);state.scenes=p.scenes.map(s=>({title:String(s.title||'').slice(0,100),subtitle:String(s.subtitle||'').slice(0,400),duration:Math.max(1,Math.min(30,Number(s.duration)||4)),bg:safeColor(s.bg),imageData:typeof s.imageData==='string'&&/^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(s.imageData)&&s.imageData.length<=7*1024*1024?s.imageData:null,imageName:String(s.imageName||'').slice(0,200)}));imageCache.clear();$('projectTitle').value=state.title;$('fps').value=p.fps===24?'24':'30';renderEditor();updatePreview();status('プロジェクトを読み込みました。')}catch(err){status('読み込みできません：'+err.message)}e.target.value=''};
+$('loadProject').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>25*1024*1024){status('JSONは25MB以下にしてください。');e.target.value='';return}try{const parsed=JSON.parse(await file.text()),candidate=validateProjectData(parsed);if(!candidate)throw Error('形式・シーン項目・秒数・色・画像データまたは容量上限が不正です。現在の編集内容は変更していません。');state.title=candidate.title;state.scenes=candidate.scenes;imageCache.clear();$('projectTitle').value=state.title;$('fps').value=String(candidate.fps);renderEditor();await preloadImages();updatePreview();status('プロジェクトを検証して読み込みました。')}catch(err){status('読み込みできません：'+err.message)}e.target.value=''};
 $('clearProject').onclick=()=>{if(!confirm('現在のシーンをすべて消去しますか？'))return;state.title='Mystery Lab AI サンプル動画';state.scenes=[makeScene('オープニング')];$('projectTitle').value=state.title;renderEditor();updatePreview();status('リセットしました。')};
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 function chooseMime(){if(!window.MediaRecorder)return '';const choices=['video/mp4;codecs=avc1.42E01E','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];return choices.find(t=>MediaRecorder.isTypeSupported?.(t))||''}
