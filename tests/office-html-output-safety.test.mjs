@@ -130,7 +130,7 @@ test('safe demo department fields are escaped before dynamic HTML insertion', ()
     '${d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join(\'\')}'
   ];
   for (const interpolation of required) assert.ok(safeDemoHtml.includes(interpolation), interpolation);
-  assert.ok(safeDemoHtml.includes(".replace(/\\\\'/g, '&#39;')"));
+  assert.ok(safeDemoHtml.includes(".replace(/\\'/g, '&#39;')"));
 });
 
 test('safe demo office has no dormant external API or automatic approval path', () => {
