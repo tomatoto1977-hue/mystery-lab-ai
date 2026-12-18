@@ -1,22 +1,15 @@
 ## Latest secure-preview hardening checkpoint — 2026-12-19 JST
 
-- Branch: `feat/secure-preview-basic-auth-20261218`; latest security code commit: `df275d15a8e311f78aeaa62b0547f3649ccc1ef7`; regression test commit: `79add14e9c0170208994ce38cbd6c9b3e47d4c1f`.
-- Additional security correction: after lexical path containment, the gateway now resolves the requested file and app root with `fs.realpathSync` and rejects any resolved file outside the real app root. This closes the symlink-escape path that lexical `path.resolve` checks alone do not prevent.
-- Added a regression fixture that creates an app-local symlink to an outside file and asserts the gateway returns 404 without disclosing its contents. The test file also retains public health GET/HEAD and POST rejection coverage.
-- GitHub readback verified current blobs: `server.js` `c05787b0dccd2069ed4d123c0cf0ae1184c2e665`; `tests/preview-gateway.test.mjs` `5b80ca0e7141672c25edc77bf9151affee8029bd`.
-- Test inventory: 10 files, 165 declared test cases (164 previously recorded plus the symlink regression). The full native command `node --test tests/*.test.mjs` has NOT been run on this exact branch HEAD. The new test is written and read back, not claimed as executed PASS.
-- Branch is 35 commits ahead / 0 behind PR #32 integration HEAD `1ce224c4bcfcab4d509c8a497173c4fea7c972be`. Existing PR #32 remains OPEN / DRAFT / UNMERGED; main is unchanged.
+- Branch: `feat/secure-preview-basic-auth-20261218`.
+- Latest security code commit: `df275d15a8e311f78aeaa62b0547f3649ccc1ef7`; regression test commit: `79add14e9c0170208994ce38cbd6c9b3e47d4c1f`.
+- Security correction: after lexical path containment, the gateway resolves the requested file and app root with `fs.realpathSync` and rejects any resolved file outside the real app root. This prevents an app-local symlink from exposing files outside the app directory.
+- Added a regression fixture that creates an app-local symlink to an outside file and asserts 404 without disclosing its contents. The gateway tests also cover public health GET/HEAD and rejection of POST.
+- Verified GitHub blobs: `server.js` `c05787b0dccd2069ed4d123c0cf0ae1184c2e665`; `tests/preview-gateway.test.mjs` `5b80ca0e7141672c25edc77bf9151affee8029bd`.
+- Security review document update: `ca31a12897a0ba3efe741a3c7c4ea1fd677a630d`. This records the symlink risk, fix, and unexecuted regression test.
+- Test inventory: 10 files, 165 declared test cases. The full native command `node --test tests/*.test.mjs` has NOT been run on this exact branch HEAD. New tests are committed and read back, not claimed as executed PASS.
+- Existing PR #32 remains OPEN / DRAFT / UNMERGED; `main` is unchanged. Render auto-deploy remains OFF; do not infer that these latest branch changes are deployed.
 - Release remains NO-GO pending exact-HEAD native suite, full app security/browser review, independent live HTTP verification, iPhone Safari acceptance, privacy/storage/offline review, and owner approval. No Actions, merge, deploy, publication, credential use, or spending.
 
-## Current secure-preview hardening candidate — 2026-12-19 JST
-
-- Canonical hardening branch: `feat/secure-preview-basic-auth-20261218`; source HEAD before this README-only checkpoint: `242d47227e8867afb612f8608e0ccdbeb169b9c5`.
-- This branch descends directly from PR #32 integration HEAD `1ce224c4bcfcab4d509c8a497173c4fea7c972be` and is 30 commits ahead / 0 behind it. It contains the current Research import/restore validation, Video Studio atomic JSON validation, Office demo failure recovery, app security helper tests, inline-script parse test, and the Basic Auth preview gateway.
-- Preview route: https://mystery-lab-ai-secure-preview.onrender.com/ (Render service `srv-dcihn65bedkc73eu01p0`). The documented live deployment is still an earlier source commit `1b31a264bbe0d88f7069fc47ff7639dd3ea8ce2c`; auto-deploy is OFF. Do not infer that the latest branch HEAD is deployed.
-- Native test command: `node --test tests/*.test.mjs` (Node >=20). The current tree contains 10 test files and 163 declared test cases. The full native suite has NOT been run on this exact HEAD; GitHub Actions remain intentionally unused.
-- Focused verification in the current review: six inline HTML script blocks compile; nine direct V8 runtime checks passed for Office escaping/avatar validation, Research import structure and cross-record references, Creator HTTPS URL validation and transcript/evidence analysis, Video Studio project validation, and Office failure recovery. These are focused checks, not the native Node suite, browser acceptance, or a security certification.
-- Release remains NO-GO. Remaining gates: exact-HEAD native Node suite; exhaustive DOM source-to-sink review; CSP/report-only and CDN/SRI or self-host strategy; independent live HTTP 401/200 and header verification; full iPhone Safari module acceptance; privacy, offline, storage/recovery review; and owner release approval.
-- PR #32 remains OPEN / DRAFT / UNMERGED; main is unchanged. This README update does not merge, deploy, publish production, run Actions, change access controls, use credentials, or incur costs.
 
 ---
 
