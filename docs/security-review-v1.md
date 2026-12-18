@@ -215,3 +215,10 @@ Source inspection covered all five HTML files on `feat/secure-preview-basic-auth
 - GitHub readback confirms the endpoint string and `await fetch(endpoint)` are absent, the fail-closed throw remains, and the test includes the regression assertion. This is source readback only; the regression test has not been executed.
 - App HTML commit: `f2a28cde30b5a61c135b0a79f382233232d12e30`. Current branch HEAD at the start of this documentation update: `f2a28cde30b5a61c135b0a79f382233232d12e30`.
 - No provider credentials were used, no external API was called, and no paid action or deployment occurred. Release remains NO-GO pending test execution, browser/iPhone acceptance, and remaining security gates.
+
+
+## Safe Demo dead API-path cleanup — 2026-12-19 JST
+
+- Exact-HEAD source review found a stale `state.apiKey.trim()` guard in `runSingleStep()` even though the Safe Demo provider adapter already fails closed and no API-key entry/storage is offered. This dead branch was inconsistent with `tests/network-boundary.test.mjs`, which explicitly asserts that the legacy API key access is absent.
+- Removed the unused `apiKey` state property and the unreachable API-key guard. The demo remains API-disabled; no endpoint, key storage, or network provider call was added.
+- App source commit: `2c458cfae45bbd51397149e834ef13fa9dbc0bf9` (exact blob readback pending). This is a source correction, not a test pass. The full native test suite remains unexecuted due to local GitHub network/DNS isolation.
