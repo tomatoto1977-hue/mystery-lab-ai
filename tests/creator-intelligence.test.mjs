@@ -516,3 +516,58 @@ test('incomplete editing recipe is rejected at save time and not persisted', () 
   assert.match(alerts.at(-1), /冒頭0〜3秒のフック/);
   assert.match(alerts.at(-1), /真似しない要素・独自化方針/);
 });
+
+
+test('a complete editing recipe is saved with its selected channel and exact storage readback', () => {
+  const { elements, store, storage } = boot();
+  const set = (id, value) => { elements.get(id).value = String(value); };
+
+  set('channelName', 'Disposable recipe test channel');
+  set('channelUrl', 'https://www.youtube.com/@disposable-recipe-test');
+  set('channelNiche', 'Mystery');
+  set('monthlyViews', '12345');
+  set('metricPeriod', '2026-11');
+  set('metricSource', 'Synthetic test fixture');
+  set('metricKind', 'estimated');
+  set('metricDate', '2026-12-18');
+  elements.get('channelForm').listeners.submit({ preventDefault() {} });
+
+  const channelRaw = store.get('mystery-lab-creator-intelligence-v1');
+  assert.ok(channelRaw, 'channel save wrote the browser workspace');
+  const channelData = JSON.parse(channelRaw);
+  assert.equal(channelData.channels.length, 1);
+  const channel = channelData.channels[0];
+  assert.equal(channel.name, 'Disposable recipe test channel');
+
+  set('recipeChannel', channel.id);
+  set('referenceVideo', 'https://www.youtube.com/watch?v=disposable-test');
+  set('referenceTitle', 'Synthetic complete recipe');
+  set('referenceViews', '9876');
+  set('referenceDate', '2026-12-18');
+  set('videoLength', '45 seconds');
+  set('hook', 'Open with one unresolved question');
+  set('storyStructure', 'Question, evidence, reveal');
+  set('editingPace', 'Change visual every three seconds');
+  set('visuals', 'Use original diagrams and licensed stills');
+  set('captions', 'Readable Japanese captions with restrained emphasis');
+  set('audio', 'Original narration and licensed ambient music');
+  set('transitions', 'Clean cuts and occasional slow zoom');
+  set('retention', 'Resolve one question while opening the next');
+  set('ending', 'Answer the opening question and provide a takeaway');
+  set('whatToLearn', 'Use progressive disclosure and visual contrast');
+  set('originality', 'Do not copy scripts, distinctive phrases, visuals, or music');
+
+  elements.get('recipeForm').listeners.submit({ preventDefault() {} });
+
+  const storedRaw = storage.getItem('mystery-lab-creator-intelligence-v1');
+  assert.ok(storedRaw, 'recipe submission persists the workspace');
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1'), storedRaw,
+    'test double and browser storage expose the same committed value');
+  const saved = JSON.parse(storedRaw);
+  assert.equal(saved.channels.length, 1, 'the selected channel remains present');
+  assert.equal(saved.recipes.length, 1, 'one complete recipe is saved');
+  assert.equal(saved.recipes[0].channelId, channel.id, 'recipe is linked to the selected channel');
+  assert.equal(saved.recipes[0].title, 'Synthetic complete recipe');
+  assert.equal(saved.recipes[0].videoUrl, 'https://www.youtube.com/watch?v=disposable-test');
+  assert.match(elements.get('recipeList').innerHTML, new RegExp(saved.recipes[0].id));
+});
