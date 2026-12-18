@@ -115,7 +115,28 @@ async function init(){
  lastPersistedSnapshot=JSON.stringify(data);render();
 }
 function loadFallback(){try{const raw=localStorage.getItem('mystery-lab-research-v1');if(raw){const v=JSON.parse(raw);if(valid(v))data=normalizeCollections(v)}storageMode='localStorage'}catch(e){storageMode='memory'}}
-function valid(v){return v&&v.schema_version===1&&Array.isArray(v.cases)&&Array.isArray(v.sources)&&Array.isArray(v.claims)&&v.sources.length<10000&&v.claims.length<10000&&v.cases.length<3000}
+function safeRecordValue(value,depth=0){
+  if(depth>8)return false;
+  if(value===null||typeof value==='string'||typeof value==='boolean')return typeof value!=='string'||value.length<=100000;
+  if(typeof value==='number')return Number.isFinite(value);
+  if(Array.isArray(value))return value.length<=10000&&value.every(item=>safeRecordValue(item,depth+1));
+  if(typeof value!=='object')return false;
+  const proto=Object.getPrototypeOf(value);
+  if(proto!==Object.prototype&&proto!==null)return false;
+  const keys=Object.keys(value);
+  if(keys.length>100)return false;
+  return keys.every(key=>key.length<=200&&!['__proto__','prototype','constructor'].includes(key)&&safeRecordValue(value[key],depth+1));
+ }
+ function safeRecordCollection(value,max=10000){return Array.isArray(value)&&value.length<=max&&value.every(row=>row&&typeof row==='object'&&!Array.isArray(row)&&safeRecordValue(row))}
+ function valid(v){
+  if(!v||typeof v!=='object'||Array.isArray(v)||v.schema_version!==1)return false;
+  const limits={cases:3000,sources:9999,claims:9999,market_observations:10000,customer_insights:10000,strategy_items:10000,kpi_results:10000,handoffs:10000,learning_records:10000};
+  for(const [key,max] of Object.entries(limits)){
+   if(key in v&&!safeRecordCollection(v[key],max))return false;
+   if(['cases','sources','claims'].includes(key)&&!Array.isArray(v[key]))return false;
+  }
+  return true;
+ }
 function normalizeCollections(v){const out={...v};["market_observations","customer_insights","strategy_items","kpi_results","handoffs","learning_records"].forEach(k=>{if(Object.prototype.hasOwnProperty.call(out,k)&&!Array.isArray(out[k]))throw new Error("Invalid collection: "+k);if(!Object.prototype.hasOwnProperty.call(out,k))out[k]=[]});return out}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function options(el,all,first){const old=el.value;el.innerHTML='<option value="">'+esc(first)+'</option>'+all.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+' ('+esc(x.id)+')</option>').join('');if(all.some(x=>x.id===old))el.value=old}
