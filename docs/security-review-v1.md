@@ -128,3 +128,12 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - Current verified GitHub blobs: `server.js` `c05787b0dccd2069ed4d123c0cf0ae1184c2e665`; `tests/preview-gateway.test.mjs` `5b80ca0e7141672c25edc77bf9151affee8029bd`.
 - Code commit: `df275d15a8e311f78aeaa62b0547f3649ccc1ef7`; test commit: `79add14e9c0170208994ce38cbd6c9b3e47d4c1f`.
 - The symlink test is committed and read back, but has not been executed by the native Node test runner. It is not claimed PASS. Exact-HEAD `npm test` and all previously listed release gates remain outstanding. Release remains NO-GO.
+
+
+## Focused gateway runtime verification — 2026-12-19
+
+- Retrieved the exact current `server.js` and `tests/preview-gateway.test.mjs` blobs from the hardening branch and reproduced those two files in an isolated local fixture; no production data or credentials were used.
+- `node --check server.js`: PASS.
+- `node --test tests/preview-gateway.test.mjs`: 8/8 PASS, covering public health GET/HEAD, health POST rejection, unauthenticated 401, valid Basic Auth and headers, invalid credentials, authenticated method restriction, dotfile/traversal/symlink denial, and static asset MIME type.
+- This is the focused preview-gateway suite only. The complete `node --test tests/*.test.mjs` suite across all 10 test files / 165 declared cases has not been executed on the exact branch HEAD. Do not generalize 8/8 into full-suite PASS.
+- Browser/iPhone acceptance, independent live HTTP verification, exhaustive application DOM-XSS review, CSP/CDN/SRI, and privacy/storage/offline review remain outstanding. Release remains NO-GO.
