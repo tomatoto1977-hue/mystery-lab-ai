@@ -29,9 +29,16 @@ function safeEqual(a, b) {
 function authorized(req) {
   const header = req.headers.authorization || '';
   if (!header.startsWith('Basic ')) return false;
-  let decoded;
-  try { decoded = Buffer.from(header.slice(6), 'base64').toString('utf8'); }
-  catch { return false; }
+  const encoded = header.slice(6);
+  // Buffer.from(base64) is intentionally permissive; reject malformed or non-canonical input.
+  if (!encoded || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) return false;
+  let bytes, decoded;
+  try {
+    bytes = Buffer.from(encoded, 'base64');
+    if (bytes.toString('base64') !== encoded) return false;
+    decoded = bytes.toString('utf8');
+    if (!Buffer.from(decoded, 'utf8').equals(bytes)) return false;
+  } catch { return false; }
   const separator = decoded.indexOf(':');
   if (separator < 0) return false;
   return safeEqual(decoded.slice(0, separator), USER) && safeEqual(decoded.slice(separator + 1), PASSWORD);
