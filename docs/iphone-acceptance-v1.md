@@ -290,3 +290,15 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Reconstructed the current branch test source from the user-supplied ZIP and verified the changed test file's Git blob SHA matches GitHub exactly. Native Node.js v22.16.0: `node --test tests/*.test.mjs` — **143 PASS / 0 FAIL / 0 cancelled / 0 skipped**. No dependencies installed.
 - This is automated helper-level regression coverage only; it does not certify browser DOM-XSS or real iPhone Safari behavior. App source blobs remain unchanged.
 - PR #32 remains OPEN / DRAFT / UNMERGED. Release remains NO-GO pending real-device acceptance, browser/hosting security and privacy review, and owner approval. No merge, production publish, GitHub Actions, Render configuration change, or manual deployment was initiated in this step.
+
+
+## User-provided iPhone screen evidence — 2026-12-18 JST
+
+- Four screenshots received from the user show the Mystery Lab AI office/dashboard and the Research Intelligence and Creator Intelligence pages rendered on an iPhone-sized display.
+- Research screen evidence: the page header and local-operation warning are visible; counters show 2 cases, 0 sources/materials, and 0 verified claims; two registered case cards are visible; the case-entry form and controls for JSON backup, JSON restore, additive JSON merge, CSV ZIP export, and storage self-test are rendered.
+- Creator screen evidence: the page header and local-operation warning are visible; counters show 1 registered channel, 0 channels meeting the 30-million monthly-view threshold, and 1 editing research recipe; a channel card is visible with 7,731,090 monthly views, period 2026-11-11–2026-12-10, metric type "third-party estimate", and checked date 2026-12-10. The number is a displayed third-party estimate, not independently reverified measured data.
+- Dashboard screenshot shows the office landing page and employee/department cards rendered. These screenshots provide partial visual evidence for iPhone layout and route rendering only.
+- The screenshots do not expose a verifiable URL, branch, or source commit. Therefore they cannot be attributed conclusively to the current PR #32 Preview. They also do not prove that backup/restore, additive merge, CSV export/open, storage self-test, force-quit/reopen persistence, or any save action was executed successfully.
+- Acceptance result: **PARTIAL PASS — visual render evidence only**. Do not close functional or persistence acceptance items based on these images. Current PR #32-specific Safari operations remain pending until the exact isolated preview URL/source is confirmed and operation results are supplied.
+- No app source was changed by this evidence update. PR #32 remains OPEN / DRAFT / UNMERGED; release remains NO-GO. No merge, deploy, Actions, publication, credentials, paid service, or existing user-data mutation was performed.
+- Evidence source: four user-provided iPhone screenshots; reviewed 2026-12-18 JST.
