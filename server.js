@@ -71,6 +71,10 @@ const server = http.createServer((req, res) => {
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     const stat = fs.statSync(file);
     if (!stat.isFile()) return send(res, 404, 'Not found.');
+    // Resolve symlinks as well as lexical paths so app-local links cannot expose files outside ROOT.
+    const realRoot = fs.realpathSync(ROOT);
+    const realFile = fs.realpathSync(file);
+    if (realFile !== realRoot && !realFile.startsWith(realRoot + path.sep)) return send(res, 404, 'Not found.');
     const headers = {
       'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
       'Content-Length': stat.size, 'Cache-Control': 'no-store',
