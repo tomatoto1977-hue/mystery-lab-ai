@@ -457,7 +457,7 @@
           <form id="addWeeklyVideoForm" class="space-y-3 text-xs sm:text-sm">
             <div>
               <label for="wvTitle" class="block text-xs font-bold text-[#7a6859] mb-1">動画タイトル</label>
-              <input id="wvTitle" type="text" required placeholder="例：未解読「ロホンチ写本」の暗号" class="w-full px-3 py-2 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]" />
+              <input id="wvTitle" type="text" maxlength="200" required placeholder="例：未解読「ロホンチ写本」の暗号" class="w-full px-3 py-2 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]" />
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div>
@@ -652,11 +652,31 @@
         state.departments.forEach(d => { if (parsed[d.id]) d.prompt = parsed[d.id]; });
       }
       if (savedArchive) state.archive = JSON.parse(savedArchive);
-      if (savedWeekly) state.weeklyVideos = JSON.parse(savedWeekly);
+      if (savedWeekly) state.weeklyVideos = normalizeWeeklyVideos(JSON.parse(savedWeekly));
     } catch (e) {}
 
     function saveLocal(key, val) {
       try { localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val)); } catch (e) {}
+    }
+    
+    // Treat persisted browser data as untrusted before it reaches HTML templates.
+    function normalizeWeeklyVideos(value) {
+      if (!Array.isArray(value)) return [];
+      return value.slice(0, 500).flatMap((item, index) => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return [];
+        const title = typeof item.title === 'string' ? item.title.trim().slice(0, 200) : '';
+        const views = Number(item.views);
+        const ctr = Number(item.ctr);
+        const retention = Number(item.retention);
+        if (!title || !Number.isFinite(views) || views < 0 || views > 100000000 ||
+            !Number.isFinite(ctr) || ctr < 0 || ctr > 100 ||
+            !Number.isFinite(retention) || retention < 0 || retention > 100) return [];
+        const numericId = Number(item.id);
+        return [{
+          id: Number.isSafeInteger(numericId) && numericId > 0 ? numericId : `restored-${index}`,
+          title, views, ctr, retention
+        }];
+      });
     }
 
     const CHECKPOINT_KEY = 'mystery_lab_safe_demo_checkpoint_v1';
@@ -1401,9 +1421,9 @@
         <div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold text-[#4a3b32] truncate">${escapeHtml(v.title)}</div>
-            <div class="text-[11px] text-[#8c7a6b]">CTR ${v.ctr}% ・ 維持率 ${v.retention}%</div>
+            <div class="text-[11px] text-[#8c7a6b]">CTR ${v.ctr.toFixed(1)}% ・ 維持率 ${v.retention.toFixed(1)}%</div>
           </div>
-          <span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold ${v.views >= 10 ? 'bg-emerald-100 text-emerald-800' : 'bg-[#f5ede0] text-[#7a6859]'}">${v.views}万回</span>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold ${v.views >= 10 ? 'bg-emerald-100 text-emerald-800' : 'bg-[#f5ede0] text-[#7a6859]'}">${v.views.toFixed(1)}万回</span>
         </div>
       `).join('');
     }
@@ -1599,8 +1619,13 @@
       const views = parseFloat(document.getElementById('wvViews').value);
       const ctr = parseFloat(document.getElementById('wvCtr').value);
       const retention = parseFloat(document.getElementById('wvRetention').value);
-      if (!title || isNaN(views) || isNaN(ctr) || isNaN(retention)) return;
-      state.weeklyVideos.unshift({ id: Date.now(), title, views, ctr, retention });
+      if (!title || !Number.isFinite(views) || views < 0 || views > 100000000 ||
+          !Number.isFinite(ctr) || ctr < 0 || ctr > 100 ||
+          !Number.isFinite(retention) || retention < 0 || retention > 100) {
+        showToast('入力値を確認してください。再生数は0以上、CTR・維持率は0〜100で入力してください。');
+        return;
+      }
+      state.weeklyVideos.unshift({ id: Date.now(), title: title.slice(0, 200), views, ctr, retention });
       saveLocal('mystery_lab_safe_demo_weekly', state.weeklyVideos);
       e.target.reset();
       renderWeeklyAnalytics();
