@@ -642,12 +642,11 @@
     let radarChartInstance = null;
 
     try {
-      const savedModel = localStorage.getItem('mystery_lab_model');
-      const savedPrompts = localStorage.getItem('mystery_lab_prompts');
-      const savedArchive = localStorage.getItem('mystery_lab_archive');
-      const savedWeekly = localStorage.getItem('mystery_lab_weekly');
+      const savedModel = localStorage.getItem('mystery_lab_safe_demo_model');
+      const savedPrompts = localStorage.getItem('mystery_lab_safe_demo_prompts');
+      const savedArchive = localStorage.getItem('mystery_lab_safe_demo_archive');
+      const savedWeekly = localStorage.getItem('mystery_lab_safe_demo_weekly');
       if (savedModel) state.model = savedModel;
-      try { localStorage.removeItem('mystery_lab_api_key'); } catch (e) {}
       if (savedPrompts) {
         const parsed = JSON.parse(savedPrompts);
         state.departments.forEach(d => { if (parsed[d.id]) d.prompt = parsed[d.id]; });
@@ -660,7 +659,7 @@
       try { localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val)); } catch (e) {}
     }
 
-    const CHECKPOINT_KEY = 'mystery_lab_checkpoint_v1';
+    const CHECKPOINT_KEY = 'mystery_lab_safe_demo_checkpoint_v1';
     let checkpointTimer = null;
 
     function buildCheckpoint() {
@@ -940,7 +939,7 @@
             createdAt: new Date().toLocaleString('ja-JP'),
             results: JSON.parse(JSON.stringify(state.stepResults))
           });
-          saveLocal('mystery_lab_archive', state.archive);
+          saveLocal('mystery_lab_safe_demo_archive', state.archive);
         }
       }
 
@@ -1356,7 +1355,7 @@
             d.prompt = ta.value;
             const promptMap = {};
             state.departments.forEach(x => promptMap[x.id] = x.prompt);
-            saveLocal('mystery_lab_prompts', promptMap);
+            saveLocal('mystery_lab_safe_demo_prompts', promptMap);
           }
         });
       });
@@ -1444,7 +1443,7 @@
       container.querySelectorAll('[data-delete-archive]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.archive = state.archive.filter(a => String(a.id) !== btn.dataset.deleteArchive);
-          saveLocal('mystery_lab_archive', state.archive);
+          saveLocal('mystery_lab_safe_demo_archive', state.archive);
           renderArchive();
           renderMiniBarsAndRadar();
           showToast('削除しました。');
@@ -1589,7 +1588,7 @@
 
     document.getElementById('resetPromptsBtn').addEventListener('click', () => {
       state.departments = JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS));
-      saveLocal('mystery_lab_prompts', {});
+      saveLocal('mystery_lab_safe_demo_prompts', {});
       renderOrgCards();
       showToast('プロンプトを初期値に戻しました。');
     });
@@ -1602,7 +1601,7 @@
       const retention = parseFloat(document.getElementById('wvRetention').value);
       if (!title || isNaN(views) || isNaN(ctr) || isNaN(retention)) return;
       state.weeklyVideos.unshift({ id: Date.now(), title, views, ctr, retention });
-      saveLocal('mystery_lab_weekly', state.weeklyVideos);
+      saveLocal('mystery_lab_safe_demo_weekly', state.weeklyVideos);
       e.target.reset();
       renderWeeklyAnalytics();
       showToast('実績を追加しました。');
@@ -1613,7 +1612,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mystery_lab_archive_${Date.now()}.json`;
+      a.download = `mystery_lab_safe_demo_archive_${Date.now()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('JSONを書き出しました。');
