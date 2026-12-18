@@ -2,6 +2,7 @@
 
 - Branch: `feat/secure-preview-basic-auth-20261218`. Latest gateway code: `351cd0893abcc43dbe1a48f5a412fe3825fcac31` (reject decoded single-backslash path separators); latest gateway regression additions: `8bff080f4ce0e95d814f12e433af3785d0ce9b86` (malformed percent-encoding and authenticated HEAD).
 - Gateway path defense combines URL decoding, malformed-encoding rejection, dot-segment rejection, decoded-backslash rejection, lexical root containment, real-path containment, and canonical-path streaming.
+- Basic Auth now rejects malformed/non-canonical Base64 and invalid UTF-8 credentials before comparison; regression coverage includes invalid characters, appended garbage, and leading whitespace.
 - Local isolated Node verification against GitHub-readback source: `node --check server.js` PASS; `node --test tests/preview-gateway.test.mjs` 10/10 PASS. The 10 cases cover health methods, Basic Auth, response headers, traversal/symlink, MIME, malformed percent-encoding, and authenticated HEAD.
 - Test inventory: 10 files / 168 declared cases. The complete `node --test tests/*.test.mjs` suite has NOT been run on the exact current branch HEAD; gateway 10/10 is not full-app PASS.
 - Security review record updated; current app-wide DOM-XSS, CSP/CDN/SRI, independent live HTTP, iPhone full acceptance, and privacy/storage/offline gates remain open.
