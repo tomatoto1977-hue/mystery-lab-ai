@@ -153,3 +153,11 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - Tightened the guard to reject any decoded backslash (pathname.includes with a single backslash) and added a regression request using encoded single backslashes (%5c..%5cserver.js).
 - Verified exact updated GitHub blobs after write: server source and gateway test are read back from the hardening branch. Local isolated Node verification: node --check server.js PASS; focused gateway tests 8/8 PASS, including encoded backslash traversal and symlink escape denial.
 - This is focused gateway evidence only; the full 10-file / 166-case app suite remains unexecuted. Application DOM-XSS, CSP/CDN/SRI, independent live-host HTTP verification, full iPhone module acceptance, privacy/storage/offline review remain release gates. Release remains NO-GO.
+
+
+## Malformed URL and authenticated HEAD regression coverage — 2026-12-19
+
+- Added gateway regression cases for malformed percent-encoding (expected HTTP 400) and authenticated HEAD (expected HTTP 200 with headers and an empty body).
+- Exact GitHub-readback gateway source and test fixture were reproduced in an isolated local Node.js fixture. `node --check server.js` PASS; `node --test tests/preview-gateway.test.mjs` 10/10 PASS. Coverage includes health GET/HEAD and POST rejection, unauthenticated 401, valid/invalid Basic Auth, response headers, method restriction, dotfile/traversal/encoded-backslash/symlink denial, MIME type, malformed percent-encoding, and authenticated HEAD.
+- The repository now contains 10 test files / 168 declared test cases. The full `node --test tests/*.test.mjs` suite has NOT been executed on exact current branch HEAD; 10/10 applies only to the isolated gateway fixture.
+- Current application security review, CSP/CDN/SRI, full DOM-XSS source-to-sink audit, independent live HTTP verification, full iPhone Safari acceptance, and privacy/storage/offline review remain open. Release remains NO-GO.
