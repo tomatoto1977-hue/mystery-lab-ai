@@ -999,7 +999,7 @@
 
         if (isRunning) {
           borderCls = 'border-[#f06292] ring-2 ring-[#f48fb1]/50 shadow-lg bg-[#fff9fb]';
-          badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-[#f06292] text-white text-[9px] font-extrabold shadow animate-pulse">${d.workBubble}</span>`;
+          badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-[#f06292] text-white text-[9px] font-extrabold shadow animate-pulse">${escapeHtml(d.workBubble)}</span>`;
           animCls = 'avatar-working';
         } else if (isFail) {
           badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold">要修正</span>`;
