@@ -250,3 +250,13 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Current exact-HEAD native `node --test` remains unverified. GitHub direct download and DNS access were unavailable in the execution environment; GitHub Actions remain intentionally unused. Do not claim native full-suite PASS from the V8 count.
 - Release remains NO-GO pending exact-HEAD native suite in an approved no-Actions environment, remaining iPhone Safari acceptance, browser security/privacy/storage audit, and owner release decision.
 - Source: GitHub branch file readbacks for all seven test files; 2026-12-18 JST.
+
+## Exact-source Native Node acceptance — 2026-12-18 JST
+
+- User supplied `mystery-lab-ai-integration-research-office-creator-20261216.zip` for the current PR #32 branch. The archive passed path/symlink safety checks and contained all seven Node test files and their fixtures.
+- Recomputed Git blob SHA-1 for the four application source files; all matched the branch's recorded blobs exactly: Office `3e7024657f8654b0a3653d7e2d52b247d95545e2`, Research `bcfad95eb27042b303e3091eedb8dce2a3ff4e85`, Creator `337a8b3bb6852ff96ba2d5ffcf31309dc5a6a126`, Creator Analysis Engine `9cba1a71da62a4215c567a8994b2439d8939c5c6`. All seven test-file blob SHAs also matched the branch readbacks.
+- Ran the complete native suite with Node.js v22.16.0: `node --test tests/*.test.mjs`. Result: **142 tests PASS / 0 FAIL / 0 skipped**. Per-file TAP totals: Creator engine 19; composite backup 22; download/export 6; Creator UI 22; navigation 2; Office safety 18; Research 53. No npm dependency installation was needed.
+- The earlier source inventory of 135 `test()` declarations is a different metric from the native TAP execution total; nested subtests are included in the TAP total. The 142 native test passes are now independently verified and supersede the prior “native suite not run” statements in older dated checkpoints.
+- Browser runtime remains unverified. A headless Chromium attempt timed out before rendering the first page; no browser DOM/XSS result is claimed. iPhone Safari remains required for the remaining device acceptance items listed in the current PR #32 section above.
+- This run changed no application source and touched no user data. No GitHub Actions, merge, main update, deployment, production publication, credentials, paid service, or automatic posting was performed.
+- Release remains **NO-GO** until remaining iPhone Safari acceptance, browser/security/privacy/CDN/CSP/offline/storage review, and owner release decision are complete.
