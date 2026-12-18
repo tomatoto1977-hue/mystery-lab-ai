@@ -143,3 +143,23 @@ test('safe demo office has no dormant external API or automatic approval path', 
   assert.ok(html.includes('const isQaPass = false'));
   assert.ok(!html.includes('全自動承認'));
 });
+
+test('safe demo uses isolated storage keys and never deletes the existing API key', () => {
+  const safeKeys = [
+    'mystery_lab_safe_demo_model',
+    'mystery_lab_safe_demo_prompts',
+    'mystery_lab_safe_demo_archive',
+    'mystery_lab_safe_demo_weekly',
+    'mystery_lab_safe_demo_checkpoint_v1'
+  ];
+  for (const key of safeKeys) assert.ok(safeDemoHtml.includes(key), key);
+  for (const key of [
+    'mystery_lab_model',
+    'mystery_lab_prompts',
+    'mystery_lab_archive',
+    'mystery_lab_weekly',
+    'mystery_lab_checkpoint_v1'
+  ]) assert.ok(!safeDemoHtml.includes(`'${key}'`), key);
+  assert.ok(!safeDemoHtml.includes("localStorage.removeItem('mystery_lab_api_key')"));
+  assert.ok(!safeDemoHtml.includes("localStorage.getItem('mystery_lab_api_key')"));
+});
