@@ -1,0 +1,58 @@
+# Mystery Lab AI — Security Review v1
+
+**Review date:** 2026-12-18 JST  
+**Scope:** isolated branch `feat/secure-preview-basic-auth-20261218`, source snapshot `1b31a264bbe0d88f7069fc47ff7639dd3ea8ce2c`.  
+**Decision:** Preview gateway deployment is live; application release remains **NO-GO**. This is a static source triage, not a penetration test or security certification.
+
+## Confirmed implementation
+
+- The Node.js preview gateway protects application routes with Basic Authentication and fails closed with HTTP 503 if the username is absent or the password is shorter than 20 characters.
+- `/healthz` is intentionally unauthenticated and returns only `ok` for platform health checks.
+- Authenticated application requests are limited to GET/HEAD; path normalization and root containment are enforced.
+- Responses include `Cache-Control: no-store`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY`, `Cross-Origin-Resource-Policy: same-origin`, and a restrictive `Permissions-Policy`. HSTS is added only when the forwarded protocol is HTTPS.
+- Gateway integration tests: 7/7 PASS on the isolated fixture (health check, 401 challenge, authenticated content, response headers, bad credentials, method restriction, dotfile/traversal denial, and CSS MIME handling). These tests do not cover the complete application.
+
+## Application source review
+
+| File | Reviewed source facts | Assessment |
+|---|---|---|
+| `app/index.html` | Four inline script blocks were previously counted as four; current exact extraction finds one inline application script plus three external scripts (Tailwind CDN, Chart.js CDN, Lucide CDN). 22 `innerHTML` assignment occurrences in prior static scan. | Dynamic values appear to use `escapeHtml` in sampled template paths. Full sink-to-source review remains open. |
+| `app/research-intelligence.html` | One inline application script; 19 `innerHTML` assignments in current scan; `esc()` encodes ampersand, angle brackets, quotes and apostrophes. | Sampled list and option renderers escape user-controlled fields. Some generated HTML and attribute contexts still require complete contextual review. |
+| `app/creator-intelligence.html` | Two inline scripts and one local external script; four `innerHTML` assignment occurrences; `esc()` helper present in both inline blocks. | Sampled channel/recipe renderers escape user-controlled fields. Complete contextual review remains open. |
+| `app/video-studio.html` | One inline script; one `innerHTML` assignment in scene editor using numeric loop index for data attributes. | Sampled template uses generated index, not user-provided string interpolation. Runtime review remains open. |
+
+The presence of `innerHTML` alone does not prove exploitable XSS. The sampled render paths use HTML escaping, but this review did not exhaustively trace every persisted/imported field through every HTML, attribute, URL, and script context. Do not describe the application as XSS-safe.
+
+## External dependencies and browser policy
+
+- The Office page loads Tailwind, Chart.js, and Lucide from external CDNs. The inspected tags do not carry Subresource Integrity hashes.
+- Google Fonts is loaded externally.
+- Existing pages use inline scripts and inline event handlers. A strict CSP cannot be safely switched on without first removing/refactoring inline execution or adopting a tested nonce/hash strategy and enumerating required origins.
+- No CSP was added in this change because an untested policy could break the iPhone app. A report-only policy and browser-console validation are still needed.
+- Pin and self-host dependencies where practical, or use verified SRI hashes for immutable assets. Do not apply SRI to a moving/dynamic CDN URL.
+
+## Data and privacy boundaries
+
+- Research Intelligence and Creator Intelligence disclose browser-local persistence and provide JSON backup/export; they do not provide cloud sync.
+- Video Studio states that rendering is local and currently exports silent video; narration, BGM, effects, cloud save, and iPhone Safari acceptance are not yet implemented/verified.
+- Do not enter secrets or personal/sensitive records into these local demo tools. Browser data can be removed by device/browser cleanup or storage eviction; maintain user-controlled backups.
+- Render service network allowlist is `0.0.0.0/0`; application-level Basic Auth is the access gate. The health endpoint is public. This is not network-private hosting.
+- The previous static preview remains public and is not protected by the new gateway.
+
+## Remaining release gates
+
+1. Exhaustive DOM-XSS taint review for imported and persisted data, including URL and attribute contexts; add regression payload tests.
+2. CSP report-only rollout, browser-console validation, then an enforced policy that preserves required functionality.
+3. CDN dependency pinning/SRI or self-hosting and license review.
+4. Live HTTP verification of unauthenticated 401, authenticated 200, and all response headers from an independent client. Web retrieval from this environment could not reach the Render hostname; the owner previously confirmed successful iPhone login and app rendering, which is a separate acceptance signal.
+5. Exact-current-HEAD full app regression suite and iPhone acceptance for each module. The 7/7 gateway tests are not a substitute.
+6. Privacy/network review, storage/backup/restore lifecycle checks, offline behavior, and a user-facing data-handling notice.
+7. Separate owner approval before merging PR #32, changing the public static preview, or publishing production.
+
+## Operational state
+
+- Authenticated preview: https://mystery-lab-ai-secure-preview.onrender.com
+- Render service: `srv-dcihn65bedkc73eu01p0`, Free plan, autoDeploy OFF.
+- Branch: `feat/secure-preview-basic-auth-20261218`.
+- Existing PR #32 remains OPEN / DRAFT / UNMERGED; main is unchanged.
+- No credentials or secret values are included in this document.
