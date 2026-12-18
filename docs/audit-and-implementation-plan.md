@@ -63,3 +63,14 @@ Research → Evidence Review → Audience/Market Insight → Strategy Decision �
 - 無料枠の停止/再開試験
 
 状態：安全化デモと基本的な保存/復元の開発ブランチあり。Research・Marketing・Strategy会社としての本体再設計はこれから。
+
+
+## Safe Demo provider-code removal — 2026-12-19 JST
+
+- On the integration branch, removed the commented-out legacy Gemini endpoint, API-key interpolation, and `fetch(endpoint)` implementation from `callGeminiForStep()`. The function retains its immediate fail-closed exception; no external AI provider connection is enabled.
+- Removed the unused `apiKey` state field and the stale API-key guard in `runSingleStep()`. This prevents the Safe Demo from referencing a key field that the UI does not accept or store.
+- Added `tests/network-boundary.test.mjs` from the secure-preview hardening work. It checks application scripts for active network APIs and asserts that the Safe Demo contains neither the old Gemini endpoint nor the old API-key access pattern.
+- App blob: `1b14f0e644c3739a0b64f660e1e45b1bc874957b`; test blob: `9088379973735694a07ae042c6b55dd57d92a8aa`; integration branch commit: `62c93f5abb0e9358944113f43a06c67657410881`.
+- V8 parse-only check: five app HTML files, six inline scripts, 6/6 parse PASS. Static scan found no active `fetch()` in those HTML files, no Gemini endpoint, and no API-key guard in the Safe Demo. This is not browser execution or a complete network/XSS audit.
+- Native full suite and the new network-boundary test have not been executed on this branch. PR #32 remains OPEN / DRAFT / UNMERGED. No Actions, merge, deployment, public release, credential use, or spending.
+- Release remains NO-GO pending full native test execution, browser/iPhone acceptance, and remaining security/privacy gates.
