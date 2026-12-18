@@ -84,3 +84,7 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - Added regression cases for a fully linked workspace, legacy optional-link omission, missing source/case references, cross-case references, duplicate IDs, invalid strategy links, and malformed link fields.
 - Commits: app `0cebaeef7596dabe359908fc05a858a473040523`; tests `df8719625b324da3ea1f80c21f8bb7fa65803410`.
 - These new tests have not been executed in the repository runtime. They are written, not verified PASS. The release remains NO-GO pending exact-HEAD test execution and the other release gates above.
+
+
+- Additional consistency check: when a learning record supplies both a KPI result and strategy/source links, the supplied strategy and source must match the KPI result's own references. Legacy rows that omit these optional fields remain accepted. Regression cases added for both mismatch directions and legacy omission.
+- Follow-up commits: app `a3c6a2e9386dac5048c0eb0133380909ee9d1882`; tests `e8e0b694941f6708471ecf71a683dd053435c809`. Test execution remains pending.
