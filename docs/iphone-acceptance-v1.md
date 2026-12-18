@@ -478,3 +478,23 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Preview has not been redeployed to this new HEAD. The previous approval covered the earlier exact commit; obtain explicit approval before a new deploy. Current deployed Preview remains on `729d56a...`.
 - PR #32 remains OPEN / DRAFT / UNMERGED; release NO-GO pending exact-HEAD native tests, current-preview iPhone acceptance, and browser/security/privacy review.
 - No GitHub Actions, merge, production release, credentials, paid action, or auto-posting.
+
+
+## Consolidated iPhone acceptance update — 2026-12-18 JST
+
+### Research Intelligence
+- Research iPhone acceptance is complete for the tested scope: JSON backup/restore and IndexedDB write/readback; additive merge idempotency; Safari close/reopen persistence of two cases; nine-file CSV ZIP integrity/parse and individual `cases.csv` table display; disposable private-browsing JSON replace-mode confirmation and readback.
+- These results do not certify long-term storage durability under iOS eviction/quota pressure or browser/site-data clearing.
+
+### Creator Intelligence
+- PASS: synthetic channel save and list rendering; schema-v2 full JSON backup generation and parsing; JSON replacement restore with success message and expected counts (1 channel / 0 recipes / 0 reports); CSV export parsing (10 columns, UTF-8 Japanese, one record) and iPhone table display; analysis-history empty-state and insufficient-comparison guidance; same-tab reload persistence; user-confirmed full Safari quit/reopen with the synthetic channel still present.
+- PASS scope is the single synthetic record `テストチャンネル001` in the `creator-sample=1` localStorage namespace. It does not establish cloud sync or cross-device persistence.
+- Empty recipe validation feedback was separately confirmed on iPhone. Complete 17-field recipe save success has a native regression in the branch test file, but no complete recipe was created in the user's browser during this device acceptance sequence.
+- An earlier screenshot showed zero records after a reopen; subsequent same-tab reload and user-confirmed full Safari restart showed the synthetic record present. The earlier zero state's cause is unresolved and should remain recorded as an anomalous observation, not silently erased.
+
+### Current verification and release gates
+- Current PR HEAD at the time of this update: `8452872978c9cdebc60706bc637b1dfca94e43c6`. PR #32 remains OPEN / DRAFT / UNMERGED; main remains unchanged.
+- Exact-current-HEAD native Node.js full test suite has not been freshly executed in this session. Earlier 144/144 and 143/143 results belong to earlier snapshots and are historical evidence only. Do not label them exact-HEAD results. GitHub Actions remain intentionally unused.
+- Render Preview is a public static site with allowlist `0.0.0.0/0`, autoDeploy OFF. `creator-sample=1` only selects a separate browser-local storage key; it is not authentication or access control. Use synthetic data only.
+- Open security/release gates: authenticated/restricted Preview access (requires explicit owner approval to change sharing/access); actual response-header/CSP policy; CDN/SRI/supply-chain review for Office dependencies; browser-runtime DOM-XSS validation; privacy/network review; offline behavior; iOS storage-retention/eviction limits; final owner review.
+- No deploy, Render access-control change, merge, production publication, GitHub Actions, spending, credential use, or auto-post was performed by this update. Release remains NO-GO.
