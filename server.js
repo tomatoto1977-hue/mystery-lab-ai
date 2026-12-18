@@ -85,7 +85,7 @@ const server = http.createServer((req, res) => {
     if (req.headers['x-forwarded-proto'] === 'https') headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains';
     res.writeHead(200, headers);
     if (req.method === 'HEAD') return res.end();
-    fs.createReadStream(file).pipe(res);
+    fs.createReadStream(realFile).pipe(res);
   } catch { return send(res, 404, 'Not found.'); }
 });
 
