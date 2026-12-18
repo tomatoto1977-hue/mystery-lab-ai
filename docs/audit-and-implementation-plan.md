@@ -84,3 +84,11 @@ Research → Evidence Review → Audience/Market Insight → Strategy Decision �
 - Re-run: 152 PASS / 0 FAIL / 0 skipped. This closes the native Node.js test-suite gate for the exact app/test source set represented by the supplied ZIP and verified against the branch.
 - Remaining: iPhone/browser end-to-end cross-department workflow; enforced CSP, CDN/SRI, complete DOM-XSS review, privacy/network, offline, and iOS storage checks; owner release approval. PR #32 remains OPEN / DRAFT / UNMERGED. No GitHub Actions, merge, or production publication.
 - Sources: owner-supplied ZIP; local Node.js v22.16.0 test output; GitHub blob SHA readback; 2026-12-19 JST.
+
+
+## 2026-12-19 JST — security boundary recheck
+
+- Office pages load Tailwind, Chart.js, Lucide and Google Fonts from external CDNs; no SRI `integrity` attributes were found on those external script references. Assets are not self-hosted.
+- Authenticated gateway currently emits `Content-Security-Policy-Report-Only`, not enforced CSP. Its restrictive policy is not compatible with current external CDN and inline-script usage; enforcing it unchanged would likely break the app. CSP-compatible asset/script refactor plus browser verification is required.
+- Static scan counted 65 `.innerHTML =` assignments across app HTML/JS. Native suite includes escaping regressions, but the complete context-by-context sink review is not yet done. Test pass is not a DOM-XSS certification.
+- Release remains NO-GO pending complete sink review, CSP/SRI strategy with Safari verification, privacy/network/offline/iOS storage review, and full cross-department browser workflow acceptance.
