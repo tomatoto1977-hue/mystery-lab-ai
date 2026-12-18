@@ -385,3 +385,12 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - This closes the outstanding Research Safari restart persistence UI acceptance item for the two existing cases. Research core iPhone acceptance is now complete for the tested scope: built-in storage self-test, JSON backup download/parse, JSON restore with IndexedDB readback, CSV ZIP export (9 CSV files), additive merge idempotency, and visible two-case persistence after Safari reopen.
 - Remaining release gates are broader security/privacy/CDN/CSP/offline/storage-retention review and Creator Intelligence iPhone acceptance. PR #32 remains OPEN / DRAFT / UNMERGED; release NO-GO until these are resolved and owner explicitly approves release.
 - Evidence source: user-provided iPhone screenshot IMG_8105.png, received 2026-12-18 JST, after requested Safari reopen.
+
+
+## iPhone Safari restart persistence — user screenshot 2026-12-18 JST
+
+- After the prior instruction to fully close Safari and reopen the same PR #32 preview URL, the user supplied a fresh Research Intelligence screenshot. It shows the same two existing registered cases still present (2 cases / 0 sources / 0 claims), with the normal case form and records list rendered.
+- Acceptance result: **PASS — user-reported Safari close/reopen persistence**, based on the user's screenshot and the preceding explicit restart instruction. No JSON re-import or record recreation was requested or performed in this step.
+- This closes the outstanding iPhone restart persistence observation for the two visible Research case records. It does not establish long-term storage durability under iOS eviction, quota pressure, private browsing, or browser/site-data clearing.
+- No app source changed. No records edited/deleted, no deploy, merge, Actions, or publication. PR #32 remains OPEN / DRAFT / UNMERGED pending remaining Creator and security/release gates.
+- Evidence source: user-provided screenshot IMG_8105.png; reviewed 2026-12-18 JST.
