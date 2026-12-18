@@ -366,3 +366,12 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Render read-only status: preview static site remains `autoDeploy=no`, `autoDeployTrigger=off`, public IP allowlist `0.0.0.0/0`, and not suspended. Latest LIVE deployment is `dep-dci8hhk0916s73at7hjg` at app commit `333a3cf9c2b3a7bc941e32d6f51a530621e50d80`, manual trigger; actor is not identified. Current PR HEAD `c7ca43ea1ca8eb7e83102670caca1c421e833817` is newer documentation-only; application source is unchanged. No deploy initiated.
 - User's iPhone UI additive-merge confirmation and Safari force-quit/reopen persistence remain open. No browser automation is available in this session to operate the user's Safari session. PR #32 remains OPEN / DRAFT / UNMERGED; release NO-GO.
 - No app source change, deployment, merge, Actions, public production release, spending, credentials, or user data mutation was performed.
+
+
+## iPhone Safari additive merge acceptance — 2026-12-18 JST
+
+- User-provided iPhone Safari screenshots show the exact duplicate-merge confirmation: **0 added / 2 same ID and same content**, then success notice **0 added / 2 same / IndexedDB write and read-back verified**.
+- After success, the Research page visibly retained the two existing cases. This closes the iPhone Safari additive-merge UI acceptance item for the supplied backup.
+- Evidence is user-provided screenshots in the 2026-12-18 conversation. This does not establish Safari force-quit/reopen persistence, browser storage quota/eviction behavior, or full release readiness.
+- Next outstanding device acceptance: preserve the existing data and backup; close Safari fully, reopen the same preview URL, and verify both existing Research cases remain. Do not clear website data or delete records.
+- PR remains OPEN / DRAFT / UNMERGED; release NO-GO until remaining acceptance/security gates close. No app code, deployment, merge, Actions, or user data were changed for this evidence record.
