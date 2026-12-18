@@ -113,3 +113,31 @@ test('Research import validation enforces required collections and inclusive col
   assert.equal(check({ ...base, sources: Array.from({ length: 10000 }, () => ({})) }), true);
   assert.equal(check({ ...base, sources: Array.from({ length: 10001 }, () => ({})) }), false);
 });
+
+
+test('Research backup restore validates record IDs, case ownership, and optional cross-record references', () => {
+  const research = read('../app/research-intelligence.html');
+  const validate = declaration(research, 'validateWorkspaceReferences');
+  const context = vm.createContext({});
+  vm.runInContext(validate, context);
+  const check = context.validateWorkspaceReferences;
+  const base = {
+    cases: [{ id: 'C1' }],
+    sources: [{ id: 'S1', case_id: 'C1' }],
+    claims: [{ id: 'CL1', case_id: 'C1', evidence_for: 'S1' }],
+    market_observations: [{ id: 'M1', case_id: 'C1', source_ids: 'S1' }],
+    customer_insights: [{ id: 'I1', case_id: 'C1', source_ids: 'S1' }],
+    strategy_items: [{ id: 'ST1', case_id: 'C1', source_ids: 'S1', insight_ids: 'I1', market_ids: 'M1' }],
+    kpi_results: [{ id: 'K1', case_id: 'C1', strategy_id: 'ST1', source_id: 'S1' }],
+    handoffs: [{ id: 'H1', case_id: 'C1', strategy_id: 'ST1' }],
+    learning_records: [{ id: 'L1', case_id: 'C1', kpi_result_id: 'K1', strategy_id: 'ST1', kpi_source_id: 'S1' }]
+  };
+  assert.equal(check(base), true);
+  assert.equal(check({ ...base, kpi_results: [{ id: 'K1', case_id: 'C1' }] }), true, 'legacy rows may omit optional links');
+  assert.throws(() => check({ ...base, claims: [{ id: 'CL1', case_id: 'C1', evidence_for: 'MISSING' }] }), /Invalid claim evidence link/);
+  assert.throws(() => check({ ...base, sources: [{ id: 'S1', case_id: 'MISSING' }] }), /has missing case/);
+  assert.throws(() => check({ ...base, cases: [{ id: 'C1' }, { id: 'C2' }], sources: [{ id: 'S1', case_id: 'C2' }] }), /Invalid claim evidence link/);
+  assert.throws(() => check({ ...base, sources: [{ id: 'S1', case_id: 'C1' }, { id: 'S1', case_id: 'C1' }] }), /Duplicate record ID/);
+  assert.throws(() => check({ ...base, handoffs: [{ id: 'H1', case_id: 'C1', strategy_id: 'ST-MISSING' }] }), /Invalid handoff strategy link/);
+  assert.throws(() => check({ ...base, customer_insights: [{ id: 'I1', case_id: 'C1', source_ids: ['S1'] }] }), /Invalid customer insight source link format/);
+});
