@@ -627,7 +627,6 @@
     let state = {
       activeTab: 'workflow',
       mode: 'demo',
-      apiKey: '',
       model: 'gemini-2.5-flash',
       departments: JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS)),
       selectedStepIndex: 0,
@@ -830,12 +829,6 @@
       const region = document.getElementById('regionSelect').value;
 
       if (!topic) { showToast('動画テーマを入力してください。'); return false; }
-      if (state.mode === 'api' && !state.apiKey.trim()) {
-        showToast('API設定からキーを入力してください。');
-        openApiModal();
-        return false;
-      }
-
       state.selectedStepIndex = index;
       state.selectedRoom = index;
       state.stepResults[dept.id] = { status: 'running', content: 'AI社員が作業中です...', passed: false };
