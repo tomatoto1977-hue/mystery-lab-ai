@@ -28,7 +28,7 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - The Office page loads Tailwind, Chart.js, and Lucide from external CDNs. The inspected tags do not carry Subresource Integrity hashes.
 - Google Fonts is loaded externally.
 - Existing pages use inline scripts and inline event handlers. A strict CSP cannot be safely switched on without first removing/refactoring inline execution or adopting a tested nonce/hash strategy and enumerating required origins.
-- No CSP was added in this change because an untested policy could break the iPhone app. A report-only policy and browser-console validation are still needed.
+- The preview gateway now emits a deliberately restrictive `Content-Security-Policy-Report-Only` baseline (`default-src 'self'`, no inline script/style allowances, `object-src 'none'`, `base-uri 'self'`, `frame-ancestors 'none'`). Report-only does not block content; it is a diagnostic baseline intended to surface inline-script/style and CDN/font violations in browser developer tools. It has not yet been observed in iPhone Safari, and no violation report collector is configured. Do not switch to enforcement until the violations are triaged and compatibility is tested.
 - Pin and self-host dependencies where practical, or use verified SRI hashes for immutable assets. Do not apply SRI to a moving/dynamic CDN URL.
 
 ## Data and privacy boundaries
@@ -42,7 +42,7 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 ## Remaining release gates
 
 1. Exhaustive DOM-XSS taint review for imported and persisted data, including URL and attribute contexts; add regression payload tests.
-2. CSP report-only rollout, browser-console validation, then an enforced policy that preserves required functionality.
+2. Inspect CSP report-only violations in a real browser (especially inline scripts/styles and CDN/Google Fonts), then design and test a compatible enforced policy.
 3. CDN dependency pinning/SRI or self-hosting and license review.
 4. Live HTTP verification of unauthenticated 401, authenticated 200, and all response headers from an independent client. Web retrieval from this environment could not reach the Render hostname; the owner previously confirmed successful iPhone login and app rendering, which is a separate acceptance signal.
 5. Exact-current-HEAD full app regression suite and iPhone acceptance for each module. The 7/7 gateway tests are not a substitute.
