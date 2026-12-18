@@ -93,3 +93,23 @@ test('Research import validation accepts legacy-shaped records and rejects unsaf
   assert.equal(check({ ...base, cases: [{ id: 'x', value: 'x'.repeat(100001) }] }), false);
   assert.equal(check({ ...base, cases: [{ id: 'x', nested: { a: { b: { c: { d: { e: { f: { g: { h: { i: 1 } } } } } } } } }] }), false);
 });
+
+
+test('Research import validation enforces required collections and inclusive collection limits', () => {
+  const research = read('../app/research-intelligence.html');
+  const safeRecordValue = declaration(research, 'safeRecordValue');
+  const safeRecordCollection = declaration(research, 'safeRecordCollection');
+  const valid = declaration(research, 'valid');
+  const context = vm.createContext({});
+  vm.runInContext([safeRecordValue, safeRecordCollection, valid].join(String.fromCharCode(10)), context);
+  const check = context.valid;
+  const base = { schema_version: 1, cases: [], sources: [], claims: [] };
+  assert.equal(check({ schema_version: 1, sources: [], claims: [] }), false);
+  assert.equal(check({ schema_version: 1, cases: [], claims: [] }), false);
+  assert.equal(check({ schema_version: 1, cases: [], sources: [] }), false);
+  assert.equal(check({ ...base, sources: [null] }), false);
+  assert.equal(check({ ...base, claims: [['nested array row']] }), false);
+  assert.equal(check({ ...base, learning_records: [{ id: 'LR-1', tags: ['a', 'b'] }] }), true);
+  assert.equal(check({ ...base, sources: Array.from({ length: 10000 }, () => ({})) }), true);
+  assert.equal(check({ ...base, sources: Array.from({ length: 10001 }, () => ({})) }), false);
+});
