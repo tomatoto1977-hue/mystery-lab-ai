@@ -861,17 +861,22 @@
       state.isRunning = true;
       const runBtn = document.getElementById('runAllBtn');
       runBtn.disabled = true;
-
-      for (let i = 0; i < state.departments.length; i++) {
-        const ok = await runSingleStep(i);
-        if (!ok) break;
+      let failed = false;
+      try {
+        for (let i = 0; i < state.departments.length; i++) {
+          if (!await runSingleStep(i)) { failed = true; break; }
+        }
+        state.selectedRoom = 'ceo';
+        renderAllViews();
+        showToast(failed
+          ? '工程エラーで停止しました。失敗した工程を確認してください。公開承認・実動画完成ではありません。'
+          : 'デモ下書きの生成が完了しました。事実確認・人間レビューが必要です。');
+      } catch (err) {
+        showToast('予期しないエラーで停止しました。保存状態を確認してください。');
+      } finally {
+        state.isRunning = false;
+        runBtn.disabled = false;
       }
-
-      state.selectedRoom = 'ceo';
-      state.isRunning = false;
-      runBtn.disabled = false;
-      renderAllViews();
-      showToast('デモ下書きの生成が完了しました。事実確認・人間レビューが必要です。');
     }
 
     const AUTO_TOPICS = [
