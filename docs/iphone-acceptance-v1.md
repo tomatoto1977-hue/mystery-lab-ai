@@ -472,7 +472,7 @@ The isolated Render preview now serves the exact PR #25 HEAD `355a81340de3853fad
 - Minimal isolation fix committed on the existing integration branch: Safe Demo now uses `mystery_lab_safe_demo_*` keys for all five stored data groups. It no longer reads or writes the original app's keys and no longer reads or deletes `mystery_lab_api_key`.
 - Regression added to `tests/office-html-output-safety.test.mjs` to assert all five isolated keys are present, all five legacy keys are absent as direct storage keys, and the API-key read/delete calls are absent.
 - App commit: `6b7d6057e507686880e84e226c2a87c3e92e700d`; app blob `2380ed2ff6506c240d5cfc4d365a67f3dc3f3caf`.
-- Regression commit / current branch HEAD: `cf6192bad10a7156c137b67b5d62fd4fc4d594d1`; test blob `82b20fb5f657ba0c5b53b61406f721012d7fdc8c`.
+- Regression commit: `cf6192bad10a7156c137b67b5d62fd4fc4d594d1`; test blob `82b20fb5f657ba0c5b53b61406f721012d7fdc8c`. A subsequent documentation checkpoint commit is `bf06334bf24f292c0966d32c884a470d9b05f775`.
 - GitHub branch readback confirms the exact HEAD and parent chain. File readback confirms the expected isolated keys and absence of legacy key access/API-key deletion. These are source-level assertions only; the Node test suite has not yet been executed against this exact HEAD.
 - Existing legacy keys and stored values are intentionally left untouched. No migration, deletion, browser storage mutation, or existing-user-data modification was performed.
 - Preview has not been redeployed to this new HEAD. The previous approval covered the earlier exact commit; obtain explicit approval before a new deploy. Current deployed Preview remains on `729d56a...`.
