@@ -118,3 +118,13 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - Added two regression tests for first-failure stop, batch upper bound, error status, and control restoration. Test cases committed but full `npm test` is still not run in this environment.
 - Directly invoked the exact fetched `runAutoPilot()` function in an isolated JS context with a simulated first-step failure: one step invoked, no second batch, running flag reset, both controls re-enabled, stopped status shown, render/archive refresh executed. This is a focused manual harness, not browser acceptance or Node test runner.
 - GitHub app commits: `8ff1603bd43bbb460d0bf8960a1a30dbbc3cb71f`, `c2a651a726488f1ac4fe6c8788d16f4ec6d65381`; test commit `7853f1b5f9e18d5b704fcfc7d1872aad23561a53`.
+
+
+## Symlink containment follow-up — 2026-12-19
+
+- Additional source review identified that lexical `path.resolve` containment does not, by itself, prevent a symlink stored under `app` from targeting a file outside the app directory.
+- The preview gateway now resolves both the app root and the requested file with `fs.realpathSync` and rejects any target whose resolved path is outside the resolved app root. The existing lexical traversal check remains in place.
+- Added a regression fixture that creates an app-local symlink to a file outside the app root and asserts a 404 response with no leaked file contents.
+- Current verified GitHub blobs: `server.js` `c05787b0dccd2069ed4d123c0cf0ae1184c2e665`; `tests/preview-gateway.test.mjs` `5b80ca0e7141672c25edc77bf9151affee8029bd`.
+- Code commit: `df275d15a8e311f78aeaa62b0547f3649ccc1ef7`; test commit: `79add14e9c0170208994ce38cbd6c9b3e47d4c1f`.
+- The symlink test is committed and read back, but has not been executed by the native Node test runner. It is not claimed PASS. Exact-HEAD `npm test` and all previously listed release gates remain outstanding. Release remains NO-GO.
