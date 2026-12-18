@@ -108,7 +108,7 @@ test('an editing recipe generates an original prompt from abstracted observation
 test('empty recipe submission bypasses native browser validation and shows the app validation message', () => {
   const { elements, alerts, store } = boot(undefined, '?creator-sample=1');
   const formMarkup = html.match(/<form id="recipeForm"[^>]*>/)?.[0] || '';
-  assert.match(formMarkup, /\\bnovalidate\\b/, 'custom validation must run instead of silent native required-field blocking');
+  assert.match(formMarkup, /\bnovalidate\b/, 'custom validation must run instead of silent native required-field blocking');
   elements.get('recipeForm').listeners.submit({ preventDefault() {} });
   assert.equal(alerts.length, 1, 'an explanatory validation message is shown');
   assert.match(alerts[0], /保存できません/);
