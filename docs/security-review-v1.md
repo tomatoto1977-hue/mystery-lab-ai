@@ -170,3 +170,22 @@ The presence of `innerHTML` alone does not prove exploitable XSS. The sampled re
 - GitHub commits: `server.js` `ff8d7d942f16caaca078fa444ddebea3538a32b7`; gateway tests `d7767c5424f2e1adbdb976884dc5bdfc29e07939`. Readback blobs: server `622c4f376ddd91ad025803b875974e9e4a3bcc66`; test `85e6b4cc745cc50f555ced45dd05756f6a79a6b7`.
 - Reconstructed an isolated fixture from the current GitHub-readback gateway source and test behavior. `node --check server.js` PASS; `node --test tests/preview-gateway.test.mjs` 10/10 PASS. This is gateway-only verification; the repository-wide suite has not been executed at the exact current branch HEAD.
 - Render autoDeploy remains OFF; this hardening is not confirmed live. Release remains NO-GO pending full suite, app-wide DOM-XSS/CSP/CDN review, independent live HTTP checks, iPhone Safari acceptance, privacy/storage/offline checks, and owner approval.
+
+
+## CSP dependency inventory — 2026-12-19 JST
+
+Source inspection covered all five HTML files on `feat/secure-preview-basic-auth-20261218` at HEAD `d96499f5bee1f433248f58a2693b1d0e3c1b0d0f`.
+
+| HTML file | External dependencies | Inline script blocks | Inline style blocks |
+|---|---|---:|---:|
+| `app/index.html` | Tailwind CDN, Chart.js/jsDelivr, Lucide/unpkg, Google Fonts | 1 | 1 |
+| `app/Mystery_Lab_AI_safe-demo_v1.1.html` | Same as Office | 1 | 1 |
+| `app/creator-intelligence.html` | Local `creator-analysis-engine.js` | 2 | 1 |
+| `app/research-intelligence.html` | None found in static src/href scan | 1 | 1 |
+| `app/video-studio.html` | None found in static src/href scan | 1 | 1 |
+
+- Inline style attributes also exist (Office 16, Safe Demo 16, Creator 4, Research 3, Video Studio 2). Static scan found no inline `on*=...` event-handler attributes and no iframe elements.
+- Office and Safe Demo external origins: `https://cdn.tailwindcss.com`, `https://cdn.jsdelivr.net`, `https://unpkg.com`, `https://fonts.googleapis.com`, `https://fonts.gstatic.com`.
+- The active Report-Only policy has `script-src 'self'` and `style-src 'self'`; therefore it will report inline script/style violations across all five pages, plus the external script/font violations on Office and Safe Demo. Report-Only does not block execution.
+- This is a static markup inventory, not an exhaustive audit of dynamically constructed URLs, fetch/XHR/WebSocket destinations, imported resources, runtime violations, SRI integrity, DOM-XSS, or browser behavior. No live CSP report endpoint exists. Do not enforce the current policy yet.
+- Next safe steps: decide whether to self-host pinned CDN assets, remove inline code into local files or implement nonces/hashes, add explicit required-origin policy only after reviewing runtime network calls, then run browser and iPhone Safari acceptance before enforcement.
