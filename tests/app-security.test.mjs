@@ -161,3 +161,24 @@ test('Research backup restore rejects learning records inconsistent with their K
   assert.throws(() => check({ ...base, learning_records: [{ ...base.learning_records[0], kpi_source_id: 'S2' }] }), /Learning source does not match KPI result/);
   assert.equal(check({ ...base, learning_records: [{ id: 'L1', case_id: 'C1', kpi_result_id: 'K1' }] }), true, 'legacy optional learning fields remain optional');
 });
+
+
+test('Video Studio project import validates all fields before accepting a project', () => {
+  const video = read('../app/video-studio.html');
+  const validate = declaration(video, 'validateProjectData');
+  const context = vm.createContext({});
+  vm.runInContext(validate, context);
+  const check = context.validateProjectData;
+  const scene = { title: 'Opening', subtitle: 'Text', duration: 4, bg: '#243044', imageData: null, imageName: '' };
+  const base = { app: 'Mystery Lab AI Video Studio', version: 1, title: 'Demo', fps: 30, scenes: [scene] };
+  assert.deepEqual(JSON.parse(JSON.stringify(check(base))), { title: 'Demo', fps: 30, scenes: [scene] });
+  assert.equal(check({ ...base, scenes: [null] }), null);
+  assert.equal(check({ ...base, scenes: [{ ...scene, duration: 0 }] }), null);
+  assert.equal(check({ ...base, scenes: [{ ...scene, duration: 1.5 }] }), null);
+  assert.equal(check({ ...base, scenes: [{ ...scene, bg: 'url(javascript:alert(1))' }] }), null);
+  assert.equal(check({ ...base, scenes: [{ ...scene, imageData: 'data:text/html;base64,PHNjcmlwdD4=' }] }), null);
+  assert.equal(check({ ...base, scenes: [{ ...scene, imageData: 'data:image/png;base64,@@@' }] }), null);
+  assert.equal(check({ ...base, scenes: [{ ...scene, imageData: 'data:image/png;base64,QUJD' }] }).scenes[0].imageData, 'data:image/png;base64,QUJD');
+  assert.equal(check({ ...base, fps: 60 }), null);
+  assert.equal(check({ ...base, scenes: Array.from({ length: 21 }, () => scene) }), null);
+});
