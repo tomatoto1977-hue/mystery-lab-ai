@@ -80,7 +80,7 @@ test('Research import validation accepts legacy-shaped records and rejects unsaf
   const safeRecordCollection = declaration(research, 'safeRecordCollection');
   const valid = declaration(research, 'valid');
   const context = vm.createContext({});
-  vm.runInContext(safeRecordValue + '\\n' + safeRecordCollection + '\\n' + valid, context);
+  vm.runInContext([safeRecordValue, safeRecordCollection, valid].join(String.fromCharCode(10)), context);
   const check = context.valid;
   const base = { schema_version: 1, cases: [{ id: 'CASE-1', title: 'Example' }], sources: [], claims: [] };
   assert.equal(check(base), true);
