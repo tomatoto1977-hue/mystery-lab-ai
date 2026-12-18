@@ -50,4 +50,5 @@ test('Safe Demo keeps the external AI provider call disabled before its legacy s
   const fn = html.match(/async function callGeminiForStep\s*\([^)]*\)\s*\{([\s\S]*?)\n\s*\}/);
   assert.ok(fn, 'expected the Safe Demo provider adapter');
   assert.match(fn[1], /throw new Error\(['"]安全デモ版では外部API接続を停止しています/);
+  assert.doesNotMatch(html, /generativelanguage\.googleapis\.com|state\.apiKey\.trim\(\)/, 'legacy provider endpoint and key access must not remain in the safe demo');
 });
