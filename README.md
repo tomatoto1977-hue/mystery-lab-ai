@@ -1,12 +1,12 @@
 ## Latest secure-preview hardening checkpoint — 2026-12-19 JST
 
-- Branch: `feat/secure-preview-basic-auth-20261218`. Latest code commits: `5a43eb4ec4d2eeafa7a2cc8b8aa4fe7997fc35a2` (restrict public `/healthz` to GET/HEAD) and `ab9730508aa7afd8eb4bdd86b17da8b71e82eb48` (regression coverage).
-- Security correction: the unauthenticated health endpoint previously accepted every HTTP method. It now returns 405 with `Allow: GET, HEAD` for other methods; the health probe remains public for GET/HEAD and returns only `ok`.
-- Added explicit regression coverage for public GET, public HEAD, and rejection of POST. GitHub readback verified both updated files and their blob SHAs: `server.js` `908caac1ed29a2c87828db7648035cadda07066b`; `tests/preview-gateway.test.mjs` `74ae1d0043db03b7eb66555802b79dbfbc452e00`.
-- Test inventory remains 10 files; declared test count increases by one from 163 to 164. The full native command `node --test tests/*.test.mjs` has NOT been run on this exact branch HEAD. The added tests are written and read back, not claimed as executed PASS.
-- Release remains NO-GO pending exact-HEAD native suite, full app security/browser review, independent live HTTP verification, iPhone Safari acceptance, privacy/storage/offline review, and owner approval. Existing PR #32 remains OPEN / DRAFT / UNMERGED. No Actions, merge, deploy, publication, credential use, or spending.
-
----
+- Branch: `feat/secure-preview-basic-auth-20261218`; latest security code commit: `df275d15a8e311f78aeaa62b0547f3649ccc1ef7`; regression test commit: `79add14e9c0170208994ce38cbd6c9b3e47d4c1f`.
+- Additional security correction: after lexical path containment, the gateway now resolves the requested file and app root with `fs.realpathSync` and rejects any resolved file outside the real app root. This closes the symlink-escape path that lexical `path.resolve` checks alone do not prevent.
+- Added a regression fixture that creates an app-local symlink to an outside file and asserts the gateway returns 404 without disclosing its contents. The test file also retains public health GET/HEAD and POST rejection coverage.
+- GitHub readback verified current blobs: `server.js` `c05787b0dccd2069ed4d123c0cf0ae1184c2e665`; `tests/preview-gateway.test.mjs` `5b80ca0e7141672c25edc77bf9151affee8029bd`.
+- Test inventory: 10 files, 165 declared test cases (164 previously recorded plus the symlink regression). The full native command `node --test tests/*.test.mjs` has NOT been run on this exact branch HEAD. The new test is written and read back, not claimed as executed PASS.
+- Branch is 35 commits ahead / 0 behind PR #32 integration HEAD `1ce224c4bcfcab4d509c8a497173c4fea7c972be`. Existing PR #32 remains OPEN / DRAFT / UNMERGED; main is unchanged.
+- Release remains NO-GO pending exact-HEAD native suite, full app security/browser review, independent live HTTP verification, iPhone Safari acceptance, privacy/storage/offline review, and owner approval. No Actions, merge, deploy, publication, credential use, or spending.
 
 ## Current secure-preview hardening candidate — 2026-12-19 JST
 
