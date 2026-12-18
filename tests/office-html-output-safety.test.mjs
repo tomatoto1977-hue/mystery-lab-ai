@@ -9,13 +9,13 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(here, '../app/index.html'), 'utf8');
 const safeDemoHtml = fs.readFileSync(path.join(here, '../app/Mystery_Lab_AI_safe-demo_v1.1.html'), 'utf8');
 
-function extractFunction(name) {
-  const match = new RegExp('function\\s+' + name + '\\s*\\(').exec(html);
+function extractFunction(name, source = html) {
+  const match = new RegExp('function\\s+' + name + '\\s*\\(').exec(source);
   assert.ok(match, 'function exists: ' + name);
-  const start = html.indexOf('{', match.index);
+  const start = source.indexOf('{', match.index);
   let depth = 0, quote = null, escaped = false;
-  for (let i = start; i < html.length; i++) {
-    const c = html[i];
+  for (let i = start; i < source.length; i++) {
+    const c = source[i];
     if (quote) {
       if (escaped) escaped = false;
       else if (c === '\\') escaped = true;
@@ -24,7 +24,7 @@ function extractFunction(name) {
     }
     if (c === "'" || c === '"' || c === String.fromCharCode(96)) { quote = c; continue; }
     if (c === '{') depth++;
-    if (c === '}' && --depth === 0) return html.slice(match.index, i + 1);
+    if (c === '}' && --depth === 0) return source.slice(match.index, i + 1);
   }
   throw new Error('Unclosed function: ' + name);
 }
@@ -142,6 +142,25 @@ test('safe demo office has no dormant external API or automatic approval path', 
   assert.ok(html.includes('const isLegalPass = false'));
   assert.ok(html.includes('const isQaPass = false'));
   assert.ok(!html.includes('全自動承認'));
+});
+
+const normalizeWeeklyVideos = vm.runInNewContext(extractFunction('normalizeWeeklyVideos', safeDemoHtml));
+
+test('safe demo rejects malformed persisted weekly metrics before HTML rendering', () => {
+  const normalized = JSON.parse(JSON.stringify(normalizeWeeklyVideos([
+    { id: 1, title: '有効な実績', views: 14.2, ctr: 9.4, retention: 52 },
+    { id: 2, title: '不正な再生数', views: '<img src=x onerror=alert(1)>', ctr: 5, retention: 50 },
+    { id: 3, title: '不正なCTR', views: 10, ctr: '<svg onload=alert(1)>', retention: 50 },
+    { id: 4, title: '無限大', views: '1e309', ctr: 5, retention: 50 },
+    { id: 5, title: 'CTR範囲外', views: 10, ctr: 101, retention: 50 },
+    { id: 6, title: '維持率範囲外', views: 10, ctr: 5, retention: -1 },
+    { id: 7, title: '不正型', views: {}, ctr: 5, retention: 50 }
+  ])));
+  assert.deepEqual(normalized, [
+    { id: 1, title: '有効な実績', views: 14.2, ctr: 9.4, retention: 52 }
+  ]);
+  assert.ok(safeDemoHtml.includes('CTR ${v.ctr.toFixed(1)}% ・ 維持率 ${v.retention.toFixed(1)}%'));
+  assert.ok(safeDemoHtml.includes('${v.views.toFixed(1)}万回'));
 });
 
 test('safe demo uses isolated storage keys and never deletes the existing API key', () => {
