@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(here, '../app/index.html'), 'utf8');
+const safeDemoHtml = fs.readFileSync(path.join(here, '../app/Mystery_Lab_AI_safe-demo_v1.1.html'), 'utf8');
 
 function extractFunction(name) {
   const match = new RegExp('function\\s+' + name + '\\s*\\(').exec(html);
@@ -106,6 +107,12 @@ test('organization duties are escaped before HTML insertion', () => {
 
 test('department room renderer guards an invalid selected department', () => {
   assert.ok(html.includes("const d = state.departments[state.selectedRoom];\n        if (!d) return;"));
+});
+
+test('safe demo archive metadata and action IDs are escaped at HTML sinks', () => {
+  assert.ok(safeDemoHtml.includes('${escapeHtml(item.createdAt)}'));
+  assert.ok(safeDemoHtml.includes('data-download-archive="${escapeHtml(item.id)}"'));
+  assert.ok(safeDemoHtml.includes('data-delete-archive="${escapeHtml(item.id)}"'));
 });
 
 test('safe demo office has no dormant external API or automatic approval path', () => {
