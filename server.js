@@ -73,7 +73,7 @@ const server=http.createServer(async(req,res)=>{
   if(!validSession(req.headers.cookie))return send(res,401,'Authentication required.');
   return send(res,303,'ログアウトしました。',{Location:'/login','Set-Cookie':cookie('',0)});
  }
- if(!validSession(req.headers.cookie)){if(!['GET','HEAD'].includes(req.method))return send(res,401,'Authentication required.');return send(res,200,loginPage(),{'Content-Type':'text/html; charset=utf-8'})}
+ if(!validSession(req.headers.cookie)){if(!['GET','HEAD'].includes(req.method))return send(res,401,'Authentication required.');return send(res,200,loginPage(),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin'})}
  if(!['GET','HEAD'].includes(req.method))return send(res,405,'Method not allowed.',{Allow:'GET, HEAD'});
  let pathname;try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)}catch{return send(res,400,'Bad request.')}
  if(pathname.includes('\\\\')||pathname.split('/').some(p=>p.startsWith('.')))return send(res,404,'Not found.');
