@@ -17,12 +17,12 @@ function sameOrigin(req){
  if(forwardedProto!=='https')return false;
  const configuredHost=String(process.env.RENDER_EXTERNAL_HOSTNAME||'').trim().toLowerCase();
  const forwardedHost=String(req.headers['x-forwarded-host']||req.headers.host||'').split(',')[0].trim().toLowerCase();
- const expectedHost=configuredHost||forwardedHost;
+ const allowedHosts=new Set(['mystery-lab-ai-secure-preview.onrender.com',configuredHost,forwardedHost].filter(Boolean));
  const origin=String(req.headers.origin||'');
- if(!expectedHost||!origin)return false;
+ if(!origin)return false;
  try{
   const parsed=new URL(origin);
-  return parsed.protocol==='https:'&&parsed.host.toLowerCase()===expectedHost;
+  return parsed.protocol==='https:'&&allowedHosts.has(parsed.host.toLowerCase());
  }catch{return false}
 }
 function loginFailureCount(username,now=Date.now()){
