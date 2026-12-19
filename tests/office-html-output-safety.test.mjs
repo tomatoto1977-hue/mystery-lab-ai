@@ -34,7 +34,8 @@ const helpers = vm.runInNewContext(
   'const CEO_AVATAR = "fallback-avatar";\n' +
   extractFunction('escapeHtml') + '\n' +
   extractFunction('safeAvatarUrl') + '\n' +
-  '({ escapeHtml, safeAvatarUrl })'
+  extractFunction('safeDemoAvatarUrl', safeDemoHtml) + '\n' +
+  '({ escapeHtml, safeAvatarUrl, safeDemoAvatarUrl })'
 );
 
 test('escapeHtml encodes HTML text and quoted-attribute metacharacters', () => {
@@ -196,4 +197,18 @@ test('safe demo uses isolated storage keys and never deletes the existing API ke
   ]) assert.ok(!safeDemoHtml.includes(`'${key}'`), key);
   assert.ok(!safeDemoHtml.includes("localStorage.removeItem('mystery_lab_api_key')"));
   assert.ok(!safeDemoHtml.includes("localStorage.getItem('mystery_lab_api_key')"));
+});
+
+test('safe demo avatar sources accept only bounded JPEG data URLs', () => {
+  const valid = 'data:image/jpeg;base64,AAECAw==';
+  assert.equal(helpers.safeDemoAvatarUrl(valid), valid);
+  for (const invalid of [
+    'javascript:alert(1)',
+    'https://attacker.example/avatar.jpg',
+    'data:text/html,<svg onload=alert(1)>',
+    'data:image/png;base64,AA==',
+    'data:image/jpeg;base64,not base64!',
+    'data:image/jpeg;base64,AA=',
+    'data:image/jpeg;base64,' + 'A'.repeat(2 * 1024 * 1024 + 1)
+  ]) assert.equal(helpers.safeDemoAvatarUrl(invalid), 'fallback-avatar');
 });
