@@ -655,7 +655,6 @@
       const savedPrompts = localStorage.getItem('mystery_lab_prompts');
       const savedArchive = localStorage.getItem('mystery_lab_archive');
       const savedWeekly = localStorage.getItem('mystery_lab_weekly');
-      try { localStorage.removeItem('mystery_lab_api_key'); } catch (e) {}
       if (savedPrompts) {
         const parsed = JSON.parse(savedPrompts);
         const legacyDefaultPrompts = {
