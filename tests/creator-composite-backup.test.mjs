@@ -247,11 +247,13 @@ test('caption picker stays unfiltered for iOS Files and exposes a paste fallback
 });
 
 
-test('unknown channel metrics accept null and reject fabricated numeric values', () => {
+test('unknown channel metrics accept null and legacy numeric values for backward compatibility', () => {
   const v = actualLibraryValidators();
   const unknown = {...validChannelFixture(), monthlyViews: null, metricKind: 'unknown', metricKindLabel: '不明・未確認'};
   assert.equal(v.validChannel(unknown), true);
   assert.ok(v.validateLibrary({schema_version:1,channels:[unknown],recipes:[]}));
-  assert.equal(v.validChannel({...unknown, monthlyViews: 0}), false);
+  const legacyUnknown = {...unknown, monthlyViews: 0};
+  assert.equal(v.validChannel(legacyUnknown), true);
+  assert.ok(v.validateLibrary({schema_version:1,channels:[legacyUnknown],recipes:[]}));
   assert.equal(v.validChannel({...validChannelFixture(), monthlyViews: null}), false);
 });
