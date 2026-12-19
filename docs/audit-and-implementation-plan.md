@@ -145,3 +145,12 @@ Research → Evidence Review → Audience/Market Insight → Strategy Decision �
 - GitHub commits: app `0738f8eece7316c0bd183e48c7ad52d521b1081c` (blob `4b292275f33f9d1ed917275130e71f3704b390aa`); test `2f853fc2466d9c1008881da1efb0a5a8febe9d1a` (blob `f9cda24587e98d2a539a274b5931fc77660f4728`).
 - GitHub writes succeeded. Exact post-write readback and test execution are still required; no test pass is claimed yet.
 - Scope: this closes the identified numeric interpolation cases in the safe-demo template only. It is not completion of the full DOM-XSS audit, CSP/CDN-SRI work, privacy/network/offline/iOS storage review, iPhone cross-department E2E, or release approval. PR #32 remains OPEN / DRAFT / UNMERGED; no Actions, deployment, merge, public release, credential use, or spending.
+
+
+## 2026-12-19 JST — Video Studio dynamic HTML sink review
+
+- Reviewed the sole innerHTML assignment in app/video-studio.html (renderEditor()). The template contains fixed markup and the generated numeric scene index only; imported/user-controlled title, subtitle, image filename/data, color, and duration are assigned after parsing through form-control properties or textContent, not interpolated into the HTML string.
+- Added a regression assertion that the editor template does not interpolate those scene fields and that title/subtitle values are assigned through input value properties.
+- Test commit: f2d47fd8147a8eb8d2c4e203247cf9eca597000c (blob 7f1940f66086f67a756fd8645657f5b65dd979ed).
+- This is a focused source-level regression guard; the Node test suite has not been executed in this session. It does not close the remaining application-wide HTML sink review or establish browser/iPhone runtime safety.
+- PR #32 remains OPEN / DRAFT / UNMERGED. No Actions, deployment, merge, publication, credential use, or spending.
