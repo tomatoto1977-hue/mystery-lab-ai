@@ -408,7 +408,7 @@ test('storage diagnostics verify that the temporary IndexedDB probe was deleted'
       put(value, key) { values.set(key, value); },
       get(key) {
         const request = {};
-        setTimeout(() => { request.result = values.get(key); request.onsuccess?.(); }, 0);
+        queueMicrotask(() => { request.result = values.get(key); request.onsuccess?.(); });
         return request;
       },
       delete(key) { if (deleteWorks) values.delete(key); }
