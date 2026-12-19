@@ -16,8 +16,7 @@ function sameOrigin(req){
  const forwardedProto=String(req.headers['x-forwarded-proto']||'').split(',')[0].trim().toLowerCase();
  if(forwardedProto!=='https')return false;
  const configuredHost=String(process.env.RENDER_EXTERNAL_HOSTNAME||'').trim().toLowerCase();
- const forwardedHost=String(req.headers['x-forwarded-host']||req.headers.host||'').split(',')[0].trim().toLowerCase();
- const allowedHosts=new Set(['mystery-lab-ai-secure-preview.onrender.com',configuredHost,forwardedHost].filter(Boolean));
+ const allowedHosts=new Set(['mystery-lab-ai-secure-preview.onrender.com',configuredHost].filter(Boolean));
  const origin=String(req.headers.origin||'');
  const referer=String(req.headers.referer||'');
  const candidate=origin||referer;
@@ -47,12 +46,12 @@ function recordLoginFailure(username,now=Date.now()){
 }
 function cookie(value,age){return COOKIE+'='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'}
 function send(res,status,body,extra={}){res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY,...extra});res.end(body)}
-function loginPage(msg=''){return '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Mystery Lab AI ログイン</title><style>body{font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#fffaf5;color:#493c36;margin:0;padding:24px}.card{max-width:420px;margin:10vh auto;background:white;border:1px solid #eadfd6;border-radius:16px;padding:22px}label{display:block;margin:14px 0 5px;font-size:13px}input{box-sizing:border-box;width:100%;padding:13px;border:1px solid #dfd4cb;border-radius:10px;font:inherit}button{margin-top:18px;padding:12px 18px;border:0;border-radius:10px;background:#f3a8b9;color:#422f33;font-weight:700}.error{color:#9a4040}</style><main class="card"><h1>Mystery Lab AI</h1><p>ログイン後7日間、このブラウザでログイン状態を保持します。</p>'+(msg?'<p class="error">'+msg+'</p>':'')+'<form method="post" action="/login"><label for="username">ユーザー名</label><input id="username" name="username" autocomplete="username" required maxlength="200"><label for="password">パスワード</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024"><button type="submit">ログイン</button></form></main></html>'}
+function loginPage(msg=''){return '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Lab AI ログイン</title><style>body{font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#fffaf5;color:#493c36;margin:0;padding:24px}.card{max-width:420px;margin:10vh auto;background:white;border:1px solid #eadfd6;border-radius:16px;padding:22px}label{display:block;margin:14px 0 5px;font-size:13px}input{box-sizing:border-box;width:100%;padding:13px;border:1px solid #dfd4cb;border-radius:10px;font:inherit}button{margin-top:18px;padding:12px 18px;border:0;border-radius:10px;background:#f3a8b9;color:#422f33;font-weight:700}.error{color:#9a4040}</style><main class="card"><h1>Mystery Lab AI</h1><p>ログイン後7日間、このブラウザでログイン状態を保持します。</p>'+(msg?'<p class="error">'+msg+'</p>':'')+'<form method="post" action="/login"><label for="username">ユーザー名</label><input id="username" name="username" autocomplete="username" required maxlength="200"><label for="password">パスワード</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024"><button type="submit">ログイン</button></form></main></html>'}
 function readForm(req){return new Promise((resolve,reject)=>{let body='';req.setEncoding('utf8');req.on('data',chunk=>{body+=chunk;if(Buffer.byteLength(body)>4096){reject(Error('too large'));req.destroy()}});req.on('end',()=>resolve(new URLSearchParams(body)));req.on('error',reject)})}
 const server=http.createServer(async(req,res)=>{
  if(req.url==='/healthz'){if(!['GET','HEAD'].includes(req.method))return send(res,405,'Method not allowed.',{Allow:'GET, HEAD'});return send(res,200,'ok')}
  if(!USER||PASSWORD.length<20)return send(res,503,'Preview authentication is not configured.');
- if(req.url==='/login'&&req.method==='GET')return send(res,200,loginPage(),{'Content-Type':'text/html; charset=utf-8'});
+ if(req.url==='/login'&&req.method==='GET')return send(res,200,loginPage(),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin'});
  if(req.url==='/login'&&req.method==='POST'){
   if(String(req.headers['x-forwarded-proto']||'').split(',')[0].trim().toLowerCase()!=='https')return send(res,400,'HTTPS required.');
   if(!sameOrigin(req))return send(res,403,'Same-origin request required.');
@@ -61,7 +60,7 @@ const server=http.createServer(async(req,res)=>{
   if(loginFailureCount(submittedUser)>=MAX_LOGIN_FAILURES)return send(res,429,'Too many login attempts. Try again later.',{'Retry-After':String(Math.ceil(LOGIN_WINDOW_MS/1000))});
   if(!safeEqual(submittedUser,USER)||!safeEqual(f.get('password')||'',PASSWORD)){
    recordLoginFailure(submittedUser);
-   return send(res,401,loginPage('ユーザー名またはパスワードが違います。'),{'Content-Type':'text/html; charset=utf-8'});
+   return send(res,401,loginPage('ユーザー名またはパスワードが違います。'),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin'});
   }
   loginFailures.delete(crypto.createHash('sha256').update(submittedUser).digest('hex'));
   const exp=Math.floor(Date.now()/1000)+TTL;return send(res,303,'ログインしました。',{Location:'/', 'Set-Cookie':cookie('v1.'+exp+'.'+sign(exp),TTL)});
