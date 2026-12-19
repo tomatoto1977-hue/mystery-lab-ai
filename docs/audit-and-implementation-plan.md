@@ -205,3 +205,12 @@ Research → Evidence Review → Audience/Market Insight → Strategy Decision �
 - The safe-demo chart interpolation reviewed at lines 1112–1116 uses computed numeric score/count values; department identity fields interpolated in the inspected templates come from the fixed department catalogue. Dynamic topic and archived content remain escaped.
 - No application source change was justified by this review slice. CSP remains Report-Only; external CDN dependencies and missing SRI remain unresolved. Exact-current-HEAD native suite and full iPhone Safari E2E remain unverified. Release stays NO-GO. No GitHub Actions, deployment, merge, publication, credentials, or spending.
 - Source: exact-ref GitHub file readbacks for the five files above; 2026-12-19 JST.
+
+
+## 2026-12-19 JST — Supplied ZIP native-suite provenance recheck
+
+- Re-ran the supplied archive `mystery-lab-ai-security-followup-v4-153-tests.zip` locally with Node.js v22.16.0 using `node --test tests/*.test.mjs`: **153 PASS / 0 FAIL / 0 skipped** (692.8 ms).
+- Compared Git blob SHA-1 for all 14 application/test files in that archive against fresh GitHub Contents API readbacks from the current PR #32 branch. Nine of 14 match exactly; five do not: `app/index.html`, `app/Mystery_Lab_AI_safe-demo_v1.1.html`, `app/research-intelligence.html`, `tests/office-html-output-safety.test.mjs`, and `tests/research-intelligence.test.mjs`. The other nine exact matches are `app/creator-intelligence.html`, `app/video-studio.html`, `app/creator-analysis-engine.js`, `tests/creator-analysis-engine.test.mjs`, `tests/creator-composite-backup.test.mjs`, `tests/navigation-links.test.mjs`, `tests/creator-intelligence.test.mjs`, `tests/network-boundary.test.mjs`, and `tests/creator-download-export.test.mjs`.
+- Therefore 153/153 is valid evidence for the supplied ZIP snapshot only, **not** the exact current PR #32 HEAD. Do not upgrade the exact-HEAD full-suite gate to PASS. The current branch HEAD is `7a6123bcc50a6a77d2e4a97de70012de6be97da4`; the audit-doc update is the latest branch write in this session.
+- PR #32 remains OPEN / DRAFT / UNMERGED; PR #33 remains OPEN / DRAFT / UNMERGED. No Actions, merge, deploy, production release, credentials, or paid action.
+- Source: supplied ZIP at session-mounted `/mnt/data`; GitHub exact-ref blob SHA readbacks; local Node.js v22.16.0 native test runner; 2026-12-19 JST.
