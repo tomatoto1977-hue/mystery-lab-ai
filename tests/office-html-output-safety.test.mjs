@@ -225,3 +225,15 @@ test('safe demo avatar sources accept only bounded JPEG data URLs', () => {
     'data:image/jpeg;base64,' + 'A'.repeat(2 * 1024 * 1024 + 1)
   ]) assert.equal(helpers.safeDemoAvatarUrl(invalid), 'fallback-avatar');
 });
+
+test('Video Studio editor HTML template interpolates only the numeric scene index, never imported scene text', () => {
+  const match = videoStudioHtml.match(/box\\.innerHTML=\x60([\\s\\S]*?)\x60;/);
+  assert.ok(match, 'scene editor template exists');
+  const template = match[1];
+  assert.ok(template.includes('${i+1}'), 'only the scene number is interpolated');
+  for (const field of ['s.title', 's.subtitle', 's.imageName', 's.imageData', 's.bg', 's.duration']) {
+    assert.ok(!template.includes('${' + field + '}'), field + ' must not enter the HTML parser');
+  }
+  assert.ok(videoStudioHtml.includes("box.querySelector('[data-field=\"title\"]').value=s.title"));
+  assert.ok(videoStudioHtml.includes("box.querySelector('[data-field=\"subtitle\"]').value=s.subtitle"));
+});
