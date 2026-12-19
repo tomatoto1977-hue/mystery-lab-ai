@@ -13,11 +13,17 @@ function validSession(header,now=Math.floor(Date.now()/1000)){
  const exp=Number(m[1]);return Number.isSafeInteger(exp)&&exp>now&&exp<=now+TTL&&safeEqual(m[2],sign(exp));
 }
 function sameOrigin(req){
- if(req.headers['x-forwarded-proto']!=='https')return false;
- const host=String(req.headers['x-forwarded-host']||req.headers.host||'').split(',')[0].trim();
+ const forwardedProto=String(req.headers['x-forwarded-proto']||'').split(',')[0].trim().toLowerCase();
+ if(forwardedProto!=='https')return false;
+ const configuredHost=String(process.env.RENDER_EXTERNAL_HOSTNAME||'').trim().toLowerCase();
+ const forwardedHost=String(req.headers['x-forwarded-host']||req.headers.host||'').split(',')[0].trim().toLowerCase();
+ const expectedHost=configuredHost||forwardedHost;
  const origin=String(req.headers.origin||'');
- if(!host||!origin)return false;
- try{return new URL(origin).origin===new URL('https://'+host).origin}catch{return false}
+ if(!expectedHost||!origin)return false;
+ try{
+  const parsed=new URL(origin);
+  return parsed.protocol==='https:'&&parsed.host.toLowerCase()===expectedHost;
+ }catch{return false}
 }
 function loginFailureCount(username,now=Date.now()){
  const key=crypto.createHash('sha256').update(String(username)).digest('hex');
