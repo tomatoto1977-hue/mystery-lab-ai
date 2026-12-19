@@ -126,7 +126,7 @@ test('safe demo archive metadata and action IDs are escaped at HTML sinks', () =
 
 test('safe demo department fields are escaped before dynamic HTML insertion', () => {
   const required = [
-    '${escapeHtml(d.avatar)}',
+    '${safeDemoAvatarUrl(d.avatar)}',
     '${escapeHtml(d.fullName)}',
     '${escapeHtml(d.step)}',
     '${escapeHtml(d.dept)}',
@@ -243,15 +243,16 @@ test('Research Intelligence dynamic customer and KPI option labels are escaped b
   const researchHtml = fs.readFileSync(path.join(here, '../app/research-intelligence.html'), 'utf8');
   assert.ok(researchHtml.includes("'+esc(caseName(x.case_id)+' / '+(x.segment||'セグメント未設定')+' / '+x.id+' / '+x.insight_problem)+'</option>'"), 'customer insight option label must escape the complete user-controlled label');
   assert.ok(!researchHtml.includes("'+esc(x.insight_problem)+')+'</option>'"), 'customer insight problem must not be escaped twice inside the escaped label');
-  assert.ok(!researchHtml.includes("'+x.insight_problem)+'</option>'"), 'raw customer insight problem interpolation must not remain');
+  assert.ok(!researchHtml.includes("'+x.insight_problem+'</option>'"), 'raw customer insight problem interpolation must not remain');
   assert.ok(researchHtml.includes("'+esc((st?.title||'施策不明')+' · '+x.value+' '+x.unit+' · '+x.period_start+'〜'+x.period_end)+'</option>'"), 'KPI option label must escape the complete user-controlled label');
-  assert.ok(researchHtml.includes("'<option value=\"'+esc(x.id)+'\">'+esc(x.id+' · '+lab(v))+'</option>'"), 'strategy source/insight option labels must be escaped');
+  assert.ok(researchHtml.includes("'<option value=\"'+esc(v.id)+'\">'+esc(v.id+' · '+lab(v))+'</option>'"), 'strategy source/insight option labels must be escaped');
 });
 
 test('Creator Intelligence accepts only bounded HTTPS URLs without embedded credentials', () => {
   const urlHelpers = vm.runInNewContext(
     extractFunction('validText', creatorHtml) + '\n' +
-    extractFunction('validHttpsUrl', creatorHtml) + '\n({ validHttpsUrl })'
+    extractFunction('validHttpsUrl', creatorHtml) + '\n({ validHttpsUrl })',
+    { URL }
   );
   for (const valid of ['https://youtube.com/@example', 'https://example.org/path?q=1']) {
     assert.equal(urlHelpers.validHttpsUrl(valid), true, valid);
