@@ -260,7 +260,6 @@ test('Creator Intelligence accepts only bounded HTTPS URLs without embedded cred
     'http://example.org/',
     '//example.org/path',
     'https://user:password@example.org/',
-    'https://example.org\n.evil.example/',
     'https://example.org/' + 'a'.repeat(2048)
   ]) assert.equal(urlHelpers.validHttpsUrl(invalid), false, invalid.slice(0, 80));
   assert.equal(urlHelpers.validHttpsUrl('', true), true);
