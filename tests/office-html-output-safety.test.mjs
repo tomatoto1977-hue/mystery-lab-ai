@@ -227,7 +227,7 @@ test('safe demo avatar sources accept only bounded JPEG data URLs', () => {
 });
 
 test('Video Studio editor HTML template interpolates only the numeric scene index, never imported scene text', () => {
-  const match = videoStudioHtml.match(/box\\.innerHTML=\x60([\\s\\S]*?)\x60;/);
+  const match = videoStudioHtml.match(/box\.innerHTML=\x60([\s\S]*?)\x60;/);
   assert.ok(match, 'scene editor template exists');
   const template = match[1];
   assert.ok(template.includes('${i+1}'), 'only the scene number is interpolated');
