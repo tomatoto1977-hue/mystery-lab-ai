@@ -245,3 +245,13 @@ test('caption picker stays unfiltered for iOS Files and exposes a paste fallback
  const field=html.slice(html.indexOf('id="analysisCaptionFile"')-160,html.indexOf('id="analysisCaptionFile"')+600);
  assert.match(field,/字幕本文を直接貼り付け/);
 });
+
+
+test('unknown channel metrics accept null and reject fabricated numeric values', () => {
+  const v = actualLibraryValidators();
+  const unknown = {...validChannelFixture(), monthlyViews: null, metricKind: 'unknown', metricKindLabel: '不明・未確認'};
+  assert.equal(v.validChannel(unknown), true);
+  assert.ok(v.validateLibrary({schema_version:1,channels:[unknown],recipes:[]}));
+  assert.equal(v.validChannel({...unknown, monthlyViews: 0}), false);
+  assert.equal(v.validChannel({...validChannelFixture(), monthlyViews: null}), false);
+});
