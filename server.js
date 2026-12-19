@@ -55,7 +55,7 @@ const server=http.createServer(async(req,res)=>{
    recordLoginFailure(submittedUser);
    return send(res,401,loginPage('ユーザー名またはパスワードが違います。'),{'Content-Type':'text/html; charset=utf-8'});
   }
-  loginFailures.delete(submittedUser);
+  loginFailures.delete(crypto.createHash('sha256').update(submittedUser).digest('hex'));
   const exp=Math.floor(Date.now()/1000)+TTL;return send(res,303,'ログインしました。',{Location:'/', 'Set-Cookie':cookie('v1.'+exp+'.'+sign(exp),TTL)});
  }
  if(req.url==='/logout'&&req.method==='POST'){
