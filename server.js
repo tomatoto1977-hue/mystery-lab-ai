@@ -70,7 +70,7 @@ const server = http.createServer((req, res) => {
   let pathname;
   try { pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); }
   catch { return send(res, 400, 'Bad request.'); }
-  if (pathname.includes('\\\\') || pathname.split('/').some(part => part.startsWith('.'))) return send(res, 404, 'Not found.');
+  if (pathname.includes('\\') || pathname.split('/').some(part => part.startsWith('.'))) return send(res, 404, 'Not found.');
 
   const target = path.resolve(ROOT, '.' + pathname);
   if (target !== ROOT && !target.startsWith(ROOT + path.sep)) return send(res, 404, 'Not found.');
