@@ -22,7 +22,7 @@ function sameOrigin(req){
 function loginFailureCount(username,now=Date.now()){
  const key=crypto.createHash('sha256').update(String(username)).digest('hex');
  const entry=loginFailures.get(key);
- if(!entry||now-entry.startedAt>=LOGIN_WINDOW_MS){loginFailures.set(username,{count:0,startedAt:now});return 0}
+ if(!entry||now-entry.startedAt>=LOGIN_WINDOW_MS)return 0;
  return entry.count;
 }
 function recordLoginFailure(username,now=Date.now()){
