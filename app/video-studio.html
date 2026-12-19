@@ -9,7 +9,7 @@
 .logout-form{display:flex;justify-content:flex-end;margin:0 0 8px}.logout-form button{min-height:40px;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:700 13px inherit;cursor:pointer}.logout-form button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}</style>
 </head>
 <body>
-<header><h1>🎬 Mystery Lab AI｜Video Studio v1</h1><p>iPhone優先・ブラウザ内で縦型動画を組み立てる無料ツール</p></header>
+<header><h1>🎬 Mystery Lab AI｜Video Studio v1</h1><p>iPhone優先・ブラウザ内で縦型動画を組み立てる無料ツール</p><form class="logout-form" method="post" action="/logout"><button type="submit">ログアウト</button></form></header>
 <main class="wrap">
 <section class="card"><h2>① 動画の基本設定</h2><div class="grid"><div><label for="projectTitle">動画タイトル</label><input id="projectTitle" maxlength="100" value="Mystery Lab AI サンプル動画"></div><div><label for="fps">フレームレート</label><select id="fps"><option value="24">24 fps（軽量）</option><option value="30" selected>30 fps（標準）</option></select></div></div><p class="notice">出力は縦型 1080×1920。素材画像は端末内で処理します。外部APIへの送信はありません。</p></section>
 <section class="card"><h2>② シーンを作る</h2><div class="row"><button id="addScene">＋ シーン追加</button><button id="previewBtn" class="secondary">プレビュー更新</button></div><div id="scenes"></div><p class="notice">画像は1枚5MB以下を推奨。画像なしでも背景色と字幕だけでシーンを作れます。シーンの秒数は1〜30秒です。</p></section>
