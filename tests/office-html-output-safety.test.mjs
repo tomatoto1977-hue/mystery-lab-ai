@@ -52,6 +52,12 @@ test('safeAvatarUrl accepts the current embedded JPEG data URL format', () => {
   assert.equal(helpers.safeAvatarUrl(valid), valid);
 });
 
+test('safeAvatarUrl rejects non-string and oversized persisted values before regex validation', () => {
+  assert.equal(helpers.safeAvatarUrl(null), 'fallback-avatar');
+  assert.equal(helpers.safeAvatarUrl({ toString: () => 'data:image/jpeg;base64,AA==' }), 'fallback-avatar');
+  assert.equal(helpers.safeAvatarUrl('data:image/jpeg;base64,' + 'A'.repeat(2 * 1024 * 1024)), 'fallback-avatar');
+});
+
 for (const value of [
   'javascript:alert(1)',
   'data:text/html,<svg onload=alert(1)>',
