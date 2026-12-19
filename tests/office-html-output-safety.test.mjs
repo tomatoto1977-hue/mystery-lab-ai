@@ -153,7 +153,8 @@ test('safe demo office has no dormant external API or automatic approval path', 
   assert.ok(!html.includes('generativelanguage.googleapis.com'));
   assert.ok(!html.includes("apiKey: ''"));
   assert.ok(!html.includes("state.mode === 'api'"));
-  assert.ok(html.includes("localStorage.removeItem('mystery_lab_api_key')"));
+  assert.ok(!html.includes("localStorage.removeItem('mystery_lab_api_key')"));
+  assert.ok(!html.includes("localStorage.getItem('mystery_lab_api_key')"));
   assert.ok(html.includes('const isLegalPass = false'));
   assert.ok(html.includes('const isQaPass = false'));
   assert.ok(!html.includes('全自動承認'));
