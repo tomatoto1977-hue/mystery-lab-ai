@@ -9,6 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(here, '../app/index.html'), 'utf8');
 const safeDemoHtml = fs.readFileSync(path.join(here, '../app/Mystery_Lab_AI_safe-demo_v1.1.html'), 'utf8');
 const videoStudioHtml = fs.readFileSync(path.join(here, '../app/video-studio.html'), 'utf8');
+const creatorHtml = fs.readFileSync(path.join(here, '../app/creator-intelligence.html'), 'utf8');
 
 function extractFunction(name, source = html) {
   const match = new RegExp('function\\s+' + name + '\\s*\\(').exec(source);
@@ -243,4 +244,25 @@ test('Research Intelligence dynamic customer and KPI option labels are escaped b
   assert.ok(researchHtml.includes("'+esc(caseName(x.case_id)+' / '+(x.segment||'セグメント未設定')+' / '+x.id+' / '+x.insight_problem)+'</option>'"), 'customer insight option label must escape the complete user-controlled label');
   assert.ok(researchHtml.includes("'+esc((st?.title||'施策不明')+' · '+x.value+' '+x.unit+' · '+x.period_start+'〜'+x.period_end)+'</option>'"), 'KPI option label must escape the complete user-controlled label');
   assert.ok(researchHtml.includes("'<option value=\"'+esc(x.id)+'\">'+esc(x.id+' · '+lab(v))+'</option>'"), 'strategy source/insight option labels must be escaped');
+});
+
+test('Creator Intelligence accepts only bounded HTTPS URLs without embedded credentials', () => {
+  const urlHelpers = vm.runInNewContext(
+    extractFunction('validText', creatorHtml) + '\\n' +
+    extractFunction('validHttpsUrl', creatorHtml) + '\\n({ validHttpsUrl })'
+  );
+  for (const valid of ['https://youtube.com/@example', 'https://example.org/path?q=1']) {
+    assert.equal(urlHelpers.validHttpsUrl(valid), true, valid);
+  }
+  for (const invalid of [
+    'javascript:alert(1)',
+    'data:text/html,<svg onload=alert(1)>',
+    'http://example.org/',
+    '//example.org/path',
+    'https://user:password@example.org/',
+    'https://example.org\\n.evil.example/',
+    'https://example.org/' + 'a'.repeat(2048)
+  ]) assert.equal(urlHelpers.validHttpsUrl(invalid), false, invalid.slice(0, 80));
+  assert.equal(urlHelpers.validHttpsUrl('', true), true);
+  assert.equal(urlHelpers.validHttpsUrl('', false), false);
 });
