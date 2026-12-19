@@ -125,3 +125,13 @@ Research → Evidence Review → Audience/Market Insight → Strategy Decision �
 - Test commit: `d1048c611a6ae269c4ec899b8afe46335808f5dc`; test blob: `80f81d1c614a070128ed5e5eff2af57d153680a9`.
 - Local Node.js v22.16.0 suite: 154 PASS / 0 FAIL / 0 skipped (559.6 ms). One initial full-suite run had a transient IndexedDB mock timing failure; isolated rerun and subsequent full rerun passed. Local package application file is not byte-identical to the remote app blob, so this result is local regression evidence, not a claim of full exact-blob remote suite execution.
 - PR #32 remains OPEN / DRAFT / UNMERGED. No Actions, deploy, merge, publication, credentials or spending. This closes an import-shape/resource-boundary gap only; CSP/CDN-SRI, full dynamic sink audit, privacy/network/offline/iOS storage, Safari cross-department E2E and owner approval remain open. Release NO-GO.
+
+
+## 2026-12-19 JST — Office avatar input size hardening
+
+- Re-read the current PR #32 branch source and reviewed the Office `safeAvatarUrl()` path. The helper already restricted avatars to JPEG base64 data URLs, but it did not bound the persisted input length before regex validation and coerced non-string values to strings.
+- Updated `app/index.html` to accept only string values, reject candidates longer than 2 MiB before parsing, and retain the existing non-empty canonical-base64 JPEG validation with the embedded fallback avatar.
+- Added a regression test in `tests/office-html-output-safety.test.mjs` for null/object values and oversized data URLs.
+- GitHub commits: app `3e4d903eb653c0f59f5d80dcd03debc381db0e3f` (blob `c1e3d4dea93e33c9aebf0b2515eac1df4f2ab2be`); test `960851260828abaa936f7fe22118354bc321b571` (blob `4449becd8ffd8b26e7f5f1303e4622827d835580`).
+- GitHub readback verified both blobs and the expected guard/test text. Focused behavior checks passed for valid JPEG, JavaScript URL, wrong MIME, non-string, and oversized inputs. The full native Node.js suite was not run against this updated exact branch snapshot; no test result is claimed.
+- This is one targeted input-boundary fix, not completion of the DOM-XSS audit or overall release. CSP remains Report-Only; CDN/SRI, privacy/network/offline/iOS storage and full Safari workflow gates remain open. PR #32 stays OPEN / DRAFT / UNMERGED. No deploy, GitHub Actions, merge, publication, or paid action.
