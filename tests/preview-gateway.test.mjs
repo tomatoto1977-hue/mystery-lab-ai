@@ -95,7 +95,7 @@ test('dotfiles, traversal paths, and symlink escapes are not served', async () =
 
 test('static assets receive their expected MIME type', async () => {
   const r = await fetch(`${base}/asset.css`, { headers: { Authorization: auth } });
-  assert.equal(r.status, 200); assert.match(r.headers.get('content-type'), /^text\\/css/);
+  assert.equal(r.status, 200); assert.match(r.headers.get('content-type'), /^text\/css/);
   assert.ok(r.headers.get('content-security-policy-report-only'), 'static assets must receive CSP report-only');
 });
 
@@ -108,6 +108,6 @@ test('malformed percent-encoding is rejected without serving a file', async () =
 test('authenticated HEAD requests return headers without a response body', async () => {
   const r = await fetch(base, { method: 'HEAD', headers: { Authorization: auth } });
   assert.equal(r.status, 200);
-  assert.match(r.headers.get('content-type'), /^text\\/html/);
+  assert.match(r.headers.get('content-type'), /^text\/html/);
   assert.equal(await r.text(), '');
 });
