@@ -154,3 +154,13 @@ Research → Evidence Review → Audience/Market Insight → Strategy Decision �
 - Test commit: f2d47fd8147a8eb8d2c4e203247cf9eca597000c (blob 7f1940f66086f67a756fd8645657f5b65dd979ed).
 - This is a focused source-level regression guard; the Node test suite has not been executed in this session. It does not close the remaining application-wide HTML sink review or establish browser/iPhone runtime safety.
 - PR #32 remains OPEN / DRAFT / UNMERGED. No Actions, deployment, merge, publication, credential use, or spending.
+
+
+## 2026-12-19 JST — Native suite rerun and Video Studio regression correction
+
+- User-provided/local candidate archive `mystery-lab-ai-security-followup-v4-153-tests.zip` was unpacked in a disposable workspace. Baseline `node --test tests/*.test.mjs`: 153 PASS / 0 FAIL / 0 skipped (Node.js v22.16.0).
+- Added the Video Studio editor HTML sink regression test. Its first focused execution exposed an over-escaped regex in the new test itself (the test could not locate the template). Corrected the regex to match the literal `box.innerHTML=``...``;` source and reran the focused test: 25 PASS / 0 FAIL.
+- Re-ran the full local candidate suite after the correction: 154 PASS / 0 FAIL / 0 skipped (365.7 ms, Node.js v22.16.0).
+- Corrected GitHub test commit: `c87ecbf50fe471327231bd701d9ea8ff186abba3`; test blob `6bfcfaca4bf5742183a4545385c5b7a6090d4a75`. The previous test commit `f2d47fd8147a8eb8d2c4e203247cf9eca597000c` contained the faulty regex and is superseded by this correction.
+- Evidence boundary: the local archive is not byte-identical to the current PR branch for `app/index.html`, `app/Mystery_Lab_AI_safe-demo_v1.1.html`, `app/research-intelligence.html`, and the test file. `app/video-studio.html` and `app/creator-intelligence.html` match their fetched branch blobs. Therefore 154/154 validates the local candidate plus the added regression test against matching Video Studio/Creator files; it is not a full-suite pass for the exact current PR HEAD.
+- PR #32 remains OPEN / DRAFT / UNMERGED; no GitHub Actions, deployment, merge, or publication. Release NO-GO remains until the exact current PR source is tested and browser/iPhone acceptance gates pass.
