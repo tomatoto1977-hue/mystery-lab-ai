@@ -19,9 +19,11 @@ function sameOrigin(req){
  const forwardedHost=String(req.headers['x-forwarded-host']||req.headers.host||'').split(',')[0].trim().toLowerCase();
  const allowedHosts=new Set(['mystery-lab-ai-secure-preview.onrender.com',configuredHost,forwardedHost].filter(Boolean));
  const origin=String(req.headers.origin||'');
- if(!origin)return false;
+ const referer=String(req.headers.referer||'');
+ const candidate=origin||referer;
+ if(!candidate)return false;
  try{
-  const parsed=new URL(origin);
+  const parsed=new URL(candidate);
   return parsed.protocol==='https:'&&allowedHosts.has(parsed.host.toLowerCase());
  }catch{return false}
 }
@@ -52,7 +54,7 @@ const server=http.createServer(async(req,res)=>{
  if(!USER||PASSWORD.length<20)return send(res,503,'Preview authentication is not configured.');
  if(req.url==='/login'&&req.method==='GET')return send(res,200,loginPage(),{'Content-Type':'text/html; charset=utf-8'});
  if(req.url==='/login'&&req.method==='POST'){
-  if(req.headers['x-forwarded-proto']!=='https')return send(res,400,'HTTPS required.');
+  if(String(req.headers['x-forwarded-proto']||'').split(',')[0].trim().toLowerCase()!=='https')return send(res,400,'HTTPS required.');
   if(!sameOrigin(req))return send(res,403,'Same-origin request required.');
   let f;try{f=await readForm(req)}catch{return send(res,413,'Request too large.')}
   const submittedUser=String(f.get('username')||'');
@@ -65,7 +67,7 @@ const server=http.createServer(async(req,res)=>{
   const exp=Math.floor(Date.now()/1000)+TTL;return send(res,303,'ログインしました。',{Location:'/', 'Set-Cookie':cookie('v1.'+exp+'.'+sign(exp),TTL)});
  }
  if(req.url==='/logout'&&req.method==='POST'){
-  if(req.headers['x-forwarded-proto']!=='https')return send(res,400,'HTTPS required.');
+  if(String(req.headers['x-forwarded-proto']||'').split(',')[0].trim().toLowerCase()!=='https')return send(res,400,'HTTPS required.');
   if(!sameOrigin(req))return send(res,403,'Same-origin request required.');
   if(!validSession(req.headers.cookie))return send(res,401,'Authentication required.');
   return send(res,303,'ログアウトしました。',{Location:'/login','Set-Cookie':cookie('',0)});
