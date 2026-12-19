@@ -52,7 +52,7 @@ function loginPage(msg=''){return '<!doctype html><html lang="ja"><meta charset=
 function readForm(req){return new Promise((resolve,reject)=>{let body='';req.setEncoding('utf8');req.on('data',chunk=>{body+=chunk;if(Buffer.byteLength(body)>4096){reject(Error('too large'));req.destroy()}});req.on('end',()=>resolve(new URLSearchParams(body)));req.on('error',reject)})}
 const server=http.createServer(async(req,res)=>{
  const requestPath=(()=>{try{return new URL(req.url,'http://localhost').pathname}catch{return null}})();
- const routePath=requestPath&&requestPath.length>1?requestPath.replace(/\\/+$/,''):requestPath;
+ const routePath=requestPath&&requestPath.length>1?requestPath.replace(/\/+$/,''):requestPath;
  if(!routePath)return send(res,400,'Bad request.');
  if(routePath==='/healthz'){if(!['GET','HEAD'].includes(req.method))return send(res,405,'Method not allowed.',{Allow:'GET, HEAD'});return send(res,200,'ok')}
  if(!USER||PASSWORD.length<20)return send(res,503,'Preview authentication is not configured.');
