@@ -173,8 +173,15 @@ test('safe demo rejects malformed persisted weekly metrics before HTML rendering
   assert.deepEqual(normalized, [
     { id: 1, title: '有効な実績', views: 14.2, ctr: 9.4, retention: 52 }
   ]);
-  assert.ok(safeDemoHtml.includes('CTR ${v.ctr.toFixed(1)}% ・ 維持率 ${v.retention.toFixed(1)}%'));
-  assert.ok(safeDemoHtml.includes('${v.views.toFixed(1)}万回'));
+  assert.ok(safeDemoHtml.includes('CTR ${escapeHtml(v.ctr.toFixed(1))}% ・ 維持率 ${escapeHtml(v.retention.toFixed(1))}%'));
+  assert.ok(safeDemoHtml.includes('${escapeHtml(v.views.toFixed(1))}万回'));
+  assert.ok(safeDemoHtml.includes('${escapeHtml(doneDepts.length)}/9 完了'));
+  assert.ok(safeDemoHtml.includes('`${escapeHtml(totalScore)} <span'));
+  assert.ok(safeDemoHtml.includes('`${escapeHtml(state.archive.length)} <span'));
+  assert.ok(safeDemoHtml.includes('${escapeHtml(overViews.toFixed(1))}万回'));
+  assert.ok(safeDemoHtml.includes('${escapeHtml(underViews.toFixed(1))}万回'));
+  assert.ok(safeDemoHtml.includes('${escapeHtml((overCtr - underCtr).toFixed(1))}%'));
+  assert.ok(safeDemoHtml.includes('${escapeHtml((overRet - underRet).toFixed(1))}%'));
 });
 
 test('Video Studio renders imported filenames as text and restricts image payloads to bounded raster data URLs', () => {
