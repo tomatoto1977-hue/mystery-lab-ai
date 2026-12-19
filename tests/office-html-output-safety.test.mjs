@@ -248,8 +248,8 @@ test('Research Intelligence dynamic customer and KPI option labels are escaped b
 
 test('Creator Intelligence accepts only bounded HTTPS URLs without embedded credentials', () => {
   const urlHelpers = vm.runInNewContext(
-    extractFunction('validText', creatorHtml) + '\\n' +
-    extractFunction('validHttpsUrl', creatorHtml) + '\\n({ validHttpsUrl })'
+    extractFunction('validText', creatorHtml) + '\n' +
+    extractFunction('validHttpsUrl', creatorHtml) + '\n({ validHttpsUrl })'
   );
   for (const valid of ['https://youtube.com/@example', 'https://example.org/path?q=1']) {
     assert.equal(urlHelpers.validHttpsUrl(valid), true, valid);
@@ -260,7 +260,7 @@ test('Creator Intelligence accepts only bounded HTTPS URLs without embedded cred
     'http://example.org/',
     '//example.org/path',
     'https://user:password@example.org/',
-    'https://example.org\\n.evil.example/',
+    'https://example.org\n.evil.example/',
     'https://example.org/' + 'a'.repeat(2048)
   ]) assert.equal(urlHelpers.validHttpsUrl(invalid), false, invalid.slice(0, 80));
   assert.equal(urlHelpers.validHttpsUrl('', true), true);
