@@ -135,3 +135,13 @@ Research → Evidence Review → Audience/Market Insight → Strategy Decision �
 - GitHub commits: app `3e4d903eb653c0f59f5d80dcd03debc381db0e3f` (blob `c1e3d4dea93e33c9aebf0b2515eac1df4f2ab2be`); test `960851260828abaa936f7fe22118354bc321b571` (blob `4449becd8ffd8b26e7f5f1303e4622827d835580`).
 - GitHub readback verified both blobs and the expected guard/test text. Focused behavior checks passed for valid JPEG, JavaScript URL, wrong MIME, non-string, and oversized inputs. The full native Node.js suite was not run against this updated exact branch snapshot; no test result is claimed.
 - This is one targeted input-boundary fix, not completion of the DOM-XSS audit or overall release. CSP remains Report-Only; CDN/SRI, privacy/network/offline/iOS storage and full Safari workflow gates remain open. PR #32 stays OPEN / DRAFT / UNMERGED. No deploy, GitHub Actions, merge, publication, or paid action.
+
+
+## 2026-12-19 JST — Safe-demo numeric HTML interpolation hardening
+
+- Continued the context-by-context review of dynamic HTML sinks in `app/Mystery_Lab_AI_safe-demo_v1.1.html`. Several numeric values were inserted into HTML template strings without the common `escapeHtml()` helper. The values were intended to be numeric and already normalized, but the output boundary now escapes them consistently as defense in depth.
+- Applied `escapeHtml()` to the department completion count, score, archive count, weekly comparison metrics, and weekly-video CTR/retention/views values. Static conditional CSS class strings and validated avatar URLs remain unchanged.
+- Added regression assertions for all changed interpolation patterns to `tests/office-html-output-safety.test.mjs`.
+- GitHub commits: app `0738f8eece7316c0bd183e48c7ad52d521b1081c` (blob `4b292275f33f9d1ed917275130e71f3704b390aa`); test `2f853fc2466d9c1008881da1efb0a5a8febe9d1a` (blob `f9cda24587e98d2a539a274b5931fc77660f4728`).
+- GitHub writes succeeded. Exact post-write readback and test execution are still required; no test pass is claimed yet.
+- Scope: this closes the identified numeric interpolation cases in the safe-demo template only. It is not completion of the full DOM-XSS audit, CSP/CDN-SRI work, privacy/network/offline/iOS storage review, iPhone cross-department E2E, or release approval. PR #32 remains OPEN / DRAFT / UNMERGED; no Actions, deployment, merge, public release, credential use, or spending.
