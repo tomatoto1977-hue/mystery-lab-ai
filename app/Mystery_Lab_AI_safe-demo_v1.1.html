@@ -1060,7 +1060,7 @@
         descEl.textContent = '10万回再生ラインの司令塔';
         schedEl.innerHTML = `
           <li>・テーマ：「${escapeHtml((document.getElementById('topicInput')?.value || '未設定').slice(0, 18))}」進行</li>
-          <li>・9部署の成果物チェック（${doneDepts.length}/9 完了）</li>
+          <li>・9部署の成果物チェック（${escapeHtml(doneDepts.length)}/9 完了）</li>
         `;
         pendEl.innerHTML = state.stepResults.legal?.passed && state.stepResults.qa?.passed
           ? '<li class="text-emerald-700 font-bold">・全ゲート通過！承認ボタンを押せます</li><li>・サムネ3案から最終選定</li>'
@@ -1109,11 +1109,11 @@
       const sSafety = (legalPassed ? 50 : 0) + (state.stepResults.material?.status === 'done' ? 25 : 0) + (qaPassed ? 25 : 0);
       const totalScore = Math.round((sMystery + sSeo + sCtr + sRetention + sSafety) / 5);
 
-      document.getElementById('kpiScore').innerHTML = `${totalScore} <span class="text-[10px]">/ 100</span>`;
+      document.getElementById('kpiScore').innerHTML = `${escapeHtml(totalScore)} <span class="text-[10px]">/ 100</span>`;
       document.getElementById('kpiMystery').textContent = sMystery ? `${sMystery}点` : '待機中';
       document.getElementById('kpiSeo').textContent = sSeo ? `${sSeo}点` : '待機中';
       document.getElementById('kpiActiveDept').textContent = runningDept ? runningDept.dept : (doneCount === 9 ? '全完了' : '待機中');
-      document.getElementById('kpiCompletedCount').innerHTML = `${state.archive.length} <span class="text-[10px]">本</span>`;
+      document.getElementById('kpiCompletedCount').innerHTML = `${escapeHtml(state.archive.length)} <span class="text-[10px]">本</span>`;
 
       const setBars = (prefix, pct) => {
         const base = Math.max(18, Math.round(pct * 0.72));
@@ -1364,8 +1364,8 @@
       document.getElementById('weeklyAvgBadge').textContent = `達成 ${over100k.length}本 / 未達 ${under100k.length}本`;
       document.getElementById('weeklyInsightBox').innerHTML = `
         <strong>リサーチャー・アイの週次分析：</strong>
-        10万回達成動画（平均 ${overViews.toFixed(1)}万回）は未達動画（平均 ${underViews.toFixed(1)}万回）より
-        <strong>CTRが +${(overCtr - underCtr).toFixed(1)}%</strong>、<strong>維持率が +${(overRet - underRet).toFixed(1)}%</strong> 高い結果です。
+        10万回達成動画（平均 ${escapeHtml(overViews.toFixed(1))}万回）は未達動画（平均 ${escapeHtml(underViews.toFixed(1))}万回）より
+        <strong>CTRが +${escapeHtml((overCtr - underCtr).toFixed(1))}%</strong>、<strong>維持率が +${escapeHtml((overRet - underRet).toFixed(1))}%</strong> 高い結果です。
       `;
 
       const ctx = document.getElementById('weeklyChart').getContext('2d');
@@ -1393,9 +1393,9 @@
         <div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold text-[#4a3b32] truncate">${escapeHtml(v.title)}</div>
-            <div class="text-[11px] text-[#8c7a6b]">CTR ${v.ctr.toFixed(1)}% ・ 維持率 ${v.retention.toFixed(1)}%</div>
+            <div class="text-[11px] text-[#8c7a6b]">CTR ${escapeHtml(v.ctr.toFixed(1))}% ・ 維持率 ${escapeHtml(v.retention.toFixed(1))}%</div>
           </div>
-          <span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold ${v.views >= 10 ? 'bg-emerald-100 text-emerald-800' : 'bg-[#f5ede0] text-[#7a6859]'}">${v.views.toFixed(1)}万回</span>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold ${v.views >= 10 ? 'bg-emerald-100 text-emerald-800' : 'bg-[#f5ede0] text-[#7a6859]'}">${escapeHtml(v.views.toFixed(1))}万回</span>
         </div>
       `).join('');
     }
