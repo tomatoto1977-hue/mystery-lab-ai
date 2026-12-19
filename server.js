@@ -17,9 +17,11 @@ function sameOrigin(req){
  if(forwardedProto!=='https')return false;
  const configuredHost=String(process.env.RENDER_EXTERNAL_HOSTNAME||'').trim().toLowerCase();
  const allowedHosts=new Set(['mystery-lab-ai-secure-preview.onrender.com',configuredHost].filter(Boolean));
- const origin=String(req.headers.origin||'');
- const referer=String(req.headers.referer||'');
- const candidate=origin||referer;
+ const origin=String(req.headers.origin||'').trim();
+ const referer=String(req.headers.referer||'').trim();
+ // Safari can send the opaque Origin value "null" for a same-origin form POST.
+ // Only in that case, fall back to Referer; reject any explicit non-null Origin that fails validation.
+ const candidate=origin&&origin.toLowerCase()!=='null'?origin:referer;
  if(!candidate)return false;
  try{
   const parsed=new URL(candidate);
