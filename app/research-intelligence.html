@@ -115,7 +115,17 @@ async function init(){
  lastPersistedSnapshot=JSON.stringify(data);render();
 }
 function loadFallback(){try{const raw=localStorage.getItem('mystery-lab-research-v1');if(raw){const v=JSON.parse(raw);if(valid(v))data=normalizeCollections(v)}storageMode='localStorage'}catch(e){storageMode='memory'}}
-function valid(v){return v&&v.schema_version===1&&Array.isArray(v.cases)&&Array.isArray(v.sources)&&Array.isArray(v.claims)&&v.sources.length<10000&&v.claims.length<10000&&v.cases.length<3000}
+function valid(v){
+ if(!v||typeof v!=='object'||Array.isArray(v)||v.schema_version!==1)return false;
+ const limits={cases:3000,sources:10000,claims:10000,market_observations:10000,customer_insights:10000,strategy_items:10000,kpi_results:10000,handoffs:10000,learning_records:10000};
+ const optional=new Set(['market_observations','customer_insights','strategy_items','kpi_results','handoffs','learning_records']);
+ for(const [key,max] of Object.entries(limits)){
+  const rows=v[key];
+  if(rows===undefined&&optional.has(key))continue;
+  if(!Array.isArray(rows)||rows.length>max||!rows.every(row=>row!==null&&typeof row==='object'&&!Array.isArray(row)))return false;
+ }
+ return true;
+}
 function normalizeCollections(v){const out={...v};["market_observations","customer_insights","strategy_items","kpi_results","handoffs","learning_records"].forEach(k=>{if(Object.prototype.hasOwnProperty.call(out,k)&&!Array.isArray(out[k]))throw new Error("Invalid collection: "+k);if(!Object.prototype.hasOwnProperty.call(out,k))out[k]=[]});return out}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function options(el,all,first){const old=el.value;el.innerHTML='<option value="">'+esc(first)+'</option>'+all.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.title)+' ('+esc(x.id)+')</option>').join('');if(all.some(x=>x.id===old))el.value=old}
