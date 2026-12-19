@@ -20,14 +20,19 @@ function sameOrigin(req){
  try{return new URL(origin).origin===new URL('https://'+host).origin}catch{return false}
 }
 function loginFailureCount(username,now=Date.now()){
- const entry=loginFailures.get(username);
+ const key=crypto.createHash('sha256').update(String(username)).digest('hex');
+ const entry=loginFailures.get(key);
  if(!entry||now-entry.startedAt>=LOGIN_WINDOW_MS){loginFailures.set(username,{count:0,startedAt:now});return 0}
  return entry.count;
 }
 function recordLoginFailure(username,now=Date.now()){
- if(loginFailures.size>1000){for(const [key,value] of loginFailures)if(now-value.startedAt>=LOGIN_WINDOW_MS)loginFailures.delete(key)}
- const count=loginFailureCount(username,now)+1;
- loginFailures.set(username,{count,startedAt:loginFailures.get(username).startedAt});
+ const key=crypto.createHash('sha256').update(String(username)).digest('hex');
+ if(loginFailures.size>=1000&&!loginFailures.has(key)){
+  const oldest=loginFailures.keys().next().value;
+  if(oldest!==undefined)loginFailures.delete(oldest);
+ }
+ const count=loginFailureCount(key,now)+1;
+ loginFailures.set(key,{count,startedAt:loginFailures.get(key).startedAt});
  return count;
 }
 function cookie(value,age){return COOKIE+'='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'}
