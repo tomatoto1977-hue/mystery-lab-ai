@@ -31,8 +31,10 @@ function recordLoginFailure(username,now=Date.now()){
   const oldest=loginFailures.keys().next().value;
   if(oldest!==undefined)loginFailures.delete(oldest);
  }
- const count=loginFailureCount(key,now)+1;
- loginFailures.set(key,{count,startedAt:loginFailures.get(key).startedAt});
+ const previous=loginFailures.get(key);
+ const startedAt=!previous||now-previous.startedAt>=LOGIN_WINDOW_MS?now:previous.startedAt;
+ const count=!previous||now-previous.startedAt>=LOGIN_WINDOW_MS?1:previous.count+1;
+ loginFailures.set(key,{count,startedAt});
  return count;
 }
 function cookie(value,age){return COOKIE+'='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'}
