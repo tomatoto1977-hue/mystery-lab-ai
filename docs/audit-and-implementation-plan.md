@@ -103,3 +103,14 @@ Research → Evidence Review → Audience/Market Insight → Strategy Decision �
 - Local Node.js v22.16.0 full suite rerun after the change: 152 PASS / 0 FAIL / 0 skipped. The change adds assertions to an existing test, so the total test count remains 152.
 - GitHub readback blob hashes match the locally tested files: app `c00cf845170ee76a7c9d0ba217e7a92c2f389700`; test `f3a02ebf8a3d8e6496e8bd6f7b33ac59fc5c350c`.
 - Scope: this closes one identified raw interpolation, not all 65 previously inventoried `innerHTML` sinks. External CDN/SRI and enforced CSP work, complete DOM-XSS review, privacy/network/offline/iOS storage review, and cross-department browser E2E remain open. PR #32 remains OPEN / DRAFT / UNMERGED; no deploy, merge, Actions, or public release.
+
+
+## 2026-12-19 JST — Safe-demo avatar source allowlist
+- Further defense-in-depth review found that safe-demo avatar values were HTML-escaped in `src` attributes but not constrained to an allowed URL scheme.
+- Added `safeDemoAvatarUrl()` to accept only bounded JPEG base64 data URLs (maximum 2 MiB) and fall back to the embedded CEO image for every other value.
+- Applied the validator to all four dynamic department-avatar image sinks.
+- Added regression coverage for valid JPEG data URLs, JavaScript/remote/HTML data URLs, malformed base64, wrong MIME type, and oversized input.
+- Node.js v22.16.0 full native suite on the updated local package: **153 PASS / 0 FAIL / 0 skipped** (584 ms). The exact app source blob matches GitHub; the packaged test file has the equivalent test additions, but its local blob hash differs from the GitHub file due to a packaging-side text transformation, so the GitHub test file should be treated as authoritative.
+- App commit: `3b8614f162c19a7cc578490d1955e5ccccb2ae92`; app blob: `7e43fd23da9ef1cd58d5b01de49f0f86ae5800e9`.
+- Test commit: `c4b8e5cb8dcf9e46a17c4fc77d58d3f1324e0274`; GitHub test blob: `6ffff3498fe149ea4b4b3826928b0b69b5e0f6dc`.
+- Remaining CSP/CDN-SRI, full cross-sink review, iPhone E2E, privacy/offline/storage and owner release approval remain open. No deploy, Actions, merge or public release.
