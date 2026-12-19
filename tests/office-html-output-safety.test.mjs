@@ -237,3 +237,10 @@ test('Video Studio editor HTML template interpolates only the numeric scene inde
   assert.ok(videoStudioHtml.includes("box.querySelector('[data-field=\"title\"]').value=s.title"));
   assert.ok(videoStudioHtml.includes("box.querySelector('[data-field=\"subtitle\"]').value=s.subtitle"));
 });
+
+test('Research Intelligence dynamic customer and KPI option labels are escaped before HTML insertion', () => {
+  const researchHtml = fs.readFileSync(path.join(here, '../app/research-intelligence.html'), 'utf8');
+  assert.ok(researchHtml.includes("'+esc(caseName(x.case_id)+' / '+(x.segment||'セグメント未設定')+' / '+x.id+' / '+x.insight_problem)+'</option>'"), 'customer insight option label must escape the complete user-controlled label');
+  assert.ok(researchHtml.includes("'+esc((st?.title||'施策不明')+' · '+x.value+' '+x.unit+' · '+x.period_start+'〜'+x.period_end)+'</option>'"), 'KPI option label must escape the complete user-controlled label');
+  assert.ok(researchHtml.includes("'<option value=\"'+esc(x.id)+'\">'+esc(x.id+' · '+lab(v))+'</option>'"), 'strategy source/insight option labels must be escaped');
+});
