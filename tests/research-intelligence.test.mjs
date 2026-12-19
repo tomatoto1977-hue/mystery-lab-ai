@@ -51,6 +51,17 @@ test('schema-v1 accepts a valid minimal backup and rejects malformed core collec
   assert.equal(valid({ schema_version: 1, cases: [], sources: [], claims: 'bad' }), false);
 });
 
+test('schema-v1 rejects malformed or oversized optional collections before rendering', () => {
+  const { fn: valid } = load('valid');
+  const base = { schema_version: 1, cases: [], sources: [], claims: [] };
+  assert.equal(valid({ ...base, market_observations: {} }), false);
+  assert.equal(valid({ ...base, handoffs: [null] }), false);
+  assert.equal(valid({ ...base, learning_records: ['not-an-object'] }), false);
+  assert.equal(valid({ ...base, kpi_results: Array.from({ length: 10001 }, () => ({})) }), false);
+  assert.equal(valid({ ...base, cases: Array.from({ length: 3001 }, () => ({})) }), false);
+  assert.equal(valid({ ...base, handoffs: [{ id: 'legacy-handoff' }] }), true);
+});
+
 test('legacy optional collections are added without overwriting existing arrays', () => {
   const { fn: normalize } = load('normalizeCollections');
   const out = normalize({ schema_version: 1, cases: [], sources: [], claims: [], strategy_items: [{ id: 'ST-1' }] });
