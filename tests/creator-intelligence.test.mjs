@@ -5,9 +5,10 @@ import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../app/creator-intelligence.html', import.meta.url), 'utf8');
 const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(source => source.trim());
+const downloadScript = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]).find(source => source.includes('function download('));
 assert.ok(script, 'inline application script exists');
 
-function boot() {
+function boot(history = { raw: () => null, validate: () => true, replace() {}, restore() {} }, search = '') {
   const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m => m[1]);
   const elements = new Map(ids.map(id => [id, {
     id, value: '', innerHTML: '', textContent: '', dataset: {}, files: [],
@@ -24,12 +25,17 @@ function boot() {
     querySelectorAll() { return []; },
     createElement() { return { click() {}, set href(v) {}, set download(v) {} }; }
   };
-  const alerts = [];
+  const alerts = [], downloads = [], blobs = [];
   const TestURL = class extends URL {};
-  TestURL.createObjectURL = () => 'blob:test';
+  TestURL.createObjectURL = blob => { blobs.push(blob); return 'blob:test'; };
   TestURL.revokeObjectURL = () => {};
-  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, setTimeout() {} });
-  return { elements, store, alerts, storage };
+  document.createElement = () => {
+    const anchor = { clicked: false, click() { this.clicked = true; }, set href(value) { this.url = value; }, set download(value) { this.filename = value; } };
+    downloads.push(anchor);
+    return anchor;
+  };
+  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, window: { scrollTo() {}, location: { search }, CreatorAnalysisHistory: history }, setTimeout() {} });
+  return { elements, store, alerts, storage, downloads, blobs };
 }
 
 test('Creator Intelligence JavaScript parses and HTML IDs/references are consistent', () => {
@@ -38,6 +44,14 @@ test('Creator Intelligence JavaScript parses and HTML IDs/references are consist
   assert.equal(new Set(ids).size, ids.length, 'no duplicate IDs');
   const refs = [...script.matchAll(/\$\(['"]([^'"]+)['"]\)/g)].map(m => m[1]);
   for (const id of new Set(refs)) assert.ok(ids.includes(id), 'missing element: ' + id);
+});
+
+test('Creator sample mode isolates analysis history and reads its matching channel namespace', () => {
+  const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
+  const historyScript = scripts.at(-1) || '';
+  assert.match(historyScript, /mystery-lab-creator-analysis-reports-v1'\s*\+\s*\(window\.location\?\.search\?\.includes\('creator-sample=1'\)\?'-sample':''\)/);
+  assert.match(historyScript, /mystery-lab-creator-intelligence-v1'\s*\+\s*\(window\.location\?\.search\?\.includes\('creator-sample=1'\)\?'-sample':''\)/);
+  assert.ok(!historyScript.includes("localStorage.getItem('mystery-lab-creator-intelligence-v1')||'null'"));
 });
 
 test('30M threshold requires creator-provided Analytics, not a third-party estimate', () => {
@@ -72,6 +86,12 @@ test('an editing recipe generates an original prompt from abstracted observation
   set('referenceTitle', 'Sample reference video'); set('referenceViews', '1000000'); set('videoLength', '45 seconds');
   set('referenceDate', '2026-12-09'); set('hook', 'Open a specific unresolved question');
   set('storyStructure', 'Question → evidence → reveal'); set('editingPace', 'Visual change every 2–4 seconds');
+  set('visuals', 'Use original diagrams and licensed archival-style imagery');
+  set('captions', 'Highlight key phrases with readable Japanese captions');
+  set('audio', 'Use original narration and licensed ambient sound');
+  set('transitions', 'Use restrained cuts and occasional visual reveals');
+  set('retention', 'Open a question and resolve it progressively');
+  set('ending', 'Answer the opening question and close with a concise takeaway');
   set('whatToLearn', 'Use progressive disclosure'); set('originality', 'Write new dialogue and use licensed visuals');
   elements.get('recipeForm').listeners.submit({ preventDefault() {} });
   const recipeId = [...elements.get('recipeList').innerHTML.matchAll(/data-edit-recipe="([^"]+)"/g)][0]?.[1];
@@ -84,6 +104,93 @@ test('an editing recipe generates an original prompt from abstracted observation
   assert.match(prompt, /Use progressive disclosure/);
   assert.match(prompt, /台本.*コピーしない/s);
 });
+
+test('empty recipe submission bypasses native browser validation and shows the app validation message', () => {
+  const { elements, alerts, store } = boot(undefined, '?creator-sample=1');
+  const formMarkup = html.match(/<form id="recipeForm"[^>]*>/)?.[0] || '';
+  assert.match(formMarkup, /\bnovalidate\b/, 'custom validation must run instead of silent native required-field blocking');
+  elements.get('recipeForm').listeners.submit({ preventDefault() {} });
+  assert.equal(alerts.length, 1, 'an explanatory validation message is shown');
+  assert.match(alerts[0], /保存できません/);
+  assert.match(alerts[0], /対象チャンネル/);
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1-sample'), undefined, 'empty submission does not write data');
+});
+
+test('incomplete editing recipe blocks prompt generation and leaves output empty', async () => {
+  const channel = { id: 'sample-channel', name: 'Sample mystery channel', url: 'https://www.youtube.com/@sample', niche: 'Mystery', language: '日本語', monthlyViews: 0, metricPeriod: 'unknown', metricSource: 'fixture', metricUrl: '', metricKind: 'unknown', metricKindLabel: '未取得', metricDate: '2026-12-16', format: 'Long-form', notes: '' };
+  const recipe = { id: 'incomplete-recipe', channelId: channel.id, videoUrl: 'https://www.youtube.com/watch?v=sample', title: 'Sample reference', views: 'unknown', date: '2026-12-16', length: '', hook: 'Question', storyStructure: 'Evidence then reveal', editingPace: 'Measured', visuals: 'Unobserved', captions: 'Unobserved', audio: 'Unobserved', transitions: 'Unobserved', retention: 'Progressive disclosure', ending: 'Unobserved', whatToLearn: 'Structure', originality: 'Create original work' };
+  const fixture = { schema_version: 2, channels: [channel], recipes: [recipe], reports: [] };
+  const { elements, alerts, store } = boot(undefined, '?creator-sample=1');
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 1000, async text() { return JSON.stringify(fixture); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.equal(alerts.length, 1);
+  assert.match(alerts[0], /完全バックアップを復元しました/);
+  elements.get('promptRecipe').value = recipe.id;
+  elements.get('promptTopic').value = 'An original mystery story';
+  elements.get('promptOutput').value = '';
+  const result = elements.get('buildPrompt').listeners.click();
+  assert.notEqual(result, true, 'incomplete recipe does not generate a prompt');
+  assert.equal(elements.get('promptOutput').value, '', 'prompt output remains empty');
+  assert.match(alerts.at(-1), /未完成です/);
+  assert.match(alerts.at(-1), /length/);
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1'), undefined, 'normal Creator data namespace remains untouched');
+});
+
+
+test('unobserved and unknown placeholders do not satisfy editing-recipe quality gates', async () => {
+  const channel = { id: 'sample-channel', name: 'Sample mystery channel', url: 'https://www.youtube.com/@sample', niche: 'Mystery', language: '日本語', monthlyViews: 0, metricPeriod: 'unknown', metricSource: 'fixture', metricUrl: '', metricKind: 'unknown', metricKindLabel: '未取得', metricDate: '2026-12-16', format: 'Long-form', notes: '' };
+  const recipe = { id: 'placeholder-recipe', channelId: channel.id, videoUrl: 'https://www.youtube.com/watch?v=sample', title: 'Sample reference', views: '未取得（観測時点の表示数を記録していない）', date: '2026-12-16', length: '未確認', hook: 'Question', storyStructure: 'Evidence then reveal', editingPace: 'Measured', visuals: '映像は未観察。', captions: '未観察', audio: '未観察', transitions: '章区切りは確認。映像転換は未観察。', retention: 'Progressive disclosure', ending: '最終章は確認。CTAは未確認。', whatToLearn: 'Structure', originality: 'Create original work' };
+  const fixture = { schema_version: 2, channels: [channel], recipes: [recipe], reports: [] };
+  const { elements, alerts } = boot(undefined, '?creator-sample=1');
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 1000, async text() { return JSON.stringify(fixture); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  elements.get('promptRecipe').value = recipe.id;
+  elements.get('promptTopic').value = 'An original mystery story';
+  elements.get('buildPrompt').listeners.click();
+  assert.equal(elements.get('promptOutput').value, '');
+  assert.match(alerts.at(-1), /未完成です/);
+  for (const field of ['views', 'length', 'visuals', 'captions', 'audio', 'transitions', 'ending']) assert.match(alerts.at(-1), new RegExp(field));
+});
+
+test('analysis report quality requires a registered channel identity', () => {
+  const start = script.indexOf('function reportQuality(');
+  const end = script.indexOf('\nfunction render()', start);
+  assert.ok(start >= 0 && end > start, 'report quality gate exists');
+  const reportQuality = vm.runInNewContext('(' + script.slice(start, end).trim().replace(/^function reportQuality/, 'function reportQuality') + ')', {
+    data: { channels: [{ id: 'known', name: 'Registered Channel' }] },
+    validHttpsUrl: value => /^https:\/\//.test(String(value || ''))
+  });
+  const base = { video_url: 'https://www.youtube.com/watch?v=sample', title: 'Evidence review', evidence: { transcript_lines: 10 }, metrics: { confidence: '十分' } };
+  const blank = reportQuality({ ...base, channel: '' });
+  assert.equal(blank.hasChannel, false);
+  assert.equal(blank.complete, false, 'blank channel cannot pass quality gate');
+  const mismatch = reportQuality({ ...base, channel: 'Unregistered Channel' });
+  assert.equal(mismatch.hasChannel, false);
+  assert.equal(mismatch.mismatch, true, 'unknown channel name is flagged as mismatch');
+  assert.equal(mismatch.complete, false);
+});
+ 
+test('analysis report quality treats the optional video URL as reference metadata', () => {
+  const start = script.indexOf('function reportQuality(');
+  const end = script.indexOf('\nfunction render()', start);
+  const reportQuality = vm.runInNewContext('(' + script.slice(start, end).trim() + ')', {
+    data: { channels: [{ id: 'known', name: 'Registered Channel' }] },
+    validHttpsUrl: value => /^https:\/\//.test(String(value || ''))
+  });
+  const report = {
+    channel: 'Registered Channel',
+    title: 'Transcript analysis without link',
+    video_url: '',
+    evidence: { transcript_lines: 124 },
+    metrics: { confidence: '十分' }
+  };
+  const result = reportQuality(report);
+  assert.equal(result.complete, true, 'a sufficient transcript analysis does not require an optional URL');
+  assert.equal(result.hasVideo, false, 'missing URL remains visible as reference metadata');
+});
+
 
 test('JSON restore rejects a non-HTTPS channel URL without replacing saved data', async () => {
   const { elements, store, alerts } = boot();
@@ -113,4 +220,354 @@ test('JSON restore rolls back the previous backup when storage readback fails', 
   await fileInput.listeners.change({ target: fileInput });
   assert.equal(store.get(key), previous);
   assert.match(alerts.at(-1), /元の保存データは維持されています/);
+});
+
+
+test('composite JSON restore validates and restores the library and analysis history together', async () => {
+  let reportsRaw = JSON.stringify({ schema_version: 1, reports: [{ id: 'previous' }] });
+  const history = {
+    raw: () => reportsRaw,
+    validate: rows => Array.isArray(rows) && rows.every(row => row && typeof row.id === 'string'),
+    replace: rows => { reportsRaw = JSON.stringify({ schema_version: 1, reports: rows }); },
+    restore: raw => { reportsRaw = raw; }
+  };
+  const { elements, store, alerts } = boot(history);
+  const incoming = { schema_version: 2, channels: [], recipes: [], reports: [{ id: 'restored' }] };
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 100, async text() { return JSON.stringify(incoming); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.deepEqual(JSON.parse(store.get('mystery-lab-creator-intelligence-v1')), { schema_version: 1, channels: [], recipes: [] });
+  assert.deepEqual(JSON.parse(reportsRaw).reports, [{ id: 'restored' }]);
+  assert.match(alerts.at(-1), /完全バックアップを復元しました/);
+});
+
+test('composite JSON restore rejects invalid analysis history before changing either store', async () => {
+  const previousLibrary = JSON.stringify({ schema_version: 1, channels: [], recipes: [] });
+  const previousReports = JSON.stringify({ schema_version: 1, reports: [{ id: 'keep' }] });
+  let reportsRaw = previousReports;
+  const history = {
+    raw: () => reportsRaw,
+    validate: () => false,
+    replace: rows => { reportsRaw = JSON.stringify({ schema_version: 1, reports: rows }); },
+    restore: raw => { reportsRaw = raw; }
+  };
+  const { elements, store, alerts, storage } = boot(history);
+  storage.setItem('mystery-lab-creator-intelligence-v1', previousLibrary);
+  const incoming = { schema_version: 2, channels: [], recipes: [], reports: [{ id: 'invalid' }] };
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 100, async text() { return JSON.stringify(incoming); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1'), previousLibrary);
+  assert.equal(reportsRaw, previousReports);
+  assert.match(alerts.at(-1), /分析レポートの形式/);
+});
+
+test('composite JSON restore rolls back both stores when analysis-history replacement fails', async () => {
+  const previousLibrary = JSON.stringify({ schema_version: 1, channels: [], recipes: [] });
+  const previousReports = JSON.stringify({ schema_version: 1, reports: [{ id: 'keep' }] });
+  let reportsRaw = previousReports;
+  const history = {
+    raw: () => reportsRaw,
+    validate: rows => Array.isArray(rows),
+    replace: rows => { reportsRaw = JSON.stringify({ schema_version: 1, reports: rows }); throw Error('simulated partial history write'); },
+    restore: raw => { reportsRaw = raw; }
+  };
+  const { elements, store, alerts, storage } = boot(history);
+  storage.setItem('mystery-lab-creator-intelligence-v1', previousLibrary);
+  const incoming = { schema_version: 2, channels: [], recipes: [], reports: [{ id: 'candidate' }] };
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 100, async text() { return JSON.stringify(incoming); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1'), previousLibrary);
+  assert.equal(reportsRaw, previousReports);
+  assert.match(alerts.at(-1), /元の保存データは維持されています/);
+});
+
+
+test('Creator channel cards escape untrusted names and niche text before HTML insertion', () => {
+  const { elements } = boot();
+  const set = (id, value) => { elements.get(id).value = String(value); };
+  const payload = '<img src=x onerror=alert(1)>';
+  set('channelName', payload);
+  set('channelUrl', 'https://www.youtube.com/@safe');
+  set('channelNiche', '<svg onload=alert(2)>');
+  set('monthlyViews', 1200);
+  set('metricPeriod', '2026-11');
+  set('metricSource', 'Fixture');
+  set('metricKind', 'estimated');
+  set('metricDate', '2026-12-16');
+  elements.get('channelForm').listeners.submit({ preventDefault() {} });
+  const rendered = elements.get('channelList').innerHTML;
+  assert.doesNotMatch(rendered, /<img src=x onerror=alert\(1\)>/);
+  assert.doesNotMatch(rendered, /<svg onload=alert\(2\)>/);
+  assert.match(rendered, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.match(rendered, /&lt;svg onload=alert\(2\)&gt;/);
+});
+
+test('Creator CSV export prefixes spreadsheet formulas and preserves UTF-8 BOM and quoting', () => {
+  const start = script.indexOf('function buildChannelCsv(');
+  const end = script.indexOf('\nfunction download(', start);
+  assert.ok(start >= 0 && end > start, 'CSV builder exists');
+  const buildChannelCsv = vm.runInNewContext('(' + script.slice(start, end).trim() + ')');
+  const output = buildChannelCsv([{
+    name: '=1+1',
+    url: 'https://example.test/channel',
+    niche: '@SUM(A1:A2)',
+    monthlyViews: 1200,
+    metricPeriod: '-2',
+    metricSource: '+CMD',
+    metricUrl: 'https://example.test/source',
+    metricKind: 'estimated',
+    metricDate: '2026-12-16',
+    format: 'Shorts, long-form'
+  }]);
+  assert.ok(output.startsWith('\uFEFF'));
+  assert.match(output, /"'=1\+1"/);
+  assert.match(output, /"'@SUM\(A1:A2\)"/);
+  assert.match(output, /"'-2"/);
+  assert.match(output, /"'\+CMD"/);
+  assert.match(output, /"Shorts, long-form"/);
+});
+
+test('Creator CSV download retains its Blob URL long enough for mobile Safari', () => {
+  const start = downloadScript.indexOf('function download(');
+  const end = downloadScript.indexOf("\n$('downloadPrompt')", start);
+  assert.ok(start >= 0 && end > start, 'download helper exists');
+  let clicked = false, revoked = null, delay = 0;
+  const anchor = { set href(value) { this.url = value; }, set download(value) { this.filename = value; }, click() { clicked = true; } };
+  const URLStub = { createObjectURL() { return 'blob:creator-export'; }, revokeObjectURL(value) { revoked = value; } };
+  const safeStart = downloadScript.indexOf('function safeDownloadFilename(');
+  const safeEnd = downloadScript.indexOf('\nfunction buildChannelCsv(', safeStart);
+  assert.ok(safeStart >= 0 && safeEnd > safeStart, 'safe filename helper exists');
+  const safeDownloadFilename = vm.runInNewContext('(' + script.slice(safeStart, safeEnd).trim() + ')');
+  const context = {
+    document: { createElement() { return anchor; } },
+    URL: URLStub,
+    Blob,
+    safeDownloadFilename,
+    setTimeout(fn, ms) { delay = ms; fn(); }
+  };
+  vm.runInNewContext(script.slice(start, end), context);
+  vm.runInNewContext("download('creator-channels.csv', 'csv-data', 'text/csv;charset=utf-8')", context);
+  assert.equal(clicked, true);
+  assert.equal(anchor.filename, 'creator-channels.csv');
+  assert.equal(delay, 60000);
+  assert.equal(revoked, 'blob:creator-export');
+});
+
+
+test('JSON restore stops safely when the pre-import storage snapshot cannot be read', async () => {
+  const { elements, store, alerts, storage } = boot();
+  let writes = 0;
+  storage.getItem = () => { throw Error('storage unavailable'); };
+  storage.setItem = () => { writes++; };
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 100, async text() { return JSON.stringify({ schema_version: 1, channels: [], recipes: [] }); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.equal(writes, 0, 'no storage writes before a readable snapshot exists');
+  assert.equal(store.size, 0);
+  assert.match(alerts.at(-1), /復元前の保存データ確認に失敗/);
+  assert.equal(fileInput.value, '');
+});
+
+
+test('Creator complete JSON backup exports channels, recipes, and analysis history together', async () => {
+  const reports = [{ id: 'report-1', title: 'Analysis snapshot' }];
+  const history = {
+    raw: () => JSON.stringify({ schema_version: 1, reports }),
+    validate: () => true,
+    replace() {},
+    restore() {},
+    exportReports: () => reports
+  };
+  const { elements, alerts, downloads, blobs } = boot(history);
+  elements.get('exportJson').listeners.click();
+  assert.equal(alerts.length, 0);
+  assert.equal(downloads.length, 1);
+  assert.equal(downloads[0].clicked, true);
+  assert.equal(downloads[0].filename, 'creator-intelligence-backup.json');
+  assert.equal(blobs.length, 1);
+  const backup = JSON.parse(await blobs[0].text());
+  assert.equal(backup.schema_version, 2);
+  assert.ok(Array.isArray(backup.channels));
+  assert.ok(Array.isArray(backup.recipes));
+  assert.deepEqual(Array.from(backup.reports, row => row.id), ['report-1']);
+});
+
+test('unknown monthly-view metrics render as unavailable, not as zero views', () => {
+  const { elements } = boot();
+  const set = (id, value) => { elements.get(id).value = String(value); };
+  set('channelName', 'Unknown metric sample');
+  set('channelUrl', 'https://www.youtube.com/@unknown-sample');
+  set('channelNiche', 'Mystery');
+  set('monthlyViews', '0');
+  set('metricPeriod', '月間再生数は未取得');
+  set('metricSource', 'Public channel page; monthly metric unavailable');
+  set('metricKind', 'unknown');
+  set('metricDate', '2026-12-16');
+  set('channelNotes', '0 is a schema sentinel for unavailable data, not a measured value.');
+  elements.get('channelForm').listeners.submit({ preventDefault() {} });
+  const rendered = elements.get('channelList').innerHTML;
+  assert.match(rendered, /<b>月間再生数未取得/);
+  assert.doesNotMatch(rendered, /<b>0 再生/);
+});
+
+test('sourced real-world sample backup imports and exports without losing channel-recipe links', async () => {
+  const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/creator-real-data-sample-backup.json', import.meta.url), 'utf8'));
+  let reportsRaw = JSON.stringify({ schema_version: 1, reports: [] });
+  const history = {
+    raw: () => reportsRaw,
+    validate: rows => Array.isArray(rows),
+    replace: rows => { reportsRaw = JSON.stringify({ schema_version: 1, reports: rows }); },
+    restore: raw => { reportsRaw = raw; },
+    exportReports: () => JSON.parse(reportsRaw).reports
+  };
+  const { elements, store, alerts, downloads, blobs } = boot(history, '?creator-sample=1');
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 100000, async text() { return JSON.stringify(fixture); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.equal(alerts.length, 1);
+  assert.match(alerts[0], /完全バックアップを復元しました/);
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1'), undefined, 'normal Creator data namespace remains untouched');
+  const library = JSON.parse(store.get('mystery-lab-creator-intelligence-v1-sample'));
+  assert.equal(library.channels.length, 2);
+  assert.equal(library.recipes.length, 1);
+  assert.equal(library.recipes[0].channelId, library.channels[0].id);
+  assert.equal(library.channels.every(row => row.metricKind === 'unknown'), true);
+  assert.deepEqual(JSON.parse(reportsRaw).reports, []);
+  elements.get('exportJson').listeners.click();
+  assert.equal(downloads[0].filename, 'creator-intelligence-backup.json');
+  const roundTrip = JSON.parse(await blobs[0].text());
+  assert.equal(roundTrip.schema_version, 2);
+  assert.equal(roundTrip.channels.length, 2);
+  assert.equal(roundTrip.recipes.length, 1);
+  assert.equal(roundTrip.recipes[0].channelId, roundTrip.channels[0].id);
+  assert.deepEqual(Array.from(roundTrip.reports), []);
+});
+
+
+
+test('Creator transcript parser joins OCR timestamp-only rows and removes sync/music overlay noise', () => {
+  const engine = fs.readFileSync(new URL('../app/creator-analysis-engine.js', import.meta.url), 'utf8');
+  const context = { window: {} };
+  vm.runInNewContext(engine, context);
+  const rows = context.window.CreatorAnalysisEngine.parseTranscript([
+    '0:01',
+    'もしあなたが嘘をついていると',
+    '疑われ、数十万人の前で真実を証明しなければならないと［音楽］したら',
+    '動画に同期',
+    '0:10 19日韓国ソウル特別市午前8時20分頃',
+    'YouTube上では配信機材が取り囲む様子が映され［音楽］ていました。',
+    '0:18',
+    '会場ではジヌという32歳の男性が',
+    '動画に同期'
+  ].join('\n'));
+  assert.equal(rows.length, 3);
+  assert.deepEqual(Array.from(rows, row => row.time), [1, 10, 18]);
+  assert.match(rows[0].text, /真実を証明/);
+  assert.doesNotMatch(rows[0].text, /音楽|動画に同期/);
+  assert.match(rows[1].text, /午前8時20分頃.*配信機材/);
+  assert.match(rows[2].text, /32歳の男性/);
+  assert.equal(rows[0].line, 1);
+});
+
+
+test('incomplete editing recipe is rejected at save time and not persisted', () => {
+  const { elements, store, alerts } = boot();
+  const set = (id, value) => { elements.get(id).value = String(value); };
+  set('channelName', 'Disposable test channel');
+  set('channelUrl', 'https://www.youtube.com/@disposable');
+  set('channelNiche', 'Mystery');
+  set('monthlyViews', '1000');
+  set('metricPeriod', '2026-11');
+  set('metricSource', 'manual fixture');
+  set('metricKind', 'estimated');
+  set('metricDate', '2026-12-17');
+  elements.get('channelForm').listeners.submit({ preventDefault() {} });
+  const channelId = [...elements.get('channelList').innerHTML.matchAll(/data-edit-channel="([^"]+)"/g)][0]?.[1];
+  assert.ok(channelId, 'disposable channel fixture is saved');
+
+  set('recipeChannel', channelId);
+  set('referenceVideo', 'https://www.youtube.com/watch?v=test');
+  set('referenceTitle', 'Disposable recipe validation test');
+  set('referenceViews', '100');
+  set('referenceDate', '2026-12-17');
+  set('videoLength', '30 seconds');
+  set('hook', '');
+  for (const [id, value] of Object.entries({
+    storyStructure: 'question then evidence',
+    editingPace: 'moderate',
+    visuals: 'observed',
+    captions: 'observed',
+    audio: 'observed',
+    transitions: 'observed',
+    retention: 'open loop',
+    ending: 'answer',
+    whatToLearn: 'structure',
+    originality: 'original'
+  })) set(id, value);
+
+  elements.get('recipeForm').listeners.submit({ preventDefault() {} });
+  const saved = JSON.parse(store.get('mystery-lab-creator-intelligence-v1'));
+  assert.equal(saved.channels.length, 1);
+  assert.equal(saved.recipes.length, 0, 'incomplete recipe is not persisted');
+  assert.equal(String(elements.get('recipeCount').textContent), '0');
+  assert.match(alerts.at(-1), /保存できません。次の必須項目を確認してください：/);
+  assert.match(alerts.at(-1), /冒頭0〜3秒のフック/);
+  assert.match(alerts.at(-1), /真似しない要素・独自化方針/);
+});
+
+
+test('a complete editing recipe is saved with its selected channel and exact storage readback', () => {
+  const { elements, store, storage } = boot();
+  const set = (id, value) => { elements.get(id).value = String(value); };
+
+  set('channelName', 'Disposable recipe test channel');
+  set('channelUrl', 'https://www.youtube.com/@disposable-recipe-test');
+  set('channelNiche', 'Mystery');
+  set('monthlyViews', '12345');
+  set('metricPeriod', '2026-11');
+  set('metricSource', 'Synthetic test fixture');
+  set('metricKind', 'estimated');
+  set('metricDate', '2026-12-18');
+  elements.get('channelForm').listeners.submit({ preventDefault() {} });
+
+  const channelRaw = store.get('mystery-lab-creator-intelligence-v1');
+  assert.ok(channelRaw, 'channel save wrote the browser workspace');
+  const channelData = JSON.parse(channelRaw);
+  assert.equal(channelData.channels.length, 1);
+  const channel = channelData.channels[0];
+  assert.equal(channel.name, 'Disposable recipe test channel');
+
+  set('recipeChannel', channel.id);
+  set('referenceVideo', 'https://www.youtube.com/watch?v=disposable-test');
+  set('referenceTitle', 'Synthetic complete recipe');
+  set('referenceViews', '9876');
+  set('referenceDate', '2026-12-18');
+  set('videoLength', '45 seconds');
+  set('hook', 'Open with one unresolved question');
+  set('storyStructure', 'Question, evidence, reveal');
+  set('editingPace', 'Change visual every three seconds');
+  set('visuals', 'Use original diagrams and licensed stills');
+  set('captions', 'Readable Japanese captions with restrained emphasis');
+  set('audio', 'Original narration and licensed ambient music');
+  set('transitions', 'Clean cuts and occasional slow zoom');
+  set('retention', 'Resolve one question while opening the next');
+  set('ending', 'Answer the opening question and provide a takeaway');
+  set('whatToLearn', 'Use progressive disclosure and visual contrast');
+  set('originality', 'Do not copy scripts, distinctive phrases, visuals, or music');
+
+  elements.get('recipeForm').listeners.submit({ preventDefault() {} });
+
+  const storedRaw = storage.getItem('mystery-lab-creator-intelligence-v1');
+  assert.ok(storedRaw, 'recipe submission persists the workspace');
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1'), storedRaw,
+    'test double and browser storage expose the same committed value');
+  const saved = JSON.parse(storedRaw);
+  assert.equal(saved.channels.length, 1, 'the selected channel remains present');
+  assert.equal(saved.recipes.length, 1, 'one complete recipe is saved');
+  assert.equal(saved.recipes[0].channelId, channel.id, 'recipe is linked to the selected channel');
+  assert.equal(saved.recipes[0].title, 'Synthetic complete recipe');
+  assert.equal(saved.recipes[0].videoUrl, 'https://www.youtube.com/watch?v=disposable-test');
+  assert.match(elements.get('recipeList').innerHTML, new RegExp(saved.recipes[0].id));
 });

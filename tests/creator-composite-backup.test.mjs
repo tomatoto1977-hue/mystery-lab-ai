@@ -21,7 +21,8 @@ test('import accepts legacy schema v1 and validates complete schema v2 reports b
   assert.ok(html.includes('isComposite?{schema_version:1,channels:x.channels,recipes:x.recipes}:x'));
   assert.ok(html.includes('CreatorAnalysisHistory.validate(x.reports)'));
   assert.ok(html.includes("if(!confirm('チャンネル・編集レシピ・分析レポートを"));
-  assert.ok(html.includes('previousLibraryRaw=localStorage.getItem(KEY),previousReportsRaw=window.CreatorAnalysisHistory.raw()'));
+  assert.ok(html.includes('previousLibraryRaw=localStorage.getItem(KEY)'));
+  assert.ok(html.includes('previousReportsRaw=window.CreatorAnalysisHistory.raw()'));
 });
 
 test('composite import rolls both local stores back when either write fails', () => {

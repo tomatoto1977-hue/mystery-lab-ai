@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "cases": [
+    {
+      "id": "ML-PR25-BROKEN-STRATEGY-HANDOFF-CASE",
+      "title": "Reject handoff with broken strategy reference"
+    }
+  ],
+  "sources": [],
+  "claims": [],
+  "handoffs": [
+    {
+      "id": "ML-PR25-BROKEN-STRATEGY-HANDOFF",
+      "case_id": "ML-PR25-BROKEN-STRATEGY-HANDOFF-CASE",
+      "strategy_id": "ML-PR25-STRATEGY-DOES-NOT-EXIST",
+      "title": "Must be rejected: broken strategy reference",
+      "format": "short_video",
+      "status": "draft"
+    }
+  ]
+}

@@ -8,7 +8,7 @@
 <main class="wrap">
 <div class="notice"><b>ローカル運用 MVP v1.0</b> — チャンネルの月間再生数は、取得元・対象期間・取得日を記録して判定します。推定値を実測値として扱いません。外部サイトの自動巡回・スクレイピング・API接続は行いません。動画の構成や編集原則を抽象化して学び、他者の台本・映像・音源・固有表現を複製しないオリジナル制作プロンプトを作ります。保存はこのブラウザ内のみです。JSONバックアップを保管してください。</div>
 <div class="stats"><div class="stat"><b id="channelCount">0</b><span>登録チャンネル</span></div><div class="stat"><b id="qualifiedCount">0</b><span>月間3,000万再生以上（確認済み）</span></div><div class="stat"><b id="recipeCount">0</b><span>編集研究レシピ</span></div></div>
-<nav><button class="active" data-tab="discover">チャンネル調査</button><button data-tab="analyze">編集パターン研究</button><button data-tab="prompts">生成プロンプト</button><a href="research-intelligence.html">← Research Intelligence</a></nav>
+<nav><button class="active" data-tab="discover">チャンネル調査</button><button data-tab="analyze">編集パターン研究</button><button data-tab="prompts">生成プロンプト</button><a href="research-intelligence.html">← Research Intelligence</a><a href="index.html">← Office</a></nav>
 <div class="toolbar"><button class="btn primary" id="exportJson">完全バックアップ(JSON)</button><button class="btn" id="importJson">JSON読込</button><button class="btn" id="exportCsv">CSV出力</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div><p class="small muted">完全バックアップには、チャンネル・編集レシピ・字幕分析レポートをまとめて保存します。旧形式のチャンネル/レシピJSONも読み込めます。</p>
 <section id="tab-discover"><div class="grid">
 <div class="panel"><h2>チャンネル候補を登録</h2><p class="small muted">YouTube検索や公開チャンネル統計ページで見つけた候補を記録します。候補の探索には下の検索リンクを利用できます。</p>
@@ -32,24 +32,24 @@
 </div></section>
 <section id="tab-analyze" class="hidden"><div class="grid">
 <div class="panel"><h2>動画・編集パターンを記録</h2><p class="small muted">動画を見て観察した内容を記録します。リンクだけでなく、観察時刻・構成・編集の特徴を残してください。</p>
-<form id="recipeForm"><input type="hidden" id="recipeId">
+<form id="recipeForm" novalidate><input type="hidden" id="recipeId">
 <div class="field"><label for="recipeChannel">対象チャンネル *</label><select id="recipeChannel" required></select></div>
 <div class="field"><label for="referenceVideo">参考動画URL *</label><input id="referenceVideo" type="url" required></div>
-<div class="field"><label for="referenceTitle">動画タイトル</label><input id="referenceTitle"></div>
-<div class="field"><label for="referenceViews">動画再生数（観測時点）</label><input id="referenceViews" type="number" min="0"></div>
+<div class="field"><label for="referenceTitle">動画タイトル *</label><input id="referenceTitle"></div>
+<div class="field"><label for="referenceViews">動画再生数（観測時点） *</label><input id="referenceViews" type="number" min="0"></div>
 <div class="field"><label for="referenceDate">観察日 *</label><input id="referenceDate" type="date" required></div>
-<div class="field"><label for="videoLength">動画尺</label><input id="videoLength" placeholder="例：42秒 / 12分"></div>
-<div class="field"><label for="hook">冒頭0〜3秒のフック</label><textarea id="hook" placeholder="何を見せ、どんな疑問・期待を作るか。台詞の丸写しではなく機能を記録。"></textarea></div>
-<div class="field"><label for="storyStructure">ストーリー構造・展開</label><textarea id="storyStructure" placeholder="例：疑問提示→前提→意外な証拠→解説→結論"></textarea></div>
-<div class="field"><label for="editingPace">編集テンポ・カット頻度</label><textarea id="editingPace" placeholder="例：平均2〜4秒ごとに画面変化。重要語の前で短い間を置く"></textarea></div>
-<div class="field"><label for="visuals">映像・差し込み素材</label><textarea id="visuals" placeholder="例：地図、資料写真、再現図、寄りのカット。素材の権利は別途確認。"></textarea></div>
-<div class="field"><label for="captions">字幕・文字演出</label><textarea id="captions" placeholder="字幕量、位置、強調語、表示タイミング"></textarea></div>
-<div class="field"><label for="audio">音声・BGM・効果音</label><textarea id="audio"></textarea></div>
-<div class="field"><label for="transitions">ズーム・トランジション・画面変化</label><textarea id="transitions"></textarea></div>
-<div class="field"><label for="retention">視聴継続の仕掛け</label><textarea id="retention" placeholder="未回収の問い、情報の小出し、章切替、予告など"></textarea></div>
-<div class="field"><label for="ending">結末・CTA</label><textarea id="ending"></textarea></div>
-<div class="field"><label for="whatToLearn">応用できる編集原則（抽象化）</label><textarea id="whatToLearn" placeholder="他チャンネルにも応用できる一般的な原則として記述"></textarea></div>
-<div class="field"><label for="originality">真似しない要素・独自化方針</label><textarea id="originality" placeholder="台本、固有キャラクター、映像、音源、ロゴ、独特な言い回し等は複製しない"></textarea></div>
+<div class="field"><label for="videoLength">動画尺 *</label><input id="videoLength" placeholder="例：42秒 / 12分"></div>
+<div class="field"><label for="hook">冒頭0〜3秒のフック *</label><textarea id="hook" placeholder="何を見せ、どんな疑問・期待を作るか。台詞の丸写しではなく機能を記録。"></textarea></div>
+<div class="field"><label for="storyStructure">ストーリー構造・展開 *</label><textarea id="storyStructure" placeholder="例：疑問提示→前提→意外な証拠→解説→結論"></textarea></div>
+<div class="field"><label for="editingPace">編集テンポ・カット頻度 *</label><textarea id="editingPace" placeholder="例：平均2〜4秒ごとに画面変化。重要語の前で短い間を置く"></textarea></div>
+<div class="field"><label for="visuals">映像・差し込み素材 *</label><textarea id="visuals" placeholder="例：地図、資料写真、再現図、寄りのカット。素材の権利は別途確認。"></textarea></div>
+<div class="field"><label for="captions">字幕・文字演出 *</label><textarea id="captions" placeholder="字幕量、位置、強調語、表示タイミング"></textarea></div>
+<div class="field"><label for="audio">音声・BGM・効果音 *</label><textarea id="audio"></textarea></div>
+<div class="field"><label for="transitions">ズーム・トランジション・画面変化 *</label><textarea id="transitions"></textarea></div>
+<div class="field"><label for="retention">視聴継続の仕掛け *</label><textarea id="retention" placeholder="未回収の問い、情報の小出し、章切替、予告など"></textarea></div>
+<div class="field"><label for="ending">結末・CTA *</label><textarea id="ending"></textarea></div>
+<div class="field"><label for="whatToLearn">応用できる編集原則（抽象化） *</label><textarea id="whatToLearn" placeholder="他チャンネルにも応用できる一般的な原則として記述"></textarea></div>
+<div class="field"><label for="originality">真似しない要素・独自化方針 *</label><textarea id="originality" placeholder="台本、固有キャラクター、映像、音源、ロゴ、独特な言い回し等は複製しない"></textarea></div>
 <div class="form-actions"><button class="btn primary" type="submit">編集レシピを保存</button><button class="btn" type="button" id="resetRecipe">入力クリア</button></div></form></div>
 <div class="panel"><h2>編集レシピ一覧</h2><div class="field"><label for="recipeFilter">チャンネルで絞り込み</label><select id="recipeFilter"><option value="all">すべて</option></select></div><div id="recipeList" class="stack"></div></div>
 
@@ -83,7 +83,7 @@
 <script src="creator-analysis-engine.js"></script>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id),KEY='mystery-lab-creator-intelligence-v1',now=()=>new Date().toISOString(),today=()=>new Date().toISOString().slice(0,10),uid=p=>p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const $=id=>document.getElementById(id),KEY='mystery-lab-creator-intelligence-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''),now=()=>new Date().toISOString(),today=()=>new Date().toISOString().slice(0,10),uid=p=>p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
 let data={schema_version:1,channels:[],recipes:[]},storageBlocked=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const val=id=>$(id).value.trim(),set=(id,v)=>{$(id).value=v??''};
@@ -110,25 +110,48 @@ function validateLibrary(x){
 function load(){try{const raw=localStorage.getItem(KEY);if(raw){const x=JSON.parse(raw),valid=validateLibrary(x);if(!valid)throw Error('invalid library');data=valid}}catch(e){storageBlocked=true;data={schema_version:1,channels:[],recipes:[]};alert('保存データに不正または重複した項目があります。元データを保護するため、この画面からの通常保存を停止しました。正しいJSONバックアップを検証して復元するまで上書きしません。')}}
 function qualifies(c){return Number(c.monthlyViews)>=30000000&&c.metricKind==='owner_analytics'}
 function selectOptions(id,items,placeholder){const el=$(id),old=el.value;el.innerHTML='<option value="">'+esc(placeholder)+'</option>'+items.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');if(items.some(x=>x.id===old))el.value=old}
+function validOriginality(v){
+ if(!validText(v,5000,true))return false;
+ return !/^(?:original|original work|create original work|オリジナル|独自制作|独自に制作|独自に作る)$/i.test(v.trim());
+}
+function recipeQuality(r){
+ const fields=['title','views','length','hook','storyStructure','editingPace','visuals','captions','audio','transitions','retention','ending','whatToLearn','originality'];
+ const unknown=/(?:未観察|未確認|未取得|不明|unknown|n\/a|not observed|not verified)/i;
+ const missing=fields.filter(k=>{const value=String(r[k]??'').trim();return !value||unknown.test(value)||(k==='originality'&&!validOriginality(value))});
+ return {complete:missing.length===0,missing};
+}
+function reportQuality(r){
+ const channelName=String(r.channel||'').trim();
+ const channel=data.channels.find(c=>c.name.trim()===channelName);
+ const hasChannel=Boolean(channel);
+ const hasVideo=validHttpsUrl(r.video_url);
+ const hasTitle=String(r.title||'').trim().length>0;
+ const transcript=Number(r.evidence?.transcript_lines||0);
+ const mismatch=Boolean(channelName&&data.channels.length&&!channel);
+ // Video URL is optional in the analysis form. It is a reference-link field,
+ // not evidence quality; do not mark an otherwise complete transcript analysis incomplete.
+ const complete=Boolean(hasChannel&&!mismatch&&hasTitle&&transcript>0&&r.metrics?.confidence==='十分');
+ return {complete,hasChannel,mismatch,hasVideo,hasTitle,transcript};
+}
 function render(){ $('channelCount').textContent=data.channels.length;$('qualifiedCount').textContent=data.channels.filter(qualifies).length;$('recipeCount').textContent=data.recipes.length;
 const filter=val('channelFilter')||'all';const channels=data.channels.filter(c=>filter==='all'||(filter==='qualified'?qualifies(c):!qualifies(c)));
-$('channelList').innerHTML=channels.length?channels.map(c=>'<article class="item"><h3>'+esc(c.name)+'</h3><div class="meta">'+esc(c.niche)+' ・ '+esc(c.language||'言語未記録')+'</div><p><b>'+Number(c.monthlyViews).toLocaleString()+'</b> 再生 / '+esc(c.metricPeriod)+'</p><p>'+esc(c.metricKindLabel)+' ・ '+esc(c.metricSource)+' ・ 確認日 '+esc(c.metricDate)+'</p><p>'+esc(c.format)+' ・ '+esc(c.notes||'')+'</p><div class="meta">'+(Number(c.monthlyViews)>=30000000?'月間3,000万以上':'月間3,000万未満')+' / '+(qualifies(c)?'運営者Analytics確認済み':'第三者推定または未確認')+'</div><div class="item-actions"><a class="btn" target="_blank" rel="noopener" href="'+esc(c.url)+'">チャンネルを開く ↗</a><button class="btn" data-edit-channel="'+esc(c.id)+'">編集</button><button class="btn" data-delete-channel="'+esc(c.id)+'">削除</button></div></article>').join(''):'<div class="empty">チャンネル候補はまだありません。</div>';
+$('channelList').innerHTML=channels.length?channels.map(c=>'<article class="item"><h3>'+esc(c.name)+'</h3><div class="meta">'+esc(c.niche)+' ・ '+esc(c.language||'言語未記録')+'</div><p><b>'+(c.metricKind==='unknown'?'月間再生数未取得':Number(c.monthlyViews).toLocaleString()+' 再生')+'</b> / '+esc(c.metricPeriod)+'</p><p>'+esc(c.metricKindLabel)+' ・ '+esc(c.metricSource)+' ・ 確認日 '+esc(c.metricDate)+'</p><p>'+esc(c.format)+' ・ '+esc(c.notes||'')+'</p><div class="meta">'+(Number(c.monthlyViews)>=30000000?'月間3,000万以上':'月間3,000万未満')+' / '+(qualifies(c)?'運営者Analytics確認済み':'第三者推定または未確認')+'</div><div class="item-actions"><a class="btn" target="_blank" rel="noopener" href="'+esc(c.url)+'">チャンネルを開く ↗</a><button class="btn" data-edit-channel="'+esc(c.id)+'">編集</button><button class="btn" data-delete-channel="'+esc(c.id)+'">削除</button></div></article>').join(''):'<div class="empty">チャンネル候補はまだありません。</div>';
 selectOptions('recipeChannel',data.channels,'チャンネルを選択');const rfEl=$('recipeFilter'),rfOld=rfEl.value;rfEl.innerHTML='<option value="all">すべて</option>'+data.channels.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');if(data.channels.some(c=>c.id===rfOld))rfEl.value=rfOld;selectOptions('promptRecipe',data.recipes.map(r=>({id:r.id,name:(data.channels.find(c=>c.id===r.channelId)?.name||'不明')+'｜'+(r.title||r.videoUrl)})),'編集レシピを選択');
 const rf=val('recipeFilter')||'all';const recipes=data.recipes.filter(r=>rf==='all'||r.channelId===rf);
-$('recipeList').innerHTML=recipes.length?recipes.map(r=>'<article class="item"><h3>'+esc(r.title||'参考動画')+'</h3><div class="meta">'+esc(data.channels.find(c=>c.id===r.channelId)?.name||'チャンネル未登録')+' ・ 観察日 '+esc(r.date)+'</div><p><b>フック：</b>'+esc(r.hook||'未記録')+'</p><p><b>編集：</b>'+esc(r.editingPace||'未記録')+'</p><p><b>応用原則：</b>'+esc(r.whatToLearn||'未記録')+'</p><div class="item-actions"><a class="btn" target="_blank" rel="noopener" href="'+esc(r.videoUrl)+'">参考動画 ↗</a><button class="btn" data-edit-recipe="'+esc(r.id)+'">編集</button><button class="btn" data-delete-recipe="'+esc(r.id)+'">削除</button></div></article>').join(''):'<div class="empty">編集レシピはまだありません。</div>';
+$('recipeList').innerHTML=recipes.length?recipes.map(r=>{const q=recipeQuality(r);return '<article class="item"><h3>'+esc(r.title||'タイトル未記録')+'</h3><div class="meta">'+esc(data.channels.find(c=>c.id===r.channelId)?.name||'チャンネル未登録')+' ・ 観察日 '+esc(r.date||'未記録')+'</div><p><b>品質判定：</b>'+(q.complete?'分析項目入力済み':'未完成・不足 '+q.missing.length+'項目')+'</p>'+(q.complete?'':'<p class="small muted">不足項目：'+esc(q.missing.join('、'))+'</p>')+'<p><b>フック：</b>'+esc(r.hook||'未記録')+'</p><p><b>編集：</b>'+esc(r.editingPace||'未記録')+'</p><p><b>応用原則：</b>'+esc(r.whatToLearn||'未記録')+'</p><div class="item-actions"><a class="btn" target="_blank" rel="noopener" href="'+esc(r.videoUrl)+'">参考動画 ↗</a><button class="btn" data-edit-recipe="'+esc(r.id)+'">編集</button><button class="btn" data-delete-recipe="'+esc(r.id)+'">削除</button></div></article>'}).join(''):'<div class="empty">編集レシピはまだありません。</div>';
 }
 function formObj(ids){return Object.fromEntries(ids.map(id=>[id,val(id)]))}
 const channelFields=['channelName','channelUrl','channelNiche','channelLanguage','monthlyViews','metricPeriod','metricSource','metricUrl','metricKind','metricDate','channelFormat','channelNotes'];
 $('metricDate').value=today();$('referenceDate').value=today();
 $('channelForm').addEventListener('submit',e=>{e.preventDefault();const f=formObj(channelFields),id=val('channelId');if(!validText(f.channelName,200,true)||!validText(f.channelNiche,300)||!validText(f.channelLanguage,80)||!Number.isSafeInteger(Number(f.monthlyViews))||Number(f.monthlyViews)<0||!validText(f.metricPeriod,120,true)||!validText(f.metricSource,500,true)||!validHttpsUrl(f.channelUrl)||!validHttpsUrl(f.metricUrl,true)||!['estimated','public_reported','owner_analytics','unknown'].includes(f.metricKind)||!validDateOnly(f.metricDate)||!validText(f.channelFormat,200)||!validText(f.channelNotes,5000))return alert('チャンネル情報を確認してください。HTTPS URL、再生数、確認日、計測区分、文字数が有効である必要があります。');const labels={estimated:'第三者推定値',public_reported:'公開資料の報告値',owner_analytics:'運営者提供Analytics',unknown:'不明・未確認'};const previous={...data,channels:data.channels.slice(),recipes:data.recipes.slice()};const item={id:id||uid('CH'),name:f.channelName,url:f.channelUrl,niche:f.channelNiche,language:f.channelLanguage,monthlyViews:Number(f.monthlyViews),metricPeriod:f.metricPeriod,metricSource:f.metricSource,metricUrl:f.metricUrl,metricKind:f.metricKind,metricKindLabel:labels[f.metricKind],metricDate:f.metricDate,format:f.channelFormat,notes:f.channelNotes};const i=data.channels.findIndex(x=>x.id===id);if(i>=0)data.channels[i]=item;else data.channels.unshift(item);if(save(previous)){$('channelForm').reset();set('channelId','');$('metricDate').value=today()}});
-$('recipeForm').addEventListener('submit',e=>{e.preventDefault();const ids=['recipeChannel','referenceVideo','referenceTitle','referenceViews','referenceDate','videoLength','hook','storyStructure','editingPace','visuals','captions','audio','transitions','retention','ending','whatToLearn','originality'];const f=formObj(ids),id=val('recipeId');if(!validText(f.referenceTitle,300)||!validText(f.referenceViews,80)||!validDateOnly(f.referenceDate)||!validText(f.videoLength,80)||!validHttpsUrl(f.referenceVideo)||!validText(f.hook,5000)||!validText(f.storyStructure,5000)||!validText(f.editingPace,5000)||!validText(f.visuals,5000)||!validText(f.captions,5000)||!validText(f.audio,5000)||!validText(f.transitions,5000)||!validText(f.retention,5000)||!validText(f.ending,5000)||!validText(f.whatToLearn,5000)||!validText(f.originality,5000)||!data.channels.some(c=>c.id===f.recipeChannel))return alert('レシピ情報を確認してください。登録済みチャンネル、HTTPS URL、日付、文字数が有効である必要があります。');const previous={...data,channels:data.channels.slice(),recipes:data.recipes.slice()};const item={id:id||uid('RP'),channelId:f.recipeChannel,videoUrl:f.referenceVideo,title:f.referenceTitle,views:f.referenceViews,date:f.referenceDate,length:f.videoLength,hook:f.hook,storyStructure:f.storyStructure,editingPace:f.editingPace,visuals:f.visuals,captions:f.captions,audio:f.audio,transitions:f.transitions,retention:f.retention,ending:f.ending,whatToLearn:f.whatToLearn,originality:f.originality};const i=data.recipes.findIndex(x=>x.id===id);if(i>=0)data.recipes[i]=item;else data.recipes.unshift(item);if(save(previous)){$('recipeForm').reset();set('recipeId','');$('referenceDate').value=today()}});
+$('recipeForm').addEventListener('submit',e=>{e.preventDefault();const ids=['recipeChannel','referenceVideo','referenceTitle','referenceViews','referenceDate','videoLength','hook','storyStructure','editingPace','visuals','captions','audio','transitions','retention','ending','whatToLearn','originality'];const f=formObj(ids),id=val('recipeId');const requiredRecipeFields=[['対象チャンネル',Boolean(data.channels.some(c=>c.id===f.recipeChannel))],['参考動画URL',validHttpsUrl(f.referenceVideo)],['動画タイトル',validText(f.referenceTitle,300,true)],['動画再生数（観測時点）',validText(f.referenceViews,80,true)],['観察日',validDateOnly(f.referenceDate)],['動画尺',validText(f.videoLength,80,true)],['冒頭0〜3秒のフック',validText(f.hook,5000,true)],['ストーリー構造・展開',validText(f.storyStructure,5000,true)],['編集テンポ・カット頻度',validText(f.editingPace,5000,true)],['映像・差し込み素材',validText(f.visuals,5000,true)],['字幕・文字演出',validText(f.captions,5000,true)],['音声・BGM・効果音',validText(f.audio,5000,true)],['ズーム・トランジション・画面変化',validText(f.transitions,5000,true)],['視聴継続の仕掛け',validText(f.retention,5000,true)],['結末・CTA',validText(f.ending,5000,true)],['応用できる編集原則（抽象化）',validText(f.whatToLearn,5000,true)],['真似しない要素・独自化方針',validOriginality(f.originality)]];const missingRecipeFields=requiredRecipeFields.filter(([,ok])=>!ok).map(([name])=>name);if(missingRecipeFields.length)return alert('保存できません。次の必須項目を確認してください：'+missingRecipeFields.join('、')+'。実際に確認できた内容を記録してください。');const previous={...data,channels:data.channels.slice(),recipes:data.recipes.slice()};const item={id:id||uid('RP'),channelId:f.recipeChannel,videoUrl:f.referenceVideo,title:f.referenceTitle,views:f.referenceViews,date:f.referenceDate,length:f.videoLength,hook:f.hook,storyStructure:f.storyStructure,editingPace:f.editingPace,visuals:f.visuals,captions:f.captions,audio:f.audio,transitions:f.transitions,retention:f.retention,ending:f.ending,whatToLearn:f.whatToLearn,originality:f.originality};const i=data.recipes.findIndex(x=>x.id===id);if(i>=0)data.recipes[i]=item;else data.recipes.unshift(item);if(save(previous)){$('recipeForm').reset();set('recipeId','');$('referenceDate').value=today()}});
 function fill(formId,record,fields,idField){$(formId).reset();set(idField,record.id);for(const [k,v] of Object.entries(fields))set(k,record[v]);}
 $('channelList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-channel]')?.dataset.editChannel,del=e.target.closest('[data-delete-channel]')?.dataset.deleteChannel;if(storageBlocked)return alert('保存データを保護中です。正しいJSONバックアップを復元するまで編集・削除できません。');if(edit){const c=data.channels.find(x=>x.id===edit);if(c){$('channelForm').reset();set('channelId',c.id);['channelName','channelUrl','channelNiche','channelLanguage','monthlyViews','metricPeriod','metricSource','metricUrl','metricKind','metricDate','channelFormat','channelNotes'].forEach((id,i)=>set(id,[c.name,c.url,c.niche,c.language,c.monthlyViews,c.metricPeriod,c.metricSource,c.metricUrl,c.metricKind,c.metricDate,c.format,c.notes][i]));window.scrollTo({top:0,behavior:'smooth'})}}if(del&&confirm('このチャンネルと関連レシピを削除しますか？')){const previous={...data,channels:data.channels.slice(),recipes:data.recipes.slice()};data.channels=data.channels.filter(x=>x.id!==del);data.recipes=data.recipes.filter(x=>x.channelId!==del);save(previous)}});
 $('recipeList').addEventListener('click',e=>{const edit=e.target.closest('[data-edit-recipe]')?.dataset.editRecipe,del=e.target.closest('[data-delete-recipe]')?.dataset.deleteRecipe;if(storageBlocked)return alert('保存データを保護中です。正しいJSONバックアップを復元するまで編集・削除できません。');if(edit){const r=data.recipes.find(x=>x.id===edit);if(r){$('recipeForm').reset();set('recipeId',r.id);const pairs={recipeChannel:'channelId',referenceVideo:'videoUrl',referenceTitle:'title',referenceViews:'views',referenceDate:'date',videoLength:'length',hook:'hook',storyStructure:'storyStructure',editingPace:'editingPace',visuals:'visuals',captions:'captions',audio:'audio',transitions:'transitions',retention:'retention',ending:'ending',whatToLearn:'whatToLearn',originality:'originality'};Object.entries(pairs).forEach(([a,b])=>set(a,r[b]));window.scrollTo({top:0,behavior:'smooth'})}}if(del&&confirm('この編集レシピを削除しますか？')){const previous={...data,channels:data.channels.slice(),recipes:data.recipes.slice()};data.recipes=data.recipes.filter(x=>x.id!==del);save(previous)}});
 $('channelFilter').addEventListener('change',render);$('recipeFilter').addEventListener('change',render);
 document.querySelectorAll('nav button[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('main section').forEach(x=>x.classList.toggle('hidden',x.id!=='tab-'+b.dataset.tab))}));
 function selected(id){return Array.from($(id).selectedOptions).map(o=>o.value)}
-function buildPrompt(){const r=data.recipes.find(x=>x.id===val('promptRecipe'));if(!r)return alert('編集レシピを選択してください。');const c=data.channels.find(x=>x.id===r.channelId);const topic=val('promptTopic');if(!topic)return alert('新しい動画テーマを入力してください。');const text=`# オリジナル動画生成・制作プロンプト
+function buildPrompt(){const r=data.recipes.find(x=>x.id===val('promptRecipe'));if(!r)return alert('編集レシピを選択してください。');const quality=recipeQuality(r);if(!quality.complete)return alert('この編集レシピは未完成です。生成プロンプトに使う前に不足項目を記録してください：'+quality.missing.join('、'));const c=data.channels.find(x=>x.id===r.channelId);const topic=val('promptTopic');if(!topic)return alert('新しい動画テーマを入力してください。');const text=`# オリジナル動画生成・制作プロンプト
 
 ## 目的
 参考チャンネルの動画を複製せず、観察から抽象化した編集原則を活用して、独自の動画を企画・制作する。
@@ -187,16 +210,19 @@ $('buildPrompt').addEventListener('click',buildPrompt);
 $('copyPrompt').addEventListener('click',async()=>{if(!$('promptOutput').value)return alert('先にプロンプトを作成してください。');try{await navigator.clipboard.writeText($('promptOutput').value);alert('コピーしました。')}catch(e){$('promptOutput').focus();$('promptOutput').select();alert('テキストを選択しました。長押しでコピーしてください。')}});
 function safeDownloadFilename(name){return String(name||'download').replace(/[\\/:*?"<>|\u0000-\u001f]/g,'_').replace(/^\.+/,'').slice(0,120)||'download'}
 function buildChannelCsv(channels){const rows=[['channel','url','niche','monthly_views','period','source','source_url','metric_kind','checked_at','format'],...(Array.isArray(channels)?channels:[]).map(c=>[c.name,c.url,c.niche,c.monthlyViews,c.metricPeriod,c.metricSource,c.metricUrl,c.metricKind,c.metricDate,c.format])];return '\ufeff'+rows.map(row=>row.map(v=>{let s=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n')}
-function download(name,content,type){const safe=safeDownloadFilename(name),a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=safe;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function download(name,content,type){const safe=safeDownloadFilename(name),a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=safe;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 $('downloadPrompt').addEventListener('click',()=>{if(!$('promptOutput').value&&!buildPrompt())return;download('creator-video-prompt.md',$('promptOutput').value,'text/markdown;charset=utf-8')});
 $('exportJson').addEventListener('click',()=>{try{if(storageBlocked)throw Error('チャンネル/編集レシピの保存データを保護中です');const reports=window.CreatorAnalysisHistory.exportReports();const backup={schema_version:2,channels:data.channels,recipes:data.recipes,reports};download('creator-intelligence-backup.json',JSON.stringify(backup,null,2),'application/json')}catch(err){alert('完全バックアップを作成できません：'+err.message)}});
 $('importJson').addEventListener('click',()=>$('fileInput').click());
 $('fileInput').addEventListener('change',async e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  if(f.size>5*1024*1024){alert('JSONは5MB以下にしてください。');e.target.value='';return}
- const previousLibraryRaw=localStorage.getItem(KEY),previousReportsRaw=window.CreatorAnalysisHistory.raw();
+ let previousLibraryRaw,previousReportsRaw,snapshotsReady=false;
  let libraryWrite=false,reportsWrite=false;
  try{
+  previousLibraryRaw=localStorage.getItem(KEY);
+  previousReportsRaw=window.CreatorAnalysisHistory.raw();
+  snapshotsReady=true;
   const x=JSON.parse(await f.text()),isComposite=x&&x.schema_version===2;
   const valid=validateLibrary(isComposite?{schema_version:1,channels:x.channels,recipes:x.recipes}:x);
   if(!valid)throw Error('チャンネル/レシピの形式、必須項目、重複ID、日付、数値、HTTPS URL、または参照が不正です');
@@ -213,11 +239,16 @@ $('fileInput').addEventListener('change',async e=>{
   data=valid;storageBlocked=false;render();
   alert(isComposite?'完全バックアップを復元しました（チャンネル '+valid.channels.length+'件・編集レシピ '+valid.recipes.length+'件・分析レポート '+importedReports.length+'件）。':'旧形式のバックアップを復元しました（チャンネル・編集レシピ）。分析履歴は変更していません。');
  }catch(err){
-  let rollbackOK=true;
-  if(libraryWrite){try{if(previousLibraryRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousLibraryRaw);if(localStorage.getItem(KEY)!==previousLibraryRaw)rollbackOK=false}catch(e2){rollbackOK=false}}
-  if(reportsWrite||window.CreatorAnalysisHistory.raw()!==previousReportsRaw){try{window.CreatorAnalysisHistory.restore(previousReportsRaw)}catch(e2){rollbackOK=false}}
-  if(!rollbackOK){storageBlocked=true;alert('復元に失敗し、元データの完全な復元を確認できません。以後の編集を停止しました。別のバックアップを保持して、状態を確認してください。')}
-  else{data=validateLibrary(previousLibraryRaw?JSON.parse(previousLibraryRaw):{schema_version:1,channels:[],recipes:[]})||data;render();alert('復元を中止しました：'+err.message+' 元の保存データは維持されています。')}
+  if(!snapshotsReady){
+   storageBlocked=true;
+   alert('復元前の保存データ確認に失敗しました。保存先への書込みは行っていません。データ保護のため編集を停止しました：'+err.message);
+  }else{
+   let rollbackOK=true;
+   if(libraryWrite){try{if(previousLibraryRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousLibraryRaw);if(localStorage.getItem(KEY)!==previousLibraryRaw)rollbackOK=false}catch(e2){rollbackOK=false}}
+   if(reportsWrite||window.CreatorAnalysisHistory.raw()!==previousReportsRaw){try{window.CreatorAnalysisHistory.restore(previousReportsRaw)}catch(e2){rollbackOK=false}}
+   if(!rollbackOK){storageBlocked=true;alert('復元に失敗し、元データの完全な復元を確認できません。以後の編集を停止しました。別のバックアップを保持して、状態を確認してください。')}
+   else{data=validateLibrary(previousLibraryRaw?JSON.parse(previousLibraryRaw):{schema_version:1,channels:[],recipes:[]})||data;render();alert('復元を中止しました：'+err.message+' 元の保存データは維持されています。')}
+  }
  }
  e.target.value='';
 });
@@ -226,8 +257,24 @@ load();render();
 })();
 </script><script>
 (()=>{'use strict';
-const KEY='mystery-lab-creator-analysis-reports-v1', $=id=>document.getElementById(id);
+const KEY='mystery-lab-creator-analysis-reports-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''), $=id=>document.getElementById(id);
 let reports=[],current=null,historyBlocked=false;
+function reportQuality(r){
+ let channels=[];
+ try{
+  const suffix=window.location?.search?.includes('creator-sample=1')?'-sample':'';
+  const library=JSON.parse(localStorage.getItem('mystery-lab-creator-intelligence-v1'+suffix)||'null');
+  if(library&&Array.isArray(library.channels))channels=library.channels;
+ }catch(e){}
+ const channelName=String(r.channel||'').trim();
+ const hasChannel=channels.some(c=>String(c.name||'').trim()===channelName);
+ const hasVideo=/^https:\/\/[^\s]+$/i.test(String(r.video_url||'').trim());
+ const hasTitle=String(r.title||'').trim().length>0;
+ const transcript=Number(r.evidence?.transcript_lines||0);
+ const mismatch=Boolean(channelName&&channels.length&&!hasChannel);
+ const complete=Boolean(hasChannel&&hasVideo&&hasTitle&&transcript>0&&r.metrics?.confidence==='十分');
+ return {complete,hasChannel,mismatch,hasVideo,hasTitle,transcript};
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function validStoredReport(r){
  if(!r||typeof r!=='object'||Array.isArray(r)||typeof r.id!=='string'||r.id.length>120||typeof r.analyzed_at!=='string'||r.analyzed_at.length>80||!Number.isFinite(Date.parse(r.analyzed_at)))return false;
@@ -291,7 +338,7 @@ function renderHistory(){
  if(!reports.length){addText(box,'div','分析レポートはまだありません。','empty');return}
  reports.slice().sort((a,b)=>b.analyzed_at.localeCompare(a.analyzed_at)).forEach(r=>{
   const item=document.createElement('article');item.className='item';
-  addText(item,'h3',r.title||'無題');addText(item,'p',(r.channel||'チャンネル未記録')+' ・ '+new Date(r.analyzed_at).toLocaleString('ja-JP')+' ・ '+r.metrics.structural_signal_score+'/100 ・ '+r.metrics.confidence,'meta');
+  addText(item,'h3',r.title||'無題');addText(item,'p',(r.channel||'チャンネル未記録')+' ・ '+new Date(r.analyzed_at).toLocaleString('ja-JP')+' ・ '+r.metrics.structural_signal_score+'/100 ・ '+r.metrics.confidence,'meta');const q=reportQuality(r);addText(item,'p',q.complete?'分析品質：十分':'分析品質：未完成・要確認','small muted');if(!q.hasVideo)addText(item,'p','参考リンク：動画URL未登録（任意・後から追加できます）','small muted');if(q.mismatch)addText(item,'p','注意：登録済みチャンネルと一致しません。別チャンネルの分析結果として混在させず、対象を確認してください。','small danger');if(!q.hasChannel||!q.hasTitle||q.transcript===0||r.metrics.confidence!=='十分')addText(item,'p','不足：'+[!q.hasChannel?'登録チャンネル名/照合':null,!q.hasTitle?'動画タイトル':null,q.transcript===0?'字幕行':null,r.metrics.confidence!=='十分'?'分析信頼度':null].filter(Boolean).join('・'),'small muted');
   const actions=document.createElement('div');actions.className='item-actions';
   const open=document.createElement('button');open.className='btn';open.textContent='表示';open.addEventListener('click',()=>{current=r;renderReport(r);$('analysisOutput').scrollIntoView({behavior:'smooth',block:'start'})});actions.appendChild(open);
   item.appendChild(actions);box.appendChild(item);
@@ -318,7 +365,7 @@ $('runCreatorAnalysis').addEventListener('click',()=>{
  const title=$('analysisTitle').value.trim();if(!title){showMessage('動画タイトルを入力してください。分析履歴を後から識別できるよう、タイトルは必須です。');$('analysisTitle').focus();return}
  let channel=$('analysisChannel').value.trim();
  if(!channel){
-  try{const library=JSON.parse(localStorage.getItem('mystery-lab-creator-intelligence-v1')||'null');if(library&&Array.isArray(library.channels)&&library.channels.length===1){channel=String(library.channels[0].name||'').trim();if(channel)$('analysisChannel').value=channel}}catch(e){}
+  try{const library=JSON.parse(localStorage.getItem('mystery-lab-creator-intelligence-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''))||'null');if(library&&Array.isArray(library.channels)&&library.channels.length===1){channel=String(library.channels[0].name||'').trim();if(channel)$('analysisChannel').value=channel}}catch(e){}
  }
  if(!channel){showMessage('チャンネル名を入力してください。登録チャンネルが1件だけの場合は自動入力されます。');$('analysisChannel').focus();return}
  const duration=Number($('analysisDuration').value)||0;if(duration<0){showMessage('動画尺は0以上で入力してください。');return}
