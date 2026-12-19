@@ -114,3 +114,14 @@ Research → Evidence Review → Audience/Market Insight → Strategy Decision �
 - App commit: `3b8614f162c19a7cc578490d1955e5ccccb2ae92`; app blob: `7e43fd23da9ef1cd58d5b01de49f0f86ae5800e9`.
 - Test commit: `c4b8e5cb8dcf9e46a17c4fc77d58d3f1324e0274`; GitHub test blob: `6ffff3498fe149ea4b4b3826928b0b69b5e0f6dc`.
 - Remaining CSP/CDN-SRI, full cross-sink review, iPhone E2E, privacy/offline/storage and owner release approval remain open. No deploy, Actions, merge or public release.
+
+
+## 2026-12-19 JST — Research backup schema bounds
+
+- Research Intelligence schema-v1 validation previously bounded only the core case/source/claim collections and did not reject malformed or unbounded optional collections before normalization/rendering.
+- Added per-collection caps (3,000 cases; 10,000 each for sources, claims, market observations, customer insights, strategy items, KPI results, handoffs and learning records) and requires each present record to be a non-null, non-array object. Legacy omission of the six optional collections remains supported.
+- Added regression cases for non-array optional collections, null/primitive records, over-limit optional/core collections, and valid legacy handoff records.
+- App commit: `876be38c7c9d6d049db755b02418f21dd871cd7d`; app blob: `169d3f3ebf0890ecae85149d4cab481298266e8b`.
+- Test commit: `d1048c611a6ae269c4ec899b8afe46335808f5dc`; test blob: `80f81d1c614a070128ed5e5eff2af57d153680a9`.
+- Local Node.js v22.16.0 suite: 154 PASS / 0 FAIL / 0 skipped (559.6 ms). One initial full-suite run had a transient IndexedDB mock timing failure; isolated rerun and subsequent full rerun passed. Local package application file is not byte-identical to the remote app blob, so this result is local regression evidence, not a claim of full exact-blob remote suite execution.
+- PR #32 remains OPEN / DRAFT / UNMERGED. No Actions, deploy, merge, publication, credentials or spending. This closes an import-shape/resource-boundary gap only; CSP/CDN-SRI, full dynamic sink audit, privacy/network/offline/iOS storage, Safari cross-department E2E and owner approval remain open. Release NO-GO.
