@@ -314,7 +314,7 @@ test('monthly views persistence expression preserves zero separately from unknow
   const handler = html.slice(html.indexOf("$('channelForm').addEventListener('submit'"));
   const match = handler.match(/monthlyViews:(f\.monthlyViews===''\?null:Number\(f\.monthlyViews\))/);
   assert.ok(match, 'channel record must preserve null versus numeric zero');
-  const value = new Function('f', 'return (' + match[1].slice('monthlyViews:'.length) + ');');
+  const value = new Function('f', 'return (' + match[1] + ');');
   assert.equal(value({monthlyViews:''}), null);
   assert.equal(value({monthlyViews:'0'}), 0);
   assert.equal(value({monthlyViews:'12'}), 12);
