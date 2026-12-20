@@ -994,5 +994,6 @@ test('Creator handoff JSON export carries only linked same-case evidence and KPI
   assert.match(handler, /y\.case_id===x\.case_id&&y\.strategy_id===st\.id/);
   assert.match(handler, /kpiIds\.has\(y\.kpi_result_id\)/);
   assert.match(handler, /type:'mystery-lab-research-handoff'/);
+  assert.match(handler, /String\(x\.id\)\.replace\(\/\[\^a-zA-Z0-9_-\]\/g,'_'\)/);
   assert.match(handler, /sources,customer_insights:insights,market_observations:markets,kpi_results:kpis,learning_records:learning/);
 });
