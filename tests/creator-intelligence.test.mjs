@@ -627,3 +627,42 @@ test('Creator CSV export preserves unknown blank separately from measured zero',
   assert.match(rows[1], /"Unknown metric".*,"","2026-11".*"unknown"/);
   assert.match(rows[2], /"Measured zero".*,"0","2026-11".*"owner_analytics"/);
 });
+
+
+test('Research handoff JSON imports into transient Creator context without changing saved Creator data', async () => {
+  const { elements, store, alerts } = boot();
+  const payload = {
+    schema_version: 1,
+    type: 'mystery-lab-research-handoff',
+    exported_at: '2026-12-20T00:00:00.000Z',
+    handoff: { id: 'HOF-1', title: 'Evidence-led production brief', status: 'draft', format: 'Shorts' },
+    strategy: { id: 'STR-1', title: 'Test strategy', status: 'draft', segment: 'Test audience' },
+    research: {
+      case: { id: 'CASE-1', title: 'Fixture case' },
+      sources: [{ id: 'SRC-1', title: 'Official source', source_tier: 'primary', verification: 'content_checked', url: 'https://example.test/source' }],
+      customer_insights: [{ id: 'INS-1', segment: 'Test audience', insight_type: 'observed', insight_problem: 'A documented problem' }],
+      market_observations: [], kpi_results: [{ id: 'KPI-1', value: '12', unit: 'views' }],
+      learning_records: [{ id: 'LRN-1', observation: 'Observed 12 views' }]
+    },
+    provenance: { application: 'Mystery Lab AI Research Intelligence', case_id: 'CASE-1', handoff_id: 'HOF-1' }
+  };
+  const input = elements.get('researchBriefInput');
+  input.files = [{ size: 100, async text() { return JSON.stringify(payload); } }];
+  await input.listeners.change({ target: input });
+  assert.match(elements.get('researchBriefStatus').textContent, /Evidence-led production brief/);
+  assert.match(elements.get('researchBriefStatus').textContent, /出典 1件・顧客記録 1件・KPI 1件/);
+  assert.equal(store.size, 0, 'Research brief import must not write Creator localStorage');
+  assert.deepEqual(alerts, []);
+});
+
+test('Research handoff import rejects wrong package types and oversized files', async () => {
+  const { elements, store } = boot();
+  const input = elements.get('researchBriefInput');
+  input.files = [{ size: 100, async text() { return JSON.stringify({ schema_version: 1, type: 'other' }); } }];
+  await input.listeners.change({ target: input });
+  assert.match(elements.get('researchBriefStatus').textContent, /読込失敗/);
+  input.files = [{ size: 1024 * 1024 + 1, async text() { throw Error('must not read oversized file'); } }];
+  await input.listeners.change({ target: input });
+  assert.match(elements.get('researchBriefStatus').textContent, /1MB以下/);
+  assert.equal(store.size, 0);
+});
