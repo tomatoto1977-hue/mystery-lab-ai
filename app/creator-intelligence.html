@@ -218,7 +218,7 @@ ${topic}
 - トーン：${val('promptTone')||'明瞭で自然'}
 - 必須条件：${val('promptConstraints')||'事実確認と権利確認を行う'}
 
-${researchBriefContext() ? researchBriefContext()+'\\n\\n' : ''}${promptAnchor}
+${researchBriefContext() ? researchBriefContext()+'\\n\\n' : ''}## 参考にした編集原則（抽象化）
 - 研究対象チャンネル：${c?.name||'不明'}
 - 参考動画：${r.videoUrl}
 - 冒頭フックの機能：${r.hook||'未観察'}
