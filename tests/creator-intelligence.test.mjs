@@ -666,3 +666,38 @@ test('Research handoff import rejects wrong package types and oversized files', 
   assert.match(elements.get('researchBriefStatus').textContent, /1MB以下/);
   assert.equal(store.size, 0);
 });
+
+
+test('Research handoff context is included in the generated original production prompt', async () => {
+  const { elements } = boot();
+  const set = (id, value) => { elements.get(id).value = String(value); };
+  set('channelName', 'Bridge fixture channel'); set('channelUrl', 'https://www.youtube.com/@bridge-fixture');
+  set('channelNiche', 'Research'); set('monthlyViews', 10); set('metricPeriod', '2026-11');
+  set('metricSource', 'Synthetic fixture'); set('metricKind', 'estimated'); set('metricDate', '2026-12-20');
+  elements.get('channelForm').listeners.submit({ preventDefault() {} });
+  const channelId = [...elements.get('channelList').innerHTML.matchAll(/data-edit-channel="([^"]+)"/g)][0]?.[1];
+  set('recipeChannel', channelId); set('referenceVideo', 'https://www.youtube.com/watch?v=bridge-fixture');
+  set('referenceTitle', 'Synthetic reference'); set('referenceViews', '100'); set('referenceDate', '2026-12-20');
+  set('videoLength', '30 seconds'); set('hook', 'A specific question'); set('storyStructure', 'Question then evidence');
+  set('editingPace', 'Clear visual changes'); set('visuals', 'Original diagrams'); set('captions', 'Readable captions');
+  set('audio', 'Original narration'); set('transitions', 'Simple cuts'); set('retention', 'Progressive reveal');
+  set('ending', 'Answer the question'); set('whatToLearn', 'Use clear structure'); set('originality', 'Write original dialogue and use licensed assets');
+  elements.get('recipeForm').listeners.submit({ preventDefault() {} });
+  const recipeId = [...elements.get('recipeList').innerHTML.matchAll(/data-edit-recipe="([^"]+)"/g)][0]?.[1];
+  const payload = {
+    schema_version: 1, type: 'mystery-lab-research-handoff', exported_at: '2026-12-20',
+    handoff: { id: 'HOF-2', title: 'Imported research brief', status: 'draft', hook: 'Evidence-led hook' },
+    strategy: { id: 'STR-2', title: 'Imported strategy', status: 'draft', promise: 'Documented value' },
+    research: { case: { id: 'CASE-2', title: 'Imported case' }, sources: [{ id: 'SRC-2', title: 'Cited source', source_tier: 'primary', verification: 'content_checked', url: 'https://example.test/evidence' }], customer_insights: [], market_observations: [], kpi_results: [], learning_records: [] },
+    provenance: { case_id: 'CASE-2', handoff_id: 'HOF-2' }
+  };
+  const input = elements.get('researchBriefInput');
+  input.files = [{ size: 100, async text() { return JSON.stringify(payload); } }];
+  await input.listeners.change({ target: input });
+  set('promptRecipe', recipeId); set('promptTopic', 'A new original topic');
+  elements.get('buildPrompt').listeners.click();
+  assert.match(elements.get('promptOutput').value, /Imported research brief/);
+  assert.match(elements.get('promptOutput').value, /Imported strategy/);
+  assert.match(elements.get('promptOutput').value, /https:\/\/example\.test\/evidence/);
+  assert.match(elements.get('promptOutput').value, /事実・推定・仮説を区別/);
+});
