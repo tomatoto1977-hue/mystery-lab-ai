@@ -296,7 +296,7 @@ test('monthly views form predicate accepts blank unknown and rejects blank measu
 
 test('monthly views persistence distinguishes blank unknown from numeric zero', () => {
   const handler = html.slice(html.indexOf("$('channelForm').addEventListener('submit'"));
-  const match = handler.match(/monthlyViews:(f\.monthlyViews===''\\?null:Number\(f\.monthlyViews\))/);
+  const match = handler.match(/monthlyViews:(f\.monthlyViews===''\?null:Number\(f\.monthlyViews\))/);
   assert.ok(match, 'channel record must preserve null versus numeric zero');
   const value = new Function('f','return (' + match[1] + ');');
   assert.equal(value({monthlyViews:''}), null);
