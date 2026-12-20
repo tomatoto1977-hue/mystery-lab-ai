@@ -701,3 +701,36 @@ test('Research handoff context is included in the generated original production 
   assert.match(elements.get('promptOutput').value, /https:\/\/example\.test\/evidence/);
   assert.match(elements.get('promptOutput').value, /事実・推定・仮説を区別/);
 });
+
+
+test('prompt screen shows saved recipe completeness and offers an edit path', () => {
+  assert.match(html, /id="promptRecipeQuality"/);
+  assert.match(html, /id="editSelectedRecipe"/);
+  assert.match(script, /編集パターン研究で編集し、「編集レシピを保存」を押してから戻ってください/);
+  assert.match(script, /選択した保存済みレシピを編集欄に読み込みました/);
+});
+
+test('recipe quality accepts contextual uncertainty notes but rejects an exact unobserved placeholder', () => {
+  const { elements } = boot();
+  const set = (id, value) => { elements.get(id).value = String(value); };
+  set('channelName', 'Sample Channel'); set('channelUrl', 'https://www.youtube.com/@sample');
+  set('channelNiche', 'Mystery'); set('monthlyViews', ''); set('metricKind', 'unknown');
+  set('metricPeriod', '2026-12'); set('metricSource', 'Not measured'); set('metricDate', '2026-12-20');
+  elements.get('channelForm').listeners.submit({ preventDefault() {} });
+  const channelId = [...elements.get('channelList').innerHTML.matchAll(/data-edit-channel="([^"]+)"/g)][0]?.[1];
+  set('recipeChannel', channelId); set('referenceVideo', 'https://www.youtube.com/watch?v=sample');
+  set('referenceTitle', 'Sample title'); set('referenceViews', '127600'); set('referenceDate', '2026-12-20');
+  set('videoLength', '19:01'); set('hook', 'Open a verified question');
+  set('storyStructure', 'Question then evidence'); set('editingPace', '実際のカット頻度は未確認。映像を確認後に更新する');
+  set('visuals', 'Unobserved visual details will be checked'); set('captions', 'Caption details not observed yet');
+  set('audio', 'Audio details not observed yet'); set('transitions', 'Transition details not observed yet');
+  set('retention', 'Progressive disclosure'); set('ending', 'Close the opening question');
+  set('whatToLearn', 'Separate fact from hypothesis'); set('originality', 'Write a new script and use licensed assets');
+  elements.get('recipeForm').listeners.submit({ preventDefault() {} });
+  assert.match(elements.get('recipeList').innerHTML, /分析項目入力済み/);
+  const recipeId = [...elements.get('recipeList').innerHTML.matchAll(/data-edit-recipe="([^"]+)"/g)][0]?.[1];
+  set('promptRecipe', recipeId); set('promptTopic', 'A new original mystery');
+  set('editingPace', '未確認');
+  elements.get('recipeForm').listeners.submit({ preventDefault() {} });
+  assert.match(elements.get('recipeList').innerHTML, /未完成・不足/);
+});
