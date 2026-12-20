@@ -612,3 +612,18 @@ test('unknown monthly views save as null and remain distinct from measured zero 
   assert.match(elements.get('channelList').innerHTML, /月間3,000万未満/);
   assert.equal(store.get('mystery-lab-creator-intelligence-v1'), raw);
 });
+
+
+test('Creator CSV export preserves unknown blank separately from measured zero', () => {
+  const start = script.indexOf('function buildChannelCsv(');
+  const end = script.indexOf('\nfunction download(', start);
+  assert.ok(start >= 0 && end > start, 'CSV builder exists');
+  const buildChannelCsv = vm.runInNewContext('(' + script.slice(start, end).trim() + ')');
+  const csv = buildChannelCsv([
+    { name: 'Unknown metric', url: 'https://example.test/unknown', niche: 'Research', monthlyViews: null, metricKind: 'unknown', metricPeriod: '2026-11', metricSource: 'Not confirmed', metricUrl: '', metricDate: '2026-12-20', format: 'Shorts' },
+    { name: 'Measured zero', url: 'https://example.test/zero', niche: 'Research', monthlyViews: 0, metricKind: 'owner_analytics', metricPeriod: '2026-11', metricSource: 'Owner analytics', metricUrl: '', metricDate: '2026-12-20', format: 'Shorts' }
+  ]);
+  const rows = csv.replace(/^\uFEFF/, '').split('\r\n');
+  assert.match(rows[1], /"Unknown metric".*,"","2026-11".*"unknown"/);
+  assert.match(rows[2], /"Measured zero".*,"0","2026-11".*"owner_analytics"/);
+});
