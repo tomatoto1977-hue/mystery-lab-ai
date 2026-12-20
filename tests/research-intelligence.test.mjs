@@ -981,3 +981,18 @@ test('initiative insight options escape hostile imported segment and problem tex
   assert.ok(output.innerHTML.includes('&lt;img src=x onerror=alert(1)&gt;'));
   assert.ok(!output.innerHTML.includes(payload));
 });
+
+
+test('Creator handoff JSON export carries only linked same-case evidence and KPI learning chain', () => {
+  assert.match(html, /data-export-handoff-json=/);
+  const start = script.indexOf('if(b.dataset.exportHandoffJson){');
+  const end = script.indexOf('if(b.dataset.exportHandoff){', start);
+  assert.ok(start >= 0 && end > start, 'Creator handoff JSON export handler exists');
+  const handler = script.slice(start, end);
+  assert.match(handler, /y\.case_id===x\.case_id&&insightIds\.includes\(y\.id\)/);
+  assert.match(handler, /y\.case_id===x\.case_id&&sourceIds\.has\(y\.id\)/);
+  assert.match(handler, /y\.case_id===x\.case_id&&y\.strategy_id===st\.id/);
+  assert.match(handler, /kpiIds\.has\(y\.kpi_result_id\)/);
+  assert.match(handler, /type:'mystery-lab-research-handoff'/);
+  assert.match(handler, /sources,customer_insights:insights,market_observations:markets,kpi_results:kpis,learning_records:learning/);
+});
