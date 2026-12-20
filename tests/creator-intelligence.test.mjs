@@ -571,3 +571,43 @@ test('a complete editing recipe is saved with its selected channel and exact sto
   assert.equal(saved.recipes[0].videoUrl, 'https://www.youtube.com/watch?v=disposable-test');
   assert.match(elements.get('recipeList').innerHTML, new RegExp(saved.recipes[0].id));
 });
+
+
+test('unknown monthly views save as null and remain distinct from measured zero in the real form flow', () => {
+  const { elements, store, storage } = boot();
+  const set = (id, value) => { elements.get(id).value = String(value); };
+  const submitChannel = (name, kind, views) => {
+    set('channelName', name);
+    set('channelUrl', 'https://www.youtube.com/@' + name.replace(/\s+/g, '-'));
+    set('channelNiche', 'Research');
+    set('channelLanguage', 'Japanese');
+    set('monthlyViews', views);
+    set('metricPeriod', '2026-11');
+    set('metricSource', 'Synthetic test fixture');
+    set('metricKind', kind);
+    set('metricDate', '2026-12-20');
+    set('channelFormat', 'Shorts');
+    set('channelNotes', '');
+    elements.get('channelForm').listeners.submit({ preventDefault() {} });
+  };
+
+  submitChannel('Unknown monthly views fixture', 'unknown', '');
+  let raw = storage.getItem('mystery-lab-creator-intelligence-v1');
+  assert.ok(raw, 'unknown channel save persists the workspace');
+  let saved = JSON.parse(raw);
+  assert.equal(saved.channels.length, 1);
+  assert.equal(saved.channels[0].monthlyViews, null, 'blank unknown is stored as null');
+  assert.match(elements.get('channelList').innerHTML, /月間再生数未確認/);
+  assert.doesNotMatch(elements.get('channelList').innerHTML, /月間3,000万未満/,
+    'unknown metrics must not be classified as below 30M');
+
+  submitChannel('Measured zero fixture', 'owner_analytics', '0');
+  raw = storage.getItem('mystery-lab-creator-intelligence-v1');
+  saved = JSON.parse(raw);
+  const zero = saved.channels.find(c => c.name === 'Measured zero fixture');
+  assert.ok(zero, 'measured zero channel is saved');
+  assert.equal(zero.monthlyViews, 0, 'measured zero remains numeric zero');
+  assert.match(elements.get('channelList').innerHTML, /0 再生/);
+  assert.match(elements.get('channelList').innerHTML, /月間3,000万未満/);
+  assert.equal(store.get('mystery-lab-creator-intelligence-v1'), raw);
+});
