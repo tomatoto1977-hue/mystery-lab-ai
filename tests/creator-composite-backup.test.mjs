@@ -264,3 +264,9 @@ test('monthly views form accepts digit-only integers while allowing unknown metr
   assert.ok(handler.includes("!/^\\d+$/.test(f.monthlyViews)"));
   assert.ok(handler.includes("f.metricKind==='unknown'?f.monthlyViews!==''"));
 });
+
+
+test('unknown channel metrics are not presented as below the 30M threshold', () => {
+  const list = html.slice(html.indexOf("$('channelList').innerHTML"));
+  assert.ok(list.includes("c.metricKind==='unknown'?'月間再生数未確認'"));
+});
