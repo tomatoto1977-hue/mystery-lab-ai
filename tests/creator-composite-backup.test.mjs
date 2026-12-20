@@ -270,4 +270,5 @@ test('monthly views form accepts blank unknown metrics and preserves legacy nume
 test('unknown channel metrics are not presented as below the 30M threshold', () => {
   const list = html.slice(html.indexOf("$('channelList').innerHTML"));
   assert.ok(list.includes("c.metricKind==='unknown'?'月間再生数未確認'"));
+  assert.ok(list.includes("c.metricKind==='unknown'?'月間再生数未確認':Number(c.monthlyViews).toLocaleString()"));
 });
