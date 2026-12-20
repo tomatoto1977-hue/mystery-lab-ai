@@ -319,3 +319,18 @@ test('monthly views persistence expression preserves zero separately from unknow
   assert.equal(value({monthlyViews:'0'}), 0);
   assert.equal(value({monthlyViews:'12'}), 12);
 });
+
+
+test('unknown monthly views render an explicit unknown label instead of zero or below-threshold status', () => {
+  const valueExpr = html.match(/c\\.metricKind==='unknown'\\?'月間再生数未確認':Number\\(c\\.monthlyViews\\)\\.toLocaleString\\(\\)\\+' 再生'/);
+  const statusExpr = html.match(/c\\.metricKind==='unknown'\\?'月間再生数未確認':\\(Number\\(c\\.monthlyViews\\)>=30000000\\?'月間3,000万以上':'月間3,000万未満'\\)/);
+  assert.ok(valueExpr, 'channel value display expression must remain discoverable');
+  assert.ok(statusExpr, 'channel threshold display expression must remain discoverable');
+  const displayValue = new Function('c', 'return (' + valueExpr[0] + ');');
+  const displayStatus = new Function('c', 'return (' + statusExpr[0] + ');');
+  const unknown = {metricKind:'unknown', monthlyViews:null};
+  assert.equal(displayValue(unknown), '月間再生数未確認');
+  assert.equal(displayStatus(unknown), '月間再生数未確認');
+  assert.equal(displayValue({metricKind:'estimated', monthlyViews:0}), '0 再生');
+  assert.equal(displayStatus({metricKind:'estimated', monthlyViews:0}), '月間3,000万未満');
+});
