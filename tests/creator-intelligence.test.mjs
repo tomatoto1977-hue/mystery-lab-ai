@@ -408,8 +408,9 @@ test('unknown monthly-view metrics render as unavailable, not as zero views', ()
   set('channelNotes', '0 is a schema sentinel for unavailable data, not a measured value.');
   elements.get('channelForm').listeners.submit({ preventDefault() {} });
   const rendered = elements.get('channelList').innerHTML;
-  assert.match(rendered, /<b>月間再生数未取得/);
+  assert.match(rendered, /<b>月間再生数未確認/);
   assert.doesNotMatch(rendered, /<b>0 再生/);
+  assert.doesNotMatch(rendered, /月間3,000万未満/);
 });
 
 test('sourced real-world sample backup imports and exports without losing channel-recipe links', async () => {
