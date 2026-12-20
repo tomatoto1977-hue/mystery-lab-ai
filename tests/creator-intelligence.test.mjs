@@ -729,8 +729,14 @@ test('recipe quality accepts contextual uncertainty notes but rejects an exact u
   elements.get('recipeForm').listeners.submit({ preventDefault() {} });
   assert.match(elements.get('recipeList').innerHTML, /分析項目入力済み/);
   const recipeId = [...elements.get('recipeList').innerHTML.matchAll(/data-edit-recipe="([^"]+)"/g)][0]?.[1];
-  set('promptRecipe', recipeId); set('promptTopic', 'A new original mystery');
-  set('editingPace', '未確認');
+  set('recipeId', recipeId); set('recipeChannel', channelId); set('referenceVideo', 'https://www.youtube.com/watch?v=sample');
+  set('referenceTitle', 'Sample title'); set('referenceViews', '127600'); set('referenceDate', '2026-12-20');
+  set('videoLength', '19:01'); set('hook', 'Open a verified question');
+  set('storyStructure', 'Question then evidence'); set('editingPace', '未確認');
+  set('visuals', 'Unobserved visual details will be checked'); set('captions', 'Caption details not observed yet');
+  set('audio', 'Audio details not observed yet'); set('transitions', 'Transition details not observed yet');
+  set('retention', 'Progressive disclosure'); set('ending', 'Close the opening question');
+  set('whatToLearn', 'Separate fact from hypothesis'); set('originality', 'Write a new script and use licensed assets');
   elements.get('recipeForm').listeners.submit({ preventDefault() {} });
   assert.match(elements.get('recipeList').innerHTML, /未完成・不足/);
 });
