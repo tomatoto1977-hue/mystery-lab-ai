@@ -192,7 +192,7 @@ function researchBriefContext(){
  r.kpi_results.forEach(v=>lines.push('- KPI実測 '+v.id+': '+v.value+' '+v.unit+' / '+v.period_start+'〜'+v.period_end+' / 判定 '+v.decision+' / 出典 '+v.source_id));
  r.learning_records.forEach(v=>lines.push('- 学習 '+v.id+': 観測 '+v.observation+' / 解釈 '+v.interpretation+' / 別の説明 '+v.alternatives+' / 次の行動 '+v.next_action+' / 判断 '+v.decision));
  lines.push('','### 取り扱いルール','- これらはResearch側からの転送記録。事実・推定・仮説を区別し、未確認の効果や優位性を断定しない。','- 出典IDと原資料を照合し、古い情報・不足証拠・反証を人間が確認する。','- このJSONの読み込みはCreatorの保存データを変更せず、プロンプト作成時の一時コンテキストとしてのみ使う。');
- return lines.join('\\n').slice(0,24000);
+ return lines.join('\n').slice(0,24000);
 }
 $('researchBriefInput').addEventListener('change',async e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
@@ -218,7 +218,7 @@ ${topic}
 - トーン：${val('promptTone')||'明瞭で自然'}
 - 必須条件：${val('promptConstraints')||'事実確認と権利確認を行う'}
 
-${researchBriefContext() ? researchBriefContext()+'\\n\\n' : ''}## 参考にした編集原則（抽象化）
+${researchBriefContext() ? researchBriefContext()+'\n\n' : ''}## 参考にした編集原則（抽象化）
 - 研究対象チャンネル：${c?.name||'不明'}
 - 参考動画：${r.videoUrl}
 - 冒頭フックの機能：${r.hook||'未観察'}
