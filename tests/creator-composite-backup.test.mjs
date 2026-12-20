@@ -247,13 +247,14 @@ test('caption picker stays unfiltered for iOS Files and exposes a paste fallback
 });
 
 
+
 test('unknown monthly views accept null and legacy numeric values while measured metrics require numbers', () => {
-  const script = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)].map(x => x[1]).filter(x => x.trim())[0];
-  const match = script.match(/function validChannel\\(c\\)\\{[\\s\\S]*?\\n\\}/);
+  const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x => x[1]).filter(x => x.trim())[0];
+  const match = script.match(/function validChannel\(c\)\{[\s\S]*?\n\}/);
   assert.ok(match, 'actual channel validator must be present');
   const validText = (v, max = 5000, required = false) => typeof v === 'string' && v.length <= max && (!required || v.trim().length > 0);
-  const validHttpsUrl = (v, optional = false) => optional && v === '' || typeof v === 'string' && /^https:\\/\\//.test(v);
-  const validDateOnly = v => typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(v);
+  const validHttpsUrl = (v, optional = false) => optional && v === '' || typeof v === 'string' && /^https:\/\//.test(v);
+  const validDateOnly = v => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
   const validate = new Function('validText','validHttpsUrl','validDateOnly', match[0] + '; return validChannel;')(validText,validHttpsUrl,validDateOnly);
   const fixture = {id:'CH-fixture',name:'Fixture',url:'https://example.com/channel',niche:'Research',language:'Japanese',monthlyViews:null,metricPeriod:'2026-11',metricSource:'Fixture',metricUrl:'',metricKind:'unknown',metricKindLabel:'不明・未確認',metricDate:'2026-12-20',format:'Shorts',notes:''};
   assert.equal(validate({...fixture,monthlyViews:null}), true);
@@ -279,8 +280,8 @@ test('monthly views form predicate accepts blank unknown and rejects blank measu
   const invalidCondition = handler.slice(ifStart + 3, end);
   const isValid = new Function('f','validText','validHttpsUrl','validDateOnly','return !(' + invalidCondition + ');');
   const text = (v,max=5000,required=false) => typeof v === 'string' && v.length <= max && (!required || v.trim().length > 0);
-  const https = (v,optional=false) => optional && v === '' || typeof v === 'string' && /^https:\\/\\//.test(v);
-  const date = v => /^\\d{4}-\\d{2}-\\d{2}$/.test(v);
+  const https = (v,optional=false) => optional && v === '' || typeof v === 'string' && /^https:\/\//.test(v);
+  const date = v => /^\d{4}-\d{2}-\d{2}$/.test(v);
   const base = {channelName:'Fixture',channelNiche:'Research',channelLanguage:'Japanese',metricPeriod:'2026-11',metricSource:'Fixture',metricUrl:'',metricDate:'2026-12-20',metricKind:'unknown',channelFormat:'Shorts',channelNotes:'',channelUrl:'https://example.com/channel',monthlyViews:''};
   const check = f => isValid(f,text,https,date);
   assert.equal(check({...base,metricKind:'unknown',monthlyViews:''}), true);
@@ -295,7 +296,7 @@ test('monthly views form predicate accepts blank unknown and rejects blank measu
 
 test('monthly views persistence distinguishes blank unknown from numeric zero', () => {
   const handler = html.slice(html.indexOf("$('channelForm').addEventListener('submit'"));
-  const match = handler.match(/monthlyViews:(f\\.monthlyViews===''\\?null:Number\\(f\\.monthlyViews\\))/);
+  const match = handler.match(/monthlyViews:(f\.monthlyViews===''\\?null:Number\(f\.monthlyViews\))/);
   assert.ok(match, 'channel record must preserve null versus numeric zero');
   const value = new Function('f','return (' + match[1] + ');');
   assert.equal(value({monthlyViews:''}), null);
@@ -304,8 +305,8 @@ test('monthly views persistence distinguishes blank unknown from numeric zero', 
 });
 
 test('unknown monthly views render unknown labels and never a false below-30M status', () => {
-  const valueExpr = html.match(/c\\.metricKind==='unknown'\\?'月間再生数未確認':Number\\(c\\.monthlyViews\\)\\.toLocaleString\\(\\)\\+' 再生'/);
-  const statusExpr = html.match(/c\\.metricKind==='unknown'\\?'月間再生数未確認':\\(Number\\(c\\.monthlyViews\\)>=30000000\\?'月間3,000万以上':'月間3,000万未満'\\)/);
+  const valueExpr = html.match(/c\.metricKind==='unknown'\?'月間再生数未確認':Number\(c\.monthlyViews\)\.toLocaleString\(\)\+' 再生'/);
+  const statusExpr = html.match(/c\.metricKind==='unknown'\?'月間再生数未確認':\(Number\(c\.monthlyViews\)>=30000000\?'月間3,000万以上':'月間3,000万未満'\)/);
   assert.ok(valueExpr, 'channel value display expression must remain discoverable');
   assert.ok(statusExpr, 'channel threshold display expression must remain discoverable');
   const displayValue = new Function('c','return (' + valueExpr[0] + ');');
