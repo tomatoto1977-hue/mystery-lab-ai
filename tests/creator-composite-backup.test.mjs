@@ -262,8 +262,8 @@ test('unknown monthly views accept null and legacy numeric values while measured
   assert.equal(validate({...fixture,monthlyViews:12}), true);
   assert.equal(validate({...fixture,metricKind:'estimated',monthlyViews:null}), false);
   assert.equal(validate({...fixture,metricKind:'unknown',monthlyViews:-1}), false);
-  const recipeMatch = script.match(/function validRecipe\\(r,channelIds\\)\\{[\\s\\S]*?\\n\\}/);
-  const libraryMatch = script.match(/function validateLibrary\\(x\\)\\{[\\s\\S]*?\\n\\}/);
+  const recipeMatch = script.match(/function validRecipe\(r,channelIds\)\{[\s\S]*?\n\}/);
+  const libraryMatch = script.match(/function validateLibrary\(x\)\{[\s\S]*?\n\}/);
   assert.ok(recipeMatch && libraryMatch, 'actual library and recipe validators must be present');
   const validateRecipe = new Function('validText','validHttpsUrl','validDateOnly',recipeMatch[0]+'; return validRecipe;')(validText,validHttpsUrl,validDateOnly);
   const validateLibrary = new Function('validChannel','validRecipe',libraryMatch[0]+'; return validateLibrary;')(validate,validateRecipe);
