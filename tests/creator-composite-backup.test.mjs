@@ -259,10 +259,11 @@ test('unknown channel metrics accept null and legacy numeric values for backward
 });
 
 
-test('monthly views form accepts digit-only integers while allowing unknown metrics to stay blank', () => {
+test('monthly views form accepts blank unknown metrics and preserves legacy numeric unknown values', () => {
   const handler = html.slice(html.indexOf("$('channelForm').addEventListener('submit'"));
   assert.ok(handler.includes("!/^\\d+$/.test(f.monthlyViews)"));
-  assert.ok(handler.includes("f.metricKind==='unknown'?f.monthlyViews!==''"));
+  assert.ok(handler.includes("(f.monthlyViews===''?(f.metricKind!=='unknown')"));
+  assert.ok(handler.includes("monthlyViews:f.monthlyViews===''?null:Number(f.monthlyViews)"));
 });
 
 
