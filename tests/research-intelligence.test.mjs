@@ -1074,3 +1074,16 @@ test('KPI result save updates the selected record and preserves its original cre
   assert.match(script, /data-edit-kpi=/);
   assert.match(script, /if\(b\.dataset\.editKpi\)\{beginKpiEdit/);
 });
+
+
+test('dynamic KPI and insight selector labels are HTML-escaped', () => {
+  const learningOption = script.match(/\$\('learningResult'\)\.innerHTML[\s\S]*?;if\(data\.kpi_results\.some/);
+  assert.ok(learningOption, 'learning result selector renderer exists');
+  assert.match(learningOption[0], /esc\(\(st\?\.title\|\|'施策不明'\)\+' · '\+String\(x\.value\?\?''\)\+' '\+String\(x\.unit\?\?''\)\+' · '\+String\(x\.period_start\?\?''\)\+'〜'\+String\(x\.period_end\?\?''\)\)/);
+
+  const insightOption = script.match(/sel\.innerHTML='<option value="">顧客インサイトを選択<\/option>'[\s\S]*?\.join\(''\);/);
+  assert.ok(insightOption, 'insight selector renderer exists');
+  assert.match(insightOption[0], /esc\(x\.id\)/);
+  assert.match(insightOption[0], /esc\(x\.insight_problem\)/);
+  assert.match(insightOption[0], /esc\(x\.segment\|\|'セグメント未設定'\)/);
+});
