@@ -1,4 +1,4 @@
-name: PR #39 Node tests
+name: "PR #39 Node tests"
 
 on:
   workflow_dispatch:
