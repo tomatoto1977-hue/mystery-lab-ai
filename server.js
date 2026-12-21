@@ -79,7 +79,15 @@ const server=http.createServer(async(req,res)=>{
  if(pathname.includes('\\\\')||pathname.split('/').some(p=>p.startsWith('.')))return send(res,404,'Not found.');
  const target=path.resolve(ROOT,'.'+pathname);if(target!==ROOT&&!target.startsWith(ROOT+path.sep))return send(res,404,'Not found.');
  try{let file=target;if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');const stat=fs.statSync(file);if(!stat.isFile())return send(res,404,'Not found.');const rr=fs.realpathSync(ROOT),rf=fs.realpathSync(file);if(rf!==rr&&!rf.startsWith(rr+path.sep))return send(res,404,'Not found.');
- const h={'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Content-Length':stat.size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY};if(req.headers['x-forwarded-proto']==='https')h['Strict-Transport-Security']='max-age=31536000; includeSubDomains';res.writeHead(200,h);if(req.method==='HEAD')return res.end();fs.createReadStream(rf).pipe(res)
+ const h={'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Content-Length':stat.size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY};if(req.headers['x-forwarded-proto']==='https')h['Strict-Transport-Security']='max-age=31536000; includeSubDomains';if(path.extname(file).toLowerCase()==='.html'){
+ // Same-origin referrers are needed for Safari's Origin: null form POST fallback.
+ h['Referrer-Policy']='same-origin';
+ const html=fs.readFileSync(rf,'utf8');
+ const logout='<form method="post" action="/logout" aria-label="ログアウト" style="position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;margin:0"><button type="submit" style="min-height:44px;padding:10px 16px;border:1px solid #d8a7b1;border-radius:999px;background:#fff;color:#493c36;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.14)">ログアウト</button></form>';
+ const rendered=/<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,logout+'</body>'):html+logout;
+ const body=Buffer.from(rendered,'utf8');h['Content-Length']=body.length;res.writeHead(200,h);if(req.method==='HEAD')return res.end();return res.end(body);
+ }
+ res.writeHead(200,h);if(req.method==='HEAD')return res.end();fs.createReadStream(rf).pipe(res)
  }catch{return send(res,404,'Not found.')}
 });
 server.listen(PORT,'0.0.0.0',()=>process.stdout.write('Mystery Lab AI session-auth preview server listening.\\n'));
