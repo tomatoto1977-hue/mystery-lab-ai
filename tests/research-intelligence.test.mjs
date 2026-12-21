@@ -1031,3 +1031,46 @@ test('KPI readiness guidance flags missing setup fields without blocking draft e
   assert.match(values.strategyKpiReadiness.textContent, /人間が確認/);
   assert.equal(values.strategyKpiReadiness.attributes['data-readiness'], 'entered');
 });
+
+
+test('saved KPI result editor loads the existing record without changing its identity', () => {
+  const row = {
+    id: 'KPI-EDIT-1', strategy_id: 'ST-1', case_id: 'CASE-1',
+    value: '4.6%', unit: 'CTR', period_start: '2026-12-01',
+    period_end: '2026-12-07', source_id: 'SRC-1',
+    decision: 'mixed', notes: 'small sample', created_at: '2026-12-08T00:00:00Z'
+  };
+  const elements = Object.fromEntries([
+    'resultRecordId','resultStrategy','resultValue','resultUnit',
+    'resultStart','resultEnd','resultSource','resultDecision','resultNotes','kpiResultForm'
+  ].map(id => [id, { value: '', scrollIntoView() {} }]));
+  const { fn: edit } = load('beginKpiEdit', {
+    data: { kpi_results: [row] },
+    $: id => elements[id],
+    renderKpiResults() {}
+  });
+  assert.equal(edit('KPI-EDIT-1'), true);
+  assert.equal(elements.resultRecordId.value, 'KPI-EDIT-1');
+  assert.equal(elements.resultStrategy.value, 'ST-1');
+  assert.equal(elements.resultValue.value, '4.6%');
+  assert.equal(elements.resultUnit.value, 'CTR');
+  assert.equal(elements.resultStart.value, '2026-12-01');
+  assert.equal(elements.resultEnd.value, '2026-12-07');
+  assert.equal(elements.resultSource.value, 'SRC-1');
+  assert.equal(elements.resultDecision.value, 'mixed');
+  assert.equal(elements.resultNotes.value, 'small sample');
+  assert.equal(edit('MISSING'), false);
+});
+
+test('KPI result save updates the selected record and preserves its original creation timestamp', () => {
+  const start = script.indexOf("$('kpiResultForm').addEventListener('submit'");
+  const end = script.indexOf("function renderHandoffLearning", start);
+  assert.ok(start >= 0 && end > start, 'KPI result submit handler exists');
+  const handler = script.slice(start, end);
+  assert.match(handler, /const editingId=\$\('resultRecordId'\)\.value/);
+  assert.match(handler, /created_at:old\?\.created_at\|\|now\(\)/);
+  assert.match(handler, /if\(old\)data\.kpi_results=data\.kpi_results\.map/);
+  assert.match(handler, /else data\.kpi_results\.push\(row\)/);
+  assert.match(handler, /data-edit-kpi=/);
+  assert.match(handler, /if\(b\.dataset\.editKpi\)\{beginKpiEdit/);
+});
