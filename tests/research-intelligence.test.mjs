@@ -1071,6 +1071,6 @@ test('KPI result save updates the selected record and preserves its original cre
   assert.match(handler, /created_at:old\?\.created_at\|\|now\(\)/);
   assert.match(handler, /if\(old\)data\.kpi_results=data\.kpi_results\.map/);
   assert.match(handler, /else data\.kpi_results\.push\(row\)/);
-  assert.match(handler, /data-edit-kpi=/);
-  assert.match(handler, /if\(b\.dataset\.editKpi\)\{beginKpiEdit/);
+  assert.match(script, /data-edit-kpi=/);
+  assert.match(script, /if\(b\.dataset\.editKpi\)\{beginKpiEdit/);
 });
