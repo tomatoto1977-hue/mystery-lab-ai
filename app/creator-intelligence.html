@@ -117,7 +117,7 @@ function validOriginality(v){
 }
 function recipeQuality(r){
  const fields=['title','views','length','hook','storyStructure','editingPace','visuals','captions','audio','transitions','retention','ending','whatToLearn','originality'];
- const unknown=/^(?:未観察|未確認|未取得|不明|unknown|n\/a|not observed|not verified)$/i;
+ const unknown=/(?:未観察|未確認|未取得|不明|unknown|n\/a|not observed|not verified)/i;
  const missing=fields.filter(k=>{const value=String(r[k]??'').trim();return !value||unknown.test(value)||(k==='originality'&&!validOriginality(value))});
  return {complete:missing.length===0,missing};
 }
