@@ -999,3 +999,35 @@ test('Creator handoff JSON export carries only linked same-case evidence and KPI
   assert.match(handler, /String\(x\.id\)\.replace\(\/\[\^a-zA-Z0-9_-\]\/g,'_'\)/);
   assert.match(handler, /sources,customer_insights:insights,market_observations:markets,kpi_results:kpis,learning_records:learning/);
 });
+
+
+test('KPI readiness guidance flags missing setup fields without blocking draft entry', () => {
+  const values = {
+    strategyKpi: { value: '' },
+    strategyKpiDef: { value: '' },
+    strategyBaseline: { value: '' },
+    strategyTarget: { value: '' },
+    strategyWindow: { value: '' },
+    strategyKpiReadiness: {
+      textContent: '',
+      attributes: {},
+      setAttribute(key, value) { this.attributes[key] = value; },
+      addEventListener() {}
+    }
+  };
+  const update = load('updateStrategyKpiReadiness', { $: id => values[id] }).fn;
+  update();
+  assert.match(values.strategyKpiReadiness.textContent, /主KPI/);
+  assert.match(values.strategyKpiReadiness.textContent, /KPI定義/);
+  assert.match(values.strategyKpiReadiness.textContent, /このまま下書き保存できます/);
+  assert.equal(values.strategyKpiReadiness.attributes['data-readiness'], 'incomplete');
+
+  values.strategyKpi.value = '3秒視聴維持率';
+  values.strategyKpiDef.value = '3秒時点視聴者数 ÷ 動画開始数 × 100。公式定義を確認';
+  values.strategyBaseline.value = '未計測';
+  values.strategyTarget.value = '基準値取得後に設定';
+  values.strategyWindow.value = '公開日から終了日まで';
+  update();
+  assert.match(values.strategyKpiReadiness.textContent, /人間が確認/);
+  assert.equal(values.strategyKpiReadiness.attributes['data-readiness'], 'entered');
+});
