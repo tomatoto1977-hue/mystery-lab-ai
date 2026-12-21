@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - fix/preview-logout-control-20261221
+      - fix/creator-unknown-monthly-views-pr32-20261220
 
 permissions:
   contents: read
