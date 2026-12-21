@@ -2,6 +2,9 @@ name: "PR #39 Node tests"
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - fix/preview-logout-control-20261221
 
 permissions:
   contents: read
