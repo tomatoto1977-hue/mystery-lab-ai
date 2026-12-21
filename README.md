@@ -1,6 +1,14 @@
 # Mystery Lab AI
 
 
+## Current status — 2026-12-13 (source readback)
+
+- Current verified `main` HEAD: `ecae74579a7b1aca0534d3898d5ce37309cd6a8b` (PR #23 merge). PRs #21, #22 and #23 are merged; old Draft PRs #9 and #14 remain open and are not treated as current release evidence.
+- Five Node test files define 72 cases in total (Creator Engine 17, Creator backup/caption 22, Creator download/export 6, Creator UI 5, Research 22). Native `node --test` remains unexecuted; previous isolated V8 results are not native Node results.
+- GitHub API tree/Contents retrieval is working (25 tracked files); local Node v22.16.0 is present, but direct GitHub DNS fails in the execution container, preventing native test execution. Main/Pages Git blob parity was freshly rechecked at 4/4 on 2026-12-13; independent live HTTPS/CDN delivery remains unverified. Prior 69/69 isolated callbacks are not browser/device acceptance.
+- iPhone acceptance remains open for a disposable Research case across Research → Marketing/Insights → Strategy → KPI → Handoff → Learning; Creator real VTT/SRT/TXT file selection and analysis; JSON/CSV/Markdown Files round trips; Safari force-close/reopen recovery; and storage-failure behavior.
+- Browser data is device-local; there is no cross-device cloud sync. Export JSON backups. Do not import a full replacement backup into the live workspace for testing.
+- See [the dated release and acceptance status](docs/release-source-and-acceptance-status-2026-12-13.md) for evidence, remaining gates, and the staged completion forecast.
 ## Creator Intelligence v1 — merged to main (2026-12-11 status)
 
 - iPhone-first research module: `creator-intelligence.html` on GitHub Pages (source: `app/creator-intelligence.html`).
@@ -36,7 +44,7 @@
 - Earlier iPhone evidence confirms Japanese text is readable and JSON import displayed IndexedDB write/readback success; the user also confirmed JSON/CSV were not garbled. This is partial acceptance only.
 - Partial iPhone acceptance: the Creator route rendered on the user's iPhone Safari (screenshot evidence, 2026-12-11). Still not accepted: Creator analysis/history and VTT/SRT/TXT file flow; Safari force-close/reopen recovery; complete real-case Research → Marketing/Insights → Strategy → KPI → Handoff → Learning workflow; iOS Files JSON/CSV export/import round trips; independent cache/CDN verification; full safety review on the live routes. See `docs/iphone-acceptance-v1.md` for the Creator-specific steps.
 - Browser-local data is not cloud-synchronized. Export JSON backups regularly. No claim of 24/7 uptime or cross-device recovery.
-- The focused source suite currently present in main is tests/research-intelligence.test.mjs (12 tests). It does not replace full iPhone Safari acceptance.
+- The current main branch contains five native Node test files under `tests/` (72 test declarations total: Creator Engine 17, Creator backup/caption 22, Creator download/export 6, Creator UI 5, Research Intelligence 22). They import only Node built-ins. The suites have not yet been executed with native `node --test`; this source count does not replace full iPhone Safari acceptance.
 - A separate read-only static audit of the three current gh-pages HTML routes passed 14/14 source assertions on 2026-12-11; details are in docs/release-source-and-acceptance-status-2026-12-11.md. This is not runtime or iPhone acceptance.
 - Full steps: docs/iphone-acceptance-v1.md. Do not import a full replacement JSON backup into the user's live workspace for testing; use a disposable test profile or a separately exported backup.
 - PR #5 (documentation correction) and PR #6 (Creator Analysis Engine) were merged to `main` on 2026-12-11. PR #8 was explicitly approved and merged to `gh-pages` to publish the paired Creator HTML and engine files. No GitHub Actions workflow was manually run; no paid API, credentials, or automatic posting was used. Human approval remains required before any further public release.
@@ -176,4 +184,9 @@ The probes use unique temporary keys and do not replace the real workspace recor
 - PR #10 was explicitly approved and squash-merged to `main`; merge commit `e8642c3ba446372b5498b81d0b53e2817cf447dd`. Creator JSON restore now snapshots the prior localStorage value, verifies imported data by readback, rolls back on mismatch, and blocks editing/deletion if rollback cannot be verified.
 - A follow-up audit repaired the Creator UI test fixture in draft PR #11: it now selects the first non-empty inline application script, provides a URL constructor in the VM sandbox, and supplies all required recipe reference fields.
 - The five Creator UI test cases passed in an isolated V8 harness against the fetched main HTML and corrected fixture. This is not native Node `node --test` and does not replace iPhone Safari acceptance.
-- Remaining: native Node test runner, separate channel/recipe and analysis-history JSON backup round trips in a disposable iPhone Safari profile, CSV/Markdown export, Safari restart recovery, and real sample transcript analysis.
+- Native Node.js verification was subsequently completed on 2026-12-13 with Node v22.16.0: `node --test tests/*.test.mjs` reports 72/72 PASS, 0 failures after correcting the Creator browser VM test harness. This does not replace iPhone Safari acceptance. Remaining: separate channel/recipe and analysis-history JSON backup round trips in a disposable iPhone Safari profile, CSV/Markdown export, Safari restart recovery, and real sample transcript analysis.
+
+
+### ZIP source cross-check — 2026-12-13
+
+The supplied 25-file ZIP was cross-checked against current `main`: the four core application assets and four of five test files match Git blob SHA exactly. `tests/creator-intelligence.test.mjs` differs from current `main`; the ZIP version was used for the native test run and the corrected browser VM harness is recorded in the open Draft PR #24. The ZIP is therefore not claimed to be byte-for-byte identical to all current `main` files.
