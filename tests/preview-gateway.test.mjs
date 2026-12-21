@@ -46,3 +46,6 @@ test('logout clears cookie and redirects to login',async()=>{const r=await fetch
 test('dotfiles, traversal and symlink escapes are blocked',async()=>{const h={Cookie:cookie};assert.equal((await fetch(base+'/.env',{headers:h})).status,404);assert.equal((await fetch(base+'/%2e%2e/server.js',{headers:h})).status,404);assert.equal((await fetch(base+'/%5c..%5cserver.js',{headers:h})).status,404);const r=await fetch(base+'/leak.txt',{headers:h});assert.equal(r.status,404);assert.doesNotMatch(await r.text(),/must-not-leak/)});
 test('malformed percent encoding is rejected',async()=>{const r=await fetch(base+'/%E0%A4%A',{headers:{Cookie:cookie}});assert.equal(r.status,400)});
 test('authenticated HEAD returns headers without body',async()=>{const r=await fetch(base,{method:'HEAD',headers:{Cookie:cookie}});assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/^text\/html/);assert.equal(await r.text(),'')});
+
+
+test('authenticated HTML includes a visible same-origin POST logout control',async()=>{const r=await fetch(base,{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);const html=await r.text();assert.match(html,/<form method="post" action="\\/logout"/i);assert.match(html,/aria-label="ログアウト"/);assert.match(html,/ログアウト/)});
