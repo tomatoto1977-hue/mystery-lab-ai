@@ -48,4 +48,4 @@ test('malformed percent encoding is rejected',async()=>{const r=await fetch(base
 test('authenticated HEAD returns headers without body',async()=>{const r=await fetch(base,{method:'HEAD',headers:{Cookie:cookie}});assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/^text\/html/);assert.equal(await r.text(),'')});
 
 
-test('authenticated HTML includes a visible same-origin POST logout control',async()=>{const r=await fetch(base,{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);const html=await r.text();assert.match(html,/<form method="post" action="\\/logout"/i);assert.match(html,/aria-label="ログアウト"/);assert.match(html,/ログアウト/)});
+test('authenticated HTML includes a visible same-origin POST logout control',async()=>{const r=await fetch(base,{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);const html=await r.text();assert.match(html,/<form method="post" action="\/logout"/i);assert.match(html,/aria-label="ログアウト"/);assert.match(html,/ログアウト/)});
