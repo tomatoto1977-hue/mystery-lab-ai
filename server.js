@@ -82,7 +82,7 @@ const server=http.createServer(async(req,res)=>{
  const h={'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Content-Length':stat.size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY};if(req.headers['x-forwarded-proto']==='https')h['Strict-Transport-Security']='max-age=31536000; includeSubDomains';if(path.extname(file).toLowerCase()==='.html'){
  const html=fs.readFileSync(rf,'utf8');
  const logout='<form method="post" action="/logout" aria-label="ログアウト" style="position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;margin:0"><button type="submit" style="min-height:44px;padding:10px 16px;border:1px solid #d8a7b1;border-radius:999px;background:#fff;color:#493c36;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.14)">ログアウト</button></form>';
- const rendered=html.replace(/<\/body\s*>/i,logout+'</body>');
+ const rendered=/<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,logout+'</body>'):html+logout;
  const body=Buffer.from(rendered,'utf8');h['Content-Length']=body.length;res.writeHead(200,h);if(req.method==='HEAD')return res.end();return res.end(body);
  }
  res.writeHead(200,h);if(req.method==='HEAD')return res.end();fs.createReadStream(rf).pipe(res)
