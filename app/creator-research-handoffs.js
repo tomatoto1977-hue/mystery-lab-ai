@@ -104,7 +104,7 @@
     const cols = ['handoff_id','title','status','format','strategy_id','strategy_title','case_id','exported_at','payload_json'];
     const quote = value => {
       let s = String(value ?? '');
-      if (/^[\\s\\u0000-\\u001f]*[=+\\-@]/.test(s)) s = "'" + s;
+      if (/^[\s\u0000-\u001f]*[=+\-@]/.test(s)) s = "'" + s;
       return '"' + s.replace(/"/g, '""') + '"';
     };
     const data = rows.map(x => [
@@ -112,7 +112,7 @@
       x.strategy.id, x.strategy.title, x.provenance.case_id, x.exported_at,
       JSON.stringify(x)
     ]);
-    return '\\ufeff' + [cols, ...data].map(row => row.map(quote).join(',')).join('\\r\\n');
+    return '\ufeff' + [cols, ...data].map(row => row.map(quote).join(',')).join('\r\n');
   }
 
   return { MAX_BYTES, MAX_RECORDS, validatePayload, validateCollection, merge, read, write, csv };
