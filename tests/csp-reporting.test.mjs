@@ -57,3 +57,14 @@ test('rejects an oversized streamed report', async () => {
   req.emit('data', Buffer.alloc(MAX_REPORT_BYTES + 1, 65));
   await assert.rejects(pending, error => error.statusCode === 413);
 });
+
+test('global report limiter is bounded and resets after its window', () => {
+  const { createWindowLimiter } = require('../csp-reporting');
+  let now = 1000;
+  const allow = createWindowLimiter(2, 1000, () => now);
+  assert.equal(allow().allowed, true);
+  assert.equal(allow().allowed, true);
+  assert.deepEqual(allow(), { allowed: false, retryAfterSeconds: 1 });
+  now = 2000;
+  assert.equal(allow().allowed, true);
+});
