@@ -743,3 +743,61 @@ test('recipe quality accepts contextual uncertainty notes but rejects an exact u
   elements.get('recipeForm').listeners.submit({ preventDefault() {} });
   assert.match(elements.get('recipeList').innerHTML, /未完成・不足/);
 });
+
+
+test('synthetic schema v2 import exports schema v3 and reimports with content parity', async () => {
+  const channel = {
+    id: 'legacy-channel-v2', name: 'Legacy mystery channel',
+    url: 'https://www.youtube.com/@legacy-mystery', niche: 'Mystery',
+    language: '日本語', monthlyViews: 1200, metricPeriod: '2026-11',
+    metricSource: 'Legacy fixture', metricUrl: '',
+    metricKind: 'estimated', metricKindLabel: '第三者推定',
+    metricDate: '2026-12-16', format: 'Shorts中心', notes: 'schema v2 fixture'
+  };
+  const recipe = {
+    id: 'legacy-recipe-v2', channelId: channel.id,
+    videoUrl: 'https://www.youtube.com/watch?v=legacyfixture',
+    title: 'Legacy reference', views: '12000', date: '2026-12-16',
+    length: '45秒', hook: '疑問を提示', storyStructure: '疑問→証拠→結論',
+    editingPace: '3秒ごとに変化', visuals: '地図と資料画像',
+    captions: '要点字幕', audio: '独自ナレーション',
+    transitions: 'カット切替', retention: '問いを段階的に回収',
+    ending: '結論を提示', whatToLearn: '情報を段階的に開示',
+    originality: '台本・映像・音声を独自制作する'
+  };
+  const reports = [{ id: 'legacy-report-v2', title: 'Legacy report' }];
+  const fixtureV2 = {
+    schema_version: 2, channels: [channel], recipes: [recipe], reports
+  };
+  let reportsRaw = JSON.stringify({ schema_version: 1, reports: [] });
+  const history = {
+    raw: () => reportsRaw,
+    validate: rows => Array.isArray(rows) && rows.every(row => row && typeof row.id === 'string'),
+    replace: rows => { reportsRaw = JSON.stringify({ schema_version: 1, reports: rows }); },
+    restore: raw => { reportsRaw = raw; },
+    exportReports: () => JSON.parse(reportsRaw).reports
+  };
+  const { elements, store, alerts, blobs } = boot(history);
+  const fileInput = elements.get('fileInput');
+  fileInput.files = [{ size: 4096, async text() { return JSON.stringify(fixtureV2); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.match(alerts.at(-1), /完全バックアップを復元しました/);
+  assert.deepEqual(JSON.parse(store.get('mystery-lab-creator-intelligence-v1')).channels, [channel]);
+  assert.deepEqual(JSON.parse(reportsRaw).reports, reports);
+
+  elements.get('exportJson').listeners.click();
+  assert.equal(blobs.length, 1, 'schema v3 backup is generated as a downloadable Blob');
+  const exportedV3 = JSON.parse(await blobs[0].text());
+  assert.equal(exportedV3.schema_version, 3);
+  assert.deepEqual(exportedV3.channels, [channel]);
+  assert.deepEqual(exportedV3.recipes, [recipe]);
+  assert.deepEqual(exportedV3.reports, reports);
+  assert.deepEqual(exportedV3.research_handoffs, [], 'Research handoffs remain an explicit empty collection');
+
+  fileInput.files = [{ size: 4096, async text() { return JSON.stringify(exportedV3); } }];
+  await fileInput.listeners.change({ target: fileInput });
+  assert.match(alerts.at(-1), /完全バックアップを復元しました/);
+  assert.deepEqual(JSON.parse(store.get('mystery-lab-creator-intelligence-v1')).channels, [channel]);
+  assert.deepEqual(JSON.parse(store.get('mystery-lab-creator-intelligence-v1')).recipes, [recipe]);
+  assert.deepEqual(JSON.parse(reportsRaw).reports, reports);
+});
