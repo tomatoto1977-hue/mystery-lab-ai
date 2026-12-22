@@ -66,7 +66,7 @@ const server=http.createServer(async(req,res)=>{
   if(req.method!=='POST')return send(res,405,'Method not allowed.',{Allow:'POST'});
   const type=String(req.headers['content-type']||'').split(';')[0].trim().toLowerCase();
   if(!['application/csp-report','application/reports+json','application/json'].includes(type))return send(res,415,'Unsupported report content type.');
-  try{const reports=await readReport(req);const limit=allowCspReport();if(!limit.allowed)return send(res,429,'Report rate limit exceeded.',{Allow:'POST','Retry-After':String(limit.retryAfterSeconds)});for(const report of reports)process.stdout.write('[csp-report] '+JSON.stringify(report)+'\\n');return send(res,204,'');}
+  try{const reports=await readReport(req);const limit=allowCspReport();if(!limit.allowed)return send(res,429,'Report rate limit exceeded.',{Allow:'POST','Retry-After':String(limit.retryAfterSeconds)});for(const report of reports)process.stdout.write('[csp-report] '+JSON.stringify(report)+'\n');return send(res,204,'');}
   catch(error){return send(res,error.statusCode===413?413:400,error.statusCode===413?'Report too large.':'Invalid report.');}
  }
  if(!USER||PASSWORD.length<20)return send(res,503,'Preview authentication is not configured.');
@@ -102,7 +102,8 @@ const server=http.createServer(async(req,res)=>{
  const nonce=crypto.randomBytes(18).toString('base64');
  const html=addInlineNonces(fs.readFileSync(rf,'utf8'),nonce);
  h['Content-Security-Policy-Report-Only']=cspFor(nonce);
- const logoutStyle='<style nonce="'+nonce+'">.ml-preview-logout{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;margin:0}.ml-preview-logout button{min-height:44px;padding:10px 16px;border:1px solid #d8a7b1;border-radius:999px;background:#fff;color:#493c36;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.14)}</style>';\n const logout='<form class="ml-preview-logout" method="post" action="/logout" aria-label="ログアウト"><button type="submit">ログアウト</button></form>';
+ const logoutStyle='<style nonce="'+nonce+'">.ml-preview-logout{position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;margin:0}.ml-preview-logout button{min-height:44px;padding:10px 16px;border:1px solid #d8a7b1;border-radius:999px;background:#fff;color:#493c36;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.14)}</style>';
+ const logout='<form class="ml-preview-logout" method="post" action="/logout" aria-label="ログアウト"><button type="submit">ログアウト</button></form>';
  const rendered=/<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,logout+'</body>'):html+logout;
  const body=Buffer.from(rendered,'utf8');h['Content-Length']=body.length;res.writeHead(200,h);if(req.method==='HEAD')return res.end();return res.end(body);
  }
