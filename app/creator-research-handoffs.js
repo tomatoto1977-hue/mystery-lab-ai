@@ -12,11 +12,24 @@
   const list = (v, max = 500) => Array.isArray(v) && v.length <= max;
   const safeJson = v => JSON.parse(JSON.stringify(v));
 
+  function utf8Length(value) {
+    let bytes = 0;
+    for (let i = 0; i < value.length; i++) {
+      const c = value.charCodeAt(i);
+      if (c < 0x80) bytes++;
+      else if (c < 0x800) bytes += 2;
+      else if (c >= 0xd800 && c <= 0xdbff && i + 1 < value.length && value.charCodeAt(i + 1) >= 0xdc00 && value.charCodeAt(i + 1) <= 0xdfff) { bytes += 4; i++; }
+      else bytes += 3;
+      if (bytes > MAX_BYTES) return bytes;
+    }
+    return bytes;
+  }
+
   function validatePayload(x) {
     if (!isObject(x) || x.schema_version !== 1 || x.type !== 'mystery-lab-research-handoff') return false;
-    let bytes;
-    try { bytes = new TextEncoder().encode(JSON.stringify(x)).length; } catch { return false; }
-    if (bytes > MAX_BYTES) return false;
+    let serialized;
+    try { serialized = JSON.stringify(x); } catch { return false; }
+    if (utf8Length(serialized) > MAX_BYTES) return false;
     if (!isObject(x.handoff) || !isObject(x.strategy) || !isObject(x.research) || !isObject(x.provenance)) return false;
     const h = x.handoff, s = x.strategy, r = x.research, p = x.provenance;
     if (!text(h.id, 160, true) || !text(h.title, 500, true) ||
