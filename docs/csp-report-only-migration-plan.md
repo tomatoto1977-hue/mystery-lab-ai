@@ -62,3 +62,10 @@ The Office and Safe Demo documents reference Tailwind CDN, jsDelivr, unpkg, Goog
 ## Release decision
 
 Current decision remains **NO-GO for public production release**. This document is a plan and inventory, not evidence that telemetry, browser tests, CSP enforcement, edge rate limiting, or deployment are complete. No production deployment or public publication is authorized by this plan.
+
+## Render platform evidence — 2026-12-23
+
+- Render documents that inbound requests pass through Cloudflare and its load balancers; the `CF-Ray` header is supplied to the app for request tracing. Render's DDoS protection does not replace application-level defenses against credential stuffing and login brute force. The Render article recommends distributed storage (for example, Redis-compatible Key Value) for rate-limit counters when running multiple instances. Source: https://render.com/articles/how-render-handles-ddos-attacks
+- Render's scaling documentation states that Free services are limited to one instance; multiple instances are available on eligible paid plans and each instance incurs compute billing. The current one-instance Free configuration therefore avoids cross-instance counter divergence today, but does not create an edge rate limiter or prove production-grade abuse protection. Source: https://render.com/docs/scaling
+- Render's Web Services documentation confirms the public service is reachable through its onrender.com hostname and that the Render load balancer terminates inbound TLS before forwarding to the app. Source: https://render.com/docs/web-services
+- No Render dashboard/API setting or evidence found in this review establishes a configurable per-route edge rate-limit rule for this service. Do not claim one exists. Do not upgrade or add paid services to obtain distributed limiting without explicit approval.
