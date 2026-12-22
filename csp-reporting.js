@@ -2,6 +2,20 @@
 
 const MAX_REPORT_BYTES = 16 * 1024;
 const MAX_REPORTS_PER_REQUEST = 20;
+const MAX_REPORT_REQUESTS_PER_WINDOW = 120;
+const REPORT_WINDOW_MS = 60 * 1000;
+
+function createWindowLimiter(limit = MAX_REPORT_REQUESTS_PER_WINDOW, windowMs = REPORT_WINDOW_MS, clock = Date.now) {
+  let startedAt = clock();
+  let count = 0;
+  return function allow() {
+    const now = clock();
+    if (now - startedAt >= windowMs || now < startedAt) { startedAt = now; count = 0; }
+    if (count >= limit) return { allowed: false, retryAfterSeconds: Math.max(1, Math.ceil((windowMs - (now - startedAt)) / 1000)) };
+    count += 1;
+    return { allowed: true, retryAfterSeconds: 0 };
+  };
+}
 
 function safeUrl(value) {
   if (typeof value !== 'string' || value.length > 4096) return '';
@@ -71,4 +85,4 @@ function readReport(req) {
   });
 }
 
-module.exports = { MAX_REPORT_BYTES, normalizePayload, readReport, safeUrl };
+module.exports = { MAX_REPORT_BYTES, MAX_REPORT_REQUESTS_PER_WINDOW, normalizePayload, readReport, safeUrl, createWindowLimiter };
