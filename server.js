@@ -1,8 +1,8 @@
 'use strict';
-const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),net=require('node:net');
 const ROOT=path.resolve(__dirname,'app'),PORT=Number(process.env.PORT||3000),USER=process.env.PREVIEW_AUTH_USER||'',PASSWORD=process.env.PREVIEW_AUTH_PASSWORD||'';
 const COOKIE='ml_preview_session',TTL=7*24*60*60,KEY=crypto.createHmac('sha256',PASSWORD).update('mystery-lab-preview-session:'+USER).digest();
-const LOGIN_WINDOW_MS=15*60*1000,MAX_LOGIN_FAILURES=5,loginFailures=new Map();
+const LOGIN_WINDOW_MS=15*60*1000,MAX_LOGIN_FAILURES=5,MAX_IP_LOGIN_FAILURES=30,loginFailures=new Map(),ipLoginFailures=new Map();
 const CSP_REPORT_ONLY="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.map':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.csv':'text/csv; charset=utf-8'};
 function safeEqual(a,b){const x=Buffer.from(String(a),'utf8'),y=Buffer.from(String(b),'utf8');return x.length===y.length&&crypto.timingSafeEqual(x,y)}
@@ -46,6 +46,32 @@ function recordLoginFailure(username,now=Date.now()){
  loginFailures.set(key,{count,startedAt});
  return count;
 }
+
+function trustedClientIpKey(req){
+ // Public Render ingress passes through Cloudflare. Trust only its validated single-IP header;
+ // never use X-Forwarded-For, which may contain caller-controlled entries.
+ const ip=String(req.headers['cf-connecting-ip']||'').trim();
+ if(!ip||ip.includes(',')||net.isIP(ip)===0)return '';
+ return crypto.createHash('sha256').update('cf-client-ip:'+ip).digest('hex');
+}
+function ipLoginFailureCount(key,now=Date.now()){
+ const entry=key?ipLoginFailures.get(key):null;
+ if(!entry||now-entry.startedAt>=LOGIN_WINDOW_MS)return 0;
+ return entry.count;
+}
+function recordIpLoginFailure(key,now=Date.now()){
+ if(!key)return 0;
+ if(ipLoginFailures.size>=10000&&!ipLoginFailures.has(key)){
+  const oldest=ipLoginFailures.keys().next().value;
+  if(oldest!==undefined)ipLoginFailures.delete(oldest);
+ }
+ const previous=ipLoginFailures.get(key);
+ const startedAt=!previous||now-previous.startedAt>=LOGIN_WINDOW_MS?now:previous.startedAt;
+ const count=!previous||now-previous.startedAt>=LOGIN_WINDOW_MS?1:previous.count+1;
+ ipLoginFailures.set(key,{count,startedAt});
+ return count;
+}
+
 function cookie(value,age){return COOKIE+'='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'}
 function send(res,status,body,extra={}){res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY,...extra});res.end(body)}
 function loginPage(msg=''){return '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Lab AI ログイン</title><style>body{font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#fffaf5;color:#493c36;margin:0;padding:24px}.card{max-width:420px;margin:10vh auto;background:white;border:1px solid #eadfd6;border-radius:16px;padding:22px}label{display:block;margin:14px 0 5px;font-size:13px}input{box-sizing:border-box;width:100%;padding:13px;border:1px solid #dfd4cb;border-radius:10px;font:inherit}button{margin-top:18px;padding:12px 18px;border:0;border-radius:10px;background:#f3a8b9;color:#422f33;font-weight:700}.error{color:#9a4040}</style><main class="card"><h1>Mystery Lab AI</h1><p>ログイン後7日間、このブラウザでログイン状態を保持します。</p>'+(msg?'<p class="error">'+msg+'</p>':'')+'<form method="post" action="/login"><label for="username">ユーザー名</label><input id="username" name="username" autocomplete="username" required maxlength="200"><label for="password">パスワード</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024"><button type="submit">ログイン</button></form></main></html>'}
@@ -59,9 +85,12 @@ const server=http.createServer(async(req,res)=>{
   if(!sameOrigin(req))return send(res,403,'Same-origin request required.');
   let f;try{f=await readForm(req)}catch{return send(res,413,'Request too large.')}
   const submittedUser=String(f.get('username')||'');
+  const clientIpKey=trustedClientIpKey(req);
+  if(ipLoginFailureCount(clientIpKey)>=MAX_IP_LOGIN_FAILURES)return send(res,429,'Too many login attempts. Try again later.',{'Retry-After':String(Math.ceil(LOGIN_WINDOW_MS/1000))});
   if(loginFailureCount(submittedUser)>=MAX_LOGIN_FAILURES)return send(res,429,'Too many login attempts. Try again later.',{'Retry-After':String(Math.ceil(LOGIN_WINDOW_MS/1000))});
   if(!safeEqual(submittedUser,USER)||!safeEqual(f.get('password')||'',PASSWORD)){
    recordLoginFailure(submittedUser);
+   recordIpLoginFailure(clientIpKey);
    return send(res,401,loginPage('ユーザー名またはパスワードが違います。'),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin'});
   }
   loginFailures.delete(crypto.createHash('sha256').update(submittedUser).digest('hex'));
