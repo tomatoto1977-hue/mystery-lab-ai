@@ -51,3 +51,14 @@ The repository workflow `.github/workflows/pr39-node-tests.yml` currently runs o
 ## Integration follow-up — 2026-12-22
 
 This document was copied as the sole changed file onto `docs/pr43-csp-inventory-kpi-integration-20261222`, based on `feat/research-kpi-readiness-warning-20261222`. No application code, workflow file, or test file was copied from the divergent source branch. The documentation-only PR targets the KPI integration branch so the two previously approved integration lines can converge without reapplying PR #42's code changes. The workflow has a push trigger for the KPI integration branch, but no `pull_request` trigger; verify CI on the target-branch merge commit rather than treating a PR check as guaranteed. CSP runtime and real-device gates remain open.
+
+
+## 2026-12-22 security correction — do not trust unverified client-IP headers
+
+The Preview server previously keyed its IP login limiter directly from the request's `CF-Connecting-IP` header. Application code did not verify that the TCP peer was an authorized Cloudflare proxy, so the header alone was not sufficient evidence of a trusted client address. The prior test also supplied this header directly from a local test client and therefore proved only header parsing, not the production ingress trust boundary.
+
+The integration branch now removes that IP-header trust path. It retains the per-username throttle (5 failures / 15 minutes) and adds a bounded per-process aggregate failure ceiling (150 failures / 15 minutes) that cannot be reset by rotating usernames or spoofing forwarding headers. This is deliberately described as an instance-wide abuse ceiling, not a per-client IP limiter. It can temporarily deny login to all users on that process after enough failed attempts; this is a known availability trade-off and is not a substitute for edge rate limiting.
+
+Production readiness still requires a verified edge rate-limiting control or a documented trusted-proxy configuration for the actual Render ingress, plus multi-instance behavior. The aggregate counter is in-memory and per process. No claim is made that it is distributed or that it identifies individual clients. The revised test rotates both `CF-Connecting-IP` and `X-Forwarded-For` values and verifies they cannot evade the aggregate limit.
+
+CSP remains Report-Only pending a separate browser-observed migration plan; no strict enforcement change is included here.
