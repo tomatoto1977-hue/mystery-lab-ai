@@ -201,3 +201,12 @@ The probes use unique temporary keys and do not replace the real workspace recor
 - Chromium headless retry with `--no-sandbox`, isolated profile and disabled background networking still timed out on `about:blank`; browser-runtime DOM/XSS verification remains blocked. iPhone Safari acceptance remains open for Creator import/recipe/JSON/CSV/report and Research merge/replace/nine-CSV checks.
 - Current GitHub PR #32 API readback before this documentation sync: OPEN / DRAFT / UNMERGED; mergeable=false. Do not infer merge readiness. Keep main unchanged; no merge, deploy, Actions, credentials, spending, or publication.
 - Release remains NO-GO pending device acceptance, browser/security/privacy and hosting-header review, and explicit owner release decision.
+
+
+## Mystery Lab Operating Hub — 2026-12-23
+
+- `app/operating-hub.html` is the iPhone-first front door for the five core business stages: Research, Marketing, Strategy & Planning, Production Handoff, and Performance & Learning.
+- `app/index.html` links to the Operating Hub and explicitly labels the Office dashboard as a role/demo screen; demo metrics are not actual performance data.
+- Operational records continue to live in Research Intelligence browser storage. Creator Intelligence remains the external production-brief intake workspace. The handoff is file-based/manual, not cloud synchronization.
+- Video rendering, editing, narration, BGM, subtitles, and export remain outside Mystery Lab AI scope.
+- This is a navigation and workflow clarification; it does not claim external market-data APIs, automatic publishing, cloud sync, or live KPI ingestion.
