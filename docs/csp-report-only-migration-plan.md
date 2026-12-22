@@ -69,3 +69,11 @@ Current decision remains **NO-GO for public production release**. This document 
 - Render's scaling documentation states that Free services are limited to one instance; multiple instances are available on eligible paid plans and each instance incurs compute billing. The current one-instance Free configuration therefore avoids cross-instance counter divergence today, but does not create an edge rate limiter or prove production-grade abuse protection. Source: https://render.com/docs/scaling
 - Render's Web Services documentation confirms the public service is reachable through its onrender.com hostname and that the Render load balancer terminates inbound TLS before forwarding to the app. Source: https://render.com/docs/web-services
 - No Render dashboard/API setting or evidence found in this review establishes a configurable per-route edge rate-limit rule for this service. Do not claim one exists. Do not upgrade or add paid services to obtain distributed limiting without explicit approval.
+
+
+## Phase A implementation update — 2026-12-23
+
+- PR branch now generates a cryptographically random 18-byte nonce for every HTML response, including unauthenticated/login/error login HTML. The matching nonce is added to inline script/style blocks and to the response-specific Report-Only `script-src` and `style-src` directives. External scripts do not receive a nonce. Nonce is per response and is not stored.
+- CSP report receiver now has an instance-local global ceiling of 120 requests per 60-second window, independent of untrusted forwarding headers. Excess requests receive HTTP 429 and Retry-After. This is a log-volume guard for the current single-instance Preview, not an edge/network DDoS control and not distributed across multiple instances.
+- Added deterministic limiter unit coverage and HTTP route integration coverage for method, content type, malformed JSON, oversized body, valid 204 response, per-response nonce/header matching, and nonce rotation.
+- The policy remains Report-Only. Inline style attributes (42 across the five HTML pages), external origins, browser compatibility, Render ingress protections, real Safari CSP reports and application flows still require observation; no enforcement or deployment is authorized.
