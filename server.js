@@ -2,8 +2,7 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const ROOT=path.resolve(__dirname,'app'),PORT=Number(process.env.PORT||3000),USER=process.env.PREVIEW_AUTH_USER||'',PASSWORD=process.env.PREVIEW_AUTH_PASSWORD||'';
 const COOKIE='ml_preview_session',TTL=7*24*60*60,KEY=crypto.createHmac('sha256',PASSWORD).update('mystery-lab-preview-session:'+USER).digest();
-const LOGIN_WINDOW_MS=15*60*1000,MAX_LOGIN_FAILURES=5,MAX_INSTANCE_LOGIN_FAILURES=150,loginFailures=new Map();
-let instanceLoginFailures={count:0,startedAt:Date.now()};
+const LOGIN_WINDOW_MS=15*60*1000,MAX_LOGIN_FAILURES=5,loginFailures=new Map();
 const CSP_REPORT_ONLY="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.map':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.csv':'text/csv; charset=utf-8'};
 function safeEqual(a,b){const x=Buffer.from(String(a),'utf8'),y=Buffer.from(String(b),'utf8');return x.length===y.length&&crypto.timingSafeEqual(x,y)}
@@ -48,15 +47,6 @@ function recordLoginFailure(username,now=Date.now()){
  return count;
 }
 
-function instanceLoginFailureCount(now=Date.now()){
- if(now-instanceLoginFailures.startedAt>=LOGIN_WINDOW_MS)return 0;
- return instanceLoginFailures.count;
-}
-function recordInstanceLoginFailure(now=Date.now()){
- if(now-instanceLoginFailures.startedAt>=LOGIN_WINDOW_MS)instanceLoginFailures={count:0,startedAt:now};
- instanceLoginFailures.count++;
- return instanceLoginFailures.count;
-}
 
 function cookie(value,age){return COOKIE+'='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'}
 function send(res,status,body,extra={}){res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY,...extra});res.end(body)}
@@ -71,11 +61,9 @@ const server=http.createServer(async(req,res)=>{
   if(!sameOrigin(req))return send(res,403,'Same-origin request required.');
   let f;try{f=await readForm(req)}catch{return send(res,413,'Request too large.')}
   const submittedUser=String(f.get('username')||'');
-  if(instanceLoginFailureCount()>=MAX_INSTANCE_LOGIN_FAILURES)return send(res,429,'Too many login attempts. Try again later.',{'Retry-After':String(Math.ceil(LOGIN_WINDOW_MS/1000))});
-  if(loginFailureCount(submittedUser)>=MAX_LOGIN_FAILURES)return send(res,429,'Too many login attempts. Try again later.',{'Retry-After':String(Math.ceil(LOGIN_WINDOW_MS/1000))});
+  if(submittedUser===USER&&loginFailureCount(USER)>=MAX_LOGIN_FAILURES)return send(res,429,'Too many login attempts. Try again later.',{'Retry-After':String(Math.ceil(LOGIN_WINDOW_MS/1000))});
   if(!safeEqual(submittedUser,USER)||!safeEqual(f.get('password')||'',PASSWORD)){
-   recordLoginFailure(submittedUser);
-   recordInstanceLoginFailure();
+   if(submittedUser===USER)recordLoginFailure(USER);
    return send(res,401,loginPage('ユーザー名またはパスワードが違います。'),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin'});
   }
   loginFailures.delete(crypto.createHash('sha256').update(submittedUser).digest('hex'));
