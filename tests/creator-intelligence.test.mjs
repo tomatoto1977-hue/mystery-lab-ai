@@ -23,6 +23,7 @@ function boot(history = { raw: () => null, validate: () => true, replace() {}, r
   const document = {
     getElementById(id) { if (!elements.has(id)) elements.set(id, { id, value: '', innerHTML: '', textContent: '', listeners: {}, addEventListener(n, f) { this.listeners[n] = f; }, reset() {}, click() {} }); return elements.get(id); },
     querySelectorAll() { return []; },
+    addEventListener() {},
     createElement() { return { click() {}, set href(v) {}, set download(v) {} }; }
   };
   const alerts = [], downloads = [], blobs = [];
