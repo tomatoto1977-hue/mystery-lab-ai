@@ -1,0 +1,38 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { normalizePayload, safeUrl, MAX_REPORT_BYTES } = require('../csp-reporting');
+
+test('normalizes legacy CSP reports and strips query strings and fragments', () => {
+  const [r] = normalizePayload({ 'csp-report': {
+    'document-uri': 'https://example.test/app?private=1#secret',
+    'blocked-uri': 'https://cdn.test/lib.js?token=secret',
+    'effective-directive': 'script-src',
+    'line-number': 12
+  }});
+  assert.equal(r.document, 'https://example.test/app');
+  assert.equal(r.blocked, 'https://cdn.test/lib.js');
+  assert.equal(r.directive, 'script-src');
+  assert.equal(r.line, 12);
+  assert.equal(JSON.stringify(r).includes('secret'), false);
+});
+
+test('normalizes Reporting API arrays and caps report count', () => {
+  const rows = normalizePayload(Array.from({ length: 30 }, () => ({
+    type: 'csp-violation',
+    body: { documentURL: 'https://example.test/', blockedURL: 'inline', effectiveDirective: 'style-src' }
+  })));
+  assert.equal(rows.length, 20);
+  assert.equal(rows[0].directive, 'style-src');
+  assert.equal(rows[0].blocked, '');
+});
+
+test('rejects non-http URLs and bounds oversized URL strings', () => {
+  assert.equal(safeUrl('javascript:alert(1)'), '');
+  assert.equal(safeUrl('data:text/plain,secret'), '');
+  assert.equal(safeUrl('x'.repeat(5000)), '');
+});
+
+test('defines a bounded request body size', () => {
+  assert.equal(MAX_REPORT_BYTES, 16 * 1024);
+});
