@@ -290,7 +290,8 @@ $('fileInput').addEventListener('change',async e=>{
   if(isResearchComposite){importedResearchHandoffs=window.CreatorResearchHandoffs.validateCollection(x.research_handoffs);if(!importedResearchHandoffs)throw Error('Research連携データの形式、必須項目、重複ID、または件数が不正です');}
   if(isComposite){
    if(!window.CreatorAnalysisHistory.validate(x.reports))throw Error('分析レポートの形式、必須項目、またはID重複が不正です');
-   if(!confirm('チャンネル・編集レシピ・分析レポートを、このバックアップの内容に置き換えます。現在の保存データはバックアップしてありますか？')){e.target.value='';return}
+   const restoreWarning=isResearchComposite?'チャンネル・編集レシピ・分析レポート・Research制作ブリーフの4種類すべてを、このschema v3バックアップの内容に置き換えます。現在の4種類の保存データを別途バックアップしましたか？':'チャンネル・編集レシピ・分析レポートを、このバックアップの内容に置き換えます。Research制作ブリーフは変更しません。現在の保存データを別途バックアップしましたか？';
+   if(!confirm(restoreWarning)){e.target.value='';return}
    importedReports=x.reports;
   }
   const libraryRaw=JSON.stringify(valid);
