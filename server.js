@@ -10,7 +10,7 @@ const allowCspReport=createWindowLimiter(120,60*1000);
 function cspFor(nonce){return CSP_REPORT_ONLY.replace("script-src 'self'","script-src 'self' 'nonce-"+nonce+"'").replace("style-src 'self'","style-src 'self' 'nonce-"+nonce+"'")}
 function addInlineNonces(html,nonce){
  const token=' nonce="'+nonce+'"';
- return html.replace(/<script(?![^>]*\\bsrc\\s*=)([^>]*)>/gi,(tag,attrs)=>'<script'+attrs+token+'>').replace(/<style([^>]*)>/gi,(tag,attrs)=>'<style'+attrs+token+'>');
+ return html.replace(/<script(?![^>]*\bsrc\s*=)([^>]*)>/gi,(tag,attrs)=>'<script'+attrs+token+'>').replace(/<style([^>]*)>/gi,(tag,attrs)=>'<style'+attrs+token+'>');
 }
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.map':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.csv':'text/csv; charset=utf-8'};
 function safeEqual(a,b){const x=Buffer.from(String(a),'utf8'),y=Buffer.from(String(b),'utf8');return x.length===y.length&&crypto.timingSafeEqual(x,y)}
