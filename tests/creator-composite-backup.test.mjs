@@ -20,7 +20,10 @@ test('primary JSON backup exports channels, recipes, and analysis reports in sch
 test('import accepts legacy schema v1 and validates complete schema v2/v3 reports before writes', () => {
   assert.ok(html.includes('isComposite?{schema_version:1,channels:x.channels,recipes:x.recipes}:x'));
   assert.ok(html.includes('CreatorAnalysisHistory.validate(x.reports)'));
-  assert.ok(html.includes("if(!confirm('チャンネル・編集レシピ・分析レポートを"));
+  assert.ok(html.includes("const restoreWarning=isResearchComposite?"));
+  assert.ok(html.includes('Research制作ブリーフの4種類すべてを、このschema v3バックアップの内容に置き換えます。'));
+  assert.ok(html.includes('Research制作ブリーフは変更しません。'));
+  assert.ok(html.includes('if(!confirm(restoreWarning))'));
   assert.ok(html.includes('previousLibraryRaw=localStorage.getItem(KEY)'));
   assert.ok(html.includes('previousReportsRaw=window.CreatorAnalysisHistory.raw()'));
 });
