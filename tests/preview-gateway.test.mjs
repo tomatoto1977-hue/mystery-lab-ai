@@ -12,6 +12,7 @@ async function freePort(){const s=net.createServer();s.listen(0,'127.0.0.1');awa
 before(async()=>{
  root=await mkdtemp(path.join(tmpdir(),'mystery-preview-'));await mkdir(path.join(root,'app'));
  await copyFile(new URL('../server.js',import.meta.url),path.join(root,'server.js'));
+ await copyFile(new URL('../csp-reporting.js',import.meta.url),path.join(root,'csp-reporting.js'));
  await writeFile(path.join(root,'app','index.html'),'<!doctype html><title>preview-test</title>');
  await writeFile(path.join(root,'app','asset.css'),'body{}');await writeFile(path.join(root,'outside-secret.txt'),'must-not-leak');
  await symlink(path.join(root,'outside-secret.txt'),path.join(root,'app','leak.txt'));
@@ -63,5 +64,34 @@ test('authenticated HEAD returns headers without body',async()=>{const r=await f
 test('Safari logout accepts Origin null with same-origin Referer',async()=>{const r=await fetch(base+'/logout',{method:'POST',redirect:'manual',headers:{Cookie:cookie,'x-forwarded-proto':'https',origin:'null',referer:'https://preview-test.onrender.com/'} });assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/login');assert.match(r.headers.get('set-cookie'),/Max-Age=0/)});
 test('Safari logout rejects Origin null with cross-origin Referer',async()=>{const r=await fetch(base+'/logout',{method:'POST',redirect:'manual',headers:{Cookie:cookie,'x-forwarded-proto':'https',origin:'null',referer:'https://attacker.example/'} });assert.equal(r.status,403)});
 
-test('authenticated HTML includes a visible same-origin POST logout control',async()=>{const r=await fetch(base,{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);const html=await r.text();assert.match(html,/<form method="post" action="\/logout"/i);assert.match(html,/aria-label="ログアウト"/);assert.match(html,/ログアウト/)});
+test('authenticated HTML includes a visible same-origin POST logout control',async()=>{const r=await fetch(base,{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);const html=await r.text();assert.match(html,/<form class="ml-preview-logout" method="post" action="\/logout"/i);assert.match(html,/aria-label="ログアウト"/);assert.match(html,/class="ml-preview-logout"/);assert.match(html,/<style nonce="[^"]+">[\s\S]*?\.ml-preview-logout button/);assert.doesNotMatch(html.match(/<form class="ml-preview-logout"[\s\S]*?<\/form>/)?.[0]||'',/\sstyle=/i);assert.match(html,/ログアウト/)});
 
+
+test('CSP report route validates method, content type, JSON and body size',async()=>{
+ let r=await fetch(base+'/csp-report',{method:'GET'});assert.equal(r.status,405);assert.equal(r.headers.get('allow'),'POST');
+ r=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'text/plain'},body:'{}'});assert.equal(r.status,415);
+ r=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'application/json'},body:'{' });assert.equal(r.status,400);
+ r=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'application/json'},body:'"'+'x'.repeat(16*1024)+'"'});assert.equal(r.status,413);
+ r=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'application/csp-report'},body:JSON.stringify({'csp-report':{'document-uri':'https://example.test/path?private=1','blocked-uri':'https://cdn.example/a.js?token=hidden','effective-directive':'script-src'}})});assert.equal(r.status,204);
+});
+
+test('authenticated HTML receives a fresh CSP nonce on inline script and style blocks',async()=>{
+ const htmlFile=path.join(root,'app','nonce-test.html');await writeFile(htmlFile,'<!doctype html><html><head><style>.x{color:red}</style></head><body><script>window.ok=true</script><script src="/asset.js"></script></body></html>');
+ const r=await fetch(base+'/nonce-test.html',{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);
+ const policy=r.headers.get('content-security-policy-report-only');const nonce=policy.match(/'nonce-([^']+)'/);assert.ok(nonce);
+ const html=await r.text();assert.ok(html.includes('<style nonce="'+nonce[1]+'">'));assert.ok(html.includes('<script nonce="'+nonce[1]+'">window.ok=true'));assert.ok(html.includes('<script src="/asset.js"></script>'));assert.ok(!html.includes('<script src="/asset.js" nonce='));
+ const second=await fetch(base+'/nonce-test.html',{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.notEqual(second.headers.get('content-security-policy-report-only').match(/'nonce-([^']+)'/)[1],nonce[1]);
+});
+
+test('unauthenticated login page receives a matching response nonce',async()=>{
+ const r=await fetch(base+'/login');assert.equal(r.status,200);const policy=r.headers.get('content-security-policy-report-only');const nonce=policy.match(/'nonce-([^']+)'/);assert.ok(nonce);const html=await r.text();assert.ok(html.includes('<style nonce="'+nonce[1]+'">'));
+});
+
+test('CSP report receiver applies a global bounded request rate',async()=>{
+ for(let i=0;i<119;i++){
+  const r=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
+  assert.equal(r.status,204);
+ }
+ const limited=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
+ assert.equal(limited.status,429);assert.ok(Number(limited.headers.get('retry-after'))>=1);
+});

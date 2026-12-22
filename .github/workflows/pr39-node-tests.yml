@@ -9,6 +9,7 @@ on:
       - feat/research-kpi-readiness-warning-20261222
       - feat/research-handoff-ingestion-20261222
       - security/remove-unverified-ip-header-trust-20261222
+      - security/csp-report-only-migration-20261223
 
 permissions:
   contents: read
