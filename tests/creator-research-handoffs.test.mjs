@@ -1,0 +1,79 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const store = require('../app/creator-research-handoffs.js');
+
+function handoff(id = 'HANDOFF-1', title = 'Test handoff') {
+  return {
+    schema_version: 1,
+    type: 'mystery-lab-research-handoff',
+    exported_at: '2026-12-22T00:00:00.000Z',
+    handoff: { id, title, status: 'draft', format: 'short', hook: 'hook', outline: 'outline', scenes: '', assets: '', narration: '', captions: '', cta: '', metadata: '', qa: '' },
+    strategy: { id: 'STR-1', title: 'Strategy', status: 'draft', segment: 'test', problem: 'problem', alternative: '', promise: '', differentiator: '', channel: '', kpi: '', kpi_definition: '', baseline: '', target: '', measurement_window: '', stop_rule: '', falsification: '', experiment_question: '', experiment_variable: '', experiment_comparison: '', experiment_sample: '' },
+    research: { case: { id: 'CASE-1', title: 'Case' }, sources: [{ id: 'SRC-1' }], customer_insights: [{ id: 'INS-1' }], market_observations: [], kpi_results: [], learning_records: [] },
+    provenance: { application: 'Mystery Lab AI Research Intelligence', case_id: 'CASE-1', handoff_id: id, source_ids: ['SRC-1'], insight_ids: ['INS-1'] }
+  };
+}
+
+test('accepts the Research handoff schema and preserves the complete payload', () => {
+  const input = handoff();
+  assert.equal(store.validatePayload(input), true);
+  const rows = store.validateCollection([input]);
+  assert.deepEqual(rows, [input]);
+  assert.equal(rows[0].provenance.source_ids[0], 'SRC-1');
+  assert.equal(rows[0].research.customer_insights[0].id, 'INS-1');
+});
+
+test('rejects malformed payloads, mismatched provenance, duplicate IDs and oversized records', () => {
+  assert.equal(store.validatePayload({ ...handoff(), type: 'other' }), false);
+  const mismatch = handoff();
+  mismatch.provenance.handoff_id = 'OTHER';
+  assert.equal(store.validatePayload(mismatch), false);
+  assert.equal(store.validateCollection([handoff(), handoff()]), null);
+  const tooLarge = handoff();
+  tooLarge.handoff.outline = 'x'.repeat(store.MAX_BYTES + 10);
+  assert.equal(store.validatePayload(tooLarge), false);
+});
+
+test('merge is additive, idempotent, and rejects conflicting duplicate IDs', () => {
+  const first = handoff();
+  const added = handoff('HANDOFF-2', 'Second');
+  const merged = store.merge([first], [added]);
+  assert.equal(merged.ok, true);
+  assert.equal(merged.added, 1);
+  assert.equal(merged.rows.length, 2);
+  assert.equal(store.merge(merged.rows, [added]).added, 0);
+  const conflict = handoff('HANDOFF-1', 'Changed title');
+  assert.deepEqual(store.merge([first], [conflict]), { ok: false, error: 'id_conflict', id: 'HANDOFF-1' });
+});
+
+test('storage write verifies readback and preserves prior data on failure', () => {
+  const values = new Map();
+  const storage = {
+    getItem: key => values.has(key) ? values.get(key) : null,
+    setItem: (key, value) => values.set(key, String(value)),
+    removeItem: key => values.delete(key)
+  };
+  const key = 'research-handoffs';
+  store.write(storage, key, [handoff()]);
+  assert.equal(store.read(storage, key).length, 1);
+  const before = storage.getItem(key);
+  const broken = {
+    getItem: storage.getItem,
+    setItem: () => { throw new Error('quota'); },
+    removeItem: storage.removeItem
+  };
+  assert.throws(() => store.write(broken, key, [handoff('HANDOFF-2')]), /quota/);
+  assert.equal(storage.getItem(key), before);
+});
+
+test('CSV includes a complete JSON payload and neutralizes spreadsheet formulas', () => {
+  const row = handoff('=2+2', 'CSV test');
+  row.handoff.id = '=2+2';
+  row.provenance.handoff_id = '=2+2';
+  const out = store.csv([row]);
+  assert.match(out, /"'=2\+2"/);
+  assert.match(out, /payload_json/);
+  assert.match(out, /research-handoff/);
+});
