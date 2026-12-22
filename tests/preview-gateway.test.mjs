@@ -12,6 +12,7 @@ async function freePort(){const s=net.createServer();s.listen(0,'127.0.0.1');awa
 before(async()=>{
  root=await mkdtemp(path.join(tmpdir(),'mystery-preview-'));await mkdir(path.join(root,'app'));
  await copyFile(new URL('../server.js',import.meta.url),path.join(root,'server.js'));
+ await copyFile(new URL('../csp-reporting.js',import.meta.url),path.join(root,'csp-reporting.js'));
  await writeFile(path.join(root,'app','index.html'),'<!doctype html><title>preview-test</title>');
  await writeFile(path.join(root,'app','asset.css'),'body{}');await writeFile(path.join(root,'outside-secret.txt'),'must-not-leak');
  await symlink(path.join(root,'outside-secret.txt'),path.join(root,'app','leak.txt'));
