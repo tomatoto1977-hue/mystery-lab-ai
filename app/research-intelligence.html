@@ -530,7 +530,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
 
 function renderInitiativeOptions(){
  const sel=$('initiativeInsight'),prev=sel.value;
- sel.innerHTML='<option value="">顧客インサイトを選択</option>'+data.customer_insights.map(x=>'<option value="'+esc(x.id)+'">'+esc(caseName(x.case_id)+' / '+(x.segment||'セグメント未設定')+' / '+x.id+' / '+x.insight_problem)+'</option>').join('');
+ sel.innerHTML='<option value="">顧客インサイトを選択</option>'+data.customer_insights.map(x=>'<option value="'+esc(x.id)+'">'+esc(caseName(x.case_id)+' / '+(x.segment||'セグメント未設定')+' / '+x.id+' / '+esc(x.insight_problem))+'</option>').join('');
  if(data.customer_insights.some(x=>x.id===prev))sel.value=prev;
 }
 $('initiativeInsight').addEventListener('change',()=>{
