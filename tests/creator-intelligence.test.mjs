@@ -35,7 +35,7 @@ function boot(history = { raw: () => null, validate: () => true, replace() {}, r
     downloads.push(anchor);
     return anchor;
   };
-  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, window: { scrollTo() {}, location: { search }, CreatorAnalysisHistory: history, addEventListener() {}, dispatchEvent() {}, CreatorResearchHandoffs: { read: () => [], validateCollection: rows => Array.isArray(rows) ? rows : null, write: () => true, merge: (a,b) => ({ok:true,rows:[...a,...b],added:b.length}), csv: () => '\\ufeff' } }, setTimeout() {} });
+  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, CustomEvent: class { constructor(type) { this.type = type; } }, window: { scrollTo() {}, location: { search }, CreatorAnalysisHistory: history, addEventListener() {}, dispatchEvent() {}, CreatorResearchHandoffs: { read: () => [], validateCollection: rows => Array.isArray(rows) ? rows : null, write: () => true, merge: (a,b) => ({ok:true,rows:[...a,...b],added:b.length}), csv: () => '\\ufeff' } }, setTimeout() {} });
   return { elements, store, alerts, storage, downloads, blobs };
 }
 
