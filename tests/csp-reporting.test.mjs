@@ -1,7 +1,9 @@
 'use strict';
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const { EventEmitter } = require('node:events');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { EventEmitter } from 'node:events';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
 const { normalizePayload, safeUrl, MAX_REPORT_BYTES } = require('../csp-reporting');
 
 test('normalizes legacy CSP reports and strips query strings and fragments', () => {
