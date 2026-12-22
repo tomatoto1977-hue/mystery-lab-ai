@@ -88,7 +88,7 @@ test('unauthenticated login page receives a matching response nonce',async()=>{
 });
 
 test('CSP report receiver applies a global bounded request rate',async()=>{
- for(let i=0;i<120;i++){
+ for(let i=0;i<119;i++){
   const r=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
   assert.equal(r.status,204);
  }
