@@ -19,6 +19,26 @@ Local supporting scripts inspected: `app/creator-research-handoffs.js` and `app/
 - Creator's YouTube/Google links are user-click navigation and should not be mistaken for passive page-load requests.
 - The repository has no `package.json` or package-manager lockfile in the complete tree at this revision; this only means there is no lockfile-based npm dependency graph to export from these files. CDN assets remain a separate browser dependency inventory.
 
+## CSP implementation detail confirmed in `server.js`
+
+The response helper applies `Content-Security-Policy-Report-Only` to HTML and non-HTML responses. The policy is held in a single constant:
+
+`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'`
+
+There is no `report-uri` or `report-to` directive in this constant. Report-Only without a reporting destination does not provide a central violation telemetry stream. The login page is generated inline by the server and includes inline CSS; the same response helper applies the policy there as well. Do not infer that the current header provides effective violation monitoring.
+
+Static inline block counts in the inspected app HTML (counts are block tags, not inline event attributes):
+
+| Entry point | Inline script blocks | Inline style blocks |
+|---|---:|---:|
+| `index.html` | 1 | 1 |
+| `Mystery_Lab_AI_safe-demo_v1.1.html` | 1 | 1 |
+| `research-intelligence.html` | 1 | 1 |
+| `creator-intelligence.html` | 2 | 1 |
+| `video-studio.html` | 1 | 1 |
+
+The strict current `script-src 'self'` and `style-src 'self'` directives do not authorize these inline blocks. Since the policy is Report-Only, this is a reported-policy mismatch rather than proof that the current Preview is actively blocking them. An enforcing migration must account for the generated login page as well as every app entry point.
+
 ## Remaining validation
 
 The following require an instrumented browser or a real iPhone Safari session and are not inferred from static HTML: actual request destinations and timing, CSP violation events, local-storage/IndexedDB behavior under iOS eviction conditions, and privacy/network behavior during user interactions. Do not mark those gates complete based on this inventory.
