@@ -24,14 +24,7 @@ after(async()=>{if(child&&child.exitCode===null){child.kill('SIGTERM');await onc
 test('health check is public for GET and HEAD',async()=>{let r=await fetch(base+'/healthz');assert.equal(r.status,200);assert.equal(await r.text(),'ok');r=await fetch(base+'/healthz',{method:'HEAD'});assert.equal(r.status,200)});
 test('health check rejects other methods',async()=>{const r=await fetch(base+'/healthz',{method:'POST'});assert.equal(r.status,405);assert.equal(r.headers.get('allow'),'GET, HEAD')});
 test('unauthenticated visitor sees login form, not app',async()=>{const r=await fetch(base);assert.equal(r.status,200);assert.match(await r.text(),/name="username"/)});
-test('login throttling does not trust spoofable client-IP forwarding headers',async()=>{
- for(let i=0;i<150;i++){
-  const r=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded','x-forwarded-proto':'https','cf-connecting-ip':'198.51.100.'+(i%200+1),'x-forwarded-for':'203.0.113.'+(i%200+1),origin:'https://preview-test.onrender.com'},body:new URLSearchParams({username:'rotating-user-'+i,password:'wrong'})});
-  assert.equal(r.status,401);
- }
- const blocked=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded','x-forwarded-proto':'https','cf-connecting-ip':'192.0.2.250','x-forwarded-for':'192.0.2.250',origin:'https://preview-test.onrender.com'},body:new URLSearchParams({username:'another-rotating-user',password})});
- assert.equal(blocked.status,429);assert.ok(blocked.headers.get('retry-after'));
-});
+
 test('login requires HTTPS and rejects wrong credentials',async()=>{let r=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({username,password})});assert.equal(r.status,400);r=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded','x-forwarded-proto':'https',origin:'https://preview-test.onrender.com'},body:new URLSearchParams({username,password:'wrong'})});assert.equal(r.status,401)});
 test('successful login sets seven-day HttpOnly Secure SameSite=Strict cookie',async()=>{const r=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded','x-forwarded-proto':'https',origin:'https://preview-test.onrender.com'},body:new URLSearchParams({username,password})});assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/');const c=r.headers.get('set-cookie');for(const flag of ['HttpOnly','Secure','SameSite=Strict','Max-Age=604800'])assert.ok(c.includes(flag))});
 test('root login page sets same-origin Referrer-Policy for Safari form fallback',async()=>{const r=await fetch(base+'/');assert.equal(r.status,200);assert.equal(r.headers.get('referrer-policy'),'same-origin');assert.match(await r.text(),/<form method="post" action="\/login"/)});
@@ -62,3 +55,12 @@ test('Safari logout accepts Origin null with same-origin Referer',async()=>{cons
 test('Safari logout rejects Origin null with cross-origin Referer',async()=>{const r=await fetch(base+'/logout',{method:'POST',redirect:'manual',headers:{Cookie:cookie,'x-forwarded-proto':'https',origin:'null',referer:'https://attacker.example/'} });assert.equal(r.status,403)});
 
 test('authenticated HTML includes a visible same-origin POST logout control',async()=>{const r=await fetch(base,{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);const html=await r.text();assert.match(html,/<form method="post" action="\/logout"/i);assert.match(html,/aria-label="ログアウト"/);assert.match(html,/ログアウト/)});
+
+test('login throttling does not trust spoofable client-IP forwarding headers',async()=>{
+ for(let i=0;i<150;i++){
+  const r=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded','x-forwarded-proto':'https','cf-connecting-ip':'198.51.100.'+(i%200+1),'x-forwarded-for':'203.0.113.'+(i%200+1),origin:'https://preview-test.onrender.com'},body:new URLSearchParams({username:'rotating-user-'+i,password:'wrong'})});
+  assert.equal(r.status,401);
+ }
+ const blocked=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded','x-forwarded-proto':'https','cf-connecting-ip':'192.0.2.250','x-forwarded-for':'192.0.2.250',origin:'https://preview-test.onrender.com'},body:new URLSearchParams({username:'another-rotating-user',password})});
+ assert.equal(blocked.status,429);assert.ok(blocked.headers.get('retry-after'));
+});
