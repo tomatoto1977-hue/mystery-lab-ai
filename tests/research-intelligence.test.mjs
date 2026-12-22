@@ -44,6 +44,28 @@ function load(name, globals = {}) {
   return { fn: vm.runInContext('(' + extractFunction(name) + ')', context), context };
 }
 
+test('Research source URLs allow blank or credential-free HTTPS only', () => {
+  const { fn: validSourceUrl } = load('validSourceUrl', { URL });
+  assert.equal(validSourceUrl(''), true);
+  assert.equal(validSourceUrl('   '), true);
+  assert.equal(validSourceUrl('https://example.com/report?id=1'), true);
+  assert.equal(validSourceUrl('http://example.com/report'), false);
+  assert.equal(validSourceUrl('javascript:alert(1)'), false);
+  assert.equal(validSourceUrl('data:text/html,hello'), false);
+  assert.equal(validSourceUrl('https://user:pass@example.com/'), false);
+  assert.equal(validSourceUrl('not a URL'), false);
+});
+
+test('Research source form validates HTTPS before saving', () => {
+  const start = html.indexOf("$('sourceForm').addEventListener('submit'");
+  const end = html.indexOf("$('marketForm').addEventListener('submit'", start);
+  assert.ok(start >= 0 && end > start, 'source form submit handler exists');
+  const handler = html.slice(start, end);
+  assert.match(handler, /validSourceUrl\(s\.url\)/);
+  assert.match(handler, /出典URLは認証情報を含まないHTTPS URL/);
+  assert.ok(handler.indexOf('validSourceUrl(s.url)') < handler.indexOf('data.sources.push(s)'));
+});
+
 test('schema-v1 accepts a valid minimal backup and rejects malformed core collections', () => {
   const { fn: valid } = load('valid');
   assert.equal(valid({ schema_version: 1, cases: [], sources: [], claims: [] }), true);
