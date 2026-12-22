@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const { EventEmitter } = require('node:events');
 const { normalizePayload, safeUrl, MAX_REPORT_BYTES } = require('../csp-reporting');
 
 test('normalizes legacy CSP reports and strips query strings and fragments', () => {
@@ -35,4 +36,21 @@ test('rejects non-http URLs and bounds oversized URL strings', () => {
 
 test('defines a bounded request body size', () => {
   assert.equal(MAX_REPORT_BYTES, 16 * 1024);
+});
+
+test('reads and normalizes a streamed JSON report', async () => {
+  const req = new EventEmitter();
+  const pending = require('../csp-reporting').readReport(req);
+  req.emit('data', Buffer.from(JSON.stringify({ 'csp-report': { 'effective-directive': 'img-src', 'document-uri': 'https://example.test/' } })));
+  req.emit('end');
+  const rows = await pending;
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].directive, 'img-src');
+});
+
+test('rejects an oversized streamed report', async () => {
+  const req = new EventEmitter();
+  const pending = require('../csp-reporting').readReport(req);
+  req.emit('data', Buffer.alloc(MAX_REPORT_BYTES + 1, 65));
+  await assert.rejects(pending, error => error.statusCode === 413);
 });
