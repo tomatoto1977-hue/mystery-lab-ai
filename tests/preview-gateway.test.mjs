@@ -57,10 +57,15 @@ test('Safari logout rejects Origin null with cross-origin Referer',async()=>{con
 test('authenticated HTML includes a visible same-origin POST logout control',async()=>{const r=await fetch(base,{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);const html=await r.text();assert.match(html,/<form method="post" action="\/logout"/i);assert.match(html,/aria-label="ログアウト"/);assert.match(html,/ログアウト/)});
 
 test('login throttling does not trust spoofable client-IP forwarding headers',async()=>{
- for(let i=0;i<150;i++){
+ let blocked=false;
+ for(let i=0;i<160;i++){
   const r=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded','x-forwarded-proto':'https','cf-connecting-ip':'198.51.100.'+(i%200+1),'x-forwarded-for':'203.0.113.'+(i%200+1),origin:'https://preview-test.onrender.com'},body:new URLSearchParams({username:'rotating-user-'+i,password:'wrong'})});
+  if(r.status===429){blocked=true;assert.ok(r.headers.get('retry-after'));break}
   assert.equal(r.status,401);
  }
- const blocked=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded','x-forwarded-proto':'https','cf-connecting-ip':'192.0.2.250','x-forwarded-for':'192.0.2.250',origin:'https://preview-test.onrender.com'},body:new URLSearchParams({username:'another-rotating-user',password})});
- assert.equal(blocked.status,429);assert.ok(blocked.headers.get('retry-after'));
+ assert.equal(blocked,true,'aggregate limiter should block repeated failures');
+ for(const ip of ['192.0.2.10','192.0.2.250','203.0.113.99']){
+  const r=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{'content-type':'application/x-www-form-urlencoded','x-forwarded-proto':'https','cf-connecting-ip':ip,'x-forwarded-for':ip,origin:'https://preview-test.onrender.com'},body:new URLSearchParams({username:'another-'+ip,password:'wrong'})});
+  assert.equal(r.status,429,'spoofed forwarding headers must not reset instance-wide throttle');
+ }
 });
