@@ -1129,3 +1129,13 @@ test('initiative insight option escapes stored customer text before HTML renderi
   assert.doesNotMatch(select.innerHTML, /<img src=x onerror=alert\(1\)>/);
   assert.match(select.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
 });
+
+
+test('handoff draft source trace includes sources linked from selected customer insights without duplicates', () => {
+  const { fn: linkedHandoffSourceIds } = load('linkedHandoffSourceIds');
+  assert.deepEqual(linkedHandoffSourceIds({ source_ids: 'SRC-1, SRC-2' }, [
+    { source_ids: 'SRC-2, SRC-3' },
+    { source_ids: 'SRC-4' },
+  ]), ['SRC-1', 'SRC-2', 'SRC-3', 'SRC-4']);
+  assert.deepEqual(linkedHandoffSourceIds({}, [{ source_ids: '' }]), []);
+});
