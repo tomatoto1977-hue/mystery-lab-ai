@@ -64,10 +64,9 @@ const server=http.createServer(async(req,res)=>{
  if(req.url==='/healthz'){if(!['GET','HEAD'].includes(req.method))return send(res,405,'Method not allowed.',{Allow:'GET, HEAD'});return send(res,200,'ok')}
  if(req.url.split('?')[0]==='/csp-report'){
   if(req.method!=='POST')return send(res,405,'Method not allowed.',{Allow:'POST'});
-  const limit=allowCspReport();if(!limit.allowed)return send(res,429,'Report rate limit exceeded.',{Allow:'POST','Retry-After':String(limit.retryAfterSeconds)});
   const type=String(req.headers['content-type']||'').split(';')[0].trim().toLowerCase();
   if(!['application/csp-report','application/reports+json','application/json'].includes(type))return send(res,415,'Unsupported report content type.');
-  try{const reports=await readReport(req);for(const report of reports)process.stdout.write('[csp-report] '+JSON.stringify(report)+'\\n');return send(res,204,'');}
+  try{const reports=await readReport(req);const limit=allowCspReport();if(!limit.allowed)return send(res,429,'Report rate limit exceeded.',{Allow:'POST','Retry-After':String(limit.retryAfterSeconds)});for(const report of reports)process.stdout.write('[csp-report] '+JSON.stringify(report)+'\\n');return send(res,204,'');}
   catch(error){return send(res,error.statusCode===413?413:400,error.statusCode===413?'Report too large.':'Invalid report.');}
  }
  if(!USER||PASSWORD.length<20)return send(res,503,'Preview authentication is not configured.');
