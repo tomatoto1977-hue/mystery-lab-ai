@@ -11,16 +11,19 @@ test('all inline application scripts parse', () => {
   for (const source of scripts) assert.doesNotThrow(() => new Function(source));
 });
 
-test('primary JSON backup exports channels, recipes, and analysis reports in schema v2', () => {
-  assert.ok(html.includes('schema_version:2,channels:data.channels,recipes:data.recipes,reports'));
+test('primary JSON backup exports channels, recipes, and analysis reports in schema v3', () => {
+  assert.ok(html.includes('schema_version:3,channels:data.channels,recipes:data.recipes,reports,research_handoffs'));
   assert.ok(html.includes('CreatorAnalysisHistory.exportReports()'));
   assert.ok(html.includes('完全バックアップ(JSON)'));
 });
 
-test('import accepts legacy schema v1 and validates complete schema v2 reports before writes', () => {
+test('import accepts legacy schema v1 and validates complete schema v2/v3 reports before writes', () => {
   assert.ok(html.includes('isComposite?{schema_version:1,channels:x.channels,recipes:x.recipes}:x'));
   assert.ok(html.includes('CreatorAnalysisHistory.validate(x.reports)'));
-  assert.ok(html.includes("if(!confirm('チャンネル・編集レシピ・分析レポートを"));
+  assert.ok(html.includes("const restoreWarning=isResearchComposite?"));
+  assert.ok(html.includes('Research制作ブリーフの4種類すべてを、このschema v3バックアップの内容に置き換えます。'));
+  assert.ok(html.includes('Research制作ブリーフは変更しません。'));
+  assert.ok(html.includes('if(!confirm(restoreWarning))'));
   assert.ok(html.includes('previousLibraryRaw=localStorage.getItem(KEY)'));
   assert.ok(html.includes('previousReportsRaw=window.CreatorAnalysisHistory.raw()'));
 });
@@ -119,7 +122,7 @@ test('declining replacement confirmation exits before writes', () => {
 
 test('legacy v1 path leaves the analysis report store untouched', () => {
   const handler = html.slice(html.indexOf("$('fileInput').addEventListener('change'"));
-  assert.ok(handler.includes("isComposite=x&&x.schema_version===2"));
+  assert.ok(handler.includes("isComposite=x&&(x.schema_version===2||x.schema_version===3)"));
   assert.ok(handler.includes("if(isComposite){window.CreatorAnalysisHistory.replace(importedReports);reportsWrite=true}"));
   assert.ok(handler.includes("旧形式のバックアップを復元しました"));
 });

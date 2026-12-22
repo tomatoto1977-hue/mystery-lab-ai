@@ -44,6 +44,28 @@ function load(name, globals = {}) {
   return { fn: vm.runInContext('(' + extractFunction(name) + ')', context), context };
 }
 
+test('Research source URLs allow blank or credential-free HTTPS only', () => {
+  const { fn: validSourceUrl } = load('validSourceUrl', { URL });
+  assert.equal(validSourceUrl(''), true);
+  assert.equal(validSourceUrl('   '), true);
+  assert.equal(validSourceUrl('https://example.com/report?id=1'), true);
+  assert.equal(validSourceUrl('http://example.com/report'), false);
+  assert.equal(validSourceUrl('javascript:alert(1)'), false);
+  assert.equal(validSourceUrl('data:text/html,hello'), false);
+  assert.equal(validSourceUrl('https://user:pass@example.com/'), false);
+  assert.equal(validSourceUrl('not a URL'), false);
+});
+
+test('Research source form validates HTTPS before saving', () => {
+  const start = html.indexOf("$('sourceForm').addEventListener('submit'");
+  const end = html.indexOf("$('marketForm').addEventListener('submit'", start);
+  assert.ok(start >= 0 && end > start, 'source form submit handler exists');
+  const handler = html.slice(start, end);
+  assert.match(handler, /validSourceUrl\(s\.url\)/);
+  assert.match(handler, /出典URLは認証情報を含まないHTTPS URL/);
+  assert.ok(handler.indexOf('validSourceUrl(s.url)') < handler.indexOf('data.sources.push(s)'));
+});
+
 test('schema-v1 accepts a valid minimal backup and rejects malformed core collections', () => {
   const { fn: valid } = load('valid');
   assert.equal(valid({ schema_version: 1, cases: [], sources: [], claims: [] }), true);
@@ -1084,4 +1106,26 @@ test('dynamic KPI and insight selector labels are HTML-escaped', () => {
   const insightOption = script.match(/sel\.innerHTML='<option value="">顧客インサイトを選択<\/option>'[\s\S]*?\.join\(''\);/);
   assert.ok(insightOption, 'insight selector renderer exists');
   assert.ok(insightOption[0].includes("esc(caseName(x.case_id)+' / '+(x.segment||'セグメント未設定')+' / '+x.id+' / '+x.insight_problem)"), 'the complete user-controlled insight label is escaped once');
+});
+
+test('initiative insight option escapes stored customer text before HTML rendering', () => {
+  const select = { value: '', innerHTML: '' };
+  const data = { customer_insights: [{
+    id: 'INS-1',
+    case_id: 'CASE-A',
+    segment: 'Segment A',
+    insight_problem: '<img src=x onerror=alert(1)>'
+  }] };
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+  const { fn } = load('renderInitiativeOptions', {
+    data,
+    $: () => select,
+    caseName: () => 'Fixture case',
+    esc: escape
+  });
+  fn();
+  assert.doesNotMatch(select.innerHTML, /<img src=x onerror=alert\(1\)>/);
+  assert.match(select.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
 });
