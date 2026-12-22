@@ -297,7 +297,7 @@ $('fileInput').addEventListener('change',async e=>{
   localStorage.setItem(KEY,libraryRaw);libraryWrite=true;
   if(localStorage.getItem(KEY)!==libraryRaw)throw Error('チャンネル/レシピの保存確認に失敗しました');
   if(isComposite){window.CreatorAnalysisHistory.replace(importedReports);reportsWrite=true}
-  if(isResearchComposite){window.CreatorResearchHandoffs.write(localStorage,RESEARCH_HANDOFF_KEY,importedResearchHandoffs);researchWrite=true}
+  if(isResearchComposite){window.CreatorResearchHandoffs.write(localStorage,RESEARCH_HANDOFF_KEY,importedResearchHandoffs);researchWrite=true;window.dispatchEvent(new CustomEvent('creator-research-handoffs-updated'))}
   data=valid;storageBlocked=false;render();
   alert(isResearchComposite?'完全バックアップを復元しました（チャンネル '+valid.channels.length+'件・編集レシピ '+valid.recipes.length+'件・分析レポート '+importedReports.length+'件・Research制作ブリーフ '+importedResearchHandoffs.length+'件）。':isComposite?'完全バックアップを復元しました（チャンネル '+valid.channels.length+'件・編集レシピ '+valid.recipes.length+'件・分析レポート '+importedReports.length+'件）。':'旧形式のバックアップを復元しました（チャンネル・編集レシピ）。分析履歴は変更していません。');
  }catch(err){
@@ -509,8 +509,11 @@ $('researchHandoffFile').addEventListener('change',async e=>{
  try{
   if(file.size>api.MAX_BYTES)throw Error('JSONは5MB以下にしてください。');
   const payload=JSON.parse(await file.text());
-  if(!api.validatePayload(payload))throw Error('Research連携JSONの形式または必須項目が不正です。');
-  const merged=api.merge(rows,[payload]);
+  let incoming;
+  if(api.validatePayload(payload))incoming=[payload];
+  else if(payload&&payload.schema_version===1&&payload.type==='mystery-lab-creator-research-handoff-collection')incoming=api.validateCollection(payload.research_handoffs);
+  if(!incoming)throw Error('Research連携JSONの形式または必須項目が不正です。');
+  const merged=api.merge(rows,incoming);
   if(!merged.ok){if(merged.error==='id_conflict')throw Error('同じIDの別内容が既にあります。既存データを上書きせず、今回の追加を中止しました。');throw Error('重複・件数上限・形式の問題で追加できません。')}
   if(merged.added===0){$('researchHandoffStatus').textContent='同一ID・同一内容のブリーフは既に保存済みです。重複登録は行いません。';}
   else{api.write(localStorage,KEY,merged.rows);refresh();$('researchHandoffStatus').textContent='Research制作ブリーフを'+merged.added+'件追加し、保存先への読戻しを確認しました。既存Creatorライブラリは変更していません。';}
@@ -520,6 +523,7 @@ $('researchHandoffFile').addEventListener('change',async e=>{
 $('exportResearchHandoffs').addEventListener('click',()=>{try{const current=api.read(localStorage,KEY);const backup={schema_version:1,type:'mystery-lab-creator-research-handoff-collection',exported_at:new Date().toISOString(),research_handoffs:current};download('creator-research-handoffs.json',JSON.stringify(backup,null,2),'application/json')}catch(err){$('researchHandoffStatus').textContent='出力できません：'+err.message}});
 $('exportResearchHandoffsCsv').addEventListener('click',()=>{try{download('creator-research-handoffs.csv',api.csv(api.read(localStorage,KEY)),'text/csv;charset=utf-8')}catch(err){$('researchHandoffStatus').textContent='CSV出力できません：'+err.message}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-export-research-handoff]');if(!b)return;const row=rows.find(x=>x.handoff.id===b.dataset.exportResearchHandoff);if(row)download('research-handoff-'+row.handoff.id+'.json',JSON.stringify(row,null,2),'application/json')});
+window.addEventListener('creator-research-handoffs-updated',()=>{try{refresh()}catch(err){$('researchHandoffStatus').textContent='バックアップ復元後の一覧更新に失敗しました：'+err.message}});
 try{refresh()}catch(err){$('researchHandoffStatus').textContent='保存データの検証に失敗しました。元データを上書きせず保護しています：'+err.message}
 })();
 </script>
