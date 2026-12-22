@@ -1,11 +1,17 @@
 'use strict';
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const {readReport}=require('./csp-reporting');
+const {readReport,createWindowLimiter}=require('./csp-reporting');
 const ROOT=path.resolve(__dirname,'app'),PORT=Number(process.env.PORT||3000),USER=process.env.PREVIEW_AUTH_USER||'',PASSWORD=process.env.PREVIEW_AUTH_PASSWORD||'';
 const COOKIE='ml_preview_session',TTL=7*24*60*60,KEY=crypto.createHmac('sha256',PASSWORD).update('mystery-lab-preview-session:'+USER).digest();
 const LOGIN_WINDOW_MS=15*60*1000,MAX_LOGIN_FAILURES=5,loginFailures=new Map();
 const CSP_REPORT_ONLY="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; report-uri /csp-report; report-to csp-endpoint";
 const REPORTING_ENDPOINTS='csp-endpoint="/csp-report"';
+const allowCspReport=createWindowLimiter(120,60*1000);
+function cspFor(nonce){return CSP_REPORT_ONLY.replace("script-src 'self'","script-src 'self' 'nonce-"+nonce+"'").replace("style-src 'self'","style-src 'self' 'nonce-"+nonce+"'")}
+function addInlineNonces(html,nonce){
+ const token=' nonce="'+nonce+'"';
+ return html.replace(/<script(?![^>]*\\bsrc\\s*=)([^>]*)>/gi,(tag,attrs)=>'<script'+attrs+token+'>').replace(/<style([^>]*)>/gi,(tag,attrs)=>'<style'+attrs+token+'>');
+}
 const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.json':'application/json; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.webp':'image/webp','.gif':'image/gif','.ico':'image/x-icon','.woff':'font/woff','.woff2':'font/woff2','.ttf':'font/ttf','.map':'application/json; charset=utf-8','.txt':'text/plain; charset=utf-8','.csv':'text/csv; charset=utf-8'};
 function safeEqual(a,b){const x=Buffer.from(String(a),'utf8'),y=Buffer.from(String(b),'utf8');return x.length===y.length&&crypto.timingSafeEqual(x,y)}
 function sign(exp){return crypto.createHmac('sha256',KEY).update('v1.'+exp).digest('base64url')}
@@ -52,19 +58,20 @@ function recordLoginFailure(username,now=Date.now()){
 
 function cookie(value,age){return COOKIE+'='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'}
 function send(res,status,body,extra={}){res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY,'Reporting-Endpoints':REPORTING_ENDPOINTS,...extra});res.end(body)}
-function loginPage(msg=''){return '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Lab AI ログイン</title><style>body{font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#fffaf5;color:#493c36;margin:0;padding:24px}.card{max-width:420px;margin:10vh auto;background:white;border:1px solid #eadfd6;border-radius:16px;padding:22px}label{display:block;margin:14px 0 5px;font-size:13px}input{box-sizing:border-box;width:100%;padding:13px;border:1px solid #dfd4cb;border-radius:10px;font:inherit}button{margin-top:18px;padding:12px 18px;border:0;border-radius:10px;background:#f3a8b9;color:#422f33;font-weight:700}.error{color:#9a4040}</style><main class="card"><h1>Mystery Lab AI</h1><p>ログイン後7日間、このブラウザでログイン状態を保持します。</p>'+(msg?'<p class="error">'+msg+'</p>':'')+'<form method="post" action="/login"><label for="username">ユーザー名</label><input id="username" name="username" autocomplete="username" required maxlength="200"><label for="password">パスワード</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024"><button type="submit">ログイン</button></form></main></html>'}
+function loginPage(msg='',nonce=''){return '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Lab AI ログイン</title><style nonce="'+nonce+'">body{font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#fffaf5;color:#493c36;margin:0;padding:24px}.card{max-width:420px;margin:10vh auto;background:white;border:1px solid #eadfd6;border-radius:16px;padding:22px}label{display:block;margin:14px 0 5px;font-size:13px}input{box-sizing:border-box;width:100%;padding:13px;border:1px solid #dfd4cb;border-radius:10px;font:inherit}button{margin-top:18px;padding:12px 18px;border:0;border-radius:10px;background:#f3a8b9;color:#422f33;font-weight:700}.error{color:#9a4040}</style><main class="card"><h1>Mystery Lab AI</h1><p>ログイン後7日間、このブラウザでログイン状態を保持します。</p>'+(msg?'<p class="error">'+msg+'</p>':'')+'<form method="post" action="/login"><label for="username">ユーザー名</label><input id="username" name="username" autocomplete="username" required maxlength="200"><label for="password">パスワード</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024"><button type="submit">ログイン</button></form></main></html>'}
 function readForm(req){return new Promise((resolve,reject)=>{let body='';req.setEncoding('utf8');req.on('data',chunk=>{body+=chunk;if(Buffer.byteLength(body)>4096){reject(Error('too large'));req.destroy()}});req.on('end',()=>resolve(new URLSearchParams(body)));req.on('error',reject)})}
 const server=http.createServer(async(req,res)=>{
  if(req.url==='/healthz'){if(!['GET','HEAD'].includes(req.method))return send(res,405,'Method not allowed.',{Allow:'GET, HEAD'});return send(res,200,'ok')}
  if(req.url.split('?')[0]==='/csp-report'){
   if(req.method!=='POST')return send(res,405,'Method not allowed.',{Allow:'POST'});
+  const limit=allowCspReport();if(!limit.allowed)return send(res,429,'Report rate limit exceeded.',{Allow:'POST','Retry-After':String(limit.retryAfterSeconds)});
   const type=String(req.headers['content-type']||'').split(';')[0].trim().toLowerCase();
   if(!['application/csp-report','application/reports+json','application/json'].includes(type))return send(res,415,'Unsupported report content type.');
   try{const reports=await readReport(req);for(const report of reports)process.stdout.write('[csp-report] '+JSON.stringify(report)+'\\n');return send(res,204,'');}
   catch(error){return send(res,error.statusCode===413?413:400,error.statusCode===413?'Report too large.':'Invalid report.');}
  }
  if(!USER||PASSWORD.length<20)return send(res,503,'Preview authentication is not configured.');
- if(req.url==='/login'&&req.method==='GET')return send(res,200,loginPage(),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin'});
+ if(req.url==='/login'&&req.method==='GET'){const nonce=crypto.randomBytes(18).toString('base64');return send(res,200,loginPage('',nonce),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin','Content-Security-Policy-Report-Only':cspFor(nonce)});}
  if(req.url==='/login'&&req.method==='POST'){
   if(String(req.headers['x-forwarded-proto']||'').split(',')[0].trim().toLowerCase()!=='https')return send(res,400,'HTTPS required.');
   if(!sameOrigin(req))return send(res,403,'Same-origin request required.');
@@ -73,7 +80,7 @@ const server=http.createServer(async(req,res)=>{
   if(submittedUser===USER&&loginFailureCount(USER)>=MAX_LOGIN_FAILURES)return send(res,429,'Too many login attempts. Try again later.',{'Retry-After':String(Math.ceil(LOGIN_WINDOW_MS/1000))});
   if(!safeEqual(submittedUser,USER)||!safeEqual(f.get('password')||'',PASSWORD)){
    if(submittedUser===USER)recordLoginFailure(USER);
-   return send(res,401,loginPage('ユーザー名またはパスワードが違います。'),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin'});
+   const nonce=crypto.randomBytes(18).toString('base64');return send(res,401,loginPage('ユーザー名またはパスワードが違います。',nonce),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin','Content-Security-Policy-Report-Only':cspFor(nonce)});
   }
   loginFailures.delete(crypto.createHash('sha256').update(submittedUser).digest('hex'));
   const exp=Math.floor(Date.now()/1000)+TTL;return send(res,303,'ログインしました。',{Location:'/', 'Set-Cookie':cookie('v1.'+exp+'.'+sign(exp),TTL)});
@@ -84,7 +91,7 @@ const server=http.createServer(async(req,res)=>{
   if(!validSession(req.headers.cookie))return send(res,401,'Authentication required.');
   return send(res,303,'ログアウトしました。',{Location:'/login','Set-Cookie':cookie('',0)});
  }
- if(!validSession(req.headers.cookie)){if(!['GET','HEAD'].includes(req.method))return send(res,401,'Authentication required.');return send(res,200,loginPage(),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin'})}
+ if(!validSession(req.headers.cookie)){if(!['GET','HEAD'].includes(req.method))return send(res,401,'Authentication required.');const nonce=crypto.randomBytes(18).toString('base64');return send(res,200,loginPage('',nonce),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin','Content-Security-Policy-Report-Only':cspFor(nonce)})}
  if(!['GET','HEAD'].includes(req.method))return send(res,405,'Method not allowed.',{Allow:'GET, HEAD'});
  let pathname;try{pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname)}catch{return send(res,400,'Bad request.')}
  if(pathname.includes('\\\\')||pathname.split('/').some(p=>p.startsWith('.')))return send(res,404,'Not found.');
@@ -93,7 +100,9 @@ const server=http.createServer(async(req,res)=>{
  const h={'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Content-Length':stat.size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY,'Reporting-Endpoints':REPORTING_ENDPOINTS};if(req.headers['x-forwarded-proto']==='https')h['Strict-Transport-Security']='max-age=31536000; includeSubDomains';if(path.extname(file).toLowerCase()==='.html'){
  // Same-origin referrers are needed for Safari's Origin: null form POST fallback.
  h['Referrer-Policy']='same-origin';
- const html=fs.readFileSync(rf,'utf8');
+ const nonce=crypto.randomBytes(18).toString('base64');
+ const html=addInlineNonces(fs.readFileSync(rf,'utf8'),nonce);
+ h['Content-Security-Policy-Report-Only']=cspFor(nonce);
  const logout='<form method="post" action="/logout" aria-label="ログアウト" style="position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;margin:0"><button type="submit" style="min-height:44px;padding:10px 16px;border:1px solid #d8a7b1;border-radius:999px;background:#fff;color:#493c36;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.14)">ログアウト</button></form>';
  const rendered=/<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,logout+'</body>'):html+logout;
  const body=Buffer.from(rendered,'utf8');h['Content-Length']=body.length;res.writeHead(200,h);if(req.method==='HEAD')return res.end();return res.end(body);
