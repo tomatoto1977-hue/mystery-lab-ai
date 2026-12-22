@@ -457,7 +457,7 @@
           <form id="addWeeklyVideoForm" class="space-y-3 text-xs sm:text-sm">
             <div>
               <label for="wvTitle" class="block text-xs font-bold text-[#7a6859] mb-1">動画タイトル</label>
-              <input id="wvTitle" type="text" required placeholder="例：未解読「ロホンチ写本」の暗号" class="w-full px-3 py-2 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]" />
+              <input id="wvTitle" type="text" maxlength="200" required placeholder="例：未解読「ロホンチ写本」の暗号" class="w-full px-3 py-2 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]" />
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div>
@@ -627,7 +627,6 @@
     let state = {
       activeTab: 'workflow',
       mode: 'demo',
-      apiKey: '',
       model: 'gemini-2.5-flash',
       departments: JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS)),
       selectedStepIndex: 0,
@@ -642,25 +641,44 @@
     let radarChartInstance = null;
 
     try {
-      const savedModel = localStorage.getItem('mystery_lab_model');
-      const savedPrompts = localStorage.getItem('mystery_lab_prompts');
-      const savedArchive = localStorage.getItem('mystery_lab_archive');
-      const savedWeekly = localStorage.getItem('mystery_lab_weekly');
+      const savedModel = localStorage.getItem('mystery_lab_safe_demo_model');
+      const savedPrompts = localStorage.getItem('mystery_lab_safe_demo_prompts');
+      const savedArchive = localStorage.getItem('mystery_lab_safe_demo_archive');
+      const savedWeekly = localStorage.getItem('mystery_lab_safe_demo_weekly');
       if (savedModel) state.model = savedModel;
-      try { localStorage.removeItem('mystery_lab_api_key'); } catch (e) {}
       if (savedPrompts) {
         const parsed = JSON.parse(savedPrompts);
         state.departments.forEach(d => { if (parsed[d.id]) d.prompt = parsed[d.id]; });
       }
       if (savedArchive) state.archive = JSON.parse(savedArchive);
-      if (savedWeekly) state.weeklyVideos = JSON.parse(savedWeekly);
+      if (savedWeekly) state.weeklyVideos = normalizeWeeklyVideos(JSON.parse(savedWeekly));
     } catch (e) {}
 
     function saveLocal(key, val) {
       try { localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val)); } catch (e) {}
     }
+    
+    // Treat persisted browser data as untrusted before it reaches HTML templates.
+    function normalizeWeeklyVideos(value) {
+      if (!Array.isArray(value)) return [];
+      return value.slice(0, 500).flatMap((item, index) => {
+        if (!item || typeof item !== 'object' || Array.isArray(item)) return [];
+        const title = typeof item.title === 'string' ? item.title.trim().slice(0, 200) : '';
+        const views = Number(item.views);
+        const ctr = Number(item.ctr);
+        const retention = Number(item.retention);
+        if (!title || !Number.isFinite(views) || views < 0 || views > 100000000 ||
+            !Number.isFinite(ctr) || ctr < 0 || ctr > 100 ||
+            !Number.isFinite(retention) || retention < 0 || retention > 100) return [];
+        const numericId = Number(item.id);
+        return [{
+          id: Number.isSafeInteger(numericId) && numericId > 0 ? numericId : `restored-${index}`,
+          title, views, ctr, retention
+        }];
+      });
+    }
 
-    const CHECKPOINT_KEY = 'mystery_lab_checkpoint_v1';
+    const CHECKPOINT_KEY = 'mystery_lab_safe_demo_checkpoint_v1';
     let checkpointTimer = null;
 
     function buildCheckpoint() {
@@ -802,27 +820,6 @@
 
     async function callGeminiForStep(dept, topic, region, contextSummary) {
       throw new Error('安全デモ版では外部API接続を停止しています。API接続の再開には、無料枠・課金条件・キー管理方式の確認が必要です。');
-      /* External API implementation intentionally disabled in this build.
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
-      const userPrompt = `【テーマ】${topic}\n【ジャンル】${region}\n【引き継ぎ】\n${contextSummary || 'なし'}\n\n${dept.dept}（${dept.fullName}）として「${dept.deliverables}」を出力してください。`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: dept.prompt }] },
-          contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
-          generationConfig: { temperature: 0.7 }
-        })
-      });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `API Error (${res.status})`);
-      }
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (!text) throw new Error('有効な応答がありませんでした。');
-      return text;
-      */
     }
 
     async function runSingleStep(index) {
@@ -831,12 +828,6 @@
       const region = document.getElementById('regionSelect').value;
 
       if (!topic) { showToast('動画テーマを入力してください。'); return false; }
-      if (state.mode === 'api' && !state.apiKey.trim()) {
-        showToast('API設定からキーを入力してください。');
-        openApiModal();
-        return false;
-      }
-
       state.selectedStepIndex = index;
       state.selectedRoom = index;
       state.stepResults[dept.id] = { status: 'running', content: 'AI社員が作業中です...', passed: false };
@@ -940,7 +931,7 @@
             createdAt: new Date().toLocaleString('ja-JP'),
             results: JSON.parse(JSON.stringify(state.stepResults))
           });
-          saveLocal('mystery_lab_archive', state.archive);
+          saveLocal('mystery_lab_safe_demo_archive', state.archive);
         }
       }
 
@@ -1008,7 +999,7 @@
 
         if (isRunning) {
           borderCls = 'border-[#f06292] ring-2 ring-[#f48fb1]/50 shadow-lg bg-[#fff9fb]';
-          badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-[#f06292] text-white text-[9px] font-extrabold shadow animate-pulse">${d.workBubble}</span>`;
+          badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-[#f06292] text-white text-[9px] font-extrabold shadow animate-pulse">${escapeHtml(d.workBubble)}</span>`;
           animCls = 'avatar-working';
         } else if (isFail) {
           badge = `<span class="absolute top-1.5 right-1.5 z-10 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold">要修正</span>`;
@@ -1020,10 +1011,10 @@
           <button type="button" data-vnode-idx="${idx}" class="vnode-btn relative text-center p-2 rounded-2xl border-2 transition bg-white flex flex-col items-center justify-between ${borderCls}">
             ${badge}
             <div class="w-full aspect-square rounded-xl overflow-hidden bg-[#faf3e8] mb-1.5">
-              <img src="${d.avatar}" alt="${d.fullName}" class="w-full h-full object-cover ${animCls}" />
+              <img src="${safeDemoAvatarUrl(d.avatar)}" alt="${escapeHtml(d.fullName)}" class="w-full h-full object-cover ${animCls}" />
             </div>
-            <div class="text-[10px] font-bold text-[#8c7a6b] truncate w-full leading-tight">${d.dept}</div>
-            <div class="text-xs sm:text-sm font-extrabold text-[#4a3b32] truncate w-full leading-tight mt-0.5">${d.aiName}</div>
+            <div class="text-[10px] font-bold text-[#8c7a6b] truncate w-full leading-tight">${escapeHtml(d.dept)}</div>
+            <div class="text-xs sm:text-sm font-extrabold text-[#4a3b32] truncate w-full leading-tight mt-0.5">${escapeHtml(d.aiName)}</div>
           </button>
         `;
       }).join('');
@@ -1069,7 +1060,7 @@
         descEl.textContent = '10万回再生ラインの司令塔';
         schedEl.innerHTML = `
           <li>・テーマ：「${escapeHtml((document.getElementById('topicInput')?.value || '未設定').slice(0, 18))}」進行</li>
-          <li>・9部署の成果物チェック（${doneDepts.length}/9 完了）</li>
+          <li>・9部署の成果物チェック（${escapeHtml(doneDepts.length)}/9 完了）</li>
         `;
         pendEl.innerHTML = state.stepResults.legal?.passed && state.stepResults.qa?.passed
           ? '<li class="text-emerald-700 font-bold">・全ゲート通過！承認ボタンを押せます</li><li>・サムネ3案から最終選定</li>'
@@ -1088,7 +1079,7 @@
 
       if (runningIdx >= 0) {
         const rd = state.departments[runningIdx];
-        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#f48fb1] text-xs font-extrabold text-[#d85a87] animate-pulse">${rd.dept}：${rd.workBubble}</span>`;
+        doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-[#f48fb1] text-xs font-extrabold text-[#d85a87] animate-pulse">${escapeHtml(rd.dept)}：${escapeHtml(rd.workBubble)}</span>`;
       } else if (doneDepts.length === 9) {
         doingEl.innerHTML = `<span class="px-2.5 py-1 rounded-xl bg-white border border-emerald-300 text-xs font-extrabold text-emerald-700">社長室：最終確認OK</span>`;
       } else {
@@ -1096,7 +1087,7 @@
       }
 
       todoEl.innerHTML = todoDepts.length
-        ? todoDepts.slice(0, 3).map(d => `<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">${d.dept}</span>`).join('')
+        ? todoDepts.slice(0, 3).map(d => `<span class="px-2.5 py-1 rounded-xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs font-bold text-[#5c4a3e]">${escapeHtml(d.dept)}</span>`).join('')
         : '<span class="px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-700">全部署完了！</span>';
 
       consultEl.innerHTML = `
@@ -1118,11 +1109,11 @@
       const sSafety = (legalPassed ? 50 : 0) + (state.stepResults.material?.status === 'done' ? 25 : 0) + (qaPassed ? 25 : 0);
       const totalScore = Math.round((sMystery + sSeo + sCtr + sRetention + sSafety) / 5);
 
-      document.getElementById('kpiScore').innerHTML = `${totalScore} <span class="text-[10px]">/ 100</span>`;
+      document.getElementById('kpiScore').innerHTML = `${escapeHtml(totalScore)} <span class="text-[10px]">/ 100</span>`;
       document.getElementById('kpiMystery').textContent = sMystery ? `${sMystery}点` : '待機中';
       document.getElementById('kpiSeo').textContent = sSeo ? `${sSeo}点` : '待機中';
       document.getElementById('kpiActiveDept').textContent = runningDept ? runningDept.dept : (doneCount === 9 ? '全完了' : '待機中');
-      document.getElementById('kpiCompletedCount').innerHTML = `${state.archive.length} <span class="text-[10px]">本</span>`;
+      document.getElementById('kpiCompletedCount').innerHTML = `${escapeHtml(state.archive.length)} <span class="text-[10px]">本</span>`;
 
       const setBars = (prefix, pct) => {
         const base = Math.max(18, Math.round(pct * 0.72));
@@ -1186,10 +1177,10 @@
         return `
           <button type="button" data-step-idx="${idx}" class="step-select-btn w-full text-left p-2.5 rounded-2xl border-2 transition flex items-center justify-between gap-2 ${isSelected ? 'bg-white border-[#f48fb1] shadow-sm' : 'bg-[#fdfaf2] border-[#e6d5c1] hover:bg-white'}">
             <div class="flex items-center gap-2.5 min-w-0">
-              <img src="${d.avatar}" alt="${d.aiName}" class="w-8 h-8 rounded-xl object-cover shrink-0 border border-[#e6d5c1]" />
+              <img src="${safeDemoAvatarUrl(d.avatar)}" alt="${escapeHtml(d.aiName)}" class="w-8 h-8 rounded-xl object-cover shrink-0 border border-[#e6d5c1]" />
               <div class="min-w-0">
-                <div class="text-xs font-extrabold text-[#4a3b32] truncate">0${d.step} ${d.dept}</div>
-                <div class="text-[11px] text-[#8c7a6b] truncate">${d.fullName}</div>
+                <div class="text-xs font-extrabold text-[#4a3b32] truncate">0${escapeHtml(d.step)} ${escapeHtml(d.dept)}</div>
+                <div class="text-[11px] text-[#8c7a6b] truncate">${escapeHtml(d.fullName)}</div>
               </div>
             </div>
             <div class="shrink-0">${badge}</div>
@@ -1215,13 +1206,13 @@
       panel.innerHTML = `
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e6d5c1] pb-3.5">
           <div class="flex items-center gap-3">
-            <img src="${d.avatar}" alt="${d.fullName}" class="w-12 h-12 rounded-2xl object-cover border border-[#e6d5c1]" />
+            <img src="${safeDemoAvatarUrl(d.avatar)}" alt="${escapeHtml(d.fullName)}" class="w-12 h-12 rounded-2xl object-cover border border-[#e6d5c1]" />
             <div>
               <div class="flex items-center gap-2">
-                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e]">工程 ${d.step}</span>
-                <h3 class="text-base font-extrabold text-[#4a3b32]">${d.dept} — ${d.fullName}</h3>
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e]">工程 ${escapeHtml(d.step)}</span>
+                <h3 class="text-base font-extrabold text-[#4a3b32]">${escapeHtml(d.dept)} — ${escapeHtml(d.fullName)}</h3>
               </div>
-              <p class="text-xs text-[#8c7a6b] mt-0.5">担当：${d.duties.join(' / ')}</p>
+              <p class="text-xs text-[#8c7a6b] mt-0.5">担当：${escapeHtml(d.duties.join(' / '))}</p>
             </div>
           </div>
           <div class="flex items-center gap-2">
@@ -1240,8 +1231,8 @@
 
         <div class="space-y-2">
           <div class="flex items-center justify-between text-xs font-bold text-[#7a6859]">
-            <span>出力物（${d.deliverables}）</span>
-            ${res?.updatedAt ? `<span>更新: ${res.updatedAt}</span>` : ''}
+            <span>出力物（${escapeHtml(d.deliverables)}）</span>
+            ${res?.updatedAt ? `<span>更新: ${escapeHtml(res.updatedAt)}</span>` : ''}
           </div>
           ${res?.content ? `
             <textarea id="stepOutputTextarea" rows="11" class="w-full p-3.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-sm text-[#4a3b32] leading-relaxed focus:outline-none focus:border-[#f48fb1]">${escapeHtml(res.content)}</textarea>
@@ -1318,26 +1309,26 @@
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">
-                <img src="${d.avatar}" alt="${d.fullName}" class="w-12 h-12 rounded-2xl object-cover border border-[#e6d5c1]" />
+                <img src="${safeDemoAvatarUrl(d.avatar)}" alt="${escapeHtml(d.fullName)}" class="w-12 h-12 rounded-2xl object-cover border border-[#e6d5c1]" />
                 <div>
-                  <div class="text-xs font-bold text-[#8c7a6b]">${d.dept}</div>
-                  <div class="text-sm font-extrabold text-[#4a3b32]">${d.fullName}</div>
+                  <div class="text-xs font-bold text-[#8c7a6b]">${escapeHtml(d.dept)}</div>
+                  <div class="text-sm font-extrabold text-[#4a3b32]">${escapeHtml(d.fullName)}</div>
                 </div>
               </div>
-              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e] font-bold">工程 ${d.step}</span>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#f5ede0] text-[#5c4a3e] font-bold">工程 ${escapeHtml(d.step)}</span>
             </div>
             <ul class="space-y-1 text-xs text-[#5c4a3e]">
-              ${d.duties.map(item => `<li>・${item}</li>`).join('')}
+              ${d.duties.map(item => `<li>・${escapeHtml(item)}</li>`).join('')}
             </ul>
             <div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-xs text-[#7a6859]">
-              <strong>出力物：</strong>${d.deliverables}
+              <strong>出力物：</strong>${escapeHtml(d.deliverables)}
             </div>
             <div class="space-y-1">
               <div class="flex items-center justify-between">
                 <label class="text-xs font-bold text-[#7a6859]">AI社員プロンプト</label>
-                <button type="button" data-copy-prompt="${d.id}" class="text-[11px] font-bold text-[#d85a87]">コピー</button>
+                <button type="button" data-copy-prompt="${escapeHtml(d.id)}" class="text-[11px] font-bold text-[#d85a87]">コピー</button>
               </div>
-              <textarea data-edit-prompt="${d.id}" rows="4" class="w-full p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-xs text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]">${escapeHtml(d.prompt)}</textarea>
+              <textarea data-edit-prompt="${escapeHtml(d.id)}" rows="4" class="w-full p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] text-base sm:text-xs text-[#4a3b32] focus:outline-none focus:border-[#f48fb1]">${escapeHtml(d.prompt)}</textarea>
             </div>
           </div>
         </div>
@@ -1356,7 +1347,7 @@
             d.prompt = ta.value;
             const promptMap = {};
             state.departments.forEach(x => promptMap[x.id] = x.prompt);
-            saveLocal('mystery_lab_prompts', promptMap);
+            saveLocal('mystery_lab_safe_demo_prompts', promptMap);
           }
         });
       });
@@ -1373,8 +1364,8 @@
       document.getElementById('weeklyAvgBadge').textContent = `達成 ${over100k.length}本 / 未達 ${under100k.length}本`;
       document.getElementById('weeklyInsightBox').innerHTML = `
         <strong>リサーチャー・アイの週次分析：</strong>
-        10万回達成動画（平均 ${overViews.toFixed(1)}万回）は未達動画（平均 ${underViews.toFixed(1)}万回）より
-        <strong>CTRが +${(overCtr - underCtr).toFixed(1)}%</strong>、<strong>維持率が +${(overRet - underRet).toFixed(1)}%</strong> 高い結果です。
+        10万回達成動画（平均 ${escapeHtml(overViews.toFixed(1))}万回）は未達動画（平均 ${escapeHtml(underViews.toFixed(1))}万回）より
+        <strong>CTRが +${escapeHtml((overCtr - underCtr).toFixed(1))}%</strong>、<strong>維持率が +${escapeHtml((overRet - underRet).toFixed(1))}%</strong> 高い結果です。
       `;
 
       const ctx = document.getElementById('weeklyChart').getContext('2d');
@@ -1402,9 +1393,9 @@
         <div class="p-2.5 rounded-2xl bg-[#fdfaf2] border border-[#e6d5c1] flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold text-[#4a3b32] truncate">${escapeHtml(v.title)}</div>
-            <div class="text-[11px] text-[#8c7a6b]">CTR ${v.ctr}% ・ 維持率 ${v.retention}%</div>
+            <div class="text-[11px] text-[#8c7a6b]">CTR ${escapeHtml(v.ctr.toFixed(1))}% ・ 維持率 ${escapeHtml(v.retention.toFixed(1))}%</div>
           </div>
-          <span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold ${v.views >= 10 ? 'bg-emerald-100 text-emerald-800' : 'bg-[#f5ede0] text-[#7a6859]'}">${v.views}万回</span>
+          <span class="shrink-0 px-2.5 py-0.5 rounded-full font-extrabold ${v.views >= 10 ? 'bg-emerald-100 text-emerald-800' : 'bg-[#f5ede0] text-[#7a6859]'}">${escapeHtml(v.views.toFixed(1))}万回</span>
         </div>
       `).join('');
     }
@@ -1422,13 +1413,13 @@
             <div>
               <div class="flex items-center gap-2 text-xs">
                 <span class="px-2.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800">承認済み</span>
-                <span class="text-[#8c7a6b]">${item.createdAt}</span>
+                <span class="text-[#8c7a6b]">${escapeHtml(item.createdAt)}</span>
               </div>
               <h3 class="text-base font-extrabold text-[#4a3b32] mt-1">${escapeHtml(item.topic)}</h3>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" data-download-archive="${item.id}" class="px-3 py-1.5 rounded-xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-xs font-bold text-[#5c4a3e] border border-[#e6d5c1]">MD保存</button>
-              <button type="button" data-delete-archive="${item.id}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 border border-rose-200">削除</button>
+              <button type="button" data-download-archive="${escapeHtml(item.id)}" class="px-3 py-1.5 rounded-xl bg-[#fdfaf2] hover:bg-[#f5ede0] text-xs font-bold text-[#5c4a3e] border border-[#e6d5c1]">MD保存</button>
+              <button type="button" data-delete-archive="${escapeHtml(item.id)}" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-bold text-rose-700 border border-rose-200">削除</button>
             </div>
           </div>
           ${item.humanMemo ? `<div class="text-xs p-2.5 rounded-2xl bg-[#fef8d4] border border-[#ebd99f] text-[#5c4a3e]">メモ：${escapeHtml(item.humanMemo)}</div>` : ''}
@@ -1444,7 +1435,7 @@
       container.querySelectorAll('[data-delete-archive]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.archive = state.archive.filter(a => String(a.id) !== btn.dataset.deleteArchive);
-          saveLocal('mystery_lab_archive', state.archive);
+          saveLocal('mystery_lab_safe_demo_archive', state.archive);
           renderArchive();
           renderMiniBarsAndRadar();
           showToast('削除しました。');
@@ -1452,8 +1443,17 @@
       });
     }
 
+
+    function safeDemoAvatarUrl(value) {
+      const fallback = CEO_AVATAR;
+      if (typeof value !== 'string' || value.length > 2 * 1024 * 1024) return fallback;
+      return /^data:image\/jpeg;base64,(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value)
+        ? value
+        : fallback;
+    }
+
     function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/\'/g, '&#39;');
     }
 
     function showToast(msg) {
@@ -1589,7 +1589,7 @@
 
     document.getElementById('resetPromptsBtn').addEventListener('click', () => {
       state.departments = JSON.parse(JSON.stringify(DEFAULT_DEPARTMENTS));
-      saveLocal('mystery_lab_prompts', {});
+      saveLocal('mystery_lab_safe_demo_prompts', {});
       renderOrgCards();
       showToast('プロンプトを初期値に戻しました。');
     });
@@ -1600,9 +1600,14 @@
       const views = parseFloat(document.getElementById('wvViews').value);
       const ctr = parseFloat(document.getElementById('wvCtr').value);
       const retention = parseFloat(document.getElementById('wvRetention').value);
-      if (!title || isNaN(views) || isNaN(ctr) || isNaN(retention)) return;
-      state.weeklyVideos.unshift({ id: Date.now(), title, views, ctr, retention });
-      saveLocal('mystery_lab_weekly', state.weeklyVideos);
+      if (!title || !Number.isFinite(views) || views < 0 || views > 100000000 ||
+          !Number.isFinite(ctr) || ctr < 0 || ctr > 100 ||
+          !Number.isFinite(retention) || retention < 0 || retention > 100) {
+        showToast('入力値を確認してください。再生数は0以上、CTR・維持率は0〜100で入力してください。');
+        return;
+      }
+      state.weeklyVideos.unshift({ id: Date.now(), title: title.slice(0, 200), views, ctr, retention });
+      saveLocal('mystery_lab_safe_demo_weekly', state.weeklyVideos);
       e.target.reset();
       renderWeeklyAnalytics();
       showToast('実績を追加しました。');
@@ -1613,7 +1618,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `mystery_lab_archive_${Date.now()}.json`;
+      a.download = `mystery_lab_safe_demo_archive_${Date.now()}.json`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('JSONを書き出しました。');

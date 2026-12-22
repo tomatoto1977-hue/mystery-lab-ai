@@ -1,0 +1,60 @@
+{
+  "schema_version": 2,
+  "channels": [
+    {
+      "id": "ch-disobuzz-20261216",
+      "name": "ディスカバず　謎の未解決事件を追う",
+      "url": "https://www.youtube.com/@disorbuzz",
+      "niche": "海外未解決事件・コールドケース",
+      "language": "日本語",
+      "monthlyViews": 0,
+      "metricPeriod": "月間再生数は未取得",
+      "metricSource": "YouTube公開チャンネル情報（登録者数・動画一覧のみ確認）",
+      "metricUrl": "https://www.youtube.com/channel/UCaFFPyniI7yHrnVLiM1J_kA",
+      "metricKind": "unknown",
+      "metricKindLabel": "月間値未確認",
+      "metricDate": "2026-12-16",
+      "format": "長尺中心",
+      "notes": "公開チャンネル検索結果では約67.8K followers・168本と表示。月間再生数は確認できていない。monthlyViews=0は未取得を表す内部センチネルであり、実測0回ではない。"
+    },
+    {
+      "id": "ch-mikaiketsu-20261216",
+      "name": "未解決事件の推理室",
+      "url": "https://www.youtube.com/@mikaiketsu_suiri",
+      "niche": "日本・世界の未解決事件",
+      "language": "日本語",
+      "monthlyViews": 0,
+      "metricPeriod": "月間再生数は未取得",
+      "metricSource": "YouTube公開チャンネル情報（登録者数・概要のみ確認）",
+      "metricUrl": "https://www.youtube.com/channel/UCaO9-cz8py3JrIfgkyqOu4g",
+      "metricKind": "unknown",
+      "metricKindLabel": "月間値未確認",
+      "metricDate": "2026-12-16",
+      "format": "長尺中心",
+      "notes": "公開チャンネル検索結果では104,110 followersと表示。概要では公表証拠・資料・地図・年表を用いて検証し、仮説と断定を区別すると説明。月間再生数は未取得。monthlyViews=0は実測値ではない。"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "recipe-disobuzz-20261216",
+      "channelId": "ch-disobuzz-20261216",
+      "videoUrl": "https://www.youtube.com/watch?v=-EUEnNHfD1g",
+      "title": "[Solved Cold Case] Why a Girl Who Should Have Died 45 Years Ago Started Tweeting",
+      "views": "未取得（観測時点の表示数を記録していない）",
+      "date": "2026-12-16",
+      "length": "",
+      "hook": "公開概要欄ベース：1973年の失踪と2018年の警察公式アカウント投稿を結び付け、長期未解決の謎が動く点を提示。動画冒頭の実際の映像・台詞は未確認。",
+      "storyStructure": "公開概要欄の章立て：導入→失踪の背景→電話に関する展開→現場周辺の状況→誤認自白→証拠→人物特定→照合→最終章。章タイトルから転記・要約した構成メモ。",
+      "editingPace": "章タイムコードが複数設定されていることを確認。映像カット頻度・実際のテンポは未観察。",
+      "visuals": "未観察。今回確認したのは公開ページのテキスト情報のみ。",
+      "captions": "未観察。",
+      "audio": "未観察。",
+      "transitions": "章区切りは確認。画面転換・ズーム等の映像演出は未観察。",
+      "retention": "章ごとに背景、証拠、人物特定へ情報を段階提示する構成（章タイトルに基づく分析仮説）。",
+      "ending": "最終章タイトルは「The Unreached Verdict」。結論の内容・CTAは未確認。",
+      "whatToLearn": "長尺ドキュメンタリーでは、導入・背景・証拠・人物特定・結末を章で分け、情報を段階的に提示する構成を検証する。",
+      "originality": "台本・映像・音声・固有表現は複製しない。公開概要欄から確認できる章構造のみ抽象化し、独自の資料と構成で制作する。"
+    }
+  ],
+  "reports": []
+}
