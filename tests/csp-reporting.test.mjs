@@ -50,6 +50,7 @@ test('reads and normalizes a streamed JSON report', async () => {
 
 test('rejects an oversized streamed report', async () => {
   const req = new EventEmitter();
+  req.resume = () => {};
   const pending = require('../csp-reporting').readReport(req);
   req.emit('data', Buffer.alloc(MAX_REPORT_BYTES + 1, 65));
   await assert.rejects(pending, error => error.statusCode === 413);
