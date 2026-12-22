@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const store = require('../app/creator-research-handoffs.js');
@@ -76,4 +79,25 @@ test('CSV includes a complete JSON payload and neutralizes spreadsheet formulas'
   assert.match(out, /"'=2\+2"/);
   assert.match(out, /payload_json/);
   assert.match(out, /research-handoff/);
+});
+
+test('Creator UI isolates Research intake and includes handoffs in schema-v3 full backups', () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const html = fs.readFileSync(path.join(here, '../app/creator-intelligence.html'), 'utf8');
+  assert.match(html, /creator-research-handoffs\.js/);
+  assert.match(html, /id="importResearchHandoff"/);
+  assert.match(html, /api\.merge\(rows,incoming\)/);
+  assert.match(html, /schema_version:3,channels:data\.channels,recipes:data\.recipes,reports,research_handoffs/);
+  assert.match(html, /x\.schema_version===2\|\|x\.schema_version===3/);
+  assert.match(html, /validateCollection\(x\.research_handoffs\)/);
+  assert.match(html, /creator-research-handoffs-updated/);
+});
+
+test('Research handoff intake accepts both one handoff and the exported collection backup', () => {
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const html = fs.readFileSync(path.join(here, '../app/creator-intelligence.html'), 'utf8');
+  assert.match(html, /if\(api\.validatePayload\(payload\)\)incoming=\[payload\]/);
+  assert.match(html, /mystery-lab-creator-research-handoff-collection/);
+  assert.match(html, /api\.validateCollection\(payload\.research_handoffs\)/);
+  assert.match(html, /Research連携CSV/);
 });
