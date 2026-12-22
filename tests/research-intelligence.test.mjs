@@ -1085,3 +1085,25 @@ test('dynamic KPI and insight selector labels are HTML-escaped', () => {
   assert.ok(insightOption, 'insight selector renderer exists');
   assert.ok(insightOption[0].includes("esc(caseName(x.case_id)+' / '+(x.segment||'セグメント未設定')+' / '+x.id+' / '+x.insight_problem)"), 'the complete user-controlled insight label is escaped once');
 });
+
+test('initiative insight option escapes stored customer text before HTML rendering', () => {
+  const select = { value: '', innerHTML: '' };
+  const data = { customer_insights: [{
+    id: 'INS-1',
+    case_id: 'CASE-A',
+    segment: 'Segment A',
+    insight_problem: '<img src=x onerror=alert(1)>'
+  }] };
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+  const { fn } = load('renderInitiativeOptions', {
+    data,
+    $: () => select,
+    caseName: () => 'Fixture case',
+    esc: escape
+  });
+  fn();
+  assert.doesNotMatch(select.innerHTML, /<img src=x onerror=alert\(1\)>/);
+  assert.match(select.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
+});
