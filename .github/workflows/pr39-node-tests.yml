@@ -8,6 +8,7 @@ on:
       - fix/creator-unknown-monthly-views-pr32-20261220
       - feat/research-kpi-readiness-warning-20261222
       - feat/research-handoff-ingestion-20261222
+      - security/remove-unverified-ip-header-trust-20261222
 
 permissions:
   contents: read

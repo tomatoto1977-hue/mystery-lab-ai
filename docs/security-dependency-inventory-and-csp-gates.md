@@ -51,3 +51,25 @@ The repository workflow `.github/workflows/pr39-node-tests.yml` currently runs o
 ## Integration follow-up — 2026-12-22
 
 This document was copied as the sole changed file onto `docs/pr43-csp-inventory-kpi-integration-20261222`, based on `feat/research-kpi-readiness-warning-20261222`. No application code, workflow file, or test file was copied from the divergent source branch. The documentation-only PR targets the KPI integration branch so the two previously approved integration lines can converge without reapplying PR #42's code changes. The workflow has a push trigger for the KPI integration branch, but no `pull_request` trigger; verify CI on the target-branch merge commit rather than treating a PR check as guaranteed. CSP runtime and real-device gates remain open.
+
+
+## 2026-12-22 security correction — do not trust unverified client-IP headers
+
+The Preview server previously keyed its IP login limiter directly from the request's `CF-Connecting-IP` header. Application code did not verify that the TCP peer was an authorized Cloudflare proxy, so the header alone was not sufficient evidence of a trusted client address. The prior test also supplied this header directly from a local test client and therefore proved only header parsing, not the production ingress trust boundary.
+
+The integration branch removes that IP-header trust path. The Preview login throttle is scoped only to the configured account name: five incorrect-password attempts for that exact account within 15 minutes trigger a 429 response for that account. Failed attempts using arbitrary, non-configured usernames do not consume the configured account's lockout budget, so username rotation cannot exhaust a process-wide counter and deny service to the legitimate account. Client-IP forwarding headers remain untrusted and are not used for identity or throttling. This is a narrow single-account Preview control, not a distributed or per-client IP rate limiter; production deployments still need a verified edge rate-limiting control appropriate to their ingress.
+
+Production readiness still requires a verified edge rate-limiting control or a documented trusted-proxy configuration for the actual Render ingress, plus multi-instance behavior. The aggregate counter is in-memory and per process. No claim is made that it is distributed or that it identifies individual clients. The revised test rotates both `CF-Connecting-IP` and `X-Forwarded-For` values and verifies they cannot evade the aggregate limit.
+
+CSP remains Report-Only pending a separate browser-observed migration plan; no strict enforcement change is included here.
+
+
+## Clarification — final login-throttle implementation at PR #46 HEAD
+
+This clarification supersedes the earlier wording above that refers to an aggregate failure counter or says the revised test evades an aggregate limit. At commit `ee6588c2b76df248f1df2b71b3f86e6ed245f54c`, the aggregate counter and all client-IP keyed counters have been removed. The only application-level throttle is a process-local counter keyed to the configured Preview username: five incorrect-password attempts for that configured username within 15 minutes return 429. Attempts using arbitrary usernames do not consume that counter. Neither `CF-Connecting-IP` nor `X-Forwarded-For` is used to identify or rate-limit a client.
+
+This avoids trusting unverified forwarding headers and avoids a global lockout caused by arbitrary usernames. It is not a per-client IP limiter, not a distributed limiter, and not a production-grade edge abuse control. Production still requires an independently verified edge rate limiter or a documented and tested trusted-proxy design, including multi-instance behavior.
+
+The test at this HEAD verifies that 160 arbitrary usernames with spoofed forwarding headers do not block a successful login for the configured Preview account, and separately verifies that five wrong passwords for the configured username trigger 429. It does not claim to test an aggregate or per-IP limit.
+
+CSP remains Report-Only. Static inventory shows inline script/style blocks across the app entry points, so enforcing the current strict policy would break existing pages without nonce/hash or refactoring. Browser-observed CSP violations and runtime network/storage behavior remain open release gates.
