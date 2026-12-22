@@ -46,6 +46,8 @@ function recordLoginFailure(username,now=Date.now()){
  loginFailures.set(key,{count,startedAt});
  return count;
 }
+
+
 function cookie(value,age){return COOKIE+'='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'}
 function send(res,status,body,extra={}){res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY,...extra});res.end(body)}
 function loginPage(msg=''){return '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Lab AI ログイン</title><style>body{font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#fffaf5;color:#493c36;margin:0;padding:24px}.card{max-width:420px;margin:10vh auto;background:white;border:1px solid #eadfd6;border-radius:16px;padding:22px}label{display:block;margin:14px 0 5px;font-size:13px}input{box-sizing:border-box;width:100%;padding:13px;border:1px solid #dfd4cb;border-radius:10px;font:inherit}button{margin-top:18px;padding:12px 18px;border:0;border-radius:10px;background:#f3a8b9;color:#422f33;font-weight:700}.error{color:#9a4040}</style><main class="card"><h1>Mystery Lab AI</h1><p>ログイン後7日間、このブラウザでログイン状態を保持します。</p>'+(msg?'<p class="error">'+msg+'</p>':'')+'<form method="post" action="/login"><label for="username">ユーザー名</label><input id="username" name="username" autocomplete="username" required maxlength="200"><label for="password">パスワード</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024"><button type="submit">ログイン</button></form></main></html>'}
@@ -59,9 +61,9 @@ const server=http.createServer(async(req,res)=>{
   if(!sameOrigin(req))return send(res,403,'Same-origin request required.');
   let f;try{f=await readForm(req)}catch{return send(res,413,'Request too large.')}
   const submittedUser=String(f.get('username')||'');
-  if(loginFailureCount(submittedUser)>=MAX_LOGIN_FAILURES)return send(res,429,'Too many login attempts. Try again later.',{'Retry-After':String(Math.ceil(LOGIN_WINDOW_MS/1000))});
+  if(submittedUser===USER&&loginFailureCount(USER)>=MAX_LOGIN_FAILURES)return send(res,429,'Too many login attempts. Try again later.',{'Retry-After':String(Math.ceil(LOGIN_WINDOW_MS/1000))});
   if(!safeEqual(submittedUser,USER)||!safeEqual(f.get('password')||'',PASSWORD)){
-   recordLoginFailure(submittedUser);
+   if(submittedUser===USER)recordLoginFailure(USER);
    return send(res,401,loginPage('ユーザー名またはパスワードが違います。'),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin'});
   }
   loginFailures.delete(crypto.createHash('sha256').update(submittedUser).digest('hex'));

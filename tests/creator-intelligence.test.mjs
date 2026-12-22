@@ -23,6 +23,7 @@ function boot(history = { raw: () => null, validate: () => true, replace() {}, r
   const document = {
     getElementById(id) { if (!elements.has(id)) elements.set(id, { id, value: '', innerHTML: '', textContent: '', listeners: {}, addEventListener(n, f) { this.listeners[n] = f; }, reset() {}, click() {} }); return elements.get(id); },
     querySelectorAll() { return []; },
+    addEventListener() {},
     createElement() { return { click() {}, set href(v) {}, set download(v) {} }; }
   };
   const alerts = [], downloads = [], blobs = [];
@@ -34,7 +35,7 @@ function boot(history = { raw: () => null, validate: () => true, replace() {}, r
     downloads.push(anchor);
     return anchor;
   };
-  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, window: { scrollTo() {}, location: { search }, CreatorAnalysisHistory: history }, setTimeout() {} });
+  vm.runInNewContext(script, { document, localStorage: storage, alert: m => alerts.push(String(m)), confirm: () => true, URL: TestURL, Blob, window: { scrollTo() {}, location: { search }, CreatorAnalysisHistory: history, addEventListener() {}, dispatchEvent() {}, CreatorResearchHandoffs: { read: () => [], validateCollection: rows => Array.isArray(rows) ? rows : null, write: () => true, merge: (a,b) => ({ok:true,rows:[...a,...b],added:b.length}), csv: () => '\\ufeff' } }, setTimeout() {} });
   return { elements, store, alerts, storage, downloads, blobs };
 }
 
@@ -388,7 +389,8 @@ test('Creator complete JSON backup exports channels, recipes, and analysis histo
   assert.equal(downloads[0].filename, 'creator-intelligence-backup.json');
   assert.equal(blobs.length, 1);
   const backup = JSON.parse(await blobs[0].text());
-  assert.equal(backup.schema_version, 2);
+  assert.equal(backup.schema_version, 3);
+  assert.deepEqual(Array.from(backup.research_handoffs), []);
   assert.ok(Array.isArray(backup.channels));
   assert.ok(Array.isArray(backup.recipes));
   assert.deepEqual(Array.from(backup.reports, row => row.id), ['report-1']);
@@ -439,7 +441,8 @@ test('sourced real-world sample backup imports and exports without losing channe
   elements.get('exportJson').listeners.click();
   assert.equal(downloads[0].filename, 'creator-intelligence-backup.json');
   const roundTrip = JSON.parse(await blobs[0].text());
-  assert.equal(roundTrip.schema_version, 2);
+  assert.equal(roundTrip.schema_version, 3);
+  assert.deepEqual(Array.from(roundTrip.research_handoffs), []);
   assert.equal(roundTrip.channels.length, 2);
   assert.equal(roundTrip.recipes.length, 1);
   assert.equal(roundTrip.recipes[0].channelId, roundTrip.channels[0].id);
