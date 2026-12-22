@@ -42,3 +42,8 @@ The strict current `script-src 'self'` and `style-src 'self'` directives do not 
 ## Remaining validation
 
 The following require an instrumented browser or a real iPhone Safari session and are not inferred from static HTML: actual request destinations and timing, CSP violation events, local-storage/IndexedDB behavior under iOS eviction conditions, and privacy/network behavior during user interactions. Do not mark those gates complete based on this inventory.
+
+
+## CI applicability for this documentation PR — 2026-12-22
+
+The repository workflow `.github/workflows/pr39-node-tests.yml` currently runs on `workflow_dispatch` or pushes to four explicitly named feature branches. It does not include `docs/security-dependency-inventory-20261222`, and it has no `pull_request` trigger. Therefore a missing Actions run for this documentation branch is expected from the checked workflow configuration; it is not a passing test result. No workflow was manually dispatched. The feature PR #42's successful run #34 remains separate evidence for its own exact HEAD and does not validate this documentation-only commit.
