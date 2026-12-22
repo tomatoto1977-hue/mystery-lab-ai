@@ -64,7 +64,10 @@ test('storage write verifies readback and preserves prior data on failure', () =
   const before = storage.getItem(key);
   const broken = {
     getItem: storage.getItem,
-    setItem: () => { throw new Error('quota'); },
+    setItem: (key, value) => {
+      if (String(value) !== before) throw new Error('quota');
+      values.set(key, String(value));
+    },
     removeItem: storage.removeItem
   };
   assert.throws(() => store.write(broken, key, [handoff('HANDOFF-2')]), /quota/);
