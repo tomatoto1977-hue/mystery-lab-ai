@@ -9,7 +9,8 @@
 <div class="notice"><b>ローカル運用 MVP v1.0</b> — チャンネルの月間再生数は、取得元・対象期間・取得日を記録して判定します。推定値を実測値として扱いません。外部サイトの自動巡回・スクレイピング・API接続は行いません。動画の構成や編集原則を抽象化して学び、他者の台本・映像・音源・固有表現を複製しないオリジナル制作プロンプトを作ります。保存はこのブラウザ内のみです。JSONバックアップを保管してください。</div>
 <div class="stats"><div class="stat"><b id="channelCount">0</b><span>登録チャンネル</span></div><div class="stat"><b id="qualifiedCount">0</b><span>月間3,000万再生以上（確認済み）</span></div><div class="stat"><b id="recipeCount">0</b><span>編集研究レシピ</span></div></div>
 <nav><button class="active" data-tab="discover">チャンネル調査</button><button data-tab="analyze">編集パターン研究</button><button data-tab="prompts">生成プロンプト</button><a href="research-intelligence.html">← Research Intelligence</a><a href="index.html">← Office</a></nav>
-<div class="toolbar"><button class="btn primary" id="exportJson">完全バックアップ(JSON)</button><button class="btn" id="importJson">JSON読込</button><button class="btn" id="exportCsv">CSV出力</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div><p class="small muted">完全バックアップには、チャンネル・編集レシピ・字幕分析レポートをまとめて保存します。旧形式のチャンネル/レシピJSONも読み込めます。</p>
+<div class="toolbar"><button class="btn primary" id="exportJson">完全バックアップ(JSON)</button><button class="btn" id="importJson">JSON読込</button><button class="btn" id="exportCsv">CSV出力</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div><p class="small muted">完全バックアップには、チャンネル・編集レシピ・字幕分析レポート・Research制作ブリーフをまとめて保存します。旧形式のチャンネル/レシピJSONも読み込めます。</p>
+<div class="panel full" id="researchHandoffPanel"><h2>Research Intelligence から受け取った制作ブリーフ</h2><p class="small muted">Researchの「Creator連携JSON」をここで読み込みます。既存のチャンネル・編集レシピ・分析履歴とは別領域に追加保存し、既存データを置き換えません。同じID・同じ内容は重複登録せず、同じIDで内容が異なる場合は安全のため拒否します。</p><div class="toolbar"><button class="btn primary" type="button" id="importResearchHandoff">Research連携JSONを追加</button><input id="researchHandoffFile" type="file" accept=".json,application/json" class="hidden"><button class="btn" type="button" id="exportResearchHandoffs">Research連携JSONを一括出力</button><button class="btn" type="button" id="exportResearchHandoffsCsv">Research連携CSV</button></div><div id="researchHandoffStatus" class="small muted" aria-live="polite">保存領域を確認しています。</div><div id="researchHandoffList" class="stack"></div></div>
 <section id="tab-discover"><div class="grid">
 <div class="panel"><h2>チャンネル候補を登録</h2><p class="small muted">YouTube検索や公開チャンネル統計ページで見つけた候補を記録します。候補の探索には下の検索リンクを利用できます。</p>
 <div class="toolbar"><a class="btn" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=most+viewed+shorts+channels">YouTubeで人気Shorts検索 ↗</a><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=YouTube+channel+monthly+views+30+million+Social+Blade">月間再生数を検索 ↗</a></div>
@@ -81,10 +82,10 @@
 <div class="panel"><h2>動画生成AIへ渡すプロンプト</h2><textarea id="promptOutput" class="prompt" placeholder="左側を入力して「生成プロンプトを作成」を押してください"></textarea><p class="small muted">出力は制作指示の下書きです。事実確認・権利確認・人間レビュー後に外部動画生成ツールへ手動で渡します。自動送信・自動生成・投稿はしません。</p></div>
 <div class="panel full"><h2>品質・権利チェック</h2><ul class="small"><li>参考チャンネルの「成功した理由」や編集上の一般原則を学び、作品固有の表現は再現しない。</li><li>台本、ナレーション、映像素材、BGM、効果音、ロゴ、キャラクター、独特なフレーズをコピーしない。</li><li>事実・推定・仮説を分け、ミステリーや事件では未確認情報を断定しない。</li><li>素材は自作・許諾済み・ライセンス確認済みを優先。引用・フェアユースを自動で保証しない。</li><li>生成AIの規約・商用利用条件・料金は利用時点で確認。無料利用を保証しない。</li></ul></div></div></section>
 <p class="footer">保存：ブラウザ内localStorage。端末・ブラウザをまたいだ同期はありません。外部データ取得、YouTube API、スクレイピング、動画生成、投稿は未接続。バックアップを定期的に書き出してください。</p></main>
-<script src="creator-analysis-engine.js"></script>
+<script src="creator-research-handoffs.js"></script><script src="creator-analysis-engine.js"></script>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id),KEY='mystery-lab-creator-intelligence-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''),now=()=>new Date().toISOString(),today=()=>new Date().toISOString().slice(0,10),uid=p=>p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+const $=id=>document.getElementById(id),KEY='mystery-lab-creator-intelligence-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''),RESEARCH_HANDOFF_KEY='mystery-lab-creator-research-handoffs-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''),now=()=>new Date().toISOString(),today=()=>new Date().toISOString().slice(0,10),uid=p=>p+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
 let data={schema_version:1,channels:[],recipes:[]},storageBlocked=false,importedResearchBrief=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const val=id=>$(id).value.trim(),set=(id,v)=>{$(id).value=v??''};
@@ -270,21 +271,23 @@ function safeDownloadFilename(name){return String(name||'download').replace(/[\\
 function buildChannelCsv(channels){const rows=[['channel','url','niche','monthly_views','period','source','source_url','metric_kind','checked_at','format'],...(Array.isArray(channels)?channels:[]).map(c=>[c.name,c.url,c.niche,c.monthlyViews,c.metricPeriod,c.metricSource,c.metricUrl,c.metricKind,c.metricDate,c.format])];return '\ufeff'+rows.map(row=>row.map(v=>{let s=String(v??'');if(/^[\s\u0000-\u001f]*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}).join(',')).join('\r\n')}
 function download(name,content,type){const safe=safeDownloadFilename(name),a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=safe;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 $('downloadPrompt').addEventListener('click',()=>{if(!$('promptOutput').value&&!buildPrompt())return;download('creator-video-prompt.md',$('promptOutput').value,'text/markdown;charset=utf-8')});
-$('exportJson').addEventListener('click',()=>{try{if(storageBlocked)throw Error('チャンネル/編集レシピの保存データを保護中です');const reports=window.CreatorAnalysisHistory.exportReports();const backup={schema_version:2,channels:data.channels,recipes:data.recipes,reports};download('creator-intelligence-backup.json',JSON.stringify(backup,null,2),'application/json')}catch(err){alert('完全バックアップを作成できません：'+err.message)}});
+$('exportJson').addEventListener('click',()=>{try{if(storageBlocked)throw Error('チャンネル/編集レシピの保存データを保護中です');const reports=window.CreatorAnalysisHistory.exportReports();const research_handoffs=window.CreatorResearchHandoffs.read(localStorage,RESEARCH_HANDOFF_KEY);const backup={schema_version:3,channels:data.channels,recipes:data.recipes,reports,research_handoffs};download('creator-intelligence-backup.json',JSON.stringify(backup,null,2),'application/json')}catch(err){alert('完全バックアップを作成できません：'+err.message)}});
 $('importJson').addEventListener('click',()=>$('fileInput').click());
 $('fileInput').addEventListener('change',async e=>{
  const f=e.target.files&&e.target.files[0];if(!f)return;
  if(f.size>5*1024*1024){alert('JSONは5MB以下にしてください。');e.target.value='';return}
- let previousLibraryRaw,previousReportsRaw,snapshotsReady=false;
- let libraryWrite=false,reportsWrite=false;
+ let previousLibraryRaw,previousReportsRaw,previousResearchRaw,snapshotsReady=false;
+ let libraryWrite=false,reportsWrite=false,researchWrite=false;
  try{
   previousLibraryRaw=localStorage.getItem(KEY);
   previousReportsRaw=window.CreatorAnalysisHistory.raw();
+  previousResearchRaw=localStorage.getItem(RESEARCH_HANDOFF_KEY);
   snapshotsReady=true;
-  const x=JSON.parse(await f.text()),isComposite=x&&x.schema_version===2;
+  const x=JSON.parse(await f.text()),isComposite=x&&(x.schema_version===2||x.schema_version===3),isResearchComposite=x&&x.schema_version===3;
   const valid=validateLibrary(isComposite?{schema_version:1,channels:x.channels,recipes:x.recipes}:x);
   if(!valid)throw Error('チャンネル/レシピの形式、必須項目、重複ID、日付、数値、HTTPS URL、または参照が不正です');
-  let importedReports=null;
+  let importedReports=null,importedResearchHandoffs=null;
+  if(isResearchComposite){importedResearchHandoffs=window.CreatorResearchHandoffs.validateCollection(x.research_handoffs);if(!importedResearchHandoffs)throw Error('Research連携データの形式、必須項目、重複ID、または件数が不正です');}
   if(isComposite){
    if(!window.CreatorAnalysisHistory.validate(x.reports))throw Error('分析レポートの形式、必須項目、またはID重複が不正です');
    if(!confirm('チャンネル・編集レシピ・分析レポートを、このバックアップの内容に置き換えます。現在の保存データはバックアップしてありますか？')){e.target.value='';return}
@@ -294,8 +297,9 @@ $('fileInput').addEventListener('change',async e=>{
   localStorage.setItem(KEY,libraryRaw);libraryWrite=true;
   if(localStorage.getItem(KEY)!==libraryRaw)throw Error('チャンネル/レシピの保存確認に失敗しました');
   if(isComposite){window.CreatorAnalysisHistory.replace(importedReports);reportsWrite=true}
+  if(isResearchComposite){window.CreatorResearchHandoffs.write(localStorage,RESEARCH_HANDOFF_KEY,importedResearchHandoffs);researchWrite=true}
   data=valid;storageBlocked=false;render();
-  alert(isComposite?'完全バックアップを復元しました（チャンネル '+valid.channels.length+'件・編集レシピ '+valid.recipes.length+'件・分析レポート '+importedReports.length+'件）。':'旧形式のバックアップを復元しました（チャンネル・編集レシピ）。分析履歴は変更していません。');
+  alert(isResearchComposite?'完全バックアップを復元しました（チャンネル '+valid.channels.length+'件・編集レシピ '+valid.recipes.length+'件・分析レポート '+importedReports.length+'件・Research制作ブリーフ '+importedResearchHandoffs.length+'件）。':isComposite?'完全バックアップを復元しました（チャンネル '+valid.channels.length+'件・編集レシピ '+valid.recipes.length+'件・分析レポート '+importedReports.length+'件）。':'旧形式のバックアップを復元しました（チャンネル・編集レシピ）。分析履歴は変更していません。');
  }catch(err){
   if(!snapshotsReady){
    storageBlocked=true;
@@ -304,6 +308,7 @@ $('fileInput').addEventListener('change',async e=>{
    let rollbackOK=true;
    if(libraryWrite){try{if(previousLibraryRaw===null)localStorage.removeItem(KEY);else localStorage.setItem(KEY,previousLibraryRaw);if(localStorage.getItem(KEY)!==previousLibraryRaw)rollbackOK=false}catch(e2){rollbackOK=false}}
    if(reportsWrite||window.CreatorAnalysisHistory.raw()!==previousReportsRaw){try{window.CreatorAnalysisHistory.restore(previousReportsRaw)}catch(e2){rollbackOK=false}}
+   if(researchWrite){try{if(previousResearchRaw===null)localStorage.removeItem(RESEARCH_HANDOFF_KEY);else localStorage.setItem(RESEARCH_HANDOFF_KEY,previousResearchRaw);if(localStorage.getItem(RESEARCH_HANDOFF_KEY)!==previousResearchRaw)rollbackOK=false}catch(e2){rollbackOK=false}}
    if(!rollbackOK){storageBlocked=true;alert('復元に失敗し、元データの完全な復元を確認できません。以後の編集を停止しました。別のバックアップを保持して、状態を確認してください。')}
    else{data=validateLibrary(previousLibraryRaw?JSON.parse(previousLibraryRaw):{schema_version:1,channels:[],recipes:[]})||data;render();alert('復元を中止しました：'+err.message+' 元の保存データは維持されています。')}
   }
@@ -485,4 +490,36 @@ $('analysisJsonFile').addEventListener('change',async e=>{
 });
 load();renderHistory();
 })();
-</script></body></html>
+</script>
+<script>
+(()=>{'use strict';
+const KEY='mystery-lab-creator-research-handoffs-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''),api=window.CreatorResearchHandoffs,$=id=>document.getElementById(id);
+if(!api){$('researchHandoffStatus').textContent='Research連携モジュールを読み込めませんでした。既存データは変更していません。';return}
+let rows=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+ $('researchHandoffStatus').textContent='保存済みResearch制作ブリーフ：'+rows.length+'件（Creator既存ライブラリとは独立保存）';
+ $('researchHandoffList').innerHTML=rows.length?rows.map(x=>'<article class="item"><h3>'+esc(x.handoff.title)+'</h3><div class="meta">'+esc(x.handoff.id)+' · '+esc(x.handoff.status||'status未設定')+' · '+esc(x.exported_at||'出力日時未記録')+'</div><p><b>施策：</b>'+esc(x.strategy.title)+'<br><b>案件：</b>'+esc(x.research.case?.title||x.provenance.case_id)+'<br><b>出典：</b>'+esc(x.research.sources?.length||0)+'件 · <b>顧客インサイト：</b>'+esc(x.research.customer_insights?.length||0)+'件 · <b>KPI実測：</b>'+esc(x.research.kpi_results?.length||0)+'件 · <b>学習：</b>'+esc(x.research.learning_records?.length||0)+'件</p><details><summary>内容・根拠の詳細</summary><pre class="small" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(x,null,2))+'</pre></details><div class="item-actions"><button class="btn" type="button" data-export-research-handoff="'+esc(x.handoff.id)+'">このブリーフをJSON出力</button></div></article>').join(''):'<div class="empty">Research連携ブリーフはまだありません。Research Intelligenceで「Creator連携JSON」を出力し、ここから読み込んでください。</div>';
+}
+function refresh(){rows=api.read(localStorage,KEY);render()}
+$('importResearchHandoff').addEventListener('click',()=>$('researchHandoffFile').click());
+$('researchHandoffFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  if(file.size>api.MAX_BYTES)throw Error('JSONは5MB以下にしてください。');
+  const payload=JSON.parse(await file.text());
+  if(!api.validatePayload(payload))throw Error('Research連携JSONの形式または必須項目が不正です。');
+  const merged=api.merge(rows,[payload]);
+  if(!merged.ok){if(merged.error==='id_conflict')throw Error('同じIDの別内容が既にあります。既存データを上書きせず、今回の追加を中止しました。');throw Error('重複・件数上限・形式の問題で追加できません。')}
+  if(merged.added===0){$('researchHandoffStatus').textContent='同一ID・同一内容のブリーフは既に保存済みです。重複登録は行いません。';}
+  else{api.write(localStorage,KEY,merged.rows);refresh();$('researchHandoffStatus').textContent='Research制作ブリーフを'+merged.added+'件追加し、保存先への読戻しを確認しました。既存Creatorライブラリは変更していません。';}
+ }catch(err){$('researchHandoffStatus').textContent='追加を中止しました：'+err.message+' 既存Creatorライブラリと保存済みResearchブリーフは変更していません。';}
+ e.target.value='';
+});
+$('exportResearchHandoffs').addEventListener('click',()=>{try{const current=api.read(localStorage,KEY);const backup={schema_version:1,type:'mystery-lab-creator-research-handoff-collection',exported_at:new Date().toISOString(),research_handoffs:current};download('creator-research-handoffs.json',JSON.stringify(backup,null,2),'application/json')}catch(err){$('researchHandoffStatus').textContent='出力できません：'+err.message}});
+$('exportResearchHandoffsCsv').addEventListener('click',()=>{try{download('creator-research-handoffs.csv',api.csv(api.read(localStorage,KEY)),'text/csv;charset=utf-8')}catch(err){$('researchHandoffStatus').textContent='CSV出力できません：'+err.message}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-export-research-handoff]');if(!b)return;const row=rows.find(x=>x.handoff.id===b.dataset.exportResearchHandoff);if(row)download('research-handoff-'+row.handoff.id+'.json',JSON.stringify(row,null,2),'application/json')});
+try{refresh()}catch(err){$('researchHandoffStatus').textContent='保存データの検証に失敗しました。元データを上書きせず保護しています：'+err.message}
+})();
+</script>
+</body></html>
