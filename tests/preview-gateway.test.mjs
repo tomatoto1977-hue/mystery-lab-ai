@@ -79,6 +79,19 @@ test('authenticated HTML receives a fresh CSP nonce on inline script and style b
  const htmlFile=path.join(root,'app','nonce-test.html');await writeFile(htmlFile,'<!doctype html><html><head><style>.x{color:red}</style></head><body><script>window.ok=true</script><script src="/asset.js"></script></body></html>');
  const r=await fetch(base+'/nonce-test.html',{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);
  const policy=r.headers.get('content-security-policy-report-only');const nonce=policy.match(/'nonce-([^']+)'/);assert.ok(nonce);
- const html=await r.text();assert.ok(html.includes('<style nonce="'+nonce[1]+'">'));assert.ok(html.includes('<script nonce="'+nonce[1]+'">window.ok=true'));
+ const html=await r.text();assert.ok(html.includes('<style nonce="'+nonce[1]+'">'));assert.ok(html.includes('<script nonce="'+nonce[1]+'">window.ok=true'));assert.ok(html.includes('<script src="/asset.js"></script>'));assert.ok(!html.includes('<script src="/asset.js" nonce='));
  const second=await fetch(base+'/nonce-test.html',{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.notEqual(second.headers.get('content-security-policy-report-only').match(/'nonce-([^']+)'/)[1],nonce[1]);
+});
+
+test('unauthenticated login page receives a matching response nonce',async()=>{
+ const r=await fetch(base+'/login');assert.equal(r.status,200);const policy=r.headers.get('content-security-policy-report-only');const nonce=policy.match(/'nonce-([^']+)'/);assert.ok(nonce);const html=await r.text();assert.ok(html.includes('<style nonce="'+nonce[1]+'">'));
+});
+
+test('CSP report receiver applies a global bounded request rate',async()=>{
+ for(let i=0;i<120;i++){
+  const r=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
+  assert.equal(r.status,204);
+ }
+ const limited=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'application/json'},body:'{}'});
+ assert.equal(limited.status,429);assert.ok(Number(limited.headers.get('retry-after'))>=1);
 });
