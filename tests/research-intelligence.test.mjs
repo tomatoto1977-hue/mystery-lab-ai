@@ -44,6 +44,28 @@ function load(name, globals = {}) {
   return { fn: vm.runInContext('(' + extractFunction(name) + ')', context), context };
 }
 
+test('Research source URLs allow blank or credential-free HTTPS only', () => {
+  const { fn: validSourceUrl } = load('validSourceUrl', { URL });
+  assert.equal(validSourceUrl(''), true);
+  assert.equal(validSourceUrl('   '), true);
+  assert.equal(validSourceUrl('https://example.com/report?id=1'), true);
+  assert.equal(validSourceUrl('http://example.com/report'), false);
+  assert.equal(validSourceUrl('javascript:alert(1)'), false);
+  assert.equal(validSourceUrl('data:text/html,hello'), false);
+  assert.equal(validSourceUrl('https://user:pass@example.com/'), false);
+  assert.equal(validSourceUrl('not a URL'), false);
+});
+
+test('Research source form validates HTTPS before saving', () => {
+  const start = html.indexOf("$('sourceForm').addEventListener('submit'");
+  const end = html.indexOf("$('marketForm').addEventListener('submit'", start);
+  assert.ok(start >= 0 && end > start, 'source form submit handler exists');
+  const handler = html.slice(start, end);
+  assert.match(handler, /validSourceUrl\(s\.url\)/);
+  assert.match(handler, /出典URLは認証情報を含まないHTTPS URL/);
+  assert.ok(handler.indexOf('validSourceUrl(s.url)') < handler.indexOf('data.sources.push(s)'));
+});
+
 test('schema-v1 accepts a valid minimal backup and rejects malformed core collections', () => {
   const { fn: valid } = load('valid');
   assert.equal(valid({ schema_version: 1, cases: [], sources: [], claims: [] }), true);
@@ -980,4 +1002,130 @@ test('initiative insight options escape hostile imported segment and problem tex
   render();
   assert.ok(output.innerHTML.includes('&lt;img src=x onerror=alert(1)&gt;'));
   assert.ok(!output.innerHTML.includes(payload));
+});
+
+
+test('Creator handoff JSON export carries only linked same-case evidence and KPI learning chain', () => {
+  assert.match(html, /data-export-handoff-json=/);
+  const start = script.indexOf('if(b.dataset.exportHandoffJson){');
+  const end = script.indexOf('if(b.dataset.exportHandoff){', start);
+  assert.ok(start >= 0 && end > start, 'Creator handoff JSON export handler exists');
+  const handler = script.slice(start, end);
+  assert.match(handler, /y\.case_id===x\.case_id&&insightIds\.includes\(y\.id\)/);
+  assert.match(handler, /y\.case_id===x\.case_id&&sourceIds\.has\(y\.id\)/);
+  assert.match(handler, /y\.case_id===x\.case_id&&y\.strategy_id===st\.id/);
+  assert.match(handler, /kpiIds\.has\(y\.kpi_result_id\)/);
+  assert.match(handler, /kpis\.forEach\(y=>\{if\(y\.source_id\)sourceIds\.add\(y\.source_id\)\}\)/);
+  assert.ok(handler.indexOf('kpis.forEach') < handler.indexOf('const sources='), 'KPI evidence IDs are added before same-case source filtering');
+  assert.match(handler, /type:'mystery-lab-research-handoff'/);
+  assert.match(handler, /String\(x\.id\)\.replace\(\/\[\^a-zA-Z0-9_-\]\/g,'_'\)/);
+  assert.match(handler, /sources,customer_insights:insights,market_observations:markets,kpi_results:kpis,learning_records:learning/);
+});
+
+
+test('KPI readiness guidance flags missing setup fields without blocking draft entry', () => {
+  const values = {
+    strategyKpi: { value: '' },
+    strategyKpiDef: { value: '' },
+    strategyBaseline: { value: '' },
+    strategyTarget: { value: '' },
+    strategyWindow: { value: '' },
+    strategyKpiReadiness: {
+      textContent: '',
+      attributes: {},
+      setAttribute(key, value) { this.attributes[key] = value; },
+      addEventListener() {}
+    }
+  };
+  const update = load('updateStrategyKpiReadiness', { $: id => values[id] }).fn;
+  update();
+  assert.match(values.strategyKpiReadiness.textContent, /主KPI/);
+  assert.match(values.strategyKpiReadiness.textContent, /KPI定義/);
+  assert.match(values.strategyKpiReadiness.textContent, /このまま下書き保存できます/);
+  assert.equal(values.strategyKpiReadiness.attributes['data-readiness'], 'incomplete');
+
+  values.strategyKpi.value = '3秒視聴維持率';
+  values.strategyKpiDef.value = '3秒時点視聴者数 ÷ 動画開始数 × 100。公式定義を確認';
+  values.strategyBaseline.value = '未計測';
+  values.strategyTarget.value = '基準値取得後に設定';
+  values.strategyWindow.value = '公開日から終了日まで';
+  update();
+  assert.match(values.strategyKpiReadiness.textContent, /人間が確認/);
+  assert.equal(values.strategyKpiReadiness.attributes['data-readiness'], 'entered');
+});
+
+
+test('saved KPI result editor loads the existing record without changing its identity', () => {
+  const row = {
+    id: 'KPI-EDIT-1', strategy_id: 'ST-1', case_id: 'CASE-1',
+    value: '4.6%', unit: 'CTR', period_start: '2026-12-01',
+    period_end: '2026-12-07', source_id: 'SRC-1',
+    decision: 'mixed', notes: 'small sample', created_at: '2026-12-08T00:00:00Z'
+  };
+  const elements = Object.fromEntries([
+    'resultRecordId','resultStrategy','resultValue','resultUnit',
+    'resultStart','resultEnd','resultSource','resultDecision','resultNotes','kpiResultForm'
+  ].map(id => [id, { value: '', scrollIntoView() {} }]));
+  const { fn: edit } = load('beginKpiEdit', {
+    data: { kpi_results: [row] },
+    $: id => elements[id],
+    renderKpiResults() {}
+  });
+  assert.equal(edit('KPI-EDIT-1'), true);
+  assert.equal(elements.resultRecordId.value, 'KPI-EDIT-1');
+  assert.equal(elements.resultStrategy.value, 'ST-1');
+  assert.equal(elements.resultValue.value, '4.6%');
+  assert.equal(elements.resultUnit.value, 'CTR');
+  assert.equal(elements.resultStart.value, '2026-12-01');
+  assert.equal(elements.resultEnd.value, '2026-12-07');
+  assert.equal(elements.resultSource.value, 'SRC-1');
+  assert.equal(elements.resultDecision.value, 'mixed');
+  assert.equal(elements.resultNotes.value, 'small sample');
+  assert.equal(edit('MISSING'), false);
+});
+
+test('KPI result save updates the selected record and preserves its original creation timestamp', () => {
+  const start = script.indexOf("$('kpiResultForm').addEventListener('submit'");
+  const end = script.indexOf("function renderHandoffLearning", start);
+  assert.ok(start >= 0 && end > start, 'KPI result submit handler exists');
+  const handler = script.slice(start, end);
+  assert.match(handler, /const editingId=\$\('resultRecordId'\)\.value/);
+  assert.match(handler, /created_at:old\?\.created_at\|\|now\(\)/);
+  assert.match(handler, /if\(old\)data\.kpi_results=data\.kpi_results\.map/);
+  assert.match(handler, /else data\.kpi_results\.push\(row\)/);
+  assert.match(script, /data-edit-kpi=/);
+  assert.match(script, /if\(b\.dataset\.editKpi\)\{beginKpiEdit/);
+});
+
+
+test('dynamic KPI and insight selector labels are HTML-escaped', () => {
+  const learningOption = script.match(/\$\('learningResult'\)\.innerHTML[\s\S]*?;if\(data\.kpi_results\.some/);
+  assert.ok(learningOption, 'learning result selector renderer exists');
+  assert.ok(learningOption[0].includes("esc((st?.title||'施策不明')+' · '+x.value+' '+x.unit+' · '+x.period_start+'〜'+x.period_end)"), 'the complete KPI label is escaped once');
+
+  const insightOption = script.match(/sel\.innerHTML='<option value="">顧客インサイトを選択<\/option>'[\s\S]*?\.join\(''\);/);
+  assert.ok(insightOption, 'insight selector renderer exists');
+  assert.ok(insightOption[0].includes("esc(caseName(x.case_id)+' / '+(x.segment||'セグメント未設定')+' / '+x.id+' / '+x.insight_problem)"), 'the complete user-controlled insight label is escaped once');
+});
+
+test('initiative insight option escapes stored customer text before HTML rendering', () => {
+  const select = { value: '', innerHTML: '' };
+  const data = { customer_insights: [{
+    id: 'INS-1',
+    case_id: 'CASE-A',
+    segment: 'Segment A',
+    insight_problem: '<img src=x onerror=alert(1)>'
+  }] };
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+  const { fn } = load('renderInitiativeOptions', {
+    data,
+    $: () => select,
+    caseName: () => 'Fixture case',
+    esc: escape
+  });
+  fn();
+  assert.doesNotMatch(select.innerHTML, /<img src=x onerror=alert\(1\)>/);
+  assert.match(select.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
 });

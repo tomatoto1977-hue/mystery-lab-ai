@@ -1,0 +1,35 @@
+name: "PR #39 Node tests"
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - fix/preview-logout-control-20261221
+      - fix/creator-unknown-monthly-views-pr32-20261220
+      - feat/research-kpi-readiness-warning-20261222
+      - feat/research-handoff-ingestion-20261222
+      - security/remove-unverified-ip-header-trust-20261222
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr39-node-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  node-tests:
+    name: Run Node test suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Show runtime
+        run: node --version
+      - name: Run all repository Node tests
+        run: node --test tests/*.test.mjs

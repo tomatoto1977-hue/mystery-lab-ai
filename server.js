@@ -46,6 +46,8 @@ function recordLoginFailure(username,now=Date.now()){
  loginFailures.set(key,{count,startedAt});
  return count;
 }
+
+
 function cookie(value,age){return COOKIE+'='+value+'; Path=/; Max-Age='+age+'; HttpOnly; Secure; SameSite=Strict'}
 function send(res,status,body,extra={}){res.writeHead(status,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY,...extra});res.end(body)}
 function loginPage(msg=''){return '<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mystery Lab AI ログイン</title><style>body{font:16px -apple-system,BlinkMacSystemFont,sans-serif;background:#fffaf5;color:#493c36;margin:0;padding:24px}.card{max-width:420px;margin:10vh auto;background:white;border:1px solid #eadfd6;border-radius:16px;padding:22px}label{display:block;margin:14px 0 5px;font-size:13px}input{box-sizing:border-box;width:100%;padding:13px;border:1px solid #dfd4cb;border-radius:10px;font:inherit}button{margin-top:18px;padding:12px 18px;border:0;border-radius:10px;background:#f3a8b9;color:#422f33;font-weight:700}.error{color:#9a4040}</style><main class="card"><h1>Mystery Lab AI</h1><p>ログイン後7日間、このブラウザでログイン状態を保持します。</p>'+(msg?'<p class="error">'+msg+'</p>':'')+'<form method="post" action="/login"><label for="username">ユーザー名</label><input id="username" name="username" autocomplete="username" required maxlength="200"><label for="password">パスワード</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024"><button type="submit">ログイン</button></form></main></html>'}
@@ -59,9 +61,9 @@ const server=http.createServer(async(req,res)=>{
   if(!sameOrigin(req))return send(res,403,'Same-origin request required.');
   let f;try{f=await readForm(req)}catch{return send(res,413,'Request too large.')}
   const submittedUser=String(f.get('username')||'');
-  if(loginFailureCount(submittedUser)>=MAX_LOGIN_FAILURES)return send(res,429,'Too many login attempts. Try again later.',{'Retry-After':String(Math.ceil(LOGIN_WINDOW_MS/1000))});
+  if(submittedUser===USER&&loginFailureCount(USER)>=MAX_LOGIN_FAILURES)return send(res,429,'Too many login attempts. Try again later.',{'Retry-After':String(Math.ceil(LOGIN_WINDOW_MS/1000))});
   if(!safeEqual(submittedUser,USER)||!safeEqual(f.get('password')||'',PASSWORD)){
-   recordLoginFailure(submittedUser);
+   if(submittedUser===USER)recordLoginFailure(USER);
    return send(res,401,loginPage('ユーザー名またはパスワードが違います。'),{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'same-origin'});
   }
   loginFailures.delete(crypto.createHash('sha256').update(submittedUser).digest('hex'));
@@ -79,7 +81,15 @@ const server=http.createServer(async(req,res)=>{
  if(pathname.includes('\\\\')||pathname.split('/').some(p=>p.startsWith('.')))return send(res,404,'Not found.');
  const target=path.resolve(ROOT,'.'+pathname);if(target!==ROOT&&!target.startsWith(ROOT+path.sep))return send(res,404,'Not found.');
  try{let file=target;if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');const stat=fs.statSync(file);if(!stat.isFile())return send(res,404,'Not found.');const rr=fs.realpathSync(ROOT),rf=fs.realpathSync(file);if(rf!==rr&&!rf.startsWith(rr+path.sep))return send(res,404,'Not found.');
- const h={'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Content-Length':stat.size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY};if(req.headers['x-forwarded-proto']==='https')h['Strict-Transport-Security']='max-age=31536000; includeSubDomains';res.writeHead(200,h);if(req.method==='HEAD')return res.end();fs.createReadStream(rf).pipe(res)
+ const h={'Content-Type':MIME[path.extname(file).toLowerCase()]||'application/octet-stream','Content-Length':stat.size,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY','Cross-Origin-Resource-Policy':'same-origin','Permissions-Policy':'camera=(), microphone=(), geolocation=()','Content-Security-Policy-Report-Only':CSP_REPORT_ONLY};if(req.headers['x-forwarded-proto']==='https')h['Strict-Transport-Security']='max-age=31536000; includeSubDomains';if(path.extname(file).toLowerCase()==='.html'){
+ // Same-origin referrers are needed for Safari's Origin: null form POST fallback.
+ h['Referrer-Policy']='same-origin';
+ const html=fs.readFileSync(rf,'utf8');
+ const logout='<form method="post" action="/logout" aria-label="ログアウト" style="position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;margin:0"><button type="submit" style="min-height:44px;padding:10px 16px;border:1px solid #d8a7b1;border-radius:999px;background:#fff;color:#493c36;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.14)">ログアウト</button></form>';
+ const rendered=/<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,logout+'</body>'):html+logout;
+ const body=Buffer.from(rendered,'utf8');h['Content-Length']=body.length;res.writeHead(200,h);if(req.method==='HEAD')return res.end();return res.end(body);
+ }
+ res.writeHead(200,h);if(req.method==='HEAD')return res.end();fs.createReadStream(rf).pipe(res)
  }catch{return send(res,404,'Not found.')}
 });
 server.listen(PORT,'0.0.0.0',()=>process.stdout.write('Mystery Lab AI session-auth preview server listening.\\n'));
