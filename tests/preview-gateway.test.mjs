@@ -66,3 +66,19 @@ test('Safari logout rejects Origin null with cross-origin Referer',async()=>{con
 
 test('authenticated HTML includes a visible same-origin POST logout control',async()=>{const r=await fetch(base,{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);const html=await r.text();assert.match(html,/<form method="post" action="\/logout"/i);assert.match(html,/aria-label="ログアウト"/);assert.match(html,/ログアウト/)});
 
+
+test('CSP report route validates method, content type, JSON and body size',async()=>{
+ let r=await fetch(base+'/csp-report',{method:'GET'});assert.equal(r.status,405);assert.equal(r.headers.get('allow'),'POST');
+ r=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'text/plain'},body:'{}'});assert.equal(r.status,415);
+ r=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'application/json'},body:'{' });assert.equal(r.status,400);
+ r=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'application/json'},body:'"'+'x'.repeat(16*1024)+'"'});assert.equal(r.status,413);
+ r=await fetch(base+'/csp-report',{method:'POST',headers:{'content-type':'application/csp-report'},body:JSON.stringify({'csp-report':{'document-uri':'https://example.test/path?private=1','blocked-uri':'https://cdn.example/a.js?token=hidden','effective-directive':'script-src'}})});assert.equal(r.status,204);
+});
+
+test('authenticated HTML receives a fresh CSP nonce on inline script and style blocks',async()=>{
+ const htmlFile=path.join(root,'app','nonce-test.html');await writeFile(htmlFile,'<!doctype html><html><head><style>.x{color:red}</style></head><body><script>window.ok=true</script><script src="/asset.js"></script></body></html>');
+ const r=await fetch(base+'/nonce-test.html',{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);
+ const policy=r.headers.get('content-security-policy-report-only');const nonce=policy.match(/'nonce-([^']+)'/);assert.ok(nonce);
+ const html=await r.text();assert.ok(html.includes('<style nonce="'+nonce[1]+'">'));assert.ok(html.includes('<script nonce="'+nonce[1]+'">window.ok=true'));
+ const second=await fetch(base+'/nonce-test.html',{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.notEqual(second.headers.get('content-security-policy-report-only').match(/'nonce-([^']+)'/)[1],nonce[1]);
+});
