@@ -1,0 +1,53 @@
+
+
+## Expanded static route inventory — 2026-12-22
+
+The complete Git tree at audited revision `b912bd28f2c71298c6aacb69304c8b7c6c099b06` returned `truncated=false` and contained five HTML files under `app/`:
+
+- `app/index.html`: Office shell; the external script/style/font dependencies listed above. Inline script/style blocks are present.
+- `app/Mystery_Lab_AI_safe-demo_v1.1.html`: same Tailwind 3.4.17, Chart.js 4.4.1, Lucide 0.460.0, and Google Fonts declarations as the Office shell; inline script/style blocks are present. Treat this as a separately addressable HTML entry point even if it is a legacy/safe-demo artifact.
+- `app/research-intelligence.html`: no external script, stylesheet, iframe, or image URL declarations found in the inspected HTML; one inline script block and one inline style block are present.
+- `app/creator-intelligence.html`: no external script/stylesheet/iframe declarations found. Two HTTPS links point to YouTube and Google search pages for user-initiated navigation; these are links, not automatically loaded third-party assets. One inline style block and two inline script blocks are present.
+- `app/video-studio.html`: no external script, stylesheet, iframe, or image URL declarations found in the inspected HTML; one inline script block and one inline style block are present.
+
+Local supporting scripts inspected: `app/creator-research-handoffs.js` and `app/creator-analysis-engine.js`; neither declares external origins in the source inspected. This is a static source inventory only. It does not capture runtime requests, dynamically constructed URLs, browser extensions, redirects, or user-triggered navigation.
+
+## Updated scope limits
+
+- The earlier Office-only external dependency list is also present in the legacy safe-demo HTML. It is not accurate to treat the Office shell as the only HTML entry point using those dependencies.
+- Research, Creator, and Video Studio still contain inline script/style blocks. A strict `script-src 'self'; style-src 'self'` policy would block those inline blocks absent a nonce/hash or refactor, even where no third-party asset is declared.
+- Creator's YouTube/Google links are user-click navigation and should not be mistaken for passive page-load requests.
+- The repository has no `package.json` or package-manager lockfile in the complete tree at this revision; this only means there is no lockfile-based npm dependency graph to export from these files. CDN assets remain a separate browser dependency inventory.
+
+## CSP implementation detail confirmed in `server.js`
+
+The response helper applies `Content-Security-Policy-Report-Only` to HTML and non-HTML responses. The policy is held in a single constant:
+
+`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'`
+
+There is no `report-uri` or `report-to` directive in this constant. Report-Only without a reporting destination does not provide a central violation telemetry stream. The login page is generated inline by the server and includes inline CSS; the same response helper applies the policy there as well. Do not infer that the current header provides effective violation monitoring.
+
+Static inline block counts in the inspected app HTML (counts are block tags, not inline event attributes):
+
+| Entry point | Inline script blocks | Inline style blocks |
+|---|---:|---:|
+| `index.html` | 1 | 1 |
+| `Mystery_Lab_AI_safe-demo_v1.1.html` | 1 | 1 |
+| `research-intelligence.html` | 1 | 1 |
+| `creator-intelligence.html` | 2 | 1 |
+| `video-studio.html` | 1 | 1 |
+
+The strict current `script-src 'self'` and `style-src 'self'` directives do not authorize these inline blocks. Since the policy is Report-Only, this is a reported-policy mismatch rather than proof that the current Preview is actively blocking them. An enforcing migration must account for the generated login page as well as every app entry point.
+
+## Remaining validation
+
+The following require an instrumented browser or a real iPhone Safari session and are not inferred from static HTML: actual request destinations and timing, CSP violation events, local-storage/IndexedDB behavior under iOS eviction conditions, and privacy/network behavior during user interactions. Do not mark those gates complete based on this inventory.
+
+
+## CI applicability for this documentation PR — 2026-12-22
+
+The repository workflow `.github/workflows/pr39-node-tests.yml` currently runs on `workflow_dispatch` or pushes to four explicitly named feature branches. It does not include `docs/security-dependency-inventory-20261222`, and it has no `pull_request` trigger. Therefore a missing Actions run for this documentation branch is expected from the checked workflow configuration; it is not a passing test result. No workflow was manually dispatched. The feature PR #42's successful run #34 remains separate evidence for its own exact HEAD and does not validate this documentation-only commit.
+
+## Integration follow-up — 2026-12-22
+
+This document was copied as the sole changed file onto `docs/pr43-csp-inventory-kpi-integration-20261222`, based on `feat/research-kpi-readiness-warning-20261222`. No application code, workflow file, or test file was copied from the divergent source branch. The documentation-only PR targets the KPI integration branch so the two previously approved integration lines can converge without reapplying PR #42's code changes. The workflow has a push trigger for the KPI integration branch, but no `pull_request` trigger; verify CI on the target-branch merge commit rather than treating a PR check as guaranteed. CSP runtime and real-device gates remain open.
