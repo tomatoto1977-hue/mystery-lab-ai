@@ -317,6 +317,40 @@ $('fileInput').addEventListener('change',async e=>{
 });
 $('exportCsv').addEventListener('click',()=>download('creator-channels.csv',buildChannelCsv(data.channels),'text/csv;charset=utf-8'));
 load();render();
+(()=>{'use strict';
+const KEY='mystery-lab-creator-research-handoffs-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''),api=window.CreatorResearchHandoffs,$=id=>document.getElementById(id);
+if(!api){$('researchHandoffStatus').textContent='Research連携モジュールを読み込めませんでした。既存データは変更していません。';return}
+let rows=[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function download(name,content,type){const safe=String(name||'download').replace(/[\\\\/:*?"<>|\\u0000-\\u001f]/g,'_').replace(/^\\.+/,'').slice(0,120)||'download';const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=safe;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function render(){
+ $('researchHandoffStatus').textContent='保存済みResearch制作ブリーフ：'+rows.length+'件（Creator既存ライブラリとは独立保存）';
+ $('researchHandoffList').innerHTML=rows.length?rows.map(x=>'<article class="item"><h3>'+esc(x.handoff.title)+'</h3><div class="meta">'+esc(x.handoff.id)+' · '+esc(x.handoff.status||'status未設定')+' · '+esc(x.exported_at||'出力日時未記録')+'</div><p><b>施策：</b>'+esc(x.strategy.title)+'<br><b>案件：</b>'+esc(x.research.case?.title||x.provenance.case_id)+'<br><b>出典：</b>'+esc(x.research.sources?.length||0)+'件 · <b>顧客インサイト：</b>'+esc(x.research.customer_insights?.length||0)+'件 · <b>KPI実測：</b>'+esc(x.research.kpi_results?.length||0)+'件 · <b>学習：</b>'+esc(x.research.learning_records?.length||0)+'件</p><details><summary>内容・根拠の詳細</summary><pre class="small" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(x,null,2))+'</pre></details><div class="item-actions"><button class="btn" type="button" data-export-research-handoff="'+esc(x.handoff.id)+'">このブリーフをJSON出力</button></div></article>').join(''):'<div class="empty">Research連携ブリーフはまだありません。Research Intelligenceで「Creator連携JSON」を出力し、ここから読み込んでください。</div>';
+}
+function refresh(){rows=api.read(localStorage,KEY);render()}
+$('importResearchHandoff').addEventListener('click',()=>$('researchHandoffFile').click());
+$('researchHandoffFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ try{
+  if(file.size>api.MAX_BYTES)throw Error('JSONは5MB以下にしてください。');
+  const payload=JSON.parse(await file.text());
+  let incoming;
+  if(api.validatePayload(payload))incoming=[payload];
+  else if(payload&&payload.schema_version===1&&payload.type==='mystery-lab-creator-research-handoff-collection')incoming=api.validateCollection(payload.research_handoffs);
+  if(!incoming)throw Error('Research連携JSONの形式または必須項目が不正です。');
+  const merged=api.merge(rows,incoming);
+  if(!merged.ok){if(merged.error==='id_conflict')throw Error('同じIDの別内容が既にあります。既存データを上書きせず、今回の追加を中止しました。');throw Error('重複・件数上限・形式の問題で追加できません。')}
+  if(merged.added===0){$('researchHandoffStatus').textContent='同一ID・同一内容のブリーフは既に保存済みです。重複登録は行いません。';}
+  else{api.write(localStorage,KEY,merged.rows);refresh();$('researchHandoffStatus').textContent='Research制作ブリーフを'+merged.added+'件追加し、保存先への読戻しを確認しました。既存Creatorライブラリは変更していません。';}
+ }catch(err){$('researchHandoffStatus').textContent='追加を中止しました：'+err.message+' 既存Creatorライブラリと保存済みResearchブリーフは変更していません。';}
+ e.target.value='';
+});
+$('exportResearchHandoffs').addEventListener('click',()=>{try{const current=api.read(localStorage,KEY);const backup={schema_version:1,type:'mystery-lab-creator-research-handoff-collection',exported_at:new Date().toISOString(),research_handoffs:current};download('creator-research-handoffs.json',JSON.stringify(backup,null,2),'application/json')}catch(err){$('researchHandoffStatus').textContent='出力できません：'+err.message}});
+$('exportResearchHandoffsCsv').addEventListener('click',()=>{try{download('creator-research-handoffs.csv',api.csv(api.read(localStorage,KEY)),'text/csv;charset=utf-8')}catch(err){$('researchHandoffStatus').textContent='CSV出力できません：'+err.message}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-export-research-handoff]');if(!b)return;const row=rows.find(x=>x.handoff.id===b.dataset.exportResearchHandoff);if(row)download('research-handoff-'+row.handoff.id+'.json',JSON.stringify(row,null,2),'application/json')});
+window.addEventListener('creator-research-handoffs-updated',()=>{try{refresh()}catch(err){$('researchHandoffStatus').textContent='バックアップ復元後の一覧更新に失敗しました：'+err.message}});
+try{refresh()}catch(err){$('researchHandoffStatus').textContent='保存データの検証に失敗しました。元データを上書きせず保護しています：'+err.message}
+})();
 })();
 </script><script>
 (()=>{'use strict';
@@ -491,40 +525,5 @@ $('analysisJsonFile').addEventListener('change',async e=>{
 load();renderHistory();
 })();
 </script>
-<script>
-(()=>{'use strict';
-const KEY='mystery-lab-creator-research-handoffs-v1'+(window.location?.search?.includes('creator-sample=1')?'-sample':''),api=window.CreatorResearchHandoffs,$=id=>document.getElementById(id);
-if(!api){$('researchHandoffStatus').textContent='Research連携モジュールを読み込めませんでした。既存データは変更していません。';return}
-let rows=[];
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function download(name,content,type){const safe=String(name||'download').replace(/[\\\\/:*?"<>|\\u0000-\\u001f]/g,'_').replace(/^\\.+/,'').slice(0,120)||'download';const a=document.createElement('a'),u=URL.createObjectURL(new Blob([content],{type}));a.href=u;a.download=safe;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)}
-function render(){
- $('researchHandoffStatus').textContent='保存済みResearch制作ブリーフ：'+rows.length+'件（Creator既存ライブラリとは独立保存）';
- $('researchHandoffList').innerHTML=rows.length?rows.map(x=>'<article class="item"><h3>'+esc(x.handoff.title)+'</h3><div class="meta">'+esc(x.handoff.id)+' · '+esc(x.handoff.status||'status未設定')+' · '+esc(x.exported_at||'出力日時未記録')+'</div><p><b>施策：</b>'+esc(x.strategy.title)+'<br><b>案件：</b>'+esc(x.research.case?.title||x.provenance.case_id)+'<br><b>出典：</b>'+esc(x.research.sources?.length||0)+'件 · <b>顧客インサイト：</b>'+esc(x.research.customer_insights?.length||0)+'件 · <b>KPI実測：</b>'+esc(x.research.kpi_results?.length||0)+'件 · <b>学習：</b>'+esc(x.research.learning_records?.length||0)+'件</p><details><summary>内容・根拠の詳細</summary><pre class="small" style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(JSON.stringify(x,null,2))+'</pre></details><div class="item-actions"><button class="btn" type="button" data-export-research-handoff="'+esc(x.handoff.id)+'">このブリーフをJSON出力</button></div></article>').join(''):'<div class="empty">Research連携ブリーフはまだありません。Research Intelligenceで「Creator連携JSON」を出力し、ここから読み込んでください。</div>';
-}
-function refresh(){rows=api.read(localStorage,KEY);render()}
-$('importResearchHandoff').addEventListener('click',()=>$('researchHandoffFile').click());
-$('researchHandoffFile').addEventListener('change',async e=>{
- const file=e.target.files&&e.target.files[0];if(!file)return;
- try{
-  if(file.size>api.MAX_BYTES)throw Error('JSONは5MB以下にしてください。');
-  const payload=JSON.parse(await file.text());
-  let incoming;
-  if(api.validatePayload(payload))incoming=[payload];
-  else if(payload&&payload.schema_version===1&&payload.type==='mystery-lab-creator-research-handoff-collection')incoming=api.validateCollection(payload.research_handoffs);
-  if(!incoming)throw Error('Research連携JSONの形式または必須項目が不正です。');
-  const merged=api.merge(rows,incoming);
-  if(!merged.ok){if(merged.error==='id_conflict')throw Error('同じIDの別内容が既にあります。既存データを上書きせず、今回の追加を中止しました。');throw Error('重複・件数上限・形式の問題で追加できません。')}
-  if(merged.added===0){$('researchHandoffStatus').textContent='同一ID・同一内容のブリーフは既に保存済みです。重複登録は行いません。';}
-  else{api.write(localStorage,KEY,merged.rows);refresh();$('researchHandoffStatus').textContent='Research制作ブリーフを'+merged.added+'件追加し、保存先への読戻しを確認しました。既存Creatorライブラリは変更していません。';}
- }catch(err){$('researchHandoffStatus').textContent='追加を中止しました：'+err.message+' 既存Creatorライブラリと保存済みResearchブリーフは変更していません。';}
- e.target.value='';
-});
-$('exportResearchHandoffs').addEventListener('click',()=>{try{const current=api.read(localStorage,KEY);const backup={schema_version:1,type:'mystery-lab-creator-research-handoff-collection',exported_at:new Date().toISOString(),research_handoffs:current};download('creator-research-handoffs.json',JSON.stringify(backup,null,2),'application/json')}catch(err){$('researchHandoffStatus').textContent='出力できません：'+err.message}});
-$('exportResearchHandoffsCsv').addEventListener('click',()=>{try{download('creator-research-handoffs.csv',api.csv(api.read(localStorage,KEY)),'text/csv;charset=utf-8')}catch(err){$('researchHandoffStatus').textContent='CSV出力できません：'+err.message}});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-export-research-handoff]');if(!b)return;const row=rows.find(x=>x.handoff.id===b.dataset.exportResearchHandoff);if(row)download('research-handoff-'+row.handoff.id+'.json',JSON.stringify(row,null,2),'application/json')});
-window.addEventListener('creator-research-handoffs-updated',()=>{try{refresh()}catch(err){$('researchHandoffStatus').textContent='バックアップ復元後の一覧更新に失敗しました：'+err.message}});
-try{refresh()}catch(err){$('researchHandoffStatus').textContent='保存データの検証に失敗しました。元データを上書きせず保護しています：'+err.message}
-})();
-</script>
+
 </body></html>
