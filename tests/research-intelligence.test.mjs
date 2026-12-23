@@ -1151,11 +1151,14 @@ test('Production Handoff click-path draft carries insight-only source IDs throug
   const data = {
     strategy_items: [{
       id: 'STR-1', case_id: 'CASE-A', title: 'Selected strategy',
-      insight_ids: 'INS-1', source_ids: '', promise: 'Test promise'
+      insight_ids: 'INS-1, INS-OTHER', source_ids: '', promise: 'Test promise'
     }],
     customer_insights: [{
       id: 'INS-1', case_id: 'CASE-A', insight_problem: 'Observed customer problem',
       insight_type: 'observed', insight_confidence: 'high', source_ids: 'SRC-INSIGHT-ONLY'
+    }, {
+      id: 'INS-OTHER', case_id: 'CASE-B', insight_problem: 'Other case must not leak',
+      insight_type: 'observed', insight_confidence: 'high', source_ids: 'SRC-OTHER-CASE'
     }]
   };
   const { fn: prepareHandoffDraft } = load('prepareHandoffDraft', {
@@ -1166,7 +1169,8 @@ test('Production Handoff click-path draft carries insight-only source IDs throug
   prepareHandoffDraft();
   assert.match(elements.handoffOutline.value, /SRC-INSIGHT-ONLY/);
   assert.match(elements.handoffOutline.value, /INS-1/);
-  assert.match(elements.handoffEvidence.textContent, /出典ID 1件/);
+  assert.doesNotMatch(elements.handoffOutline.value, /INS-OTHER|SRC-OTHER-CASE|Other case must not leak/);
+  assert.match(elements.handoffEvidence.textContent, /顧客記録 1件 \/ 出典ID 1件/);
 
   const submitStart = script.indexOf("$('handoffForm').addEventListener('submit'");
   const submitEnd = script.indexOf("$('resetHandoff').addEventListener", submitStart);
