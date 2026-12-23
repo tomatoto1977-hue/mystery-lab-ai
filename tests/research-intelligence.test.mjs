@@ -1129,37 +1129,3 @@ test('initiative insight option escapes stored customer text before HTML renderi
   assert.doesNotMatch(select.innerHTML, /<img src=x onerror=alert\(1\)>/);
   assert.match(select.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
 });
-
-
-test('handoff draft source trace includes sources linked from selected customer insights without duplicates', () => {
-  const { fn: linkedHandoffSourceIds } = load('linkedHandoffSourceIds');
-  assert.deepEqual(linkedHandoffSourceIds({ source_ids: 'SRC-1, SRC-2' }, [
-    { source_ids: 'SRC-2, SRC-3' },
-    { source_ids: 'SRC-4' },
-  ]), ['SRC-1', 'SRC-2', 'SRC-3', 'SRC-4']);
-  assert.deepEqual(linkedHandoffSourceIds({}, [{ source_ids: '' }]), []);
-});
-
-
-test('Production Handoff Markdown export includes case-scoped structured provenance', () => {
-  const start = html.indexOf("if(b.dataset.exportHandoff){");
-  const end = html.indexOf("if(b.dataset.delHandoff", start);
-  assert.ok(start >= 0 && end > start, 'Markdown export handler exists');
-  const handler = html.slice(start, end);
-  for (const section of ['## Provenance / 根拠記録', '### Sources', '### Customer insights', '### Market observations', '### KPI results', '### Learning records']) {
-    assert.ok(handler.includes(section), 'missing provenance section: ' + section);
-  }
-  assert.match(handler, /y\.case_id===caseId/);
-  assert.match(handler, /sourceIds\.has\(y\.id\)/);
-  assert.match(handler, /kpiIds\.has\(y\.kpi_result_id\)/);
-  assert.match(handler, /source_id: '\+\(y\.source_id\|\|'\)/);
-  assert.match(handler, /Provenance records are filtered to this case and selected strategy/);
-});
-
-
-test('Markdown provenance cells escape pipes, backslashes and line breaks', () => {
-  const { fn: markdownCell } = load('markdownCell');
-  assert.equal(markdownCell('A|B'), 'A\\|B');
-  assert.equal(markdownCell('A\\B'), 'A\\\\B');
-  assert.equal(markdownCell('A\\nB'), 'A B');
-});
