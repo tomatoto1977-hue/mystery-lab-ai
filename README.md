@@ -1,4 +1,7 @@
-## Current PR #32 integration status — 2026-12-18 JST
+## Historical integration snapshot — 2026-12-18 JST (superseded 2026-12-23)
+
+> Historical record only. Current source of truth: `main` includes PR #32 (merge commit `e748ec843da111a0b2147d514be98b0c5adcbcad`) and PR #48 (merge commit `d7a769d60fcfb5daeaa550add5635e03d956417c`). PR #49 is a separate open, unmerged change on `fix/handoff-insight-source-trace-20261223` at HEAD `fe2f7c950ace10256ff81e2aaf294aa343bb718f`; no `pull_request` workflow run is recorded for that SHA. The NO-GO and pending items below describe the 2026-12-18 snapshot, not the current PR #32 state. Current overall product acceptance remains incomplete pending five-domain real-data acceptance and current security/release gates.
+
 
 - Repository: `tomatoto1977-hue/mystery-lab-ai` (Public). Integration branch: `integration/research-office-creator-20261216`; verified source HEAD: `f63d3cda30beb696505cc8b42dcd2fe855e72e46`. PR #32 is OPEN / DRAFT / UNMERGED; mergeability is not release approval.
 - Current application blobs read back from that exact HEAD: Office `3e7024657f8654b0a3653d7e2d52b247d95545e2`; Research `bcfad95eb27042b303e3091eedb8dce2a3ff4e85`; Creator `7b023f35da7c680fda8e8d23b2d14d244786ea97`; Creator Analysis Engine `9cba1a71da62a4215c567a8994b2439d8939c5c6`; Video Studio `e400ab8aa950a48bf06f7538cb5653436487a7ff`; Safe Demo `2e6086dae827bb299fae1019e3f6df50f2c7c139`.
