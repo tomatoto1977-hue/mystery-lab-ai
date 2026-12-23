@@ -482,7 +482,7 @@ function linkedHandoffSourceIds(strategy, insights) {
  return [...ids];
 }
 
-$('prepareHandoff').addEventListener('click',()=>{
+function prepareHandoffDraft(){
  const st=data.strategy_items.find(x=>x.id===$('handoffStrategy').value);
  if(!st){alert('先に施策・企画を選択してください');return}
  const insights=data.customer_insights.filter(x=>String(st.insight_ids||'').split(',').map(v=>v.trim()).includes(x.id));
@@ -502,7 +502,9 @@ $('prepareHandoff').addEventListener('click',()=>{
  $('handoffStatus').value='draft';
  $('handoffEvidence').textContent='顧客記録 '+insights.length+'件 / 出典ID '+sources.length+'件。形式・尺・構成・CTA・素材・ナレーションは未確定項目を担当者が確認してください。下書きはまだ保存されていません。';
  $('handoffForm').scrollIntoView({behavior:'smooth',block:'start'});
-});
+}
+
+$('prepareHandoff').addEventListener('click',prepareHandoffDraft);
 
 $('learningForm').addEventListener('submit',async e=>{e.preventDefault();const id=$('learningId').value||uid('LRN'),old=data.learning_records.find(x=>x.id===id)||{},r=data.kpi_results.find(x=>x.id===$('learningResult').value);if(!r){alert('KPI実測結果を選択してください');return}const x={...old,id,kpi_result_id:r.id,strategy_id:r.strategy_id,case_id:r.case_id,kpi_value:r.value,kpi_unit:r.unit||'',kpi_period_start:r.period_start,kpi_period_end:r.period_end,kpi_source_id:r.source_id||'',kpi_result_decision:r.decision||'unassessed',kpi_result_notes:r.notes||'',observation:$('learningObservation').value.trim(),interpretation:$('learningInterpretation').value.trim(),alternatives:$('learningAlternatives').value.trim(),next_action:$('learningNext').value.trim(),next_question:$('learningQuestion').value.trim(),next_metric:$('learningMetric').value.trim(),next_comparison:$('learningComparison').value.trim(),next_window:$('learningWindow').value.trim(),next_stop_rule:$('learningStopRule').value.trim(),decision:$('learningDecision').value,review_date:$('learningReview').value,created_at:old.created_at||now(),updated_at:now()};if(!x.observation)return;if(old.id)data.learning_records=data.learning_records.map(y=>y.id===id?x:y);else data.learning_records.push(x);if(!await persist())return;$('learningForm').reset();$('learningId').value='';render()});
 $('prepareLearning').addEventListener('click',()=>{const r=data.kpi_results.find(x=>x.id===$('learningResult').value);if(!r){alert('先にKPI実測結果を選択してください');return}const st=data.strategy_items.find(x=>x.id===r.strategy_id);$('learningObservation').value=['実測値：'+r.value+(r.unit?' '+r.unit:''),'施策・実験：'+(st?.title||r.strategy_id),'測定期間：'+r.period_start+'〜'+r.period_end,'登録時の判断：'+(r.decision||'未評価'),'根拠出典ID：'+(r.source_id||'未紐付け'),'測定条件・限界：'+(r.notes||'未記録')].join('\n');$('learningInterpretation').value='';$('learningAlternatives').value='未確認。交絡要因・季節性・チャネル差・サンプル数・同時施策などを人間が確認する。';$('learningNext').value='';$('learningQuestion').value='';$('learningMetric').value='';$('learningComparison').value='';$('learningWindow').value='';$('learningStopRule').value='';$('learningEvidence').textContent='実測値を事実欄に転記しました。原因・成功要因・次の実験条件は未確定です。根拠なしに補完せず、人間が確認してください。';});
