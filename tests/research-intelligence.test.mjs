@@ -41,6 +41,9 @@ function load(name, globals = {}) {
     context.normalizeCollections = vm.runInContext('(' + extractFunction('normalizeCollections') + ')', helpers);
     context.stableJson = vm.runInContext('(' + extractFunction('stableJson') + ')', helpers);
   }
+  if (name === 'prepareHandoffDraft') {
+    context.linkedHandoffSourceIds = vm.runInContext('(' + extractFunction('linkedHandoffSourceIds') + ')', vm.createContext({}));
+  }
   return { fn: vm.runInContext('(' + extractFunction(name) + ')', context), context };
 }
 
