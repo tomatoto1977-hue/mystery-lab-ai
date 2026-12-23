@@ -1181,3 +1181,13 @@ test('Markdown learning records include the JSON learning fields', () => {
     assert.ok(handler.includes(field), 'missing learning field: ' + field);
   }
 });
+
+
+test('Markdown handoff export runs one guarded exporter without a dangling legacy expression', () => {
+  const start = script.indexOf("if(b.dataset.exportHandoff){");
+  const end = script.indexOf("if(b.dataset.delHandoff", start);
+  assert.ok(start >= 0 && end > start, 'Markdown export handler is bounded');
+  const handler = script.slice(start, end);
+  assert.equal((handler.match(/download\('production-handoff-/g) || []).length, 1);
+  assert.doesNotMatch(handler, /\}\s*\['# Production Handoff/);
+});
