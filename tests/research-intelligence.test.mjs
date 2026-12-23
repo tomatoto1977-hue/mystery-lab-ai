@@ -1155,3 +1155,11 @@ test('Production Handoff Markdown export includes case-scoped structured provena
   assert.match(handler, /source_id: '\+\(y\.source_id\|\|'\)/);
   assert.match(handler, /Provenance records are filtered to this case and selected strategy/);
 });
+
+
+test('Markdown provenance cells escape pipes, backslashes and line breaks', () => {
+  const { fn: markdownCell } = load('markdownCell');
+  assert.equal(markdownCell('A|B'), 'A\\|B');
+  assert.equal(markdownCell('A\\B'), 'A\\\\B');
+  assert.equal(markdownCell('A\\nB'), 'A B');
+});
