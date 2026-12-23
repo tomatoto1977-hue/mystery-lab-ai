@@ -485,7 +485,7 @@ function linkedHandoffSourceIds(strategy, insights) {
 function prepareHandoffDraft(){
  const st=data.strategy_items.find(x=>x.id===$('handoffStrategy').value);
  if(!st){alert('先に施策・企画を選択してください');return}
- const insights=data.customer_insights.filter(x=>String(st.insight_ids||'').split(',').map(v=>v.trim()).includes(x.id));
+ const insights=data.customer_insights.filter(x=>x.case_id===st.case_id&&String(st.insight_ids||'').split(',').map(v=>v.trim()).includes(x.id));
  const sources=linkedHandoffSourceIds(st,insights);
  if($('handoffId').value){alert('既存ブリーフの編集中です。新規下書きにする場合は先に「入力クリア」を押してください');return}
  $('handoffTitle').value=st.title||'施策制作ブリーフ';
