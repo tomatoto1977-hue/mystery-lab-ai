@@ -518,6 +518,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   const insights=data.customer_insights.filter(y=>y.case_id===x.case_id&&insightIds.includes(y.id));
   insights.forEach(y=>splitIds(y.source_ids).forEach(id=>sourceIds.add(id)));
   const markets=data.market_observations.filter(y=>y.case_id===x.case_id&&splitIds(st.market_ids).includes(y.id));
+  markets.forEach(y=>splitIds(y.source_ids).forEach(id=>sourceIds.add(id)));
   const kpis=data.kpi_results.filter(y=>y.case_id===x.case_id&&y.strategy_id===st.id);
   kpis.forEach(y=>{if(y.source_id)sourceIds.add(y.source_id)});
   const sources=data.sources.filter(y=>y.case_id===x.case_id&&sourceIds.has(y.id));
@@ -538,6 +539,7 @@ function markdownCell(value) {
   const insights=data.customer_insights.filter(y=>y.case_id===caseId&&insightIds.includes(y.id));
   insights.forEach(y=>splitIds(y.source_ids).forEach(id=>sourceIds.add(id)));
   const markets=data.market_observations.filter(y=>y.case_id===caseId&&splitIds(st.market_ids).includes(y.id));
+  markets.forEach(y=>splitIds(y.source_ids).forEach(id=>sourceIds.add(id)));
   const kpis=data.kpi_results.filter(y=>y.case_id===caseId&&y.strategy_id===st.id);
   kpis.forEach(y=>{if(y.source_id)sourceIds.add(y.source_id)});
   const sources=data.sources.filter(y=>y.case_id===caseId&&sourceIds.has(y.id));
@@ -555,7 +557,7 @@ function markdownCell(value) {
    ...rows('Customer insights',insights.map(y=>[y.id,y.insight_type,y.insight_problem,y.insight_confidence,'source_ids: '+(y.source_ids||'')].filter(Boolean).join(' | '))),
    ...rows('Market observations',markets.map(y=>[y.id,y.competitor,y.offering,y.observed_at,'source_ids: '+(y.source_ids||'')].join(' | '))),
    ...rows('KPI results',kpis.map(y=>[y.id,y.value,y.unit,y.period_start,y.period_end,y.decision,'source_id: '+(y.source_id||'')].join(' | '))),
-   ...rows('Learning records',learning.map(y=>[y.id,y.kpi_result_id,y.observation,y.decision].join(' | '))),
+   ...rows('Learning records',learning.map(y=>[y.id,y.kpi_result_id,y.observation,y.interpretation,y.alternatives,y.next_action,y.next_question,y.next_metric,y.next_comparison,y.next_window,y.next_stop_rule,y.decision,y.review_date].filter(v=>v!==undefined&&v!==null&&v!=='').join(' | '))),
    '',
    '> Provenance records are filtered to this case and selected strategy. Missing or unlinked sources are not inferred.'
   ];
