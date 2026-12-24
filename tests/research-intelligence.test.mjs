@@ -1136,11 +1136,11 @@ test('initiative insight option escapes stored customer text before HTML renderi
 
 test('handoff draft source trace includes sources linked from selected customer insights without duplicates', () => {
   const { fn: linkedHandoffSourceIds } = load('linkedHandoffSourceIds');
-  assert.deepEqual(linkedHandoffSourceIds({ source_ids: 'SRC-1, SRC-2' }, [
+  assert.deepEqual(Array.from(linkedHandoffSourceIds({ source_ids: 'SRC-1, SRC-2' }, [
     { source_ids: 'SRC-2, SRC-3' },
     { source_ids: 'SRC-4' },
-  ]), ['SRC-1', 'SRC-2', 'SRC-3', 'SRC-4']);
-  assert.deepEqual(linkedHandoffSourceIds({}, [{ source_ids: '' }]), []);
+  ])), ['SRC-1', 'SRC-2', 'SRC-3', 'SRC-4']);
+  assert.deepEqual(Array.from(linkedHandoffSourceIds({}, [{ source_ids: '' }])), []);
 });
 
 test('Production Handoff click-path draft carries insight-only source IDs through save and Markdown wiring', () => {
