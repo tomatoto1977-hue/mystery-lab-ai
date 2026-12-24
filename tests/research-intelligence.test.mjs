@@ -41,6 +41,9 @@ function load(name, globals = {}) {
     context.normalizeCollections = vm.runInContext('(' + extractFunction('normalizeCollections') + ')', helpers);
     context.stableJson = vm.runInContext('(' + extractFunction('stableJson') + ')', helpers);
   }
+  if (name === 'prepareHandoffDraft') {
+    context.linkedHandoffSourceIds = vm.runInContext('(' + extractFunction('linkedHandoffSourceIds') + ')', vm.createContext({}));
+  }
   return { fn: vm.runInContext('(' + extractFunction(name) + ')', context), context };
 }
 
@@ -1128,4 +1131,60 @@ test('initiative insight option escapes stored customer text before HTML renderi
   fn();
   assert.doesNotMatch(select.innerHTML, /<img src=x onerror=alert\(1\)>/);
   assert.match(select.innerHTML, /&lt;img src=x onerror=alert\(1\)&gt;/);
+});
+
+
+test('handoff draft source trace includes sources linked from selected customer insights without duplicates', () => {
+  const { fn: linkedHandoffSourceIds } = load('linkedHandoffSourceIds');
+  assert.deepEqual(Array.from(linkedHandoffSourceIds({ source_ids: 'SRC-1, SRC-2' }, [
+    { source_ids: 'SRC-2, SRC-3' },
+    { source_ids: 'SRC-4' },
+  ])), ['SRC-1', 'SRC-2', 'SRC-3', 'SRC-4']);
+  assert.deepEqual(Array.from(linkedHandoffSourceIds({}, [{ source_ids: '' }])), []);
+});
+
+test('Production Handoff click-path draft carries insight-only source IDs through save and Markdown wiring', () => {
+  const elements = Object.fromEntries([
+    'handoffStrategy','handoffId','handoffTitle','handoffFormat','handoffHook',
+    'handoffOutline','handoffScenes','handoffAssets','handoffNarration',
+    'handoffCaptions','handoffCTA','handoffMetadata','handoffQA','handoffStatus',
+    'handoffEvidence'
+  ].map(id => [id, { value: id === 'handoffStrategy' ? 'STR-1' : '', textContent: '' }]));
+  elements.handoffForm = { scrollIntoView() {} };
+  const data = {
+    strategy_items: [{
+      id: 'STR-1', case_id: 'CASE-A', title: 'Selected strategy',
+      insight_ids: 'INS-1, INS-OTHER', source_ids: '', promise: 'Test promise'
+    }],
+    customer_insights: [{
+      id: 'INS-1', case_id: 'CASE-A', insight_problem: 'Observed customer problem',
+      insight_type: 'observed', insight_confidence: 'high', source_ids: 'SRC-INSIGHT-ONLY'
+    }, {
+      id: 'INS-OTHER', case_id: 'CASE-B', insight_problem: 'Other case must not leak',
+      insight_type: 'observed', insight_confidence: 'high', source_ids: 'SRC-OTHER-CASE'
+    }]
+  };
+  const { fn: prepareHandoffDraft } = load('prepareHandoffDraft', {
+    data,
+    $: id => elements[id],
+    alert: message => { throw new Error(message); }
+  });
+  prepareHandoffDraft();
+  assert.match(elements.handoffOutline.value, /SRC-INSIGHT-ONLY/);
+  assert.match(elements.handoffOutline.value, /INS-1/);
+  assert.doesNotMatch(elements.handoffOutline.value, /INS-OTHER|SRC-OTHER-CASE|Other case must not leak/);
+  assert.match(elements.handoffEvidence.textContent, /顧客記録 1件 \/ 出典ID 1件/);
+
+  const submitStart = script.indexOf("$('handoffForm').addEventListener('submit'");
+  const submitEnd = script.indexOf("$('resetHandoff').addEventListener", submitStart);
+  assert.ok(submitStart >= 0 && submitEnd > submitStart, 'handoff save handler is present');
+  const submitHandler = script.slice(submitStart, submitEnd);
+  assert.match(submitHandler, /outline:\$\('handoffOutline'\)\.value\.trim\(\)/);
+  assert.ok(submitHandler.indexOf('if(!await persist())return') > submitHandler.indexOf('outline:$('));
+
+  const exportStart = script.indexOf('if(b.dataset.exportHandoff){');
+  const exportEnd = script.indexOf('if(b.dataset.delHandoff&&confirm(', exportStart);
+  assert.ok(exportStart >= 0 && exportEnd > exportStart, 'Markdown handoff export handler is present');
+  const exportHandler = script.slice(exportStart, exportEnd);
+  assert.match(exportHandler, /'## Outline \/ Script',x\.outline/);
 });
