@@ -64,3 +64,13 @@ PR #53 is a clean descendant of current #49 (2 commits ahead, 0 behind) and adds
 ## Next critical path
 
 Resolve the #49/#51/#52 application-change ancestry without rewriting existing PR branches, then place #53/#54's independent test files on the reconstructed stack and run focused tests against its exact HEAD in an approved environment. After that, continue with JSON/Markdown provenance and escaping validation, iPhone Safari persistence/recovery acceptance, five-domain real-data E2E, and the remaining security/privacy review.
+
+
+## Run 11 addendum — exact PR #57 stack verification (2026-12-26 04:28 JST)
+
+- Current main is still exactly `d7a769d60fcfb5daeaa550add5635e03d956417c` (latest main commit timestamp 2026-12-22T22:15:46Z). Repository pushed_at is 2026-12-25T17:26:03Z because PR #57 was updated; this does not mean main advanced.
+- PR #57 is OPEN / DRAFT / unmerged, head `7338e915d42b0dc14a848952add911a71ced388b`, base PR #54 head `770934e84ac69b49066574ac31c7b60e56d77a64`, mergeable=true.
+- Crucial new compare: current PR #49 head `de37fa0f1e3a251a906030c75347bab571909042` → PR #57 head `7338e915d42b0dc14a848952add911a71ced388b` is **ahead 5 / behind 0**, with #49 itself as merge base. Only two files are added: `tests/handoff-draft-runtime.test.mjs` (92 lines) and `tests/handoff-persistence-roundtrip.test.mjs` (99 lines). Therefore #57 already carries the complete #53→#54→#57 test-only stack as a clean descendant of current #49; no manual recreation of these two test files is needed.
+- #49→#51 remains diverged (5 ahead / 6 behind), and #51→#52 remains clean (3 ahead / 0 behind). The only remaining ancestry reconstruction before combining application and test changes is the #51/#52 provenance-exporter delta against #49. Keep the existing #51/#52 branches untouched.
+- PR #57 exact-head combined status: no statuses; pull_request workflow runs: 0. Tests executed this run: 0; PASS 0 / FAIL 0 / SKIP 0 (not run). The workflow has workflow_dispatch but the connected GitHub toolset exposes no dispatch action; only read and rerun operations are available. No workflow was started.
+- Updated next critical path: reconstruct only #51/#52 app + Research test delta on top of #49 in a new branch; then attach the already coherent #57 test stack, inspect conflicts and run focused tests at one exact final HEAD. No merge, branch rewrite, deployment, or migration was performed.
