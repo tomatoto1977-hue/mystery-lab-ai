@@ -1188,3 +1188,56 @@ test('Production Handoff click-path draft carries insight-only source IDs throug
   const exportHandler = script.slice(exportStart, exportEnd);
   assert.match(exportHandler, /'## Outline \/ Script',x\.outline/);
 });
+
+
+test('Production Handoff Markdown export includes case-scoped structured provenance', () => {
+  const start = html.indexOf("if(b.dataset.exportHandoff){");
+  const end = html.indexOf("if(b.dataset.delHandoff", start);
+  assert.ok(start >= 0 && end > start, 'Markdown export handler exists');
+  const handler = html.slice(start, end);
+  for (const section of ['## Provenance / 根拠記録', '### Sources', '### Customer insights', '### Market observations', '### KPI results', '### Learning records']) {
+    assert.ok(handler.includes(section), 'missing provenance section: ' + section);
+  }
+  assert.match(handler, /y\.case_id===caseId/);
+  assert.match(handler, /sourceIds\.has\(y\.id\)/);
+  assert.match(handler, /kpiIds\.has\(y\.kpi_result_id\)/);
+  assert.match(handler, /source_id: '\+\(y\.source_id\|\|''\)/);
+  assert.match(handler, /Provenance records are filtered to this case and selected strategy/);
+});
+
+test('Markdown provenance cells escape pipes, backslashes and line breaks', () => {
+  const { fn: markdownCell } = load('markdownCell');
+  assert.equal(markdownCell('A|B'), 'A\\|B');
+  assert.equal(markdownCell('A\\B'), 'A\\\\B');
+  assert.equal(markdownCell('A\nB'), 'A B');
+});
+
+test('market observation source IDs are collected before source records are selected in both exports', () => {
+  const jsonStart = script.indexOf("if(b.dataset.exportJson){");
+  const mdStart = script.indexOf("if(b.dataset.exportHandoff){");
+  assert.ok(jsonStart >= 0 && mdStart > jsonStart);
+  const jsonHandler = script.slice(jsonStart, mdStart);
+  const mdEnd = script.indexOf("if(b.dataset.delHandoff", mdStart);
+  const mdHandler = script.slice(mdStart, mdEnd);
+  assert.match(jsonHandler, /markets\.forEach\(y=>splitIds\(y\.source_ids\)\.forEach\(id=>sourceIds\.add\(id\)\)\)/);
+  assert.match(mdHandler, /markets\.forEach\(y=>splitIds\(y\.source_ids\)\.forEach\(id=>sourceIds\.add\(id\)\)\)/);
+});
+
+test('Markdown learning records include the JSON learning fields', () => {
+  const start = script.indexOf("if(b.dataset.exportHandoff){");
+  const end = script.indexOf("if(b.dataset.delHandoff", start);
+  const handler = script.slice(start, end);
+  for (const field of ['y.interpretation','y.alternatives','y.next_action','y.next_question','y.next_metric','y.next_comparison','y.next_window','y.next_stop_rule','y.review_date']) {
+    assert.ok(handler.includes(field), 'missing learning field: ' + field);
+  }
+});
+
+
+test('Markdown handoff export runs one guarded exporter without a dangling legacy expression', () => {
+  const start = script.indexOf("if(b.dataset.exportHandoff){");
+  const end = script.indexOf("if(b.dataset.delHandoff", start);
+  assert.ok(start >= 0 && end > start, 'Markdown export handler is bounded');
+  const handler = script.slice(start, end);
+  assert.equal((handler.match(/download\('production-handoff-/g) || []).length, 1);
+  assert.doesNotMatch(handler, /\}\s*\['# Production Handoff/);
+});

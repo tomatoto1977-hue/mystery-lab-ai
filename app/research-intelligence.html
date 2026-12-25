@@ -520,6 +520,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   const insights=data.customer_insights.filter(y=>y.case_id===x.case_id&&insightIds.includes(y.id));
   insights.forEach(y=>splitIds(y.source_ids).forEach(id=>sourceIds.add(id)));
   const markets=data.market_observations.filter(y=>y.case_id===x.case_id&&splitIds(st.market_ids).includes(y.id));
+  markets.forEach(y=>splitIds(y.source_ids).forEach(id=>sourceIds.add(id)));
   const kpis=data.kpi_results.filter(y=>y.case_id===x.case_id&&y.strategy_id===st.id);
   kpis.forEach(y=>{if(y.source_id)sourceIds.add(y.source_id)});
   const sources=data.sources.filter(y=>y.case_id===x.case_id&&sourceIds.has(y.id));
@@ -528,8 +529,44 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
   const payload={schema_version:1,type:'mystery-lab-research-handoff',exported_at:now(),handoff:{id:x.id,title:x.title,status:x.status,format:x.format,hook:x.hook,outline:x.outline,scenes:x.scenes,assets:x.assets,narration:x.narration,captions:x.captions,cta:x.cta,metadata:x.metadata,qa:x.qa},strategy:{id:st.id,title:st.title,status:st.status,segment:st.segment,problem:st.problem,alternative:st.alternative,promise:st.promise,differentiator:st.differentiator,channel:st.channel,kpi:st.kpi,kpi_definition:st.kpi_definition,baseline:st.baseline,target:st.target,measurement_window:st.measurement_window,stop_rule:st.stop_rule,falsification:st.falsification,experiment_question:st.experiment_question,experiment_variable:st.experiment_variable,experiment_comparison:st.experiment_comparison,experiment_sample:st.experiment_sample},research:{case:c?{id:c.id,title:c.title,decision:c.decision,questions:c.questions,market:c.market,period:c.period,status:c.status,research_stage:c.research_stage,limitations:c.limitations}:null,sources,customer_insights:insights,market_observations:markets,kpi_results:kpis,learning_records:learning},provenance:{application:'Mystery Lab AI Research Intelligence',case_id:x.case_id,handoff_id:x.id,source_ids:sources.map(y=>y.id),insight_ids:insights.map(y=>y.id)}};
   download('mystery-lab-creator-handoff-'+String(x.id).replace(/[^a-zA-Z0-9_-]/g,'_').slice(0,80)+'.json',JSON.stringify(payload,null,2),'application/json');
  }
- if(b.dataset.exportHandoff){const x=data.handoffs.find(y=>y.id===b.dataset.exportHandoff),st=data.strategy_items.find(y=>y.id===x.strategy_id);const md=['# Production Handoff — '+x.title,'','- Handoff ID: '+x.id,'- Strategy: '+(st?.title||x.strategy_id),'- Case: '+x.case_id,'- Status: '+x.status,'- Format: '+x.format,'','## Hook',x.hook,'','## Outline / Script',x.outline,'','## Scene & Visual Directions',x.scenes,'','## Required Assets & Rights',x.assets,'','## Narration / Audio',x.narration,'','## Captions / On-screen Text',x.captions,'','## CTA',x.cta,'','## Title / Description / Tags',x.metadata,'','## QA Checklist',x.qa,'','## Human Review','制作・公開前に事実、権利、表現、字幕、音声を人間が確認すること。'].join('\n');download('production-handoff-'+x.id+'.md',md,'text/markdown;charset=utf-8')}
- if(b.dataset.delHandoff&&confirm('この制作ブリーフを削除しますか？'))data.handoffs=data.handoffs.filter(x=>x.id!==b.dataset.delHandoff);
+function markdownCell(value) {
+ return String(value??'').replace(/\\/g,'\\\\').replace(/[|]/g,'\\|').replace(/\r?\n/g,' ');
+}
+
+ if(b.dataset.exportHandoff){
+  const x=data.handoffs.find(y=>y.id===b.dataset.exportHandoff),st=x&&data.strategy_items.find(y=>y.id===x.strategy_id);
+  if(!x||!st){alert('制作ブリーフまたは関連施策が見つかりません');return}
+  const caseId=x.case_id,splitIds=v=>String(v||'').split(',').map(y=>y.trim()).filter(Boolean);
+  const insightIds=splitIds(st.insight_ids),sourceIds=new Set(splitIds(st.source_ids));
+  const insights=data.customer_insights.filter(y=>y.case_id===caseId&&insightIds.includes(y.id));
+  insights.forEach(y=>splitIds(y.source_ids).forEach(id=>sourceIds.add(id)));
+  const markets=data.market_observations.filter(y=>y.case_id===caseId&&splitIds(st.market_ids).includes(y.id));
+  markets.forEach(y=>splitIds(y.source_ids).forEach(id=>sourceIds.add(id)));
+  const kpis=data.kpi_results.filter(y=>y.case_id===caseId&&y.strategy_id===st.id);
+  kpis.forEach(y=>{if(y.source_id)sourceIds.add(y.source_id)});
+  const sources=data.sources.filter(y=>y.case_id===caseId&&sourceIds.has(y.id));
+  const kpiIds=new Set(kpis.map(y=>y.id));
+  const learning=data.learning_records.filter(y=>y.case_id===caseId&&kpiIds.has(y.kpi_result_id));
+  const cell=markdownCell;
+  const rows=(label,items)=>['','### '+label,...(items.length?items.map(y=>'- '+cell(y)):['- 該当レコードなし'])];
+  const provenance=[
+   '','## Provenance / 根拠記録',
+   '- Case ID: '+cell(caseId),
+   '- Handoff ID: '+cell(x.id),
+   '- Strategy ID: '+cell(st.id),
+   '- Exported at: '+new Date().toISOString(),
+   ...rows('Sources',sources.map(y=>[y.id,y.title,y.publisher,y.type,y.tier,y.url,y.published_at||y.publishedAt,y.locator,y.verification].filter(Boolean).join(' | '))),
+   ...rows('Customer insights',insights.map(y=>[y.id,y.insight_type,y.insight_problem,y.insight_confidence,'source_ids: '+(y.source_ids||'')].filter(Boolean).join(' | '))),
+   ...rows('Market observations',markets.map(y=>[y.id,y.competitor,y.offering,y.observed_at,'source_ids: '+(y.source_ids||'')].join(' | '))),
+   ...rows('KPI results',kpis.map(y=>[y.id,y.value,y.unit,y.period_start,y.period_end,y.decision,'source_id: '+(y.source_id||'')].join(' | '))),
+   ...rows('Learning records',learning.map(y=>[y.id,y.kpi_result_id,y.observation,y.interpretation,y.alternatives,y.next_action,y.next_question,y.next_metric,y.next_comparison,y.next_window,y.next_stop_rule,y.decision,y.review_date].filter(v=>v!==undefined&&v!==null&&v!=='').join(' | '))),
+   '',
+   '> Provenance records are filtered to this case and selected strategy. Missing or unlinked sources are not inferred.'
+  ];
+  const md=['# Production Handoff — '+x.title,'','- Handoff ID: '+x.id,'- Strategy: '+(st?.title||x.strategy_id),'- Case: '+x.case_id,'- Status: '+x.status,'- Format: '+x.format,'','## Hook',x.hook,'','## Outline / Script',x.outline,'','## Scene & Visual Directions',x.scenes,'','## Required Assets & Rights',x.assets,'','## Narration / Audio',x.narration,'','## Captions / On-screen Text',x.captions,'','## CTA',x.cta,'','## Title / Description / Tags',x.metadata,'','## QA Checklist',x.qa,...provenance,'','## Human Review','制作・公開前に事実、権利、表現、字幕、音声を人間が確認すること。'].join('\n');
+  download('production-handoff-'+x.id+'.md',md,'text/markdown;charset=utf-8')
+ }
+  if(b.dataset.delHandoff&&confirm('この制作ブリーフを削除しますか？'))data.handoffs=data.handoffs.filter(x=>x.id!==b.dataset.delHandoff);
  if(b.dataset.editLearning){const x=data.learning_records.find(y=>y.id===b.dataset.editLearning);const m={learningResult:'kpi_result_id',learningObservation:'observation',learningInterpretation:'interpretation',learningAlternatives:'alternatives',learningNext:'next_action',learningQuestion:'next_question',learningMetric:'next_metric',learningComparison:'next_comparison',learningWindow:'next_window',learningStopRule:'next_stop_rule',learningDecision:'decision',learningReview:'review_date'};Object.entries(m).forEach(([k,v])=>$(k).value=x[v]||'');$('learningId').value=x.id}
  if(b.dataset.delLearning&&confirm('この学習記録を削除しますか？'))data.learning_records=data.learning_records.filter(x=>x.id!==b.dataset.delLearning);
  if(b.dataset.delHandoff||b.dataset.delLearning){await persist();render()}
