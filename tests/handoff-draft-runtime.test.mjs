@@ -4,19 +4,21 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../app/research-intelligence.html', import.meta.url), 'utf8');
-const script = (html.match(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/i) || [])[1];
+const script = (html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i) || [])[1];
 assert.ok(script, 'Research Intelligence inline script exists');
 
 function extractFunction(name) {
-  const match = new RegExp('(?:async\\\\s+)?function\\\\s+' + name + '\\\\s*\\\\(').exec(script);
-  assert.ok(match, 'function exists: ' + name);
+  const marker = 'function ' + name + '(';
+  const index = script.indexOf(marker);
+  assert.ok(index >= 0, 'function exists: ' + name);
+  const match = { index };
   const start = script.indexOf('{', match.index);
   let depth = 0, quote = null, escaped = false;
   for (let i = start; i < script.length; i++) {
     const c = script[i];
     if (quote) {
       if (escaped) escaped = false;
-      else if (c === '\\\\') escaped = true;
+      else if (c.charCodeAt(0) === 92) escaped = true;
       else if (c === quote) quote = null;
       continue;
     }
