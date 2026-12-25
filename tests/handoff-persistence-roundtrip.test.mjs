@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const html = fs.readFileSync(new URL('../app/research-intelligence.html', import.meta.url), 'utf8');
-const script = (html.match(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/i) || [])[1];
+const script = (html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i) || [])[1];
 assert.ok(script, 'Research Intelligence inline script exists');
 
 function extractFunction(name) {
