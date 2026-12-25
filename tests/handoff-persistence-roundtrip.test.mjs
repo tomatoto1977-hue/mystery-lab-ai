@@ -86,7 +86,8 @@ test('edited handoff survives a second save and reload without losing provenance
 
   const editor = makeRuntime(storage, { schema_version: 1, cases: [], sources: [], claims: [], strategy_items: [], handoffs: [] });
   vm.runInContext('loadFallback()', editor);
-  vm.runInContext("data.handoffs[0].title = 'Edited brief'; data.handoffs[0].status = 'ready'; data.handoffs[0].source_ids = 'SRC-1,SRC-2'; fallbackSave(JSON.stringify(data))", editor);
+  const savedAgain = vm.runInContext("data.handoffs[0].title = 'Edited brief'; data.handoffs[0].status = 'ready'; data.handoffs[0].source_ids = 'SRC-1,SRC-2'; fallbackSave(JSON.stringify(data))", editor);
+  assert.equal(savedAgain, true, 'edited handoff must be successfully persisted before reload');
 
   const finalRuntime = makeRuntime(storage, { schema_version: 1, cases: [], sources: [], claims: [], strategy_items: [], handoffs: [] });
   vm.runInContext('loadFallback()', finalRuntime);
