@@ -1241,3 +1241,20 @@ test('Markdown handoff export runs one guarded exporter without a dangling legac
   assert.equal((handler.match(/download\('production-handoff-/g) || []).length, 1);
   assert.doesNotMatch(handler, /\}\s*\['# Production Handoff/);
 });
+
+test('Markdown handoff body fields are escaped before insertion into exported document', () => {
+  const start = script.indexOf("if(b.dataset.exportHandoff){");
+  const end = script.indexOf("if(b.dataset.delHandoff", start);
+  const handler = script.slice(start, end);
+  for (const field of ['x.title','x.hook','x.outline','x.scenes','x.assets','x.narration','x.captions','x.cta','x.metadata','x.qa']) {
+    assert.ok(handler.includes('block(' + field + ')'), 'unescaped Markdown body field: ' + field);
+  }
+  assert.match(script, /function markdownBlock\(value\)/);
+});
+
+test('Markdown body escaping covers remaining CommonMark punctuation and lone carriage returns', () => {
+  const { fn: markdownBlock } = load('markdownBlock');
+  assert.equal(markdownBlock('~~strike~~'), '\\~\\~strike\\~\\~');
+  assert.equal(markdownBlock('A\\rB'), 'A B');
+  assert.equal(markdownBlock('[link](https://example.test/a?x=1&y=2)'), '\\[link\\]\\(https\\:\\/\\/example\\.test\\/a\\?x\\=1\\&y\\=2\\)');
+});
