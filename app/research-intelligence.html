@@ -533,7 +533,8 @@ function markdownCell(value) {
  return String(value??'').replace(/\\/g,'\\\\').replace(/[|]/g,'\\|').replace(/\r?\n/g,' ');
 }
 function markdownBlock(value) {
- return String(value??'').replace(/\\/g,'\\\\').replace(/([!"#$%&'()*+,\-./:;<=>?@\[\]^_`{|}~])/g,'\\\\$1').replace(/\r\n?|\n/g,' ');
+ const punctuation='!"#$%&\'()*+,-./:;<=>?@[\]^_\`{|}~';
+ return String(value??'').replace(/\\/g,'\\\\').split('').map(char=>punctuation.includes(char)?'\\'+char:char).join('').replace(/\r\n?|\n/g,' ');
 }
 
  if(b.dataset.exportHandoff){
@@ -551,6 +552,7 @@ function markdownBlock(value) {
   const kpiIds=new Set(kpis.map(y=>y.id));
   const learning=data.learning_records.filter(y=>y.case_id===caseId&&kpiIds.has(y.kpi_result_id));
   const cell=markdownCell;
+  const block=markdownBlock;
   const rows=(label,items)=>['','### '+label,...(items.length?items.map(y=>'- '+block(y)):['- 該当レコードなし'])];
   const provenance=[
    '','## Provenance / 根拠記録',
@@ -566,7 +568,6 @@ function markdownBlock(value) {
    '',
    '> Provenance records are filtered to this case and selected strategy. Missing or unlinked sources are not inferred.'
   ];
-  const block=markdownBlock;
   const md=['# Production Handoff — '+block(x.title),'','- Handoff ID: '+block(x.id),'- Strategy: '+block(st?.title||x.strategy_id),'- Case: '+block(x.case_id),'- Status: '+block(x.status),'- Format: '+block(x.format),'','## Hook',block(x.hook),'','## Outline / Script',block(x.outline),'','## Scene & Visual Directions',block(x.scenes),'','## Required Assets & Rights',block(x.assets),'','## Narration / Audio',block(x.narration),'','## Captions / On-screen Text',block(x.captions),'','## CTA',block(x.cta),'','## Title / Description / Tags',block(x.metadata),'','## QA Checklist',block(x.qa),...provenance,'','## Human Review','制作・公開前に事実、権利、表現、字幕、音声を人間が確認すること。'].join('\n');
   download('production-handoff-'+x.id+'.md',md,'text/markdown;charset=utf-8')
  }
