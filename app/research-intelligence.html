@@ -533,7 +533,7 @@ function markdownCell(value) {
  return String(value??'').replace(/\\/g,'\\\\').replace(/[|]/g,'\\|').replace(/\r?\n/g,' ');
 }
 function markdownBlock(value) {
- return String(value??'').replace(/\\/g,'\\\\').replace(/([`*_{}\[\]<>#+.!|])/g,'\\\\$1').replace(/\r?\n/g,' ');
+ return String(value??'').replace(/\\/g,'\\\\').replace(/([!"#$%&'()*+,\-./:;<=>?@\[\]^_`{|}~])/g,'\\\\$1').replace(/\r\n?|\n/g,' ');
 }
 
  if(b.dataset.exportHandoff){
