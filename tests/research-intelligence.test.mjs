@@ -1186,7 +1186,7 @@ test('Production Handoff click-path draft carries insight-only source IDs throug
   const exportEnd = script.indexOf('if(b.dataset.delHandoff&&confirm(', exportStart);
   assert.ok(exportStart >= 0 && exportEnd > exportStart, 'Markdown handoff export handler is present');
   const exportHandler = script.slice(exportStart, exportEnd);
-  assert.match(exportHandler, /'## Outline \/ Script',x\.outline/);
+  assert.match(exportHandler, /'## Outline \/ Script',block\(x\.outline\)/);
 });
 
 
@@ -1195,8 +1195,9 @@ test('Production Handoff Markdown export includes case-scoped structured provena
   const end = html.indexOf("if(b.dataset.delHandoff", start);
   assert.ok(start >= 0 && end > start, 'Markdown export handler exists');
   const handler = html.slice(start, end);
-  for (const section of ['## Provenance / 根拠記録', '### Sources', '### Customer insights', '### Market observations', '### KPI results', '### Learning records']) {
-    assert.ok(handler.includes(section), 'missing provenance section: ' + section);
+  assert.ok(handler.includes('## Provenance / 根拠記録'));
+  for (const section of ['Sources', 'Customer insights', 'Market observations', 'KPI results', 'Learning records']) {
+    assert.ok(handler.includes("rows('" + section + "',"), 'missing provenance rows: ' + section);
   }
   assert.match(handler, /y\.case_id===caseId/);
   assert.match(handler, /sourceIds\.has\(y\.id\)/);
@@ -1213,7 +1214,7 @@ test('Markdown provenance cells escape pipes, backslashes and line breaks', () =
 });
 
 test('market observation source IDs are collected before source records are selected in both exports', () => {
-  const jsonStart = script.indexOf("if(b.dataset.exportJson){");
+  const jsonStart = script.indexOf("if(b.dataset.exportHandoffJson){");
   const mdStart = script.indexOf("if(b.dataset.exportHandoff){");
   assert.ok(jsonStart >= 0 && mdStart > jsonStart);
   const jsonHandler = script.slice(jsonStart, mdStart);
