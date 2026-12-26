@@ -1249,5 +1249,5 @@ test('Markdown handoff body fields are escaped before insertion into exported do
   for (const field of ['x.title','x.hook','x.outline','x.scenes','x.assets','x.narration','x.captions','x.cta','x.metadata','x.qa']) {
     assert.ok(handler.includes('block(' + field + ')'), 'unescaped Markdown body field: ' + field);
   }
-  assert.match(script, /function markdownBlock\\(value\\)/);
+  assert.match(script, /function markdownBlock\(value\)/);
 });
