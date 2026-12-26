@@ -1256,5 +1256,5 @@ test('Markdown body escaping covers remaining CommonMark punctuation and lone ca
   const { fn: markdownBlock } = load('markdownBlock');
   assert.equal(markdownBlock('~~strike~~'), '\\~\\~strike\\~\\~');
   assert.equal(markdownBlock('A\\rB'), 'A B');
-  assert.equal(markdownBlock('[link](https://example.test/a?x=1&y=2)'), '\\[link\\]\\(https\\://example\\.test/a\\?x\\=1\\&y\\=2\\)');
+  assert.equal(markdownBlock('[link](https://example.test/a?x=1&y=2)'), '\\[link\\]\\(https\\:\\/\\/example\\.test\\/a\\?x\\=1\\&y\\=2\\)');
 });
