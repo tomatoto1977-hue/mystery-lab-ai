@@ -551,12 +551,12 @@ function markdownBlock(value) {
   const kpiIds=new Set(kpis.map(y=>y.id));
   const learning=data.learning_records.filter(y=>y.case_id===caseId&&kpiIds.has(y.kpi_result_id));
   const cell=markdownCell;
-  const rows=(label,items)=>['','### '+label,...(items.length?items.map(y=>'- '+cell(y)):['- 該当レコードなし'])];
+  const rows=(label,items)=>['','### '+label,...(items.length?items.map(y=>'- '+block(y)):['- 該当レコードなし'])];
   const provenance=[
    '','## Provenance / 根拠記録',
-   '- Case ID: '+cell(caseId),
-   '- Handoff ID: '+cell(x.id),
-   '- Strategy ID: '+cell(st.id),
+   '- Case ID: '+block(caseId),
+   '- Handoff ID: '+block(x.id),
+   '- Strategy ID: '+block(st.id),
    '- Exported at: '+new Date().toISOString(),
    ...rows('Sources',sources.map(y=>[y.id,y.title,y.publisher,y.type,y.tier,y.url,y.published_at||y.publishedAt,y.locator,y.verification].filter(Boolean).join(' | '))),
    ...rows('Customer insights',insights.map(y=>[y.id,y.insight_type,y.insight_problem,y.insight_confidence,'source_ids: '+(y.source_ids||'')].filter(Boolean).join(' | '))),

@@ -1255,6 +1255,6 @@ test('Markdown handoff body fields are escaped before insertion into exported do
 test('Markdown body escaping covers remaining CommonMark punctuation and lone carriage returns', () => {
   const { fn: markdownBlock } = load('markdownBlock');
   assert.equal(markdownBlock('~~strike~~'), '\\~\\~strike\\~\\~');
-  assert.equal(markdownBlock('A\\rB'), 'A B');
+  assert.equal(markdownBlock('A' + String.fromCharCode(13) + 'B'), 'A B');
   assert.equal(markdownBlock('[link](https://example.test/a?x=1&y=2)'), '\\[link\\]\\(https\\:\\/\\/example\\.test\\/a\\?x\\=1\\&y\\=2\\)');
 });
