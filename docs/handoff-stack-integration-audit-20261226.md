@@ -108,3 +108,37 @@ This addendum supersedes the earlier proposed reconstruction sequence for #51/#5
 - Product completion remains NO-GO until real-data five-domain E2E, iPhone Safari UI export/Files acceptance, persistence/recovery, exact final-stack focused + full-suite evidence, security/privacy review, and explicit owner acceptance are complete.
 - No Actions, merge, deploy, migration, credential access, spending, publication, auto-post, permission change, or deletion was performed in this addendum.
 - Next critical path: complete user-operated Safari download/Files acceptance for Markdown and Creator JSON on an available authorized Preview, then validate actual saved artifacts and their case/source/provenance links. The assistant's connected tools cannot operate the user's iPhone Safari UI or Files app; source-level tests are not a substitute.
+
+
+## Run 100 addendum — reproducible iPhone/a-Shell test retrieval (2026-12-28 05:32 JST)
+
+### Purpose and exact source pin
+
+The remaining immediately actionable Handoff gate is to run the four PR #63 tests against the exact source pair, without Git CLI, GitHub Actions, npm install, credentials, or network APIs beyond downloading two public source files.
+
+- Test commit: `65c881296b42acd9fd8f4bfb05765fc69ce646ec`
+- Test file blob: `64a0ccb1ccff290e148c69321ed26388534c83e7`
+- Required app HTML blob: `69a7c9a445d7b9d5642a5cd7294473d3291c364e`
+- Test file imports only Node built-ins (`node:test`, `node:assert/strict`, `node:fs`, `node:vm`, `node:path`, `node:url`); no package install is required.
+
+### Reproducible a-Shell commands
+
+Run in a disposable folder, not over any user's working project data:
+
+```sh
+mkdir -p ~/mystery-lab-pr63/tests ~/mystery-lab-pr63/app
+cd ~/mystery-lab-pr63
+curl -fL https://raw.githubusercontent.com/tomatoto1977-hue/mystery-lab-ai/65c881296b42acd9fd8f4bfb05765fc69ce646ec/tests/handoff-markdown-runtime.test.mjs -o tests/handoff-markdown-runtime.test.mjs
+curl -fL https://raw.githubusercontent.com/tomatoto1977-hue/mystery-lab-ai/65c881296b42acd9fd8f4bfb05765fc69ce646ec/app/research-intelligence.html -o app/research-intelligence.html
+shasum -a 1 tests/handoff-markdown-runtime.test.mjs app/research-intelligence.html
+node --version
+node --test tests/handoff-markdown-runtime.test.mjs
+```
+
+Expected SHA-1 output, in order: `64a0ccb1ccff290e148c69321ed26388534c83e7` and `69a7c9a445d7b9d5642a5cd7294473d3291c364e`. If either differs, stop and do not attribute the test result to PR #63. Expected test count is 4; report actual pass/fail/skip and process exit code. This procedure is documented, not executed by this run; no new test PASS is claimed.
+
+### Run 100 status
+
+- GitHub source readback reconfirmed the PR #63 test file blob and exact app HTML dependency; no source-code mutation or new test execution was performed.
+- No Actions, merge, deploy, migration, credentials, paid service, or public release.
+- Current blocker remains user-operated a-Shell execution and Safari/Files UI acceptance; connected tools cannot control the user's iPhone UI.
