@@ -74,3 +74,37 @@ Resolve the #49/#51/#52 application-change ancestry without rewriting existing P
 - #49→#51 remains diverged (5 ahead / 6 behind), and #51→#52 remains clean (3 ahead / 0 behind). The only remaining ancestry reconstruction before combining application and test changes is the #51/#52 provenance-exporter delta against #49. Keep the existing #51/#52 branches untouched.
 - PR #57 exact-head combined status: no statuses; pull_request workflow runs: 0. Tests executed this run: 0; PASS 0 / FAIL 0 / SKIP 0 (not run). The workflow has workflow_dispatch but the connected GitHub toolset exposes no dispatch action; only read and rerun operations are available. No workflow was started.
 - Updated next critical path: reconstruct only #51/#52 app + Research test delta on top of #49 in a new branch; then attach the already coherent #57 test stack, inspect conflicts and run focused tests at one exact final HEAD. No merge, branch rewrite, deployment, or migration was performed.
+
+
+## Run 99 addendum — updated Handoff stack through PR #63 (2026-12-28 JST)
+
+This addendum supersedes the earlier proposed reconstruction sequence for #51/#52. Subsequent PR #58 records that the provenance/exporter corrections were applied on top of the current #49 line, while retaining the #53/#54/#57 test-only stack. The original #51/#52 branches remain separate historical proposals and must not be merged independently into this newer stack.
+
+### Current linear stack (GitHub PR metadata read 2026-12-28 JST)
+
+| PR | Base branch / exact base SHA | Head branch / exact head SHA | State |
+|---|---|---|---|
+| #49 | main / `d7a769d60fcfb5daeaa550add5635e03d956417c` | `fix/handoff-insight-source-trace-20261223` / `de37fa0f1e3a251a906030c75347bab571909042` | OPEN, DRAFT, unmerged |
+| #58 | #49 head / `de37fa0f1e3a251a906030c75347bab571909042` | `integration/handoff-provenance-on-handoff-tests-20261226` / `6abdbd15831fb55e1881aff8c4473efbdb53a7a6` | OPEN, DRAFT, unmerged |
+| #59 | #58 head / `6abdbd15831fb55e1881aff8c4473efbdb53a7a6` | `fix/handoff-markdown-body-escaping-20261226` / `e003cfe70af25878f300b78396bb0f807891366f` | OPEN, DRAFT, unmerged |
+| #60 | #59 head / `e003cfe70af25878f300b78396bb0f807891366f` | `fix/handoff-provenance-markdown-escaping-20261226` / `12771f59370804bffa13ff3484d5d8792ad13e3c` | OPEN, DRAFT, unmerged |
+| #61 | #60 head / `12771f59370804bffa13ff3484d5d8792ad13e3c` | `fix/handoff-export-runtime-order-20261226` / `9cd663790f927aa70375efb59307f8568861f4e7` | OPEN, DRAFT, unmerged |
+| #62 | #61 head / `9cd663790f927aa70375efb59307f8568861f4e7` | `test/handoff-markdown-provenance-assertions-20261226` / `65ddcc36f1c92b91cbb2d860da8cb8a0c170bb7f` | OPEN, DRAFT, unmerged |
+| #63 | #62 head / `65ddcc36f1c92b91cbb2d860da8cb8a0c170bb7f` | `test/handoff-markdown-runtime-cases-20261228` / `65c881296b42acd9fd8f4bfb05765fc69ce646ec` | OPEN, DRAFT, unmerged |
+
+### Current test evidence — keep exact scope
+
+- Research focused test run: 72 PASS / 0 FAIL / 0 SKIP on user-provided iPhone/a-Shell evidence; do not rerun as part of this Handoff work.
+- PR #62 handoff focused runtime evidence: draft lineage 2 PASS and persistence round-trip 2 PASS, from earlier user-provided screenshots; not rerun in Run 99.
+- PR #63 Markdown runtime tests: 4 PASS / 0 FAIL / 0 SKIP, duration 7.649083 ms, from user-provided iPhone/a-Shell screenshot on 2026-12-28 JST.
+- PR #58's five provenance regression tests and the full native test suite at the final stacked HEAD are not established as passing by these screenshots. Do not infer aggregate suite status from the separate focused runs.
+- PR #63 app HTML blob remains `69a7c9a445d7b9d5642a5cd7294473d3291c364e`; test file blob is `64a0ccb1ccff290e148c69321ed26388534c83e7`. No application runtime code was changed in #63.
+
+### Integration decision and remaining gates
+
+- The currently coherent Handoff path is #49 → #58 → #59 → #60 → #61 → #62 → #63. Keep the chain intact for review; do not separately merge #51/#52 or cherry-pick the already incorporated deltas.
+- #56 remains a documentation-only proposal based on main and does not itself authorize any merge.
+- PR #47 CSP Report-Only telemetry remains a separate security branch; its 224 PASS evidence applies only to its recorded exact SHA. Preview runtime validation, CSP compatibility, DOM-XSS/privacy review, and owner acceptance remain open.
+- Product completion remains NO-GO until real-data five-domain E2E, iPhone Safari UI export/Files acceptance, persistence/recovery, exact final-stack focused + full-suite evidence, security/privacy review, and explicit owner acceptance are complete.
+- No Actions, merge, deploy, migration, credential access, spending, publication, auto-post, permission change, or deletion was performed in this addendum.
+- Next critical path: complete user-operated Safari download/Files acceptance for Markdown and Creator JSON on an available authorized Preview, then validate actual saved artifacts and their case/source/provenance links. The assistant's connected tools cannot operate the user's iPhone Safari UI or Files app; source-level tests are not a substitute.
