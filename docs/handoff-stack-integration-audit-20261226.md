@@ -65,3 +65,39 @@ NOT COMPLETE / RELEASE NO-GO. Acceptance still requires one real case traversing
 ### Safety and run status
 
 No Actions, merge, deploy, migration, credentials, spend, auto-post, publication, permission changes or deletion. Automation execution is not product acceptance.
+
+
+## Run 104 — 2026-12-28 09:31 JST
+
+### (1) Completion decision
+
+NOT COMPLETE / RELEASE NO-GO. Acceptance still requires one real case traversing Research Intelligence → Marketing Intelligence → Strategy & Planning → Production Handoff → Performance & Learning, with evidence for each stage's input, processing, durable save, provenance-preserving handoff, measured outcome and learning feedback; iPhone use; actual Files artifacts; persistence/recovery; exact-source focused and appropriate full-suite evidence; security/privacy review; and owner acceptance. Video creation/editing/audio/subtitles/BGM/render/export/posting remain outside Mystery Lab scope.
+
+### (2) Delta from Run 103
+
+- Re-read Agent Operating Guide v0.0.6, canonical page through the 09:02 JST Grok report, Run 103, Grok queue/Task ML-GROK-001, repo metadata, main HEAD, PR #32/#47/#56/#63, and exact PR #63 source files.
+- Public web search was attempted for the repository identifier; results were unrelated public projects and did not establish any new release or project fact. Connected GitHub remains authoritative for this private-workflow context.
+- main remains at `d7a769d60fcfb5daeaa550add5635e03d956417c`; main README blob remains `7e7ac1ab394fc11a59baf33526e727d36a6b329d` and still contains the obsolete 2026-12-18 PR #32 OPEN/DRAFT statement. PR #32 API confirms CLOSED/MERGED at 2026-12-22 15:03:43 UTC, merge commit `e748ec843da111a0b2147d514be98b0c5adcbcad`. The corrected README is only on the audit work branch; main was not modified.
+- Grok's 09:02 JST report was checked against GitHub. Its key blocker ordering remains valid: pinned PR #63 focused test on iPhone a-Shell → Safari/Files Handoff artifact acceptance → five-domain real-case E2E and security review.
+- PR #63 is OPEN / DRAFT / `merged=false`, base PR #62 head `65ddcc36f1c92b91cbb2d860da8cb8a0c170bb7f`, head `65c881296b42acd9fd8f4bfb05765fc69ce646ec`. API also returns a non-null `merge_commit_sha` (`251e37b0bd049fae9f583e03f1b97c7e738e3702`) while state remains open and merged=false. Treat the explicit state fields as authoritative; no merge was performed.
+- Exact PR #63 files re-fetched: test `tests/handoff-markdown-runtime.test.mjs` blob `64a0ccb1ccff290e148c69321ed26388534c83e7`; app `app/research-intelligence.html` blob `69a7c9a445d7b9d5642a5cd7294473d3291c364e`. The test imports only Node built-ins (`node:test`, `node:assert/strict`, `node:fs`, `node:vm`, `node:path`, `node:url`) and reads the app HTML at the relative path `../app/research-intelligence.html`; therefore the two pinned files must retain that relative directory structure when run locally. Existing owner evidence remains 4/4 PASS; this run did not rerun it.
+- PR #47 remains OPEN/DRAFT at `902ae9ff536016d4f930738c503af06abd8b4112`; its stale Video Studio export acceptance item is outside the product's five-domain scope. CSP Report-Only runtime/header/nonce/report-privacy and inline-style compatibility/security review remain in scope.
+- PR #56 remains OPEN/DRAFT with audit branch HEAD `5d2cf20f4f4cfd5ee0021d65e6cacb2f9985aa25`; the audit document blob before this addendum was `94657ad32c144b224724f3984e23bde0735b4815`.
+- No test was executed this run: PASS 0 / FAIL 0 / SKIP 0, NOT RUN. No Actions were invoked.
+
+### (3) Remaining work and blockers
+
+- [x] Complete: Reconcile Grok 09:02 report with current GitHub refs and exact PR #63 file blobs.
+- [x] Complete: Confirm PR #32 is merged and quantify the stale main README discrepancy; main remains untouched pending the user's no-main-direct-write rule and PR-based workflow.
+- [ ] Incomplete / external device: Run the pinned PR #63 test in iPhone a-Shell using the exact two blobs and preserve their relative paths; record full output and exit code. Do not repeat the existing 4/4 screenshot evidence.
+- [ ] Incomplete / external device: Safari download Handoff Markdown and Creator JSON; verify actual Files artifacts, JSON parse, and case/source/provenance IDs.
+- [ ] Incomplete: Five-domain real-data E2E and measured KPI → Learning → next-strategy feedback.
+- [ ] Incomplete: Final stacked focused/full native tests; PR #47 Preview runtime/header/report privacy and CSP inline-style compatibility; DOM-XSS/output encoding, CDN/SRI, network/offline, iOS storage/recovery review; owner acceptance.
+- [ ] Approval required: Any Actions run (exact SHA/workflow/purpose first), merge, Render deploy, DB migration or publication.
+- [ ] External device constraint: a-Shell, Safari and Files interaction must occur on the user's iPhone; connected GitHub/Notion tools cannot operate those screens.
+- Next critical path remains the device-side exact-source PR #63 test. This run cannot truthfully close it remotely.
+
+### Grok and safety
+
+- Grok status: report received and GitHub-checked (09:02 JST). No later Grok report was present in the fetched canonical page.
+- No Actions, merge, deploy, migration, credential use, spend, auto-post, publication, permission change or deletion. No main write. Product completion is not implied by this automation run.
