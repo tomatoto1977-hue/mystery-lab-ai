@@ -101,3 +101,16 @@ NOT COMPLETE / RELEASE NO-GO. Acceptance still requires one real case traversing
 
 - Grok status: report received and GitHub-checked (09:02 JST). No later Grok report was present in the fetched canonical page.
 - No Actions, merge, deploy, migration, credential use, spend, auto-post, publication, permission change or deletion. No main write. Product completion is not implied by this automation run.
+
+
+## Run 105 — 2026-12-28 10:33 JST
+
+- Re-read Agent Operating Guide v0.0.6, canonical project page and Run 104 checkpoint. The canonical page contains a newer Grok update at 10:05 JST; it reports no device-side execution and keeps the same critical-path order. This is a status report, not a test result.
+- Public web lookup for the repository/project name returned unrelated public results; none is treated as project evidence. Connected GitHub is authoritative for this repository.
+- Repository default branch remains `main`; main HEAD remains `d7a769d60fcfb5daeaa550add5635e03d956417c`. Main README blob remains `7e7ac1ab394fc11a59baf33526e727d36a6b329d` and still contains the stale PR #32 OPEN/DRAFT statement.
+- PR #55 is OPEN/DRAFT/UNMERGED, base main at `d7a769d60fcfb5daeaa550add5635e03d956417c`, head `d6b5763d007ef8d9ec5a991d419095f5d167600b`; it contains the documentation-only correction. No merge or main write was performed.
+- PR #56 remains OPEN/DRAFT/UNMERGED, head `61221f33500565f0f61e06c2d4921dfab970079a`. Its API response includes a non-null merge_commit_sha while merged=false/state=open; do not treat that field alone as proof of merge.
+- PR #63 remains OPEN/DRAFT/UNMERGED, head `65c881296b42acd9fd8f4bfb05765fc69ce646ec`. Its API also returns a non-null merge_commit_sha while merged=false/state=open. Explicit state fields remain authoritative.
+- PR #63 exact test/app blobs remain `64a0ccb1ccff290e148c69321ed26388534c83e7` and `69a7c9a445d7b9d5642a5cd7294473d3291c364e`. No device test was executed this run: PASS 0 / FAIL 0 / SKIP 0, NOT RUN. Existing 4/4 evidence was not repeated.
+- No code change was justified while the highest-priority gate requires iPhone a-Shell and Safari/Files interaction. This run's concrete audit update records the latest Grok status and the PR #55/56/63 state discrepancies. No Actions, merge, deploy, migration, credentials, spend, auto-post, publication, permission change, deletion, or main write.
+- Next critical path remains exact-source PR #63 test on iPhone a-Shell, then Safari/Files artifact acceptance. The connected tools cannot operate those iPhone screens.
