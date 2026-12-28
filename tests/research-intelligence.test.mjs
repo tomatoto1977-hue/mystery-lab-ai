@@ -1287,7 +1287,7 @@ test('KPI actual result save requires aligned metric name and same-case source',
   const handler = html.slice(start, end);
   assert.match(handler, /kpiMetricMatches\(item\.kpi,\$\('resultUnit'\)\.value\)/);
   assert.match(handler, /実測KPIには同一案件の根拠出典が必要です/);
-  assert.match(handler, /src\.case_id!==item\.case_id/);
+  assert.match(handler, /sameCaseEvidence\(src\.case_id,item\.case_id\)/);
   assert.match(handler, /case_id:item\.case_id/);
   assert.match(handler, /source_id:sourceId/);
   assert.ok(handler.indexOf('kpiMetricMatches') < handler.indexOf('data.kpi_results.push(row)'));
