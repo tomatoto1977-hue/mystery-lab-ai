@@ -1261,12 +1261,16 @@ test('Markdown body escaping covers remaining CommonMark punctuation and lone ca
 });
 
 
-test('KPI actual result metric must align with the strategy primary KPI', () => {
+test('KPI actual result metric requires exact normalized metric identity before optional unit/definition', () => {
   const { fn: matches } = load('kpiMetricMatches');
   assert.equal(matches('チェックリスト利用率', 'チェックリスト利用率（%／利用者÷対象者）'), true);
   assert.equal(matches('CTR', 'CTR（クリック÷表示）'), true);
+  assert.equal(matches('CTR', 'CTR (clicks / impressions)'), true);
+  assert.equal(matches(' CTR ', ' c t r '), false);
   assert.equal(matches('チェックリスト利用率', '保存済み制作ブリーフ件数'), false);
   assert.equal(matches('CTR', 'C（count）'), false);
+  assert.equal(matches('CTR', 'CTR率（クリック÷表示）'), false);
+  assert.equal(matches('CTR', 'CTR・視聴維持率'), false);
   assert.equal(matches('チェックリスト利用率', ''), false);
   assert.equal(matches('', 'チェックリスト利用率'), false);
 });
