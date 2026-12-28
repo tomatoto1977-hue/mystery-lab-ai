@@ -430,9 +430,10 @@ function beginKpiEdit(id){
  return true;
 }
 function kpiMetricMatches(strategyKpi,resultMetric){
- const expected=String(strategyKpi||'').trim().toLocaleLowerCase();
- const actual=String(resultMetric||'').trim().toLocaleLowerCase();
- return Boolean(expected&&actual&&(actual.includes(expected)));
+ const normalize=value=>String(value||'').normalize('NFKC').replace(/\\s+/g,'').toLocaleLowerCase();
+ const expected=normalize(strategyKpi);
+ const actual=normalize(resultMetric).split('(',1)[0];
+ return Boolean(expected&&actual&&actual===expected);
 }
 function sameCaseEvidence(sourceCaseId,caseId){
  return Boolean(sourceCaseId&&caseId&&sourceCaseId===caseId);
