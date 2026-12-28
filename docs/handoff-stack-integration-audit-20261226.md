@@ -149,3 +149,34 @@ NOT COMPLETE / RELEASE NO-GO. Acceptance requires one real case to traverse Rese
 
 - Grok: RESPONSE PENDING; no new report/commit/test evidence verified in the latest canonical page.
 - No Actions, merge, deploy, migration, credential use, spend, auto-post, publication, sharing/permission change, deletion, or main write. Existing automation schedules were not modified; this run does not assert that the schedules were independently live-checked.
+
+
+
+## Run 129 — 2026-12-28 12:42 JST
+
+### (1) Completion decision
+
+NOT COMPLETE / RELEASE NO-GO. Five-domain real-case workflow, iPhone Safari acceptance, real file export/Files inspection, persistence/restart recovery, externally measured KPI feedback to Learning, security/privacy review, and owner acceptance remain required. Video production/rendering/posting are outside Mystery Lab scope.
+
+### (2) Delta from Run 128
+
+- Re-read Agent Operating Guide v0.0.6 and canonical Notion checkpoint; verified main still unchanged at `d7a769d60fcfb5daeaa550add5635e03d956417c`.
+- Critical defect fixed on the existing PR #64 work branch `fix/kpi-result-metric-alignment-20261228`: KPI metric identity no longer accepts substring matches. The comparison now applies Unicode NFKC normalization, trims/collapses whitespace, compares case-insensitively, and requires exact equality of the metric label before an optional parenthesized unit/definition suffix.
+- Added regression cases for exact full-width/ASCII parenthesized unit definitions, surrounding whitespace, and rejection of internal spacing, prefix/suffix/substring collisions, unrelated labels, and empty values.
+- Readback verified exact branch content: app blob `023b0b3da80bf0ac25471bcd5119a47b9bfe249a`; test blob `91478fd21584131fa5281fa322b6cfe0e8e04e3e`. PR #64 remains OPEN/DRAFT/UNMERGED; new PR head `b01b161cd00363fcfac21b16c4c8afb8350dcc6a`, base `65c881296b42acd9fd8f4bfb05765fc69ce646ec`.
+- Local isolated Node.js matcher harness: 11 assertions PASS / 0 FAIL. This validates the helper behavior only; it is not the repository's full native test suite. Repository focused tests were NOT RUN (0 PASS / 0 FAIL / 0 SKIP / NOT RUN); no Actions run.
+- Sources: [PR #64](https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/64); [exact app blob](https://github.com/tomatoto1977-hue/mystery-lab-ai/blob/b01b161cd00363fcfac21b16c4c8afb8350dcc6a/app/research-intelligence.html); [exact regression test blob](https://github.com/tomatoto1977-hue/mystery-lab-ai/blob/b01b161cd00363fcfac21b16c4c8afb8350dcc6a/tests/research-intelligence.test.mjs).
+
+### (3) Remaining work
+
+- [x] Complete: remove substring-based KPI identity matching; add exact-name regression cases; read back exact branch contents.
+- [ ] Incomplete: run the full focused Research Intelligence test file on the updated exact PR head using an approved free local/iPhone route; then run the appropriate full native suite once the stack is frozen.
+- [ ] Incomplete: iPhone Safari five-domain real-data E2E, Markdown/Creator JSON export and iOS Files inspection, backup/restore and restart recovery.
+- [ ] Incomplete: external real KPI source and evidence, Learning feedback to next Strategy, CSP/Preview/privacy/XSS/security review, owner acceptance.
+- [ ] Approval required: Actions, merge, Render deploy, DB migration, publication. None performed.
+- Next critical path: run the focused `tests/research-intelligence.test.mjs` suite against exact head `b01b161cd00363fcfac21b16c4c8afb8350dcc6a` on a free local/iPhone route; preserve explicit PASS/FAIL/SKIP evidence. Do not merge or run Actions.
+
+### Grok, safety, and run status
+
+- Grok: RESPONSE PENDING; no new verified report/commit/test evidence found after Run 128. Notion queue entry is not a sent message or launched task.
+- No Actions, merge, deploy, migration, credentials, spend, auto-post, publication, sharing/permission change, deletion, or main write. Existing schedules not changed; their live status was not independently checked.
