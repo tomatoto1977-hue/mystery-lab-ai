@@ -1266,6 +1266,7 @@ test('KPI actual result metric must align with the strategy primary KPI', () => 
   assert.equal(matches('チェックリスト利用率', 'チェックリスト利用率（%／利用者÷対象者）'), true);
   assert.equal(matches('CTR', 'CTR（クリック÷表示）'), true);
   assert.equal(matches('チェックリスト利用率', '保存済み制作ブリーフ件数'), false);
+  assert.equal(matches('CTR', 'C（count）'), false);
   assert.equal(matches('チェックリスト利用率', ''), false);
   assert.equal(matches('', 'チェックリスト利用率'), false);
 });
