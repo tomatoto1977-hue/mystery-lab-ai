@@ -512,7 +512,7 @@ function prepareHandoffDraft(){
  $('handoffTitle').value=st.title||'施策制作ブリーフ';
  $('handoffFormat').value='';
  $('handoffHook').value=st.promise?'顧客に伝える価値仮説：'+st.promise:'';
- $('handoffOutline').value=['【顧客課題】',st.problem||'未記入','【現在の代替手段】',st.alternative||'未記入','【根拠となる顧客記録】',...insights.map(x=>x.id+'：'+x.insight_problem+' / 種別 '+x.insight_type+' / 確度 '+x.insight_confidence),'【出典ID】',sources.join(', ')||'未紐付け','【施策仮説・差別化材料】',st.promise||'未記入',st.differentiation||'未記入','【KPI・定義】',st.kpi||'未設定',st.kpi_definition||'未設定','【基準値・目標・測定期間】',[st.baseline||'未設定',st.target||'未設定',st.measurement_window||'未設定'].join(' / '),'【停止条件】',st.stop_rule||'未設定','【反証・未解決事項】',st.falsification||'未記入'].join('\n');
+ $('handoffOutline').value=['【顧客課題】',st.problem||'未記入','【現在の代替手段】',st.alternative||'未記入','【根拠となる顧客記録】',...insights.map(x=>x.id+'：'+x.insight_problem+' / 種別 '+x.insight_type+' / 確度 '+x.insight_confidence),'【出典ID】',sources.join(', ')||'未紐付け','【施策仮説・差別化材料】',st.promise||'未記入',st.differentiator||'未記入','【KPI・定義】',st.kpi||'未設定',st.kpi_definition||'未設定','【基準値・目標・測定期間】',[st.baseline||'未設定',st.target||'未設定',st.measurement_window||'未設定'].join(' / '),'【停止条件】',st.stop_rule||'未設定','【反証・未解決事項】',st.falsification||'未記入'].join('\n');
  $('handoffScenes').value='';
  $('handoffAssets').value='出典ID・顧客記録IDに紐づく素材のみ使用。画像・音声・引用の利用権、個人情報、第三者商標を制作前に確認。根拠未確認の主張は画面・ナレーションに使用しない。';
  $('handoffNarration').value='';
