@@ -434,6 +434,9 @@ function kpiMetricMatches(strategyKpi,resultMetric){
  const actual=String(resultMetric||'').trim().toLocaleLowerCase();
  return Boolean(expected&&actual&&(actual.includes(expected)));
 }
+function sameCaseEvidence(sourceCaseId,caseId){
+ return Boolean(sourceCaseId&&caseId&&sourceCaseId===caseId);
+}
 function updateKpiMetricReadiness(){
  const item=data.strategy_items.find(x=>x.id===$('resultStrategy').value);
  const el=$('resultMetricGuidance');
@@ -467,7 +470,7 @@ $('kpiResultForm').addEventListener('submit',async e=>{
  const sourceId=$('resultSource').value;
  if(!String(item.kpi||'').trim()||!kpiMetricMatches(item.kpi,$('resultUnit').value)){alert('実測指標名を戦略カードの主KPIと一致させてください。単位・計算式は指標名に続けて記入できます。');return}
  if(!sourceId){alert('実測KPIには同一案件の根拠出典が必要です');return}
- if(sourceId){const src=data.sources.find(x=>x.id===sourceId);if(!src||src.case_id!==item.case_id){alert('根拠出典は同一案件から選択してください');return}}
+ if(sourceId){const src=data.sources.find(x=>x.id===sourceId);if(!src||!sameCaseEvidence(src.case_id,item.case_id)){alert('根拠出典は同一案件から選択してください');return}}
  const value=$('resultValue').value.trim();if(!value)return;
  const editingId=$('resultRecordId').value;
  const old=editingId?data.kpi_results.find(x=>x.id===editingId):null;
