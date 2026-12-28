@@ -304,7 +304,7 @@ test('KPI, handoff and learning records preserve their parent strategy and case 
   const handoff = script.slice(script.indexOf("$('handoffForm').addEventListener('submit'"), script.indexOf("$('resetHandoff').addEventListener", script.indexOf("$('handoffForm').addEventListener('submit'")));
   const learning = script.slice(script.indexOf("$('learningForm').addEventListener('submit'"), script.indexOf("$('prepareLearning').addEventListener", script.indexOf("$('learningForm').addEventListener('submit'")));
   assert.ok(kpi.includes('case_id:item.case_id'));
-  assert.ok(kpi.includes('src.case_id!==item.case_id'));
+  assert.ok(kpi.includes('sameCaseEvidence(src.case_id,item.case_id)'));
   assert.ok(handoff.includes('strategy_id:st.id,case_id:st.case_id'));
   assert.ok(handoff.includes("if(!st){alert('施策・企画を選択してください');return}"));
   assert.ok(learning.includes('kpi_result_id:r.id,strategy_id:r.strategy_id,case_id:r.case_id'));
