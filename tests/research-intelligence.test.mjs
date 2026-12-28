@@ -1259,3 +1259,24 @@ test('Markdown body escaping covers remaining CommonMark punctuation and lone ca
   assert.equal(markdownBlock('A' + String.fromCharCode(13) + 'B'), 'A B');
   assert.equal(markdownBlock('[link](https://example.test/a?x=1&y=2)'), '\\[link\\]\\(https\\:\\/\\/example\\.test\\/a\\?x\\=1\\&y\\=2\\)');
 });
+
+
+test('KPI actual result metric must align with the strategy primary KPI', () => {
+  const { fn: matches } = load('kpiMetricMatches');
+  assert.equal(matches('チェックリスト利用率', 'チェックリスト利用率（%／利用者÷対象者）'), true);
+  assert.equal(matches('CTR', 'CTR（クリック÷表示）'), true);
+  assert.equal(matches('チェックリスト利用率', '保存済み制作ブリーフ件数'), false);
+  assert.equal(matches('チェックリスト利用率', ''), false);
+  assert.equal(matches('', 'チェックリスト利用率'), false);
+});
+
+test('KPI actual result save requires aligned metric name and same-case source', () => {
+  const start = html.indexOf("$('kpiResultForm').addEventListener('submit'");
+  const end = html.indexOf("document.addEventListener('click'", start);
+  assert.ok(start >= 0 && end > start, 'KPI result submit handler exists');
+  const handler = html.slice(start, end);
+  assert.match(handler, /kpiMetricMatches\(item\.kpi,\$\('resultUnit'\)\.value\)/);
+  assert.match(handler, /実測KPIには同一案件の根拠出典が必要です/);
+  assert.ok(handler.indexOf('kpiMetricMatches') < handler.indexOf('data.kpi_results.push(row)'));
+  assert.ok(handler.indexOf('if(!sourceId)') < handler.indexOf('data.kpi_results.push(row)'));
+});
