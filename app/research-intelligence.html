@@ -432,7 +432,7 @@ function beginKpiEdit(id){
 function kpiMetricMatches(strategyKpi,resultMetric){
  const expected=String(strategyKpi||'').trim().toLocaleLowerCase();
  const actual=String(resultMetric||'').trim().toLocaleLowerCase();
- return Boolean(expected&&actual&&(actual.includes(expected)||expected.includes(actual)));
+ return Boolean(expected&&actual&&(actual.includes(expected)));
 }
 function updateKpiMetricReadiness(){
  const item=data.strategy_items.find(x=>x.id===$('resultStrategy').value);
