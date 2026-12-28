@@ -114,3 +114,38 @@ NOT COMPLETE / RELEASE NO-GO. Acceptance still requires one real case traversing
 - PR #63 exact test/app blobs remain `64a0ccb1ccff290e148c69321ed26388534c83e7` and `69a7c9a445d7b9d5642a5cd7294473d3291c364e`. No device test was executed this run: PASS 0 / FAIL 0 / SKIP 0, NOT RUN. Existing 4/4 evidence was not repeated.
 - No code change was justified while the highest-priority gate requires iPhone a-Shell and Safari/Files interaction. This run's concrete audit update records the latest Grok status and the PR #55/56/63 state discrepancies. No Actions, merge, deploy, migration, credentials, spend, auto-post, publication, permission change, deletion, or main write.
 - Next critical path remains exact-source PR #63 test on iPhone a-Shell, then Safari/Files artifact acceptance. The connected tools cannot operate those iPhone screens.
+
+
+
+## Run 128 — 2026-12-28 12:35 JST
+
+### (1) Completion decision
+
+NOT COMPLETE / RELEASE NO-GO. Acceptance requires one real case to traverse Research Intelligence → Marketing Intelligence → Strategy & Planning → Production Handoff → Performance & Learning, with input, processing, durable save, provenance-preserving handoff, measured outcome, and learning feedback at each transition; iPhone Safari operation; actual artifact download/Files inspection; persistence and restart recovery; exact-source focused and appropriate full-suite evidence; security/privacy review; and owner acceptance. Video generation/editing/audio/subtitles/BGM/render/export/posting remain outside Mystery Lab scope.
+
+### (2) Delta from Run 127
+
+- Re-read Agent Operating Guide v0.0.6, canonical Notion page through Run 127, current GitHub main/branches/open PRs, exact PR #58–#64 metadata and changed-file lists, PR #56 audit branch, and the exact PR #64 source/test files.
+- Main remains unchanged at `d7a769d60fcfb5daeaa550add5635e03d956417c`.
+- Confirmed the Handoff implementation/test chain is linear and dependent: PR #49 → #58 → #59 → #60 → #61 → #62 → #63 → #64. PR #58 is based on PR #49 and is 7 commits ahead / 0 behind that base. PRs #59–#64 each use the preceding PR's exact head as their base. Current heads: #58 `6abdbd15831fb55e1881aff8c4473efbdb53a7a6`; #59 `e003cfe70af25878f300b78396bb0f807891366f`; #60 `12771f59370804bffa13ff3484d5d8792ad13e3c`; #61 `9cd663790f927aa70375efb59307f8568861f4e7`; #62 `65ddcc36f1c92b91cbb2d860da8cb8a0c170bb7f`; #63 `65c881296b42acd9fd8f4bfb05765fc69ce646ec`; #64 `24edcc5501ca896ee1109bf33e40a80d410b3b6f`.
+- Corrected the apparent persistence-test discrepancy: PR #64's *changed-files list* only shows files changed relative to its immediate base (#63), so the persistence test is not repeated in #64's diff. Exact-HEAD GitHub readback confirms `tests/handoff-persistence-roundtrip.test.mjs` is present in the PR #64 tree, inherited from PR #58, blob `569e4d146223aefbfd2d171af38022e77d77c47a` (4,362 bytes). It was not missing. Exact PR #64 app blob `e9f22f593671aee3a1fa12e266ed7e1526607c06` (117,410 bytes); Research test blob `f6b256170eb2516ffdfcf04596b604ea356f157a`; draft runtime test blob `9bb2549340c7f656fa6b507d532596e477973dee`; Markdown runtime test blob `64a0ccb1ccff290e148c69321ed26388534c83e7`.
+- Diff review by PR: #58 adds provenance-aware Handoff integration and the draft/persistence tests; #59 adds user-controlled Markdown body escaping and source regression coverage; #60 escapes provenance row/ID values and corrects the lone-CR fixture; #61 fixes Markdown helper parsing and provenance row initialization order; #62 corrects test assertions; #63 adds four focused Markdown runtime cases; #64 aligns KPI actual-result metric labels with the linked strategy KPI and requires same-case evidence. The stack is cumulative, not seven independent merge candidates; do not merge individual PRs out of order.
+- PR #62/#63/#64 remain OPEN / DRAFT / UNMERGED. PR #56 audit branch remains OPEN / DRAFT / UNMERGED, head `539d0c6a859b2811082f3b778f4249a2695a5037`, base main; this document is its existing artifact. Main was not changed.
+- Existing exact-HEAD owner test evidence remains 83/83 across focused suites (Research 75/75, Handoff draft 2/2, Markdown 4/4, Persistence 2/2). This run executed no tests: 0 PASS / 0 FAIL / 0 SKIP (NOT RUN). No previous suite was repeated. This evidence is not a single full-suite run or the five-domain real-data E2E.
+- Sources: [PR #56 audit](https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/56); [PR #58](https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/58); [PR #59](https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/59); [PR #60](https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/60); [PR #61](https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/61); [PR #62](https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/62); [PR #63](https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/63); [PR #64](https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/64); [PR #64 persistence test](https://github.com/tomatoto1977-hue/mystery-lab-ai/blob/24edcc5501ca896ee1109bf33e40a80d410b3b6f/tests/handoff-persistence-roundtrip.test.mjs); [PR #64 application](https://github.com/tomatoto1977-hue/mystery-lab-ai/blob/24edcc5501ca896ee1109bf33e40a80d410b3b6f/app/research-intelligence.html).
+
+### (3) Remaining work and blockers
+
+- [x] Complete: Verify persistence test is present in the exact PR #64 tree and explain why it is absent from PR #64's immediate changed-file list.
+- [x] Complete: Map the dependent PR #49 → #58 → #59 → #60 → #61 → #62 → #63 → #64 chain and identify each incremental change.
+- [ ] Incomplete / device required: iPhone Safari real-case workflow and actual Production Handoff Markdown/JSON download; verify files and provenance in iOS Files.
+- [ ] Incomplete: Five-domain real-data E2E, externally measured KPI → Learning → next-Strategy feedback, and durable restart recovery.
+- [ ] Incomplete: One final exact-stack focused/full native test pass after integration candidate is frozen; CSP/Preview/privacy, DOM-XSS/output encoding, third-party asset/SRI, network/offline, iOS storage/security review; owner acceptance.
+- [ ] Approval required: Actions (exact SHA/workflow/purpose first), merge, Render deploy, DB migration, public release. No such action was taken.
+- [ ] External dependency: Grok has no new verified report after Run 127; status remains response pending. Notion queue text is not evidence of sending or launching Grok.
+- Next critical path: iPhone Safari acceptance of the actual Handoff artifacts and five-domain case. The connected GitHub/Notion tools cannot operate Safari/Files on the user's iPhone; keep the stack unmerged until this evidence and remaining security gates are closed.
+
+### Grok, safety, and run status
+
+- Grok: RESPONSE PENDING; no new report/commit/test evidence verified in the latest canonical page.
+- No Actions, merge, deploy, migration, credential use, spend, auto-post, publication, sharing/permission change, deletion, or main write. Existing automation schedules were not modified; this run does not assert that the schedules were independently live-checked.
