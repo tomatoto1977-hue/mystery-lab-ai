@@ -454,6 +454,7 @@ function renderKpiResults(){
  if(rows.some(x=>x.id===prev))$('resultSource').value=prev;
  const visible=data.kpi_results.filter(x=>!$('strategyFilter').value||x.case_id===$('strategyFilter').value).slice().reverse();
  $('kpiResultList').innerHTML=visible.map(r=>{const st=data.strategy_items.find(x=>x.id===r.strategy_id);return '<article class="item"><h3>'+esc(st?.title||'施策不明')+' — '+esc(r.value)+' '+esc(r.unit||'')+'</h3><div class="meta">'+esc(r.id)+' · '+esc(r.period_start)+'〜'+esc(r.period_end)+' · '+esc(r.decision)+'</div><p>出典：'+esc(r.source_id||'未紐付け')+'<br>測定条件・限界：'+esc(r.notes||'未記入')+'</p><div class="item-actions"><button class="btn" data-edit-kpi="'+esc(r.id)+'">編集</button><button class="btn danger" data-del-kpi="'+esc(r.id)+'">実測記録を削除</button></div></article>'}).join('')||'<div class="empty">KPI実測結果はまだありません</div>';
+ updateKpiMetricReadiness();
 }
 $('resultStrategy').addEventListener('change',()=>{renderKpiResults();updateKpiMetricReadiness()});
 $('resultUnit').addEventListener('input',updateKpiMetricReadiness);
