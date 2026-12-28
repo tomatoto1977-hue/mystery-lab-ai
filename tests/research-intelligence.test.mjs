@@ -1271,6 +1271,15 @@ test('KPI actual result metric must align with the strategy primary KPI', () => 
   assert.equal(matches('', 'チェックリスト利用率'), false);
 });
 
+test('KPI evidence is accepted only when its source belongs to the selected case', () => {
+  const { fn: sameCaseEvidence } = load('sameCaseEvidence');
+  assert.equal(sameCaseEvidence('case-a', 'case-a'), true);
+  assert.equal(sameCaseEvidence('case-a', 'case-b'), false);
+  assert.equal(sameCaseEvidence('', 'case-a'), false);
+  assert.equal(sameCaseEvidence('case-a', ''), false);
+  assert.equal(sameCaseEvidence(null, 'case-a'), false);
+});
+
 test('KPI actual result save requires aligned metric name and same-case source', () => {
   const start = html.indexOf("$('kpiResultForm').addEventListener('submit'");
   const end = html.indexOf("document.addEventListener('click'", start);
