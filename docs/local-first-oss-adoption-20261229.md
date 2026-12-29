@@ -36,7 +36,7 @@ The implementation is intentionally dependency-light: the current app is plain H
 |---|---|---|
 | PapaParse (MIT) | Vendored locally at v5.7.2 | Full CSV parser is useful for quoted fields, embedded line breaks, and export/import interoperability; pinned local copy avoids CDN and CSP problems. |
 | DOMPurify (Apache-2.0 / MPL-2.0) | Vendored locally at v3.4.12 | Sanitizes the generated Marketing Brief HTML preview; both license texts retained. |
-| Ajv (MIT) | Not added | Existing `valid()`, `normalizeCollections()`, and `mergeWorkspace()` already enforce workspace shape and cross-record links. Adding a second schema runtime now would duplicate validation paths. |
+| Ajv (MIT) | Deferred | The app currently uses focused shape checks and cross-record validation, not a full JSON Schema engine. Ajv's npm package did not expose a ready browser bundle at the pinned path checked, and adding a build pipeline solely for it is disproportionate. Revisit with a generated standalone validator if schema complexity grows; do not describe current checks as equivalent to full Ajv validation. |
 | Dexie.js (Apache-2.0) | Not added | Existing IndexedDB storage and fallback are in use; migration is unnecessary for current scope and would add Safari-specific compatibility risk. |
 | Workbox (MIT) | Replaced by a minimal native service worker | Static single-page app has no build pipeline; current shell caching needs no Workbox runtime. |
 | Markmap | Markdown-compatible export added; library not bundled | Avoid another runtime/CDN dependency. The generated outline can be opened in a separate Markmap viewer if desired. |
