@@ -9,19 +9,24 @@ The implementation is intentionally dependency-light: the current app is plain H
 ## Implemented on this branch
 
 1. **CSV ledger import**
-   - Added `app/js/csv-import.js`, a small RFC 4180-oriented parser with BOM, CRLF/LF, quoted commas, escaped quotes, embedded newlines, duplicate-header checks, reserved-key rejection, row/column/field limits, and strict malformed-quote handling.
+   - Vendored Papa Parse 5.7.2 locally at `app/vendor/papaparse.min.js` (MIT) and retained its MIT notice. No CDN is used.
+   - `app/js/csv-import.js` wraps Papa Parse with fixed limits, duplicate/reserved header checks, strict error handling, and string-only values. The app can work offline with the parser cached by the service worker.
    - Added additive CSV import for all nine existing collections. It never replaces current records. Existing ID collision, same-case relationship, KPI/strategy/source linkage, and storage readback checks are reused through `mergeWorkspace()` and `persistImportedWorkspace()`.
    - Case CSV export now includes `research_stage`, `next_research_action`, and `research_gap`.
    - CSV export already protects spreadsheet formula-leading values; import keeps all fields as strings and does not evaluate formulas.
    - CSV files are imported one collection at a time. Import cases before dependent collections. The UI asks for confirmation and aborts the whole import on validation or persistence failure.
 
-2. **Native PWA/offline shell**
+2. **HTML sanitization**
+   - Vendored DOMPurify 3.4.12 locally at `app/vendor/purify.min.js`; retained both Apache-2.0 and MPL-2.0 license texts.
+   - The generated Marketing Brief preview is sanitized before being assigned to `innerHTML`. Existing text escaping remains in place as defense in depth.
+
+3. **Native PWA/offline shell**
    - Added `app/manifest.json` and `app/sw.js`.
    - Research Intelligence registers a same-origin service worker. The offline cache is limited to the Research Intelligence HTML, manifest, and local CSV parser.
    - The service worker uses network-first navigation with a cached Research Intelligence fallback and cache-first same-origin static resources.
    - This is an offline shell, not cloud sync, background processing, guaranteed permanent storage, or 24/7 uptime. iOS Safari storage eviction remains possible; retain JSON backups.
 
-3. **Strategy map export**
+4. **Strategy map export**
    - Added a Markmap-compatible Markdown outline export across saved customer insights, market observations, strategy cards, handoffs, KPI actuals, and learning records.
    - The export is a data outline, not an AI-generated conclusion or an embedded Markmap runtime.
 
@@ -29,8 +34,8 @@ The implementation is intentionally dependency-light: the current app is plain H
 
 | Candidate | Decision | Reason |
 |---|---|---|
-| PapaParse (MIT) | Replaced by a small local CSV parser for the current narrow import need; do not load CDN | No npm/bundler pipeline; keep offline, CSP, and dependency surface simple. If future CSV requirements exceed the parser, vendor a pinned release with its MIT notice. |
-| DOMPurify (Apache-2.0 / MPL-2.0) | Not added | Current import is structured JSON/CSV, not arbitrary HTML. Existing output escapes text before HTML insertion. Add a pinned local DOMPurify build before introducing user-supplied HTML rendering. |
+| PapaParse (MIT) | Vendored locally at v5.7.2 | Full CSV parser is useful for quoted fields, embedded line breaks, and export/import interoperability; pinned local copy avoids CDN and CSP problems. |
+| DOMPurify (Apache-2.0 / MPL-2.0) | Vendored locally at v3.4.12 | Sanitizes the generated Marketing Brief HTML preview; both license texts retained. |
 | Ajv (MIT) | Not added | Existing `valid()`, `normalizeCollections()`, and `mergeWorkspace()` already enforce workspace shape and cross-record links. Adding a second schema runtime now would duplicate validation paths. |
 | Dexie.js (Apache-2.0) | Not added | Existing IndexedDB storage and fallback are in use; migration is unnecessary for current scope and would add Safari-specific compatibility risk. |
 | Workbox (MIT) | Replaced by a minimal native service worker | Static single-page app has no build pipeline; current shell caching needs no Workbox runtime. |
@@ -41,7 +46,7 @@ The implementation is intentionally dependency-light: the current app is plain H
 
 ## License and cost
 
-No third-party JavaScript package was copied or added by this change. The new parser and service worker are project-local code. Existing third-party notices and licenses remain unchanged. Public repository availability does not imply free hosting, free API usage, or unrestricted commercial rights for external data.
+Papa Parse 5.7.2 (MIT) and DOMPurify 3.4.12 (Apache-2.0 / MPL-2.0) are vendored locally under `app/vendor/`; their license texts are included alongside the files. Ajv is not vendored because the repository has no browser bundle/build pipeline and existing schema/relationship validation is already in use. No CDN dependency was introduced. Public repository availability does not imply free hosting, free API usage, or unrestricted commercial rights for external data.
 
 ## Acceptance / verification status
 
