@@ -304,7 +304,7 @@ test('KPI, handoff and learning records preserve their parent strategy and case 
   const handoff = script.slice(script.indexOf("$('handoffForm').addEventListener('submit'"), script.indexOf("$('resetHandoff').addEventListener", script.indexOf("$('handoffForm').addEventListener('submit'")));
   const learning = script.slice(script.indexOf("$('learningForm').addEventListener('submit'"), script.indexOf("$('prepareLearning').addEventListener", script.indexOf("$('learningForm').addEventListener('submit'")));
   assert.ok(kpi.includes('case_id:item.case_id'));
-  assert.ok(kpi.includes('src.case_id!==item.case_id'));
+  assert.ok(kpi.includes('sameCaseEvidence(src.case_id,item.case_id)'));
   assert.ok(handoff.includes('strategy_id:st.id,case_id:st.case_id'));
   assert.ok(handoff.includes("if(!st){alert('施策・企画を選択してください');return}"));
   assert.ok(learning.includes('kpi_result_id:r.id,strategy_id:r.strategy_id,case_id:r.case_id'));
@@ -1154,7 +1154,7 @@ test('Production Handoff click-path draft carries insight-only source IDs throug
   const data = {
     strategy_items: [{
       id: 'STR-1', case_id: 'CASE-A', title: 'Selected strategy',
-      insight_ids: 'INS-1, INS-OTHER', source_ids: '', promise: 'Test promise'
+      insight_ids: 'INS-1, INS-OTHER', source_ids: '', promise: 'Test promise', differentiator: 'Differentiation evidence'
     }],
     customer_insights: [{
       id: 'INS-1', case_id: 'CASE-A', insight_problem: 'Observed customer problem',
@@ -1172,6 +1172,7 @@ test('Production Handoff click-path draft carries insight-only source IDs throug
   prepareHandoffDraft();
   assert.match(elements.handoffOutline.value, /SRC-INSIGHT-ONLY/);
   assert.match(elements.handoffOutline.value, /INS-1/);
+  assert.match(elements.handoffOutline.value, /Differentiation evidence/);
   assert.doesNotMatch(elements.handoffOutline.value, /INS-OTHER|SRC-OTHER-CASE|Other case must not leak/);
   assert.match(elements.handoffEvidence.textContent, /顧客記録 1件 \/ 出典ID 1件/);
 
@@ -1258,4 +1259,43 @@ test('Markdown body escaping covers remaining CommonMark punctuation and lone ca
   assert.equal(markdownBlock('~~strike~~'), '\\~\\~strike\\~\\~');
   assert.equal(markdownBlock('A' + String.fromCharCode(13) + 'B'), 'A B');
   assert.equal(markdownBlock('[link](https://example.test/a?x=1&y=2)'), '\\[link\\]\\(https\\:\\/\\/example\\.test\\/a\\?x\\=1\\&y\\=2\\)');
+});
+
+
+test('KPI actual result metric requires exact normalized metric identity before optional unit/definition', () => {
+  const { fn: matches } = load('kpiMetricMatches');
+  assert.equal(matches('チェックリスト利用率', 'チェックリスト利用率（%／利用者÷対象者）'), true);
+  assert.equal(matches('CTR', 'CTR（クリック÷表示）'), true);
+  assert.equal(matches('CTR', 'CTR (clicks / impressions)'), true);
+  assert.equal(matches(' CTR ', ' CTR '), true);
+  assert.equal(matches('CTR', 'C T R'), false);
+  assert.equal(matches('チェックリスト利用率', '保存済み制作ブリーフ件数'), false);
+  assert.equal(matches('CTR', 'C（count）'), false);
+  assert.equal(matches('CTR', 'CTR率（クリック÷表示）'), false);
+  assert.equal(matches('CTR', 'CTR・視聴維持率'), false);
+  assert.equal(matches('チェックリスト利用率', ''), false);
+  assert.equal(matches('', 'チェックリスト利用率'), false);
+});
+
+test('KPI evidence is accepted only when its source belongs to the selected case', () => {
+  const { fn: sameCaseEvidence } = load('sameCaseEvidence');
+  assert.equal(sameCaseEvidence('case-a', 'case-a'), true);
+  assert.equal(sameCaseEvidence('case-a', 'case-b'), false);
+  assert.equal(sameCaseEvidence('', 'case-a'), false);
+  assert.equal(sameCaseEvidence('case-a', ''), false);
+  assert.equal(sameCaseEvidence(null, 'case-a'), false);
+});
+
+test('KPI actual result save requires aligned metric name and same-case source', () => {
+  const start = html.indexOf("$('kpiResultForm').addEventListener('submit'");
+  const end = html.indexOf("document.addEventListener('click'", start);
+  assert.ok(start >= 0 && end > start, 'KPI result submit handler exists');
+  const handler = html.slice(start, end);
+  assert.match(handler, /kpiMetricMatches\(item\.kpi,\$\('resultUnit'\)\.value\)/);
+  assert.match(handler, /実測KPIには同一案件の根拠出典が必要です/);
+  assert.match(handler, /sameCaseEvidence\(src\.case_id,item\.case_id\)/);
+  assert.match(handler, /case_id:item\.case_id/);
+  assert.match(handler, /source_id:sourceId/);
+  assert.ok(handler.indexOf('kpiMetricMatches') < handler.indexOf('data.kpi_results.push(row)'));
+  assert.ok(handler.indexOf('if(!sourceId)') < handler.indexOf('data.kpi_results.push(row)'));
 });
