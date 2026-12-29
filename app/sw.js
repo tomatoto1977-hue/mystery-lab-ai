@@ -14,13 +14,13 @@ self.addEventListener('fetch',event=>{
  if(url.origin!==self.location.origin)return;
  if(request.mode==='navigate'){
   event.respondWith(fetch(request).then(response=>{
-   if(response&&response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put('./research-intelligence.html',copy));}
+   if(response&&response.ok)caches.open(CACHE).then(cache=>cache.put(request,response.clone()));
    return response;
-  }).catch(()=>caches.match('./research-intelligence.html')));
+  }).catch(()=>caches.match(request).then(cached=>cached||caches.match('./research-intelligence.html'))));
   return;
  }
  event.respondWith(caches.match(request).then(cached=>cached||fetch(request).then(response=>{
-  if(response&&response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy));}
+  if(response&&response.ok)caches.open(CACHE).then(cache=>cache.put(request,response.clone()));
   return response;
  })));
 });
