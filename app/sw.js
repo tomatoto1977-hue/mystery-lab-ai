@@ -1,6 +1,6 @@
 'use strict';
 const CACHE='mystery-lab-research-shell-v1';
-const SHELL=['./research-intelligence.html','./manifest.json','./js/csv-import.js'];
+const SHELL=['./research-intelligence.html','./manifest.json','./js/csv-import.js','./vendor/papaparse.min.js','./vendor/purify.min.js'];
 self.addEventListener('install',event=>{
  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting()));
 });
