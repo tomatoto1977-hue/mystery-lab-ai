@@ -18,7 +18,7 @@
     };
     const pushRow = () => {
       pushField();
-      if (row.some(value => value.length) || matrix.length === 0) matrix.push(row);
+      if (row.some(value => value.length)) matrix.push(row);
       row = [];
       if (matrix.length > opt.maxRows + 1) throw new Error('CSV has too many rows');
     };
@@ -35,6 +35,7 @@
         throw new Error('Unexpected character after closing quote at offset ' + i);
       }
       if (ch === '"' && field.length === 0 && !afterQuote) { quoted = true; continue; }
+      if (ch === '"') throw new Error('Unexpected quote in unquoted field at offset ' + i);
       if (ch === ',') { pushField(); continue; }
       if (ch === '\r' || ch === '\n') {
         if (ch === '\r' && text[i + 1] === '\n') i++;
