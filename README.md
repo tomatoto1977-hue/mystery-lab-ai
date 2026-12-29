@@ -14,6 +14,14 @@
 # Mystery Lab AI
 
 
+
+## Local-first interoperability and offline use
+
+- Research Intelligence supports additive CSV import for each ledger collection, alongside JSON backup/restore and CSV ZIP export.
+- A small same-origin service worker caches the Research Intelligence shell for limited offline access; this does not provide cloud sync or guaranteed permanent storage.
+- Strategy data can be exported as Markmap-compatible Markdown.
+- Adoption decisions and iPhone/Safari acceptance gates: [Local-first OSS adoption — 2026-12-29](docs/local-first-oss-adoption-20261229.md).
+
 ## Creator Intelligence v1 — merged to main (2026-12-11 status)
 
 - iPhone-first research module: `creator-intelligence.html` on GitHub Pages (source: `app/creator-intelligence.html`).
