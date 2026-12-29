@@ -5,10 +5,10 @@ This is a free, local test route. It does not use GitHub Actions, Render, produc
 ## Requirements
 
 - iPhone with the free iSH Shell app installed.
-- Network access from iSH to GitHub for the initial clone.
+- Network access from iSH to GitHub for the initial clone/fetch.
 - Alpine packages `git` and `nodejs`.
 
-## Run against the exact PR source
+## Run against the current exact PR head
 
 Open iSH and run:
 
@@ -17,13 +17,14 @@ apk update
 apk add git nodejs
 git clone --depth 1 --branch feat/local-first-oss-adoption-20261229 https://github.com/tomatoto1977-hue/mystery-lab-ai.git
 cd mystery-lab-ai
-git fetch --depth 1 origin 3e8cb6d7f0a63e496bad4ee5a05e89745d8f99ff
-git checkout --detach 3e8cb6d7f0a63e496bad4ee5a05e89745d8f99ff
+git fetch origin pull/65/head
+git checkout --detach FETCH_HEAD
+git rev-parse HEAD
 node --version
 node --test tests/csv-import.test.mjs
 ```
 
-The expected test file is dependency-light and imports the repository's local CSV wrapper and vendored Papa Parse; it should not require npm install. Do not run `npm install`, use a CDN, or point this test at production data.
+The pull-request ref resolves to the current PR #65 head at fetch time. Record the SHA printed by `git rev-parse HEAD`; do not substitute an older SHA copied from this document. The test file imports the repository's local CSV wrapper and vendored Papa Parse; it should not require npm install. Do not run `npm install`, use a CDN, or point this test at production data.
 
 ## Record the result
 
