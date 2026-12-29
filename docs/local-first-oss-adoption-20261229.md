@@ -15,6 +15,7 @@ The implementation is intentionally dependency-light: the current app is plain H
    - Case CSV export now includes `research_stage`, `next_research_action`, and `research_gap`.
    - CSV export already protects spreadsheet formula-leading values; import keeps all fields as strings and does not evaluate formulas.
    - CSV files are imported one collection at a time. Import cases before dependent collections. The UI asks for confirmation and aborts the whole import on validation or persistence failure.
+   - Recommended order: cases → sources → claims / market observations / customer insights → strategy items → KPI results / handoffs → learning records. Each file is independently validated against the already-imported related records.
 
 2. **HTML sanitization**
    - Vendored DOMPurify 3.4.12 locally at `app/vendor/purify.min.js`; retained both Apache-2.0 and MPL-2.0 license texts.
