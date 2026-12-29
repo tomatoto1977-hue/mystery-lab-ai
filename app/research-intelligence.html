@@ -174,6 +174,26 @@ async function runStorageDiagnostics(){
  const optional=["market_observations","customer_insights","strategy_items","kpi_results","handoffs","learning_records"];
  results.push({name:"旧形式JSON互換",ok:valid(legacy)&&optional.every(k=>Array.isArray(upgraded[k])),detail:"v1の必須3配列のみのデータを壊さず補完"});
  results.push({name:"現在データ構造",ok:valid(data)&&optional.every(k=>Array.isArray(data[k])),detail:"必須・追加コレクションの配列状態"});
+ try{
+  if(!window.MysteryLabCsv||typeof window.MysteryLabCsv.parse!=='function')throw new Error('CSV parser unavailable');
+  const sample=window.MysteryLabCsv.parse('\uFEFFid,title,note\r\n1,"A, B","line 1\r\nline 2"\r\n2,"He said ""yes""",=1+1');
+  results.push({name:"CSV BOM・引用符・改行",ok:sample.headers.join(',')==='id,title,note'&&sample.rows.length===2&&sample.rows[0].title==='A, B'&&sample.rows[0].note==='line 1\r\nline 2'&&sample.rows[1].title==='He said "yes"',detail:"Papa Parse実体でBOM/CRLF/quoted comma/embedded newline/escaped quoteを確認"});
+  results.push({name:"CSV数式文字列の非実行",ok:sample.rows[1].note==='=1+1',detail:"CSVの数式風文字列を評価せず文字列として保持"});
+  let malformedRejected=false,duplicateRejected=false,limitRejected=false;
+  try{window.MysteryLabCsv.parse('id,title\n1,"broken')}catch(e){malformedRejected=/MissingQuotes|unterminated|Quoted field/.test(String(e.message))}
+  try{window.MysteryLabCsv.parse('id,id\n1,2')}catch(e){duplicateRejected=/duplicate column/i.test(String(e.message))}
+  try{window.MysteryLabCsv.parse('id\nx\nx\nx',{maxRows:2})}catch(e){limitRejected=/too many rows/i.test(String(e.message))}
+  results.push({name:"CSV異常・重複列・件数上限",ok:malformedRejected&&duplicateRejected&&limitRejected,detail:"不正引用符/重複列/上限超過の拒否"});
+ }catch(e){results.push({name:"CSV parser実体診断",ok:false,detail:String(e?.message||e)})}
+ try{
+  const baseline={schema_version:1,cases:[{id:"__csv_selftest_case__",title:"before"}],sources:[],claims:[]};
+  const snapshot=stableJson(baseline);
+  const incoming={schema_version:1,cases:[{id:"__csv_selftest_case__",title:"after"}],sources:[],claims:[]};
+  let conflictRejected=false;
+  try{mergeWorkspace(baseline,incoming)}catch(e){conflictRejected=/ID conflict/.test(String(e.message))}
+  results.push({name:"CSV統合のID衝突時全件中止",ok:conflictRejected&&stableJson(baseline)===snapshot,detail:"合成データのみでID衝突を拒否し元データ不変を確認"});
+ }catch(e){results.push({name:"CSV統合衝突診断",ok:false,detail:String(e?.message||e)})}
+
  const key="__mystery_lab_selftest__"+Date.now()+"_"+Math.random().toString(36).slice(2);
  if(db){
   const idb=await new Promise(resolve=>{
