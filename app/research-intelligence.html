@@ -179,11 +179,16 @@ async function runStorageDiagnostics(){
   const sample=window.MysteryLabCsv.parse('\uFEFFid,title,note\r\n1,"A, B","line 1\r\nline 2"\r\n2,"He said ""yes""",=1+1');
   results.push({name:"CSV BOM・引用符・改行",ok:sample.headers.join(',')==='id,title,note'&&sample.rows.length===2&&sample.rows[0].title==='A, B'&&sample.rows[0].note==='line 1\r\nline 2'&&sample.rows[1].title==='He said "yes"',detail:"Papa Parse実体でBOM/CRLF/quoted comma/embedded newline/escaped quoteを確認"});
   results.push({name:"CSV数式文字列の非実行",ok:sample.rows[1].note==='=1+1',detail:"CSVの数式風文字列を評価せず文字列として保持"});
-  let malformedRejected=false,duplicateRejected=false,limitRejected=false;
-  try{window.MysteryLabCsv.parse('id,title\n1,"broken')}catch(e){malformedRejected=/MissingQuotes|unterminated|Quoted field/.test(String(e.message))}
-  try{window.MysteryLabCsv.parse('id,id\n1,2')}catch(e){duplicateRejected=/duplicate column/i.test(String(e.message))}
-  try{window.MysteryLabCsv.parse('id\nx\nx\nx',{maxRows:2})}catch(e){limitRejected=/too many rows/i.test(String(e.message))}
-  results.push({name:"CSV異常・重複列・件数上限",ok:malformedRejected&&duplicateRejected&&limitRejected,detail:"不正引用符/重複列/上限超過の拒否"});
+  const rejectionCheck=(input,limits,pattern)=>{
+   try{window.MysteryLabCsv.parse(input,limits);return{ok:false,detail:"入力が拒否されませんでした"}}
+   catch(error){const message=String(error?.message||error);return{ok:pattern.test(message),detail:message}}
+  };
+  const malformed=rejectionCheck('id,title\n1,"broken',undefined,/MissingQuotes|unterminated|Quoted field/i);
+  results.push({name:"CSV不正引用符の拒否",ok:malformed.ok,detail:malformed.detail});
+  const duplicate=rejectionCheck('id,id\n1,2',undefined,/duplicate column/i);
+  results.push({name:"CSV重複ヘッダーの拒否",ok:duplicate.ok,detail:duplicate.detail});
+  const rowLimit=rejectionCheck('id\nx\nx\nx',{maxRows:2},/too many rows/i);
+  results.push({name:"CSV行数上限の拒否",ok:rowLimit.ok,detail:rowLimit.detail});
  }catch(e){results.push({name:"CSV parser実体診断",ok:false,detail:String(e?.message||e)})}
  try{
   const baseline={schema_version:1,cases:[{id:"__csv_selftest_case__",title:"before"}],sources:[],claims:[]};
