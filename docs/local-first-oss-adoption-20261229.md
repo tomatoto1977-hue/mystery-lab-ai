@@ -24,6 +24,8 @@ The implementation is intentionally dependency-light: the current app is plain H
    - Added `app/manifest.json` and `app/sw.js`.
    - Research Intelligence registers a same-origin service worker. The offline cache is limited to the Research Intelligence HTML, manifest, and local CSV parser.
    - The service worker uses network-first navigation with a cached Research Intelligence fallback and cache-first same-origin static resources.
+   - Cache requests are restricted to an explicit five-file static allowlist; same-origin API and user-data GET responses are never cached.
+   - The existing on-device Storage Diagnostics now also exercises the actual vendored Papa Parse parser, quoted CSV edge cases, formula-string preservation, parser limits, and additive-merge ID-conflict rollback using synthetic data only.
    - This is an offline shell, not cloud sync, background processing, guaranteed permanent storage, or 24/7 uptime. iOS Safari storage eviction remains possible; retain JSON backups.
 
 4. **Strategy map export**
@@ -53,7 +55,8 @@ Papa Parse 5.7.2 (MIT) and DOMPurify 3.4.12 (Apache-2.0 / MPL-2.0) are vendored 
 - [x] Dedicated feature branch created from PR #64 exact HEAD `cf618ac4d52dec2308b7c99318de97d5d3bef8e1`.
 - [x] CSV parser, tests, additive CSV import, PWA manifest/service worker, and Markmap-compatible export committed.
 - [x] Existing merge and persistence verification paths reused; no replace-import path added for CSV.
-- [ ] Execute `node --test tests/csv-import.test.mjs` against the exact branch HEAD.
+- [ ] Execute `node --test tests/csv-import.test.mjs` against the exact branch HEAD; the current environment cannot access GitHub raw files from the local shell and no GitHub Actions run is authorized.
+- [ ] Run the in-app Storage Diagnostics on the iPhone Safari preview and capture PASS/FAIL output.
 - [ ] Browser/iPhone Safari acceptance: CSV import, cancellation, conflict rollback, JSON backup/restore, offline launch, service-worker update.
 - [ ] Full five-domain real-data acceptance remains separate and outstanding.
 
