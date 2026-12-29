@@ -49,3 +49,14 @@ If `apk add nodejs` is unavailable, Node is below 18, or the runtime exits with 
 - iSH project and its x86 emulation model: https://github.com/ish-app/ish/
 - iSH official site: https://ish.app/
 - Practical compatibility report (2026-12-02): https://jonathansblog.co.uk/python-and-node-in-ish-on-iphone
+
+
+## Runtime availability note — 2026-12-30
+
+Do not assume that `apk add nodejs` on every iSH installation provides Node.js 18 or newer.
+
+- The iSH project describes its environment as user-mode x86 emulation with Linux syscall translation: https://github.com/ish-app/ish
+- A current compatibility report dated 2026-12-02 describes the App Store build as Alpine 3.14 with older Node packages; it reports Node 18 working only in a separately tested Alpine 3.18 environment, while newer Node 20/22 combinations encountered runtime failures. This is a third-party report, not a guarantee for this device: https://jonathansblog.co.uk/python-and-node-in-ish-on-iphone
+- The a-Shell issue tracker records Node/npm becoming available on TestFlight on 2026-10-21; that is a different app/build path and does not establish compatibility in the user's installed iSH: https://github.com/holzschu/a-shell/issues/1011
+
+Therefore the first action remains read-only: run `node --version` and record the exact output. Do not change repositories, install alternate root filesystems, use TestFlight, or modify the device environment as part of this test without a separate user decision. If the installed iSH cannot provide a compatible Node 18+ runtime safely, use a separately approved free test runner; do not mark the test passed or silently switch platforms.
