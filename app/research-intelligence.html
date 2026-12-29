@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fffaf5"><title>Mystery Lab AI｜Research Intelligence</title>
+<meta name="theme-color" content="#fffaf5"><link rel="manifest" href="./manifest.json"><title>Mystery Lab AI｜Research Intelligence</title>
 <style>
 :root{--ink:#493c36;--muted:#81736c;--line:#eadfd6;--paper:#fffaf5;--pink:#f3a8b9;--sage:#dce9df;--gold:#f7e7bd;--rose:#fff0f2}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",Meiryo,sans-serif}header{position:sticky;top:0;z-index:5;background:#fffaf5ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:12px max(14px,env(safe-area-inset-left))}h1{font-size:18px;margin:0}header p{font-size:12px;color:var(--muted);margin:3px 0 0}.wrap{max-width:1050px;margin:auto;padding:16px 14px 50px}.notice{background:#fff4df;border:1px solid #ead8aa;border-radius:13px;padding:11px 13px;font-size:12px;margin-bottom:14px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}.stat,.panel,.item{background:white;border:1px solid var(--line);border-radius:15px;padding:13px}.stat b{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted)}nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}nav button,nav a,.btn{border:1px solid var(--line);border-radius:11px;padding:10px 13px;background:white;color:var(--ink);font-weight:650;white-space:nowrap;font-size:13px}nav button.active,.primary{background:var(--pink);border-color:var(--pink);color:#422f33}.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel h2{font-size:16px;margin:0 0 10px}.panel h3{font-size:14px;margin:0 0 8px}.stack{display:grid;gap:9px}.field{display:grid;gap:4px;margin:8px 0}.field label{font-size:12px;font-weight:700;color:#6f6059}.field input,.field select,.field textarea{width:100%;border:1px solid #dfd4cb;border-radius:10px;background:#fffdfa;padding:11px;font:inherit;font-size:16px;color:var(--ink);min-width:0}.field textarea{min-height:78px;resize:vertical}.field small{font-size:11px;color:var(--muted)}.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.item{padding:12px}.item h3{margin:0 0 5px;font-size:14px}.meta{font-size:11px;color:var(--muted);overflow-wrap:anywhere}.item p{font-size:13px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.item-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.item-actions button{font-size:12px;padding:7px 10px}.pill{display:inline-block;padding:2px 7px;border-radius:30px;background:var(--sage);font-size:10px;margin:2px}.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:12px}.hidden{display:none!important}.muted{color:var(--muted)}.full{grid-column:1/-1}.footer{font-size:11px;color:var(--muted);margin-top:16px}.danger{color:#9a4040}.small{font-size:11px}@media(max-width:700px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.wrap{padding:12px 12px 42px}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}}
@@ -13,7 +13,7 @@
 <div class="notice"><b>ローカル運用版 v0.1</b> — 入力データはこのブラウザ内に保存します。クラウド同期ではありません。端末・ブラウザのデータ消去や容量制限で失われる可能性があるため、JSONバックアップを定期的に書き出してください。シークレット情報は入力しないでください。調査結果や実績を自動で捏造する機能はありません。</div>
 <div class="stats"><div class="stat"><b id="caseCount">0</b><span>調査案件</span></div><div class="stat"><b id="sourceCount">0</b><span>資料・出典</span></div><div class="stat"><b id="claimCount">0</b><span>検証する主張</span></div></div>
 <nav aria-label="Research sections"><button class="active" data-tab="cases">案件管理</button><button data-tab="sources">出典台帳</button><button data-tab="claims">主張・根拠</button><button data-tab="market">競合比較</button><button data-tab="insights">顧客インサイト</button><button data-tab="strategy">戦略・実験</button><button data-tab="handoff">制作引き渡し・学習</button><button data-tab="report">レポート</button><a href="creator-intelligence.html">動画研究室 ↗</a><a href="index.html">← Office</a></nav>
-<div class="toolbar"><button class="btn primary" id="exportJson">JSONバックアップ</button><button class="btn" id="importJson">JSON読込</button><button class="btn" id="mergeJson">JSONを追加統合</button><button class="btn" id="exportCsv">CSV一括出力（ZIP）</button><select id="csvCollection" class="btn" aria-label="CSVの取込先"><option value="cases">案件CSV</option><option value="sources">出典CSV</option><option value="claims">主張CSV</option><option value="market_observations">競合観測CSV</option><option value="customer_insights">顧客インサイトCSV</option><option value="strategy_items">戦略CSV</option><option value="kpi_results">KPI実績CSV</option><option value="handoffs">制作引渡しCSV</option><option value="learning_records">学習記録CSV</option></select><button class="btn" id="importCsv" type="button">CSV追加取込</button><input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden"><span id="exportStatus" class="small muted" role="status" aria-live="polite">保存先：ファイル ＞ ダウンロード</span><button class="btn" id="runDiagnostics" type="button">保存機能セルフテスト</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div><div class="panel full"><h2>端末保存のセルフテスト</h2><p class="small muted">実データは変更せず、一時キーを使ってブラウザ内保存・読み戻し・削除を確認します。旧形式JSONの互換性も検査します。これはバックアップの代わりではありません。</p><div id="diagnosticsResult" class="small muted" aria-live="polite">未実行 — 「保存機能セルフテスト」を押してください。</div></div>
+<div class="toolbar"><button class="btn primary" id="exportJson">JSONバックアップ</button><button class="btn" id="importJson">JSON読込</button><button class="btn" id="mergeJson">JSONを追加統合</button><button class="btn" id="exportCsv">CSV一括出力（ZIP）</button><button class="btn" id="exportStrategyMap" type="button">戦略マップ用Markdown</button><select id="csvCollection" class="btn" aria-label="CSVの取込先"><option value="cases">案件CSV</option><option value="sources">出典CSV</option><option value="claims">主張CSV</option><option value="market_observations">競合観測CSV</option><option value="customer_insights">顧客インサイトCSV</option><option value="strategy_items">戦略CSV</option><option value="kpi_results">KPI実績CSV</option><option value="handoffs">制作引渡しCSV</option><option value="learning_records">学習記録CSV</option></select><button class="btn" id="importCsv" type="button">CSV追加取込</button><input id="csvFileInput" type="file" accept=".csv,text/csv" class="hidden"><span id="exportStatus" class="small muted" role="status" aria-live="polite">保存先：ファイル ＞ ダウンロード</span><button class="btn" id="runDiagnostics" type="button">保存機能セルフテスト</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div><div class="panel full"><h2>端末保存のセルフテスト</h2><p class="small muted">実データは変更せず、一時キーを使ってブラウザ内保存・読み戻し・削除を確認します。旧形式JSONの互換性も検査します。これはバックアップの代わりではありません。</p><div id="diagnosticsResult" class="small muted" aria-live="polite">未実行 — 「保存機能セルフテスト」を押してください。</div></div>
 <section id="tab-cases">
 <div class="grid">
 <div class="panel"><h2>調査案件を登録</h2><form id="caseForm">
@@ -700,6 +700,42 @@ $('marketingBriefCase').addEventListener('change',renderMarketingBriefOptions);
 $('buildMarketingBrief').addEventListener('click',createMarketingBrief);
 $('downloadMarketingBrief').addEventListener('click',()=>{if(lastMarketingBrief)download('marketing-brief-'+$('marketingBriefCase').value+'.md',lastMarketingBrief,'text/markdown;charset=utf-8')});
 
+function exportStrategyMap(){
+ const md=value=>String(value??'').replace(/\\/g,'\\\\').replace(/([#>*_\[\]`])/g,'\\$1').replace(/\r?\n/g,' ');
+ const lines=['# Mystery Lab AI — Strategy Map','','> Markmap-compatible Markdown. This is a structured view of saved records, not a generated conclusion.',''];
+ for(const c of data.cases){
+  lines.push('## '+md(c.title||c.id),'','- Case ID: '+md(c.id),'- Status: '+md(c.status||'not set'),'- Decision: '+md(c.decision||'not recorded'));
+  const insights=data.customer_insights.filter(x=>x.case_id===c.id);
+  const markets=data.market_observations.filter(x=>x.case_id===c.id);
+  const strategies=data.strategy_items.filter(x=>x.case_id===c.id);
+  const handoffs=data.handoffs.filter(x=>x.case_id===c.id);
+  const results=data.kpi_results.filter(x=>x.case_id===c.id);
+  const learning=data.learning_records.filter(x=>x.case_id===c.id);
+  lines.push('','### Customer insights');
+  insights.forEach(x=>lines.push('- '+md(x.segment||'Unsegmented')+' — '+md(x.insight_problem)+' ('+md(x.insight_type)+')','  - Desired outcome: '+md(x.desired_outcome||'not recorded'),'  - Evidence IDs: '+md(x.source_ids||'none')));
+  if(!insights.length)lines.push('- No saved customer insight records');
+  lines.push('','### Market observations');
+  markets.forEach(x=>lines.push('- '+md(x.competitor)+' — '+md(x.offering),'  - Segment/geography: '+md(x.segment||'unknown')+' / '+md(x.geography||'unknown'),'  - Price/conditions: '+md(x.price_value||'not recorded')+' '+md(x.price_currency||'')+' / '+md(x.price_period||'unknown'),'  - Evidence IDs: '+md(x.source_ids||'none')));
+  if(!markets.length)lines.push('- No saved market observations');
+  lines.push('','### Strategy and experiments');
+  strategies.forEach(x=>lines.push('- '+md(x.title),'  - Value hypothesis: '+md(x.promise||'not recorded'),'  - Channel: '+md(x.channel||'not recorded'),'  - KPI: '+md(x.kpi||'not set')+'; baseline: '+md(x.baseline||'not measured')+'; target: '+md(x.target||'not set'),'  - Status: '+md(x.status||'draft')+'; source IDs: '+md(x.source_ids||'none')));
+  if(!strategies.length)lines.push('- No saved strategy cards');
+  lines.push('','### Production handoff');
+  handoffs.forEach(x=>lines.push('- '+md(x.title),'  - Status: '+md(x.status||'not set'),'  - Format: '+md(x.format||'not set'),'  - CTA: '+md(x.cta||'not set')));
+  if(!handoffs.length)lines.push('- No saved production handoffs');
+  lines.push('','### Performance and learning');
+  results.forEach(x=>lines.push('- KPI actual: '+md(x.value)+' '+md(x.unit)+' ('+md(x.period_start)+' to '+md(x.period_end)+')','  - Source ID: '+md(x.source_id||'not linked')));
+  learning.forEach(x=>lines.push('- Learning: '+md(x.observation||'not recorded'),'  - Interpretation: '+md(x.interpretation||'not recorded'),'  - Next action: '+md(x.next_action||'not recorded')));
+  if(!results.length&&!learning.length)lines.push('- No saved KPI or learning records');
+  lines.push('','---','');
+ }
+ if(!data.cases.length)lines.push('## No saved cases','','Create a Research Case to populate this map.');
+ download('mystery-lab-strategy-map.md',lines.join('\n'),'text/markdown;charset=utf-8');
+}
+$('exportStrategyMap').addEventListener('click',exportStrategyMap);
+if('serviceWorker'in navigator&&location.protocol==='https:'){
+ navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('Offline shell registration failed',error));
+}
 init();
 })();
 </script></body></html>
