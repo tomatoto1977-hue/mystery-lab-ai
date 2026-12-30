@@ -39,6 +39,9 @@
     }
     const rows = result.data.filter(row => row && Object.values(row).some(value => String(value ?? '').length));
     for (let i = 0; i < rows.length; i++) {
+      if (Array.isArray(rows[i].__parsed_extra) && rows[i].__parsed_extra.length) {
+        throw new Error('CSV row ' + (i + 2) + ' has too many fields; expected ' + headers.length);
+      }
       for (const value of Object.values(rows[i])) {
         if (String(value ?? '').length > opt.maxFieldLength) throw new Error('CSV row ' + (i + 2) + ' contains a field that is too long');
       }
