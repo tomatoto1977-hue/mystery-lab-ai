@@ -187,7 +187,7 @@ async function runStorageDiagnostics(){
   results.push({name:"CSV不正引用符の拒否",ok:malformed.ok,detail:malformed.detail});
   const duplicate=rejectionCheck('id,id\n1,2',undefined,/duplicate column/i);
   results.push({name:"CSV重複ヘッダーの拒否",ok:duplicate.ok,detail:duplicate.detail});
-  const rowLimit=rejectionCheck('id\nx\nx\nx',{maxRows:2},/too many rows/i);
+  const rowLimit=rejectionCheck('id,title\nx,a\nx,b\nx,c',{maxRows:2},/too many rows/i);
   results.push({name:"CSV行数上限の拒否",ok:rowLimit.ok,detail:rowLimit.detail});
  }catch(e){results.push({name:"CSV parser実体診断",ok:false,detail:String(e?.message||e)})}
  try{
