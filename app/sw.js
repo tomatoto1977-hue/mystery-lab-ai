@@ -14,16 +14,19 @@ self.addEventListener('fetch',event=>{
  const url=new URL(request.url);
  if(url.origin!==self.location.origin)return;
  const cacheUrl=SHELL_URLS.get(url.pathname);
- if(!cacheUrl)return; // Never cache same-origin API or user-data responses.
+ const rootPath=new URL('./',self.registration.scope).pathname;
+ const researchFallback=SHELL_URLS.get(new URL('./research-intelligence.html',self.registration.scope).pathname);
+ const offlineUrl=request.mode==='navigate'&&url.pathname===rootPath?researchFallback:cacheUrl;
+ if(!offlineUrl)return; // Never cache same-origin API or user-data responses.
  if(request.mode==='navigate'){
   event.respondWith(fetch(request).then(response=>{
-   if(response&&response.ok)caches.open(CACHE).then(cache=>cache.put(cacheUrl,response.clone()));
+   if(response&&response.ok&&cacheUrl)caches.open(CACHE).then(cache=>cache.put(cacheUrl,response.clone()));
    return response;
-  }).catch(()=>caches.match(cacheUrl)));
+  }).catch(()=>caches.match(offlineUrl)));
   return;
  }
  event.respondWith(caches.match(cacheUrl).then(cached=>cached||fetch(request).then(response=>{
-  if(response&&response.ok)caches.open(CACHE).then(cache=>cache.put(cacheUrl,response.clone()));
+  if(response&&response.ok&&cacheUrl)caches.open(CACHE).then(cache=>cache.put(cacheUrl,response.clone()));
   return response;
  })));
 });
