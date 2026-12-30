@@ -22,7 +22,7 @@ self.addEventListener('fetch',event=>{
   event.respondWith(fetch(request).then(response=>{
    if(response&&response.ok&&cacheUrl)caches.open(CACHE).then(cache=>cache.put(cacheUrl,response.clone()));
    return response;
-  }).catch(()=>caches.match(cacheUrl)));
+  }).catch(()=>caches.match(offlineUrl)));
   return;
  }
  event.respondWith(caches.match(cacheUrl).then(cached=>cached||fetch(request).then(response=>{
