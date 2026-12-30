@@ -23,11 +23,16 @@
         return name;
       }
     });
+    const headers = result.meta && Array.isArray(result.meta.fields) ? result.meta.fields : [];
     if (result.errors && result.errors.length) {
+      const widthError = result.errors.find(error => error && error.code === 'TooManyFields');
+      if (widthError && headers.length) {
+        const rowNumber = Number.isInteger(widthError.row) ? widthError.row + 2 : 2;
+        throw new Error('CSV row ' + rowNumber + ' has too many fields; expected ' + headers.length);
+      }
       const first = result.errors[0];
       throw new Error('CSV parse error (' + first.code + '): ' + first.message);
     }
-    const headers = result.meta && Array.isArray(result.meta.fields) ? result.meta.fields : [];
     if (!headers.length || headers.some(value => !String(value).trim())) throw new Error('CSV header contains an empty column');
     if (result.meta && result.meta.renamedHeaders) throw new Error('CSV contains duplicate column headers');
     if (headers.length > opt.maxColumns) throw new Error('CSV has too many columns');
