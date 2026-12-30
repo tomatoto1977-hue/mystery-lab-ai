@@ -20,13 +20,13 @@ self.addEventListener('fetch',event=>{
  if(!offlineUrl)return; // Never cache same-origin API or user-data responses.
  if(request.mode==='navigate'){
   event.respondWith(fetch(request).then(response=>{
-   if(response&&response.ok)caches.open(CACHE).then(cache=>cache.put(cacheUrl,response.clone()));
+   if(response&&response.ok&&cacheUrl)caches.open(CACHE).then(cache=>cache.put(cacheUrl,response.clone()));
    return response;
   }).catch(()=>caches.match(cacheUrl)));
   return;
  }
  event.respondWith(caches.match(cacheUrl).then(cached=>cached||fetch(request).then(response=>{
-  if(response&&response.ok)caches.open(CACHE).then(cache=>cache.put(cacheUrl,response.clone()));
+  if(response&&response.ok&&cacheUrl)caches.open(CACHE).then(cache=>cache.put(cacheUrl,response.clone()));
   return response;
  })));
 });
