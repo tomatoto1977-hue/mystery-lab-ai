@@ -34,12 +34,15 @@ def fold_ical_line(line: str, limit: int = 75) -> str:
     parts: list[str] = []
     current = ""
     current_bytes = 0
+    first_line = True
     for char in line:
         size = len(char.encode("utf-8"))
-        if current and current_bytes + size > limit:
+        capacity = limit if first_line else limit - 1
+        if current and current_bytes + size > capacity:
             parts.append(current)
             current = char
             current_bytes = size
+            first_line = False
         else:
             current += char
             current_bytes += size
