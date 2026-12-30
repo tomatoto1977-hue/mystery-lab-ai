@@ -18,7 +18,7 @@ test('rejects malformed quote sequences and row widths', () => {
 
 test('rejects reserved headers and excessive input', () => {
   assert.throws(() => csv.parse('__proto__,id\nx,1'), /reserved/);
-  assert.throws(() => csv.parse('id\n' + 'x\n'.repeat(4), { maxRows: 2 }), /too many rows/);
+  assert.throws(() => csv.parse('id,title\n' + 'x,y\n'.repeat(4), { maxRows: 2 }), /too many rows/);
 });
 
 test('does not coerce spreadsheet-looking values', () => {
