@@ -104,7 +104,7 @@ async function simulateCleanup(script, registrations, cacheKeys, options = {}) {
       delete: async key => {
         state.deleted.push(key);
         const ok = options.deleteCache ? await options.deleteCache(key) : true;
-        if (ok) currentCacheKeys = currentCacheKeys.filter(value => value !== key);
+        if (ok && !options.keepCache) currentCacheKeys = currentCacheKeys.filter(value => value !== key);
         return ok;
       }
     },
@@ -115,7 +115,7 @@ async function simulateCleanup(script, registrations, cacheKeys, options = {}) {
     registration.unregister = async () => {
       state.unregistered.push(registration.scope);
       const ok = options.unregister ? await options.unregister(registration) : true;
-      if (ok) currentRegistrations = currentRegistrations.filter(value => value !== registration);
+      if (ok && !options.keepRegistration) currentRegistrations = currentRegistrations.filter(value => value !== registration);
       return ok;
     };
   }
@@ -186,9 +186,22 @@ test('cleanup refuses success when an owned cache remains after deletion', async
   const source = await readFile(serverFile, 'utf8');
   const state = await simulateCleanup(
     extractCleanupScript(source), [], ['mystery-lab-research-shell-v2'], {
-      deleteCache: async () => true
+      deleteCache: async () => true,
+      keepCache: true
     }
   );
-  assert.deepEqual(state.redirects, ['/login']);
-  assert.match(state.status.textContent, /解除しました/);
+  assert.deepEqual(state.redirects, []);
+  assert.match(state.status.textContent, /解除を確認できませんでした/);
+});
+
+
+test('cleanup refuses success when an owned Service Worker remains registered', async () => {
+  const source = await readFile(serverFile, 'utf8');
+  const own = { scope: origin + '/', active: { scriptURL: origin + '/sw.js' } };
+  const state = await simulateCleanup(extractCleanupScript(source), [own], [], {
+    unregister: async () => true,
+    keepRegistration: true
+  });
+  assert.deepEqual(state.redirects, []);
+  assert.match(state.status.textContent, /解除を確認できませんでした/);
 });
