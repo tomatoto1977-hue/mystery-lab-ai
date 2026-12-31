@@ -57,19 +57,16 @@ test('logout expires session and serves a no-store cleanup page', async t => {
   const base = await startPreview(t);
   const cookie = await login(base);
   const response = await fetch(base + '/logout', {
-    method: 'POST',
-    redirect: 'manual',
+    method: 'POST', redirect: 'manual',
     headers: { cookie, 'x-forwarded-proto': 'https', origin }
   });
   assert.equal(response.status, 200);
   assert.match(response.headers.get('cache-control') || '', /no-store/i);
   assert.match(response.headers.get('set-cookie') || '', /Max-Age=0/);
   const html = await response.text();
-  assert.match(html, /serviceWorker\\.getRegistrations/);
-  assert.match(html, /reg\\.unregister\\(\\)/);
-  assert.match(html, /mystery-lab-research-shell-/);
-  assert.match(html, /caches\\.delete\\(k\\)/);
-  assert.match(html, /location\\.replace\\("\\/login"\\)/);
+  for (const marker of ['serviceWorker.getRegistrations', 'reg.unregister()', 'mystery-lab-research-shell-', 'caches.delete(k)', 'location.replace("/login")']) {
+    assert.ok(html.includes(marker), `cleanup page should include ${marker}`);
+  }
 });
 
 test('logout rejects missing session and cross-origin requests', async t => {
@@ -87,54 +84,41 @@ test('logout rejects missing session and cross-origin requests', async t => {
   assert.equal(crossOrigin.status, 403);
 });
 
-async function runCleanup(source, overrides = {}) {
-  const match = source.match(/<script>([\\s\\S]*?)<\\/script>/);
-  assert.ok(match, 'logout cleanup script should exist');
-  const state = {
-    status: { textContent: '' },
-    redirects: [],
-    unregistered: [],
-    deleted: [],
-    registrations: [],
-    cacheKeys: [],
-    ...overrides
-  };
+function extractCleanupScript(source) {
+  const start = source.indexOf('<script>');
+  const end = source.indexOf('</script>', start);
+  assert.ok(start >= 0 && end > start, 'logout cleanup script should exist');
+  return source.slice(start + 8, end);
+}
+
+async function simulateCleanup(script, registrations, cacheKeys, deleteCache = async () => true) {
+  const state = { status: { textContent: '' }, redirects: [], unregistered: [], deleted: [] };
   const context = {
     document: { getElementById: () => state.status },
-    location: {
-      origin,
-      replace: value => state.redirects.push(value)
-    },
-    navigator: {
-      serviceWorker: {
-        getRegistrations: async () => state.registrations
-      }
-    },
+    location: { origin, replace: value => state.redirects.push(value) },
+    navigator: { serviceWorker: { getRegistrations: async () => registrations } },
     caches: {
-      keys: async () => state.cacheKeys,
-      delete: async key => { state.deleted.push(key); return true; }
+      keys: async () => cacheKeys,
+      delete: async key => { state.deleted.push(key); return deleteCache(key); }
     },
     window: { caches: {} },
     console: { error: () => {} }
   };
-  context.navigator.serviceWorker.getRegistrations = async () => state.registrations;
-  for (const registration of state.registrations) {
+  for (const registration of registrations) {
     registration.unregister = async () => { state.unregistered.push(registration.scope); return true; };
   }
-  const task = runInNewContext(match[1], context);
-  await task;
+  await runInNewContext(script, context);
   return state;
 }
 
-test('cleanup unregisters only the root /sw.js worker and deletes only app-owned caches', async () => {
+test('cleanup unregisters only root /sw.js and deletes only app-owned caches', async () => {
   const source = await readFile(serverFile, 'utf8');
-  const ownWorker = { scope: origin + '/', active: { scriptURL: origin + '/sw.js' } };
-  const nestedWorker = { scope: origin + '/other/', active: { scriptURL: origin + '/other/sw.js' } };
-  const otherRootWorker = { scope: origin + '/', active: { scriptURL: origin + '/other-worker.js' } };
-  const state = await runCleanup(source, {
-    registrations: [ownWorker, nestedWorker, otherRootWorker],
-    cacheKeys: ['mystery-lab-research-shell-v1', 'unrelated-cache', 'mystery-lab-research-shell-v2']
-  });
+  const own = { scope: origin + '/', active: { scriptURL: origin + '/sw.js' } };
+  const nested = { scope: origin + '/other/', active: { scriptURL: origin + '/other/sw.js' } };
+  const unrelated = { scope: origin + '/', active: { scriptURL: origin + '/other-worker.js' } };
+  const state = await simulateCleanup(extractCleanupScript(source), [own, nested, unrelated], [
+    'mystery-lab-research-shell-v1', 'unrelated-cache', 'mystery-lab-research-shell-v2'
+  ]);
   assert.deepEqual(state.unregistered, [origin + '/']);
   assert.deepEqual(state.deleted.sort(), ['mystery-lab-research-shell-v1', 'mystery-lab-research-shell-v2']);
   assert.deepEqual(state.redirects, ['/login']);
@@ -143,21 +127,10 @@ test('cleanup unregisters only the root /sw.js worker and deletes only app-owned
 
 test('cleanup does not redirect when cache deletion fails', async () => {
   const source = await readFile(serverFile, 'utf8');
-  const state = await runCleanup(source, {
-    cacheKeys: ['mystery-lab-research-shell-v1']
-  });
-  state.deleted = [];
-  const match = source.match(/<script>([\\s\\S]*?)<\\/script>/);
-  assert.ok(match);
-  const context = {
-    document: { getElementById: () => state.status },
-    location: { origin, replace: value => state.redirects.push(value) },
-    navigator: { serviceWorker: { getRegistrations: async () => [] } },
-    caches: { keys: async () => ['mystery-lab-research-shell-v1'], delete: async () => { throw new Error('blocked'); } },
-    window: { caches: {} },
-    console: { error: () => {} }
-  };
-  await runInNewContext(match[1], context);
+  const state = await simulateCleanup(
+    extractCleanupScript(source), [], ['mystery-lab-research-shell-v1'],
+    async () => { throw new Error('blocked'); }
+  );
   assert.deepEqual(state.redirects, []);
   assert.match(state.status.textContent, /解除を確認できませんでした/);
 });
