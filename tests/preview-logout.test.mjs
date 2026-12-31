@@ -49,7 +49,7 @@ async function login(base) {
   });
   assert.equal(response.status, 303);
   const cookie = response.headers.get('set-cookie');
-  assert.match(cookie || '', /^ml_preview_session=v1\\./);
+  assert.match(cookie || '', /^ml_preview_session=v1\./);
   return cookie.split(';')[0];
 }
 
