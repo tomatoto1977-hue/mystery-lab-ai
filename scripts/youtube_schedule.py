@@ -3,8 +3,8 @@
 Example:
   python scripts/youtube_schedule.py 2027-01-05 19:00 "Video one" "Video two"
 
-Times are interpreted in Asia/Tokyo and serialized as UTC. This tool only writes
-an .ics file; it does not create remote events or publish videos.
+Times are interpreted as Japan Standard Time (UTC+09:00) and serialized as UTC.
+This tool only writes an .ics file; it does not create remote events or publish videos.
 """
 from __future__ import annotations
 
@@ -12,9 +12,9 @@ import argparse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
-from zoneinfo import ZoneInfo
 
-JST = ZoneInfo("Asia/Tokyo")
+# Japan has used a fixed UTC+09:00 offset since 1951; no timezone database is needed.
+JST = timezone(timedelta(hours=9), name="JST")
 
 
 def escape_ical_text(value: str) -> str:
@@ -88,7 +88,7 @@ def main() -> None:
     args = parser.parse_args()
     calendar = build_calendar(args.date, args.time, args.titles)
     output = Path(args.output)
-    output.write_text(calendar, encoding="utf-8", newline="")
+    output.write_bytes(calendar.encode("utf-8"))
     print(f"カレンダー下書きを保存しました: {output}")
 
 
