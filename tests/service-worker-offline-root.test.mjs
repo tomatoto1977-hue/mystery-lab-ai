@@ -60,11 +60,12 @@ test('serves a safe offline landing page for offline scope-root navigation', asy
 });
 
 test('does not cache authenticated Research HTML navigation responses', async () => {
-  const online = { kind: 'authenticated-research', ok: true, clone() { return this; } };
-  const h = setup(async () => online);
+  const h = setup();
   await install(h);
-  const response = await dispatch(h, { method: 'GET', mode: 'navigate', url: h.scope + 'research-intelligence.html' });
-  assert.equal(response.kind, 'authenticated-research');
+  const response = await dispatch(h, {
+    method: 'GET', mode: 'navigate', url: h.scope + 'research-intelligence.html'
+  });
+  assert.equal(response, undefined, 'the Service Worker must not intercept protected Research HTML');
   assert.equal(h.store.has(h.scope + 'research-intelligence.html'), false);
 });
 
