@@ -153,8 +153,9 @@ test('cleanup unregisters only root /sw.js and deletes only app-owned caches', a
 test('cleanup does not redirect when cache deletion fails', async () => {
   const source = await readFile(serverFile, 'utf8');
   const state = await simulateCleanup(
-    extractCleanupScript(source), [], ['mystery-lab-research-shell-v1'],
-    async () => { throw new Error('blocked'); }
+    extractCleanupScript(source), [], ['mystery-lab-research-shell-v1'], {
+      deleteCache: async () => { throw new Error('blocked'); }
+    }
   );
   assert.deepEqual(state.redirects, []);
   assert.match(state.status.textContent, /解除を確認できませんでした/);
