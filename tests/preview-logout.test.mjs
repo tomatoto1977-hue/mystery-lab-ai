@@ -49,7 +49,7 @@ async function login(base) {
   });
   assert.equal(response.status, 303);
   const cookie = response.headers.get('set-cookie');
-  assert.match(cookie || '', /^ml_preview_session=v1\./);
+  assert.match(cookie || '', /^ml_preview_session=v1\\./);
   return cookie.split(';')[0];
 }
 
@@ -94,6 +94,7 @@ function extractCleanupScript(source) {
 async function simulateCleanup(script, registrations, cacheKeys, deleteCache = async () => true) {
   const state = { status: { textContent: '' }, redirects: [], unregistered: [], deleted: [] };
   const context = {
+    URL,
     document: { getElementById: () => state.status },
     location: { origin, replace: value => state.redirects.push(value) },
     navigator: { serviceWorker: { getRegistrations: async () => registrations } },
