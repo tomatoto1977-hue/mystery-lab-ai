@@ -87,7 +87,8 @@ const server=http.createServer(async(req,res)=>{
  h['Referrer-Policy']='same-origin';
  const html=fs.readFileSync(rf,'utf8');
  const logout='<form method="post" action="/logout" aria-label="ログアウト" style="position:fixed;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;margin:0"><button type="submit" style="min-height:44px;padding:10px 16px;border:1px solid #d8a7b1;border-radius:999px;background:#fff;color:#493c36;font:600 14px -apple-system,BlinkMacSystemFont,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.14)">ログアウト</button></form>';
- const rendered=/<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,logout+'</body>'):html+logout;
+ const hasLogoutForm=html.includes('action="/logout"');
+ const rendered=hasLogoutForm?html:(/<\/body\s*>/i.test(html)?html.replace(/<\/body\s*>/i,logout+'</body>'):html+logout);
  const body=Buffer.from(rendered,'utf8');h['Content-Length']=body.length;res.writeHead(200,h);if(req.method==='HEAD')return res.end();return res.end(body);
  }
  res.writeHead(200,h);if(req.method==='HEAD')return res.end();fs.createReadStream(rf).pipe(res)

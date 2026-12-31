@@ -111,6 +111,19 @@ async function simulateCleanup(script, registrations, cacheKeys, deleteCache = a
   return state;
 }
 
+test('authenticated Research page visibly exposes exactly one logout control', async t => {
+  const base = await startPreview(t);
+  const cookie = await login(base);
+  const response = await fetch(base + '/app/research-intelligence.html', {
+    headers: { cookie, 'x-forwarded-proto': 'https' }
+  });
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /<form[^>]*method="post"[^>]*action="\/logout"[^>]*aria-label="ログアウト"/);
+  assert.match(html, /<button type="submit">ログアウト<\/button>/);
+  assert.equal((html.match(/action="\/logout"/g) || []).length, 1, 'page should expose exactly one logout form');
+});
+
 test('cleanup unregisters only root /sw.js and deletes only app-owned caches', async () => {
   const source = await readFile(serverFile, 'utf8');
   const own = { scope: origin + '/', active: { scriptURL: origin + '/sw.js' } };
