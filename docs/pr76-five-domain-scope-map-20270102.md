@@ -58,3 +58,21 @@ Mystery Lab's product scope is Research Intelligence, Marketing Intelligence, St
 - PR #76: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/76
 - Audited commit: https://github.com/tomatoto1977-hue/mystery-lab-ai/commit/65b30522ddeded2c4c418570cc186389482a898f
 - main baseline: https://github.com/tomatoto1977-hue/mystery-lab-ai/commit/d7a769d60fcfb5daeaa550add5635e03d956417c
+
+
+## 2027-01-02 follow-up — PR scope accounting and KPI dependency
+
+A fresh PR metadata check distinguishes the PR's own file set from the cumulative branch comparison:
+
+- PR #76 itself reports 6 changed files (not 29): `app/research-intelligence.html`, `csp-reporting.js`, `docs/security-dependency-inventory-and-csp-gates.md`, `server.js`, `tests/csp-reporting.test.mjs`, and `tests/preview-logout.test.mjs`.
+- The 29-file figure is the cumulative `main...PR #76 HEAD` comparison. It includes ancestor-stack changes such as CSV import, PWA, Handoff tests, YouTube agent/scheduling, and related docs. Do not describe all 29 as files directly changed by PR #76.
+- PR #77 is based on PR #76's branch, not main. Its one-file audit commit therefore inherits the PR #76 stack. A fresh compare of main to the audit branch is 132 commits ahead / 0 behind. This is not an independently mergeable one-file patch against main.
+- PR #64 is an independent KPI-alignment gate in the earlier serial chain: it requires the saved actual-result metric to align with the linked Strategy primary KPI and a same-case evidence source. PR #64 remains Open/Draft/Unmerged at HEAD `cf618ac4d52dec2308b7c99318de97d5d3bef8e1`; its 75 native tests were not run in this check. This is relevant to Performance & Learning acceptance, but it does not prove the entire five-domain workflow.
+
+Evidence refreshed 2027-01-02 JST:
+- PR #76 metadata and exact six-file list: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/76
+- PR #77 metadata: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/77
+- PR #64 KPI alignment: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/64
+- main baseline: https://github.com/tomatoto1977-hue/mystery-lab-ai/commit/d7a769d60fcfb5daeaa550add5635e03d956417c
+
+No tests were executed in this follow-up. No runtime source changed. No Actions, merge, deployment, migration, credentials, or paid operation.
