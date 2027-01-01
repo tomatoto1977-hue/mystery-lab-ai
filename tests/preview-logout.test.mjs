@@ -12,6 +12,7 @@ const serverFile = path.join(root, 'server.js');
 const origin = 'https://mystery-lab-ai-secure-preview.onrender.com';
 const username = 'preview-test-user';
 const password = 'preview-test-password-with-more-than-20-chars';
+const serverLogs = new Map();
 
 async function freePort() {
   const server = createServer();
@@ -26,9 +27,13 @@ async function startPreview(t) {
   const child = spawn(process.execPath, [serverFile], {
     cwd: root,
     env: { ...process.env, PORT: String(port), PREVIEW_AUTH_USER: username, PREVIEW_AUTH_PASSWORD: password },
-    stdio: ['ignore', 'ignore', 'pipe']
+    stdio: ['ignore', 'pipe', 'pipe']
   });
-  t.after(() => { child.kill('SIGTERM'); });
+  let stdout = '';
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', chunk => { stdout += chunk; });
+  serverLogs.set(String(port), () => stdout);
+  t.after(() => { child.kill('SIGTERM'); serverLogs.delete(String(port)); });
   const base = `http://127.0.0.1:${port}`;
   let ready = false;
   for (let i = 0; i < 50; i++) {
@@ -307,6 +312,31 @@ test('CSP report endpoint accepts at most twenty reports from one request', asyn
     body: JSON.stringify(reports)
   });
   assert.equal(response.status, 204);
+});
+
+test('CSP endpoint emits at most twenty privacy-normalized log records', async t => {
+  const base = await startPreview(t);
+  const reports = Array.from({ length: 25 }, (_, index) => ({
+    'csp-report': {
+      'document-uri': 'https://example.test/page-' + index + '?private=1#secret',
+      'blocked-uri': 'https://cdn.test/script.js?token=hidden',
+      'effective-directive': 'script-src'
+    }
+  }));
+  const response = await fetch(base + '/csp-report', {
+    method: 'POST',
+    headers: { 'content-type': 'application/csp-report' },
+    body: JSON.stringify(reports)
+  });
+  assert.equal(response.status, 204);
+  const port = new URL(base).port;
+  await new Promise(resolve => setTimeout(resolve, 30));
+  const output = serverLogs.get(port)?.() || '';
+  const records = output.split('\\n').filter(line => line.startsWith('[csp-report] '));
+  assert.equal(records.length, 20, 'only twenty normalized records should be emitted');
+  assert.equal(output.includes('?private=1'), false);
+  assert.equal(output.includes('?token=hidden'), false);
+  assert.equal(output.includes('#secret'), false);
 });
 
 test('login page carries a matching per-response CSP nonce and byte length', async t => {
