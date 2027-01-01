@@ -1,0 +1,19 @@
+{
+  "content_id": "YT-EXAMPLE-001",
+  "version": 1,
+  "status": "READY_FOR_REVIEW",
+  "audience": "対象視聴者を記入",
+  "topic": "テーマを記入",
+  "angle": "切り口を記入",
+  "format": "16:9 long-form",
+  "target_duration_seconds": 600,
+  "source_ledger": [{"source_id": "SRC-EXAMPLE-1", "title": "確認済み一次資料の例", "url": "https://example.com/source", "checked_at": "2027-01-02", "source_type": "PRIMARY", "confidence": "HIGH"}],
+  "script": {"version": 1, "hook": "承認前の冒頭フック案", "scenes": [{"scene_id": "S01", "start_seconds": 0, "end_seconds": 20, "narration": "ナレーション案", "visual_direction": "映像指示", "on_screen_text": "画面テキスト", "source_ids": ["SRC-EXAMPLE-1"]}]},
+  "metadata": {"title_candidates": ["タイトル候補"], "description": "説明文案", "tags": ["タグ案"], "cta": "CTA案"},
+  "thumbnail_brief": [],
+  "asset_requirements": [{"asset_id": "ASSET-EXAMPLE-1", "description": "権利確認済みの自作素材", "source_url": null, "license": "original", "credit": null, "rights_status": "APPROVED"}],
+  "shorts_derivatives": [],
+  "qa": {"factual_accuracy": "NOT_RUN", "rights": "NOT_RUN", "originality": "NOT_RUN", "audio": "NOT_RUN", "captions": "NOT_RUN", "visual": "NOT_RUN", "accessibility": "NOT_RUN", "notes": ["例示データ。実案件の確認完了を意味しない。"]},
+  "analytics_plan": {"status": "NOT_COLLECTED", "measurement_period": null, "source": null, "metrics": ["CTR", "視聴維持率"]},
+  "human_approval": {"required": true, "status": "PENDING", "reviewer_note": "未承認"}
+}
