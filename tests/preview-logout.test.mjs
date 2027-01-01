@@ -324,8 +324,8 @@ test('CSP endpoint emits at most twenty privacy-normalized log records', async t
   const base = await startPreview(t);
   const reports = Array.from({ length: 25 }, (_, index) => ({
     'csp-report': {
-      'document-uri': 'https://example.test/page-' + index + '?private=1#secret',
-      'blocked-uri': 'https://cdn.test/script.js?token=hidden',
+      'document-uri': 'https://example.test/private/customer-' + index + '/page?private=1#secret',
+      'blocked-uri': 'https://cdn.test/private/account-456/script.js?token=hidden',
       'effective-directive': 'script-src'
     }
   }));
@@ -348,6 +348,13 @@ test('CSP endpoint emits at most twenty privacy-normalized log records', async t
   assert.equal(output.includes('?private=1'), false);
   assert.equal(output.includes('?token=hidden'), false);
   assert.equal(output.includes('#secret'), false);
+  assert.equal(output.includes('/private/'), false);
+  assert.equal(output.includes('customer-'), false);
+  assert.equal(output.includes('account-456'), false);
+  assert.equal(output.includes('/page'), false);
+  assert.equal(output.includes('/script.js'), false);
+  assert.match(output, /"document":"https:\\/\\/example\.test"/);
+  assert.match(output, /"blocked":"https:\\/\\/cdn\.test"/);
 });
 
 test('login page carries a matching per-response CSP nonce and byte length', async t => {
