@@ -90,9 +90,15 @@ test('logout rejects missing session and cross-origin requests', async t => {
 });
 
 function extractCleanupScript(source) {
-  const match = /<script\b[^>]*>([\s\S]*?)<\/script>/i.exec(source);
-  assert.ok(match, 'logout cleanup script should exist');
-  return match[1];
+  const marker = "const nonce=crypto.randomBytes(18).toString('base64');const cleanupPage='";
+  const cleanupStart = source.indexOf(marker);
+  assert.notEqual(cleanupStart, -1, 'logout cleanup page should exist');
+  const tagStart = source.indexOf('<script nonce="', cleanupStart);
+  assert.notEqual(tagStart, -1, 'logout cleanup script tag should exist');
+  const scriptStart = source.indexOf('>', tagStart) + 1;
+  const scriptEnd = source.indexOf('</script>', scriptStart);
+  assert.ok(scriptStart > tagStart && scriptEnd > scriptStart, 'logout cleanup script should be extractable');
+  return source.slice(scriptStart, scriptEnd);
 }
 
 async function simulateCleanup(script, registrations, cacheKeys, options = {}) {
@@ -330,8 +336,13 @@ test('CSP endpoint emits at most twenty privacy-normalized log records', async t
   });
   assert.equal(response.status, 204);
   const port = new URL(base).port;
-  await new Promise(resolve => setTimeout(resolve, 30));
-  const output = serverLogs.get(port)?.() || '';
+  let output = '';
+  const deadline = Date.now() + 1000;
+  while (Date.now() < deadline) {
+    output = serverLogs.get(port)?.() || '';
+    if (output.split('\n').filter(line => line.startsWith('[csp-report] ')).length >= 20) break;
+    await new Promise(resolve => setTimeout(resolve, 10));
+  }
   const records = output.split('\n').filter(line => line.startsWith('[csp-report] '));
   assert.equal(records.length, 20, 'only twenty normalized records should be emitted');
   assert.equal(output.includes('?private=1'), false);
