@@ -109,6 +109,7 @@ async function simulateCleanup(script, registrations, cacheKeys, options = {}) {
       }
     },
     window: { caches: {} },
+    URL,
     console: { error: () => {} }
   };
   for (const registration of registrations) {
@@ -126,7 +127,7 @@ async function simulateCleanup(script, registrations, cacheKeys, options = {}) {
 test('authenticated Research page visibly exposes exactly one logout control', async t => {
   const base = await startPreview(t);
   const cookie = await login(base);
-  const response = await fetch(base + '/app/research-intelligence.html', {
+  const response = await fetch(base + '/research-intelligence.html', {
     headers: { cookie, 'x-forwarded-proto': 'https' }
   });
   assert.equal(response.status, 200);
