@@ -6,18 +6,29 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { normalizePayload, safeUrl, MAX_REPORT_BYTES } = require('../csp-reporting');
 
-test('normalizes legacy CSP reports and strips query strings and fragments', () => {
+test('normalizes legacy CSP reports to origins only', () => {
   const [r] = normalizePayload({ 'csp-report': {
-    'document-uri': 'https://example.test/app?private=1#secret',
-    'blocked-uri': 'https://cdn.test/lib.js?token=secret',
+    'document-uri': 'https://example.test/private/case-123/app?private=1#secret',
+    'blocked-uri': 'https://cdn.test/private/customer-456/lib.js?token=secret',
+    'source-file': 'https://example.test/private/source-789.js',
     'effective-directive': 'script-src',
     'line-number': 12
   }});
-  assert.equal(r.document, 'https://example.test/app');
-  assert.equal(r.blocked, 'https://cdn.test/lib.js');
+  assert.equal(r.document, 'https://example.test');
+  assert.equal(r.blocked, 'https://cdn.test');
+  assert.equal(r.source, 'https://example.test');
   assert.equal(r.directive, 'script-src');
   assert.equal(r.line, 12);
-  assert.equal(JSON.stringify(r).includes('secret'), false);
+  const serialized = JSON.stringify(r);
+  for (const sensitive of ['private', 'case-123', 'customer-456', 'source-789', 'secret', 'token', '/app', '/lib.js']) {
+    assert.equal(serialized.includes(sensitive), false, 'report output should omit URL path data: ' + sensitive);
+  }
+});
+
+
+test('safeUrl retains only the HTTP origin and removes every URL path component', () => {
+  assert.equal(safeUrl('https://user:pass@example.test/private/case-123?token=secret#fragment'), 'https://example.test');
+  assert.equal(safeUrl('http://cdn.test:8080/customer/456/script.js'), 'http://cdn.test:8080');
 });
 
 test('normalizes Reporting API arrays and caps report count', () => {
