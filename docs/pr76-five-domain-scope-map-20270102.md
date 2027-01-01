@@ -115,3 +115,21 @@ This follow-up is a static source trace only: no native tests, iPhone runtime te
 - Exact PR #64 blobs read: test `45c619b8fe12d0997013b44c625b7d265b08d4f8`; app source `be9f5db4cbf3b9c7a6adc8536586bffd5096f66a`.
 - Static content checks against the exact PR #64 app source: {"kpiMetricMatches":true,"sameCaseEvidence":true,"handlerMetricGuard":true,"handlerSameCaseGuard":true,"testDefinitions":75}. These are string-presence checks only, not runtime tests or proof that handlers behave correctly.
 - Current public web search for the repository name did not return the GitHub repository; authoritative repository state was obtained through the connected GitHub source. No Actions, merge, deployment, migration, credential use, paid operation, or Production change.
+
+
+## 2027-01-02 05:25 JST follow-up — authoritative cumulative compare refresh
+
+- Exact main baseline remains `d7a769d60fcfb5daeaa550add5635e03d956417c`.
+- Current PR #77 head remains `44fd04a30c392e719ac67532b249e23842115abe`; base remains PR #76 head `65b30522ddeded2c4c418570cc186389482a898f`. PR #77 is Open / Draft / Unmerged; GitHub metadata reports mergeable=true. This metadata is not test or acceptance evidence.
+- A fresh connected-GitHub compare of main to branch `audit/pr76-five-domain-scope-20270102` returns **136 commits ahead / 0 behind / 30 cumulative changed files**. This supersedes the earlier 135/30 value. The 30-file listing still includes the excluded YouTube agent/scheduling files; do not treat this as PR #77's own file count.
+- PR #76 remains Open / Draft / Unmerged at HEAD `65b30522ddeded2c4c418570cc186389482a898f`, based on `5f710d765d24f653f214806fafe0ef4201fc7b46`; metadata reports mergeable=true.
+- PR #64 remains Open / Draft / Unmerged at HEAD `cf618ac4d52dec2308b7c99318de97d5d3bef8e1`, base `65c881296b42acd9fd8f4bfb05765fc69ce646ec`; metadata reports mergeable=true. Its 75 test declarations remain static inventory only; no native test was run.
+- The prior map's 132/135 cumulative comparison figures are historical snapshots and must not be used as current. PR #77 is stacked on PR #76, not an independent main-based patch.
+- Test execution this run: 0 (PASS 0 / FAIL 0 / SKIP 0). No source/runtime code change, Actions, merge, deploy, migration, credentials, paid action, or publication.
+
+Evidence refreshed 2027-01-02 05:25 JST:
+- PR #77: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/77
+- PR #76: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/76
+- PR #64: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/64
+- main baseline: https://github.com/tomatoto1977-hue/mystery-lab-ai/commit/d7a769d60fcfb5daeaa550add5635e03d956417c
+- branch comparison: https://github.com/tomatoto1977-hue/mystery-lab-ai/compare/main...audit/pr76-five-domain-scope-20270102
