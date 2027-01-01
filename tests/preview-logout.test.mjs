@@ -217,6 +217,7 @@ test('CSP Report-Only headers include report destinations and a fresh nonce for 
   const policy = response.headers.get('content-security-policy-report-only') || '';
   assert.match(policy, /report-uri \/csp-report/);
   assert.match(response.headers.get('reporting-endpoints') || '', /csp-endpoint="\/csp-report"/);
+  assert.equal(Number(response.headers.get('content-length')), Buffer.byteLength(await response.clone().text()));
   const nonce = /'nonce-([^']+)'/.exec(policy)?.[1];
   assert.ok(nonce, 'response policy should include a nonce');
   const html = await response.text();
