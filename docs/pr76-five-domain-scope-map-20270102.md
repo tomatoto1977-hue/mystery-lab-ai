@@ -42,7 +42,7 @@ Mystery Lab's product scope is Research Intelligence, Marketing Intelligence, St
 1. Research/Marketing input path: `app/js/csv-import.js` → Papa Parse dependency → Research UI and Marketing preview. DOMPurify is a separate output-sanitization dependency. Exact call sites and data persistence edges still require source-level review.
 2. Research persistence and offline path: Research UI → service worker/manifest/offline shell. This is optional PWA scope and must not be conflated with the existing accepted Research 144 PASS evidence.
 3. Handoff path: Research/Marketing outputs → Handoff draft/Markdown/persistence tests. These test files define coverage but do not by themselves prove a single real-case workflow through Strategy and Performance/Learning.
-4. Security path: server.js + csp-reporting.js → CSP helper and preview/logout tests. PR description says 24 tests are defined and unexecuted; no PASS is claimed here.
+4. Security path: server.js + csp-reporting.js → CSP helper and preview/logout tests. The PR #76 body says 24 tests are defined; exact-head source currently contains 26 `test()` definitions (7 CSP helper + 19 logout/server integration). The native tests remain unexecuted; no PASS is claimed here.
 5. Strategy & Planning and Performance & Learning: no separately named new source file in this 29-file compare directly establishes complete implementation/real-data acceptance for these domains. Their integration may live in existing main assets or other PRs; this map does not infer completeness from filenames.
 
 ## Safe integration conclusion
@@ -152,3 +152,14 @@ Evidence:
 - current branch compare: https://github.com/tomatoto1977-hue/mystery-lab-ai/compare/main...audit/pr76-five-domain-scope-20270102
 
 Test execution this run: 0 (PASS 0 / FAIL 0 / SKIP 0). No runtime code changed. No Actions, merge, deploy, migration, credential use, paid operation, publication, auto-post, permission change, or deletion.
+
+
+## 2027-01-02 06:54 JST — exact-head CSP/logout static audit
+
+- Re-read PR #76 exact-head files: `server.js` blob `9625c30427f4742ab13c959415b1fbf9e695c120`; `csp-reporting.js` blob `9f8554d572a4f372dabdfbe939acaf18538791dd`; `tests/csp-reporting.test.mjs` blob `2ec1338a0b275bae8b3a6bad59aa24ff2df5fed2`; `tests/preview-logout.test.mjs` blob `ab9bea838d3bea8502466040df9773094cfe1d6e`.
+- Exact source contains 26 native `test()` declarations: 7 CSP helper + 19 logout/server integration. This corrects the PR #76 body and earlier scope-map text that said 24.
+- Static JavaScript parse check: `server.js` PASS; `csp-reporting.js` PASS. This is syntax parsing only, not native test execution.
+- URL normalization removes query strings and fragments but retains `origin + pathname`. Path segments may contain identifiers; the privacy contract remains unresolved. Do not change behavior silently because current tests assert pathname retention.
+- The public `/csp-report` route is handled before preview authentication and uses a process-local 120-request/minute limiter. This bounds local log volume but is not distributed/edge DDoS protection.
+- Logout cleanup verifies Service Worker and owned-cache postconditions before redirecting; exact-head tests define false-return and retained-resource failure cases.
+- Native `node --test` was not run; GitHub Actions were not run. PR #76 remains Draft/unmerged, and PR #75 Live Preview was not changed.
