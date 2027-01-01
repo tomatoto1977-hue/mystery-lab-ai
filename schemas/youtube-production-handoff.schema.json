@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mystery-lab-ai.local/schemas/youtube-production-handoff.schema.json",
+  "title": "Mystery Lab AI YouTube Production Handoff",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["content_id", "version", "status", "audience", "topic", "source_ledger", "script", "metadata", "asset_requirements", "qa", "analytics_plan", "human_approval"],
+  "properties": {
+    "project_id": {"type": ["string", "null"]},
+    "research_case_id": {"type": ["string", "null"]},
+    "content_id": {"type": "string", "minLength": 1},
+    "version": {"type": "integer", "minimum": 1},
+    "status": {"enum": ["NOT_STARTED", "IN_PROGRESS", "READY_FOR_REVIEW", "HOLD", "APPROVED_FOR_HANDOFF", "PRODUCTION_COMPLETE", "PUBLISHED"]},
+    "audience": {"type": "string", "minLength": 1},
+    "topic": {"type": "string", "minLength": 1},
+    "angle": {"type": "string"},
+    "format": {"type": "string"},
+    "target_duration_seconds": {"type": ["integer", "null"], "minimum": 1},
+    "source_ledger": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["url", "checked_at", "source_type", "confidence"], "properties": {
+      "source_id": {"type": ["string", "null"]}, "title": {"type": "string"}, "url": {"type": "string", "format": "uri"},
+      "checked_at": {"type": "string", "format": "date"}, "source_type": {"enum": ["PRIMARY", "SECONDARY", "DISCOVERY"]},
+      "supports": {"type": "array", "items": {"type": "string"}}, "limitations": {"type": "string"},
+      "confidence": {"enum": ["HIGH", "MEDIUM", "LOW", "UNVERIFIED"]}
+    }}},
+    "script": {"type": "object", "additionalProperties": false, "required": ["version", "hook", "scenes"], "properties": {
+      "version": {"type": "integer", "minimum": 1}, "hook": {"type": "string"},
+      "scenes": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["scene_id", "narration"], "properties": {
+        "scene_id": {"type": "string"}, "line_ids": {"type": "array", "items": {"type": "string"}},
+        "start_seconds": {"type": ["number", "null"]}, "end_seconds": {"type": ["number", "null"]},
+        "narration": {"type": "string"}, "visual_direction": {"type": "string"}, "on_screen_text": {"type": "string"},
+        "source_ids": {"type": "array", "items": {"type": "string"}}
+      }}}
+    }},
+    "metadata": {"type": "object", "additionalProperties": false, "required": ["title_candidates", "description", "tags"], "properties": {
+      "title_candidates": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+      "description": {"type": "string"}, "tags": {"type": "array", "items": {"type": "string"}}, "cta": {"type": "string"}
+    }},
+    "thumbnail_brief": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["concept", "composition", "text"], "properties": {
+      "concept": {"type": "string"}, "composition": {"type": "string"}, "text": {"type": "string"}, "palette": {"type": "string"}
+    }}},
+    "asset_requirements": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["asset_id", "description", "rights_status"], "properties": {
+      "asset_id": {"type": "string"}, "description": {"type": "string"}, "source_url": {"type": ["string", "null"]},
+      "license": {"type": ["string", "null"]}, "credit": {"type": ["string", "null"]},
+      "rights_status": {"enum": ["APPROVED", "PENDING_REVIEW", "UNKNOWN", "REJECTED"]}
+    }}},
+    "shorts_derivatives": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["hook", "duration_seconds", "script"], "properties": {
+      "hook": {"type": "string"}, "duration_seconds": {"type": "integer", "minimum": 1, "maximum": 60},
+      "script": {"type": "string"}, "long_form_bridge": {"type": "string"}
+    }}},
+    "qa": {"type": "object", "additionalProperties": false, "required": ["factual_accuracy", "rights", "originality", "audio", "captions", "visual", "accessibility"], "properties": {
+      "factual_accuracy": {"enum": ["PASS", "HOLD", "NOT_RUN"]}, "rights": {"enum": ["PASS", "HOLD", "NOT_RUN"]},
+      "originality": {"enum": ["PASS", "HOLD", "NOT_RUN"]}, "audio": {"enum": ["PASS", "HOLD", "NOT_RUN"]},
+      "captions": {"enum": ["PASS", "HOLD", "NOT_RUN"]}, "visual": {"enum": ["PASS", "HOLD", "NOT_RUN"]},
+      "accessibility": {"enum": ["PASS", "HOLD", "NOT_RUN"]}, "notes": {"type": "array", "items": {"type": "string"}}
+    }},
+    "analytics_plan": {"type": "object", "additionalProperties": false, "required": ["status", "metrics"], "properties": {
+      "status": {"enum": ["NOT_COLLECTED", "OWNER_DATA_ATTACHED"]}, "measurement_period": {"type": ["string", "null"]},
+      "source": {"type": ["string", "null"]}, "metrics": {"type": "array", "items": {"type": "string"}}
+    }},
+    "human_approval": {"type": "object", "additionalProperties": false, "required": ["required", "status"], "properties": {
+      "required": {"const": true}, "status": {"enum": ["PENDING", "APPROVED_FOR_HANDOFF", "REJECTED"]}, "reviewer_note": {"type": "string"}
+    }}
+  }
+}
