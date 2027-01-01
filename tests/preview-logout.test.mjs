@@ -306,3 +306,16 @@ test('CSP report endpoint accepts at most twenty reports from one request', asyn
   });
   assert.equal(response.status, 204);
 });
+
+test('login page carries a matching per-response CSP nonce and byte length', async t => {
+  const base = await startPreview(t);
+  const response = await fetch(base + '/login');
+  assert.equal(response.status, 200);
+  const policy = response.headers.get('content-security-policy-report-only') || '';
+  const nonce = /'nonce-([^']+)'/.exec(policy)?.[1];
+  assert.ok(nonce);
+  assert.match(response.headers.get('reporting-endpoints') || '', /csp-endpoint="\/csp-report"/);
+  const html = await response.text();
+  assert.ok(html.includes('<style nonce="' + nonce + '">'));
+  assert.equal(Number(response.headers.get('content-length')), Buffer.byteLength(html));
+});
