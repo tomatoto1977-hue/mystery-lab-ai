@@ -85,7 +85,7 @@ test('logout rejects missing session and cross-origin requests', async t => {
 });
 
 function extractCleanupScript(source) {
-  const match = /<script\\b[^>]*>([\\s\\S]*?)<\\/script>/i.exec(source);
+  const match = /<script\b[^>]*>([\s\S]*?)<\/script>/i.exec(source);
   assert.ok(match, 'logout cleanup script should exist');
   return match[1];
 }
@@ -134,7 +134,7 @@ test('authenticated Research page visibly exposes exactly one logout control', a
   assert.match(html, /<form[^>]*method="post"[^>]*action="\/logout"[^>]*aria-label="ログアウト"/);
   assert.match(html, /<button type="submit">ログアウト<\/button>/);
   assert.equal((html.match(/action="\/logout"/g) || []).length, 1, 'page should expose exactly one logout form');
-  assert.equal((html.match(/\\sstyle\\s*=/gi) || []).length, 0, 'Research page should not use inline style attributes');
+  assert.equal((html.match(/\sstyle\s*=/gi) || []).length, 0, 'Research page should not use inline style attributes');
   assert.match(html, /class="ml-logout-form"/);
 });
 
