@@ -76,3 +76,32 @@ Evidence refreshed 2027-01-02 JST:
 - main baseline: https://github.com/tomatoto1977-hue/mystery-lab-ai/commit/d7a769d60fcfb5daeaa550add5635e03d956417c
 
 No tests were executed in this follow-up. No runtime source changed. No Actions, merge, deployment, migration, credentials, or paid operation.
+
+
+## 2027-01-02 follow-up — existing main workflow source trace
+
+A source-level read of the current main `app/research-intelligence.html` corrects the earlier uncertainty: Strategy & Planning and Performance & Learning are not absent from main. They are implemented in the existing Research Intelligence single-page application and share one case-scoped local data model.
+
+- Audited main commit: `d7a769d60fcfb5daeaa550add5635e03d956417c`
+- File blob: `f75d5d268231c9cd68c6cd61869c6957e7862cc9`
+- Initial data collections include `cases`, `sources`, `claims`, `market_observations`, `customer_insights`, `strategy_items`, `kpi_results`, `handoffs`, and `learning_records`.
+- Strategy save records `case_id` plus source, customer-insight, and market-observation IDs. It validates linked evidence and requires linked insight/market records to belong to the same case.
+- KPI result save derives `strategy_id` and `case_id` from the selected strategy and stores measurement dates, value, unit, source ID, decision, and notes. On current main, the source is optional and the KPI name is not checked against the Strategy primary KPI. PR #64 adds those stricter gates; its native suite is still unexecuted.
+- Handoff save derives strategy/case IDs from the selected strategy. The prepare action carries customer problem, alternative, insight IDs, source IDs, promise/differentiation, KPI definition, baseline/target/window, stop rule, and falsification notes into a human-editable brief. The UI states that transfer is manual; no automatic external send is claimed.
+- Learning save derives KPI-result, strategy, and case IDs and copies the measured value, unit, period, source and decision into the learning record, alongside observation, interpretation, alternatives, next action, and next experiment fields.
+- Persistence uses IndexedDB first and localStorage fallback, both browser-local. JSON backup/restore is provided; this is not cloud persistence or cross-device synchronization.
+- `app/operating-hub.html` describes the five-step workflow and explicitly says the data is browser-local and the Research-to-Creator handoff is manual JSON. It is a navigation/operating guide, not independent proof of end-to-end acceptance.
+
+## Updated acceptance gap
+
+The remaining blocker is now narrower and more concrete: the main source contains the five-domain data structures and same-case Strategy → KPI → Handoff → Learning linkage, but the repository evidence does not yet prove that a real case was entered, persisted, backed up/restored, handed off, measured with real external results, and fed back into learning on iPhone Safari. No external KPI connector is established by this source trace. Office/demo values remain excluded as actual results.
+
+PR #64 is the next focused validation gate for KPI identity and same-case evidence enforcement. Its source-level changes are visible in its two changed files, but the 75 native tests have not been run. This audit did not execute tests.
+
+Evidence:
+- main Research UI: https://github.com/tomatoto1977-hue/mystery-lab-ai/blob/main/app/research-intelligence.html
+- main Operating Hub: https://github.com/tomatoto1977-hue/mystery-lab-ai/blob/main/app/operating-hub.html
+- Marketing/Strategy specification: https://github.com/tomatoto1977-hue/mystery-lab-ai/blob/main/docs/marketing-intelligence-strategy-planning-v0.4.md
+- PR #64: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/64
+
+This follow-up is a static source trace only: no native tests, iPhone runtime test, or real-data E2E was executed. No runtime code changed; no Actions, PR retarget, rebase, merge, deploy, migration, credentials, or paid operation.
