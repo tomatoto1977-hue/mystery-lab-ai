@@ -22,7 +22,7 @@ function safeUrl(value) {
   try {
     const u = new URL(value);
     if (!['http:', 'https:'].includes(u.protocol)) return '';
-    return (u.origin + u.pathname).slice(0, 512);
+    return u.origin;
   } catch {
     return '';
   }
