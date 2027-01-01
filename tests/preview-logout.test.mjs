@@ -332,7 +332,7 @@ test('CSP endpoint emits at most twenty privacy-normalized log records', async t
   const port = new URL(base).port;
   await new Promise(resolve => setTimeout(resolve, 30));
   const output = serverLogs.get(port)?.() || '';
-  const records = output.split('\\n').filter(line => line.startsWith('[csp-report] '));
+  const records = output.split('\n').filter(line => line.startsWith('[csp-report] '));
   assert.equal(records.length, 20, 'only twenty normalized records should be emitted');
   assert.equal(output.includes('?private=1'), false);
   assert.equal(output.includes('?token=hidden'), false);
