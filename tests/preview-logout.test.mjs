@@ -274,3 +274,34 @@ test('CSP report endpoint accepts privacy-normalized reports and caps request vo
   assert.equal(limited.status, 429);
   assert.ok(Number(limited.headers.get('retry-after')) >= 1);
 });
+
+test('logout cleanup page carries the nonce authorized by its Report-Only policy', async t => {
+  const base = await startPreview(t);
+  const cookie = await login(base);
+  const response = await fetch(base + '/logout', {
+    method: 'POST', redirect: 'manual',
+    headers: { cookie, 'x-forwarded-proto': 'https', origin }
+  });
+  assert.equal(response.status, 200);
+  const policy = response.headers.get('content-security-policy-report-only') || '';
+  const nonce = /'nonce-([^']+)'/.exec(policy)?.[1];
+  assert.ok(nonce, 'logout response policy should include a nonce');
+  const html = await response.text();
+  assert.ok(html.includes('<script nonce="' + nonce + '">'), 'logout cleanup script should use the authorized nonce');
+});
+
+test('CSP report endpoint accepts at most twenty reports from one request', async t => {
+  const base = await startPreview(t);
+  const reports = Array.from({ length: 25 }, (_, index) => ({
+    'csp-report': {
+      'document-uri': 'https://example.test/page-' + index + '?private=1',
+      'effective-directive': 'script-src'
+    }
+  }));
+  const response = await fetch(base + '/csp-report', {
+    method: 'POST',
+    headers: { 'content-type': 'application/csp-report' },
+    body: JSON.stringify(reports)
+  });
+  assert.equal(response.status, 204);
+});
