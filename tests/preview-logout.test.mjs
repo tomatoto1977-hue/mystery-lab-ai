@@ -91,21 +91,34 @@ function extractCleanupScript(source) {
   return source.slice(start + 8, end);
 }
 
-async function simulateCleanup(script, registrations, cacheKeys, deleteCache = async () => true) {
+async function simulateCleanup(script, registrations, cacheKeys, options = {}) {
   const state = { status: { textContent: '' }, redirects: [], unregistered: [], deleted: [] };
+  let currentRegistrations = [...registrations];
+  let currentCacheKeys = [...cacheKeys];
   const context = {
     document: { getElementById: () => state.status },
     location: { origin, replace: value => state.redirects.push(value) },
-    navigator: { serviceWorker: { getRegistrations: async () => registrations } },
+    navigator: { serviceWorker: { getRegistrations: async () => currentRegistrations } },
     caches: {
-      keys: async () => cacheKeys,
-      delete: async key => { state.deleted.push(key); return deleteCache(key); }
+      keys: async () => currentCacheKeys,
+      delete: async key => {
+        state.deleted.push(key);
+        const ok = options.deleteCache ? await options.deleteCache(key) : true;
+        if (ok && !options.keepCache) currentCacheKeys = currentCacheKeys.filter(value => value !== key);
+        return ok;
+      }
     },
     window: { caches: {} },
+    URL,
     console: { error: () => {} }
   };
   for (const registration of registrations) {
-    registration.unregister = async () => { state.unregistered.push(registration.scope); return true; };
+    registration.unregister = async () => {
+      state.unregistered.push(registration.scope);
+      const ok = options.unregister ? await options.unregister(registration) : true;
+      if (ok && !options.keepRegistration) currentRegistrations = currentRegistrations.filter(value => value !== registration);
+      return ok;
+    };
   }
   await runInNewContext(script, context);
   return state;
@@ -114,7 +127,7 @@ async function simulateCleanup(script, registrations, cacheKeys, deleteCache = a
 test('authenticated Research page visibly exposes exactly one logout control', async t => {
   const base = await startPreview(t);
   const cookie = await login(base);
-  const response = await fetch(base + '/app/research-intelligence.html', {
+  const response = await fetch(base + '/research-intelligence.html', {
     headers: { cookie, 'x-forwarded-proto': 'https' }
   });
   assert.equal(response.status, 200);
@@ -141,9 +154,56 @@ test('cleanup unregisters only root /sw.js and deletes only app-owned caches', a
 test('cleanup does not redirect when cache deletion fails', async () => {
   const source = await readFile(serverFile, 'utf8');
   const state = await simulateCleanup(
-    extractCleanupScript(source), [], ['mystery-lab-research-shell-v1'],
-    async () => { throw new Error('blocked'); }
+    extractCleanupScript(source), [], ['mystery-lab-research-shell-v1'], {
+      deleteCache: async () => { throw new Error('blocked'); }
+    }
   );
+  assert.deepEqual(state.redirects, []);
+  assert.match(state.status.textContent, /解除を確認できませんでした/);
+});
+
+
+test('cleanup refuses success when Service Worker unregister returns false', async () => {
+  const source = await readFile(serverFile, 'utf8');
+  const own = { scope: origin + '/', active: { scriptURL: origin + '/sw.js' } };
+  const state = await simulateCleanup(extractCleanupScript(source), [own], [], {
+    unregister: async () => false
+  });
+  assert.deepEqual(state.redirects, []);
+  assert.match(state.status.textContent, /解除を確認できませんでした/);
+});
+
+test('cleanup refuses success when CacheStorage delete returns false', async () => {
+  const source = await readFile(serverFile, 'utf8');
+  const state = await simulateCleanup(
+    extractCleanupScript(source), [], ['mystery-lab-research-shell-v2'], {
+      deleteCache: async () => false
+    }
+  );
+  assert.deepEqual(state.redirects, []);
+  assert.match(state.status.textContent, /解除を確認できませんでした/);
+});
+
+test('cleanup refuses success when an owned cache remains after deletion', async () => {
+  const source = await readFile(serverFile, 'utf8');
+  const state = await simulateCleanup(
+    extractCleanupScript(source), [], ['mystery-lab-research-shell-v2'], {
+      deleteCache: async () => true,
+      keepCache: true
+    }
+  );
+  assert.deepEqual(state.redirects, []);
+  assert.match(state.status.textContent, /解除を確認できませんでした/);
+});
+
+
+test('cleanup refuses success when an owned Service Worker remains registered', async () => {
+  const source = await readFile(serverFile, 'utf8');
+  const own = { scope: origin + '/', active: { scriptURL: origin + '/sw.js' } };
+  const state = await simulateCleanup(extractCleanupScript(source), [own], [], {
+    unregister: async () => true,
+    keepRegistration: true
+  });
   assert.deepEqual(state.redirects, []);
   assert.match(state.status.textContent, /解除を確認できませんでした/);
 });
