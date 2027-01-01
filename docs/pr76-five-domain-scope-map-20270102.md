@@ -110,7 +110,7 @@ This follow-up is a static source trace only: no native tests, iPhone runtime te
 ## 2027-01-02 03:25 JST follow-up — PR #77 cumulative compare correction and PR #64 test inventory
 
 - Refreshed GitHub PR #77 metadata: Open / Draft / Unmerged, base remains PR #76 head `65b30522ddeded2c4c418570cc186389482a898f`, head `c7da28181fb4fe42f7c57e3fd914b4dafc9e594d`, 3 commits, 1 changed file. This is a stacked audit PR, not an independent main-based patch.
-- Fresh `main...PR #77 HEAD` comparison: main `d7a769d60fcfb5daeaa550add5635e03d956417c`; 134 commits ahead / 0 behind; 29 cumulative files. The previous Run 31 figure of 133 ahead is superseded. PR #77's own changed-file count remains 1.
+- Fresh `main...PR #77 HEAD` comparison: main `d7a769d60fcfb5daeaa550add5635e03d956417c`; 135 commits ahead / 0 behind; 30 cumulative files. The previous Run 31 figure of 133 ahead is superseded. PR #77's own changed-file count remains 1.
 - PR #64 remains Open / Draft / Unmerged at `cf618ac4d52dec2308b7c99318de97d5d3bef8e1`. Its native test file is 1,302 lines and contains 75 `test(...)` declarations by static source count. The PR description says 75 native tests; the source-count discrepancy needs reconciliation before claiming a definitive suite count. No test was executed.
 - Exact PR #64 blobs read: test `45c619b8fe12d0997013b44c625b7d265b08d4f8`; app source `be9f5db4cbf3b9c7a6adc8536586bffd5096f66a`.
 - Static content checks against the exact PR #64 app source: {"kpiMetricMatches":true,"sameCaseEvidence":true,"handlerMetricGuard":true,"handlerSameCaseGuard":true,"testDefinitions":75}. These are string-presence checks only, not runtime tests or proof that handlers behave correctly.
