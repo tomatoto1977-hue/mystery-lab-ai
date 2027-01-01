@@ -73,3 +73,23 @@ This avoids trusting unverified forwarding headers and avoids a global lockout c
 The test at this HEAD verifies that 160 arbitrary usernames with spoofed forwarding headers do not block a successful login for the configured Preview account, and separately verifies that five wrong passwords for the configured username trigger 429. It does not claim to test an aggregate or per-IP limit.
 
 CSP remains Report-Only. Static inventory shows inline script/style blocks across the app entry points, so enforcing the current strict policy would break existing pages without nonce/hash or refactoring. Browser-observed CSP violations and runtime network/storage behavior remain open release gates.
+
+
+## Full app HTML inline-style inventory — 2027-01-01
+
+Static inventory of every HTML file recursively under `app/` at PR #76 source HEAD `7973fe4c347b74d132b8d869a8b899d2d3dd9c93`. Counts are source-text matches, not browser-observed CSP violation counts.
+
+| HTML file | Inline `style=` attributes | Inline script blocks | Inline event-handler attributes |
+|---|---:|---:|---:|
+| `Mystery_Lab_AI_safe-demo_v1.1.html` | 16 | 1 | 0 |
+| `creator-intelligence.html` | 5 | 2 | 0 |
+| `index.html` | 16 | 1 | 0 |
+| `offline.html` | 0 | 0 | 0 |
+| `operating-hub.html` | 1 | 0 | 0 |
+| `research-intelligence.html` | 0 | 1 | 0 |
+| `video-studio.html` | 2 | 1 | 0 |
+| **Total** | **40** | **6** | **0** |
+
+The server's nonce injection covers inline `<script>` and `<style>` elements in served HTML. It does not authorize `style=` attributes under the current nonce-only `style-src` directive. Therefore the 40 attributes remain expected Report-Only findings until refactored or otherwise explicitly addressed. Do not enable enforcement based on this inventory.
+
+This inventory is static and scoped to HTML files under `app/`; it does not establish browser behavior, third-party runtime markup, or CSP report delivery. CSP remains Report-Only. Runtime Node tests and iPhone Safari acceptance remain separate release gates.
