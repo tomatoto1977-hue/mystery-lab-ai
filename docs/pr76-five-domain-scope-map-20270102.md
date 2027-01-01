@@ -133,3 +133,22 @@ Evidence refreshed 2027-01-02 05:25 JST:
 - PR #64: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/64
 - main baseline: https://github.com/tomatoto1977-hue/mystery-lab-ai/commit/d7a769d60fcfb5daeaa550add5635e03d956417c
 - branch comparison: https://github.com/tomatoto1977-hue/mystery-lab-ai/compare/main...audit/pr76-five-domain-scope-20270102
+
+
+## 2027-01-02 06:26 JST follow-up — exact current branch comparison
+
+- Re-fetched the authoritative main branch object: main HEAD remains `d7a769d60fcfb5daeaa550add5635e03d956417c`.
+- Re-fetched PR #77 metadata: Open / Draft / Unmerged; base is PR #76 HEAD `65b30522ddeded2c4c418570cc186389482a898f`; current head is `51971f81386c1ec5b1f810dc68670bd1c920a70d`; PR #77 itself reports 1 changed file and 6 commits. Do not reuse the earlier `44fd04a...` head.
+- Fresh compare `main...51971f81386c1ec5b1f810dc68670bd1c920a70d`: **137 commits ahead / 0 behind / 30 cumulative changed files**. This is the current branch-stack comparison, not PR #77's own changed-file count. The 30-file cumulative set includes YouTube agent/scheduling files outside the five-domain product boundary.
+- PR #76 remains Open / Draft / Unmerged at `65b30522ddeded2c4c418570cc186389482a898f`, base `5f710d765d24f653f214806fafe0ef4201fc7b46`, 6 changed files / 22 commits, mergeable metadata true.
+- PR #64 remains Open / Draft / Unmerged at `cf618ac4d52dec2308b7c99318de97d5d3bef8e1`, base `65c881296b42acd9fd8f4bfb05765fc69ce646ec`, 2 changed files / 17 commits, mergeable metadata true. Its 75 native test declarations remain unexecuted; no PASS is claimed.
+- Corrected the prior map's latest compare snapshot with this append-only note. The document remains a source-scope map, not runtime acceptance or a security certification.
+
+Evidence:
+- main branch: https://github.com/tomatoto1977-hue/mystery-lab-ai/tree/main
+- PR #77: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/77
+- PR #76: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/76
+- PR #64: https://github.com/tomatoto1977-hue/mystery-lab-ai/pull/64
+- current branch compare: https://github.com/tomatoto1977-hue/mystery-lab-ai/compare/main...audit/pr76-five-domain-scope-20270102
+
+Test execution this run: 0 (PASS 0 / FAIL 0 / SKIP 0). No runtime code changed. No Actions, merge, deploy, migration, credential use, paid operation, publication, auto-post, permission change, or deletion.
