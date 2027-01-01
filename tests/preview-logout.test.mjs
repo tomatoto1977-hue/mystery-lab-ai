@@ -134,6 +134,8 @@ test('authenticated Research page visibly exposes exactly one logout control', a
   assert.match(html, /<form[^>]*method="post"[^>]*action="\/logout"[^>]*aria-label="ログアウト"/);
   assert.match(html, /<button type="submit">ログアウト<\/button>/);
   assert.equal((html.match(/action="\/logout"/g) || []).length, 1, 'page should expose exactly one logout form');
+  assert.equal((html.match(/\\sstyle\\s*=/gi) || []).length, 0, 'Research page should not use inline style attributes');
+  assert.match(html, /class="ml-logout-form"/);
 });
 
 test('cleanup unregisters only root /sw.js and deletes only app-owned caches', async () => {
