@@ -206,9 +206,9 @@ test('Research KPI result form saves a sourced metric and Learning form preserve
 test('Research JSON replacement restore validates IDs, case links and evidence references before persistence', () => {
   const html = fs.readFileSync(path.join(root, 'app/research-intelligence.html'), 'utf8');
   const normalizeStart = html.indexOf('function normalizeCollections(v){');
-  const normalizeEnd = html.indexOf('\\nfunction esc(', normalizeStart);
+  const normalizeEnd = html.indexOf('\nfunction esc(', normalizeStart);
   const helpersStart = html.indexOf('function stableJson(value){');
-  const helpersEnd = html.indexOf('\\nfunction importFailureMessage', helpersStart);
+  const helpersEnd = html.indexOf('\nfunction importFailureMessage', helpersStart);
   assert.ok(normalizeStart >= 0 && normalizeEnd > normalizeStart, 'collection normalizer exists');
   assert.ok(helpersStart >= 0 && helpersEnd > helpersStart, 'merge and restore validators exist');
   const helpers = html.slice(normalizeStart, normalizeEnd) + html.slice(helpersStart, helpersEnd);
@@ -250,5 +250,5 @@ test('Research JSON replacement restore validates IDs, case links and evidence r
 
   const legacy = { schema_version: 1, cases: [{ id: 'CASE-LEGACY' }], sources: [], claims: [] };
   assert.equal(api.validateWorkspaceRestore(legacy).kpi_results.length, 0, 'legacy backups gain empty optional collections');
-  assert.match(html, /candidate=validateWorkspaceRestore\\(imported\\)/, 'replace-import path uses restore validation');
+  assert.match(html, /candidate=validateWorkspaceRestore\(imported\)/, 'replace-import path uses restore validation');
 });
