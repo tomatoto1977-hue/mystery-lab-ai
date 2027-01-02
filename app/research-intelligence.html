@@ -708,7 +708,10 @@ function renderMarketingBriefOptions(){
  options(caseSelect,data.cases,'案件を選択');
  if(data.cases.some(c=>c.id===priorCase))caseSelect.value=priorCase;
  const cid=caseSelect.value;
- const segments=[...new Set(data.customer_insights.filter(x=>x.case_id===cid&&String(x.segment||'').trim()).map(x=>String(x.segment).trim()))].sort((a,b)=>a.localeCompare(b,'ja'));
+ // The brief builder aggregates insights, market observations, and strategy cards.
+ // Build the picker from all three record types so market-only cases remain usable.
+ const segmentRecords=[...data.customer_insights,...data.market_observations,...data.strategy_items];
+ const segments=[...new Set(segmentRecords.filter(x=>x.case_id===cid&&String(x.segment||'').trim()).map(x=>String(x.segment).trim()))].sort((a,b)=>a.localeCompare(b,'ja'));
  segmentSelect.innerHTML='<option value="">セグメントを選択</option>'+segments.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
  if(segments.includes(priorSegment))segmentSelect.value=priorSegment;
 }
