@@ -45,7 +45,7 @@ test('Marketing brief segment picker includes same-case segments from insights, 
   assert.match(segmentSelect.innerHTML, /顧客インサイト由来/);
   assert.match(segmentSelect.innerHTML, /競合観測のみのセグメント/);
   assert.match(segmentSelect.innerHTML, /戦略カード由来/);
-  assert.equal((segmentSelect.innerHTML.match(/共通セグメント/g) || []).length, 1);
+  assert.equal((segmentSelect.innerHTML.match(/<option value="共通セグメント">/g) || []).length, 1);
   assert.doesNotMatch(segmentSelect.innerHTML, /別案件セグメント|他案件の競合セグメント|他案件の戦略セグメント/);
   assert.equal(segmentSelect.value, '共通セグメント');
 });
