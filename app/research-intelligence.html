@@ -329,6 +329,10 @@ function mergeWorkspace(existing,incoming){
  }
  return {workspace:merged,counts};
 }
+function validateWorkspaceRestore(workspace){
+ const empty={schema_version:1,cases:[],sources:[],claims:[],market_observations:[],customer_insights:[],strategy_items:[],kpi_results:[],handoffs:[],learning_records:[]};
+ return mergeWorkspace(workspace,empty).workspace;
+}
 function importFailureMessage(error,mode){
  const detail=String(error?.message||error||'unknown error');
  if(mode==='merge'&&detail==='schema')return 'JSON形式が対応していないため追加統合を中止しました。既存データは変更していません。';
@@ -378,7 +382,7 @@ $('fileInput').onchange=async e=>{
    summary='追加 '+result.counts.added+'件 / 同一ID・同一内容 '+result.counts.identical+'件';
    if(!confirm('現在のデータは置き換えず、未登録レコードだけ追加します。ID衝突や参照切れがあれば中止します。'+summary+'。続けますか？'))return;
   }else{
-   candidate=imported;
+   candidate=validateWorkspaceRestore(imported);
    summary='案件 '+candidate.cases.length+'件 / 出典 '+candidate.sources.length+'件 / 主張 '+candidate.claims.length+'件';
    if(!confirm('現在のデータをバックアップ内容に置き換えます。読込内容：'+summary+'。保存先への書込みと読戻しが成功した場合だけ切り替えます。続けますか？'))return;
   }
