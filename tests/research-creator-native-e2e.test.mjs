@@ -1,0 +1,134 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(here, '..');
+
+test('Research native JSON export flows through Creator additive import with same-case provenance and idempotency', async () => {
+  const researchHtml = fs.readFileSync(path.join(root, 'app/research-intelligence.html'), 'utf8');
+  const researchStart = researchHtml.indexOf('if(b.dataset.exportHandoffJson){');
+  const researchEnd = researchHtml.indexOf('if(b.dataset.exportHandoff){', researchStart);
+  assert.ok(researchStart >= 0 && researchEnd > researchStart, 'Research native JSON exporter exists');
+
+  const data = {
+    cases: [{ id: 'CASE-E2E', title: 'Same-case integration fixture' }],
+    handoffs: [{
+      id: 'HOF-E2E', strategy_id: 'STR-E2E', case_id: 'CASE-E2E',
+      title: 'Evidence-led creator handoff', status: 'draft', format: 'Shorts',
+      hook: 'Question', outline: 'Question → evidence → answer',
+      scenes: 'Original visual', assets: 'Rights-cleared', narration: 'Original',
+      captions: 'Japanese', cta: 'Review', metadata: 'Fixture', qa: 'Human review'
+    }],
+    strategy_items: [{
+      id: 'STR-E2E', case_id: 'CASE-E2E', title: 'Test strategy', status: 'draft',
+      segment: 'Audience', problem: 'Problem', alternative: 'Alternative',
+      promise: 'Value', differentiator: 'Evidence', channel: 'YouTube',
+      kpi: 'Completion rate', kpi_definition: 'Percent', baseline: 'unknown',
+      target: 'test', measurement_window: '7d', stop_rule: 'safety',
+      falsification: 'counter evidence', experiment_question: 'does it help?',
+      experiment_variable: 'hook', experiment_comparison: 'A/B',
+      experiment_sample: 'small', source_ids: 'SRC-E2E',
+      insight_ids: 'INS-E2E', market_ids: 'MKT-E2E'
+    }],
+    sources: [
+      { id: 'SRC-E2E', case_id: 'CASE-E2E', title: 'Primary source', publisher: 'Publisher', type: 'report', tier: 'primary', url: 'https://example.test/source', verification: 'content_checked' },
+      { id: 'SRC-OTHER', case_id: 'CASE-OTHER', title: 'Excluded source' }
+    ],
+    customer_insights: [
+      { id: 'INS-E2E', case_id: 'CASE-E2E', segment: 'Audience', insight_type: 'observed', insight_problem: 'Observed issue', insight_confidence: 'high', source_ids: 'SRC-E2E' },
+      { id: 'INS-OTHER', case_id: 'CASE-OTHER', insight_problem: 'Excluded' }
+    ],
+    market_observations: [
+      { id: 'MKT-E2E', case_id: 'CASE-E2E', competitor: 'Competitor', offering: 'Offer', source_ids: 'SRC-E2E' },
+      { id: 'MKT-OTHER', case_id: 'CASE-OTHER', competitor: 'Excluded' }
+    ],
+    kpi_results: [
+      { id: 'KPI-E2E', case_id: 'CASE-E2E', strategy_id: 'STR-E2E', value: '12', unit: '%', period_start: '2027-01-01', period_end: '2027-01-02', decision: 'unassessed', source_id: 'SRC-E2E' },
+      { id: 'KPI-OTHER', case_id: 'CASE-E2E', strategy_id: 'STR-OTHER', value: '999', unit: '%' }
+    ],
+    learning_records: [
+      { id: 'LRN-E2E', case_id: 'CASE-E2E', kpi_result_id: 'KPI-E2E', observation: 'Observed', interpretation: 'Not causal', alternatives: 'Other factors', next_action: 'Retest', decision: 'continue' },
+      { id: 'LRN-OTHER', case_id: 'CASE-E2E', kpi_result_id: 'KPI-OTHER', observation: 'Excluded' }
+    ]
+  };
+
+  let exported;
+  const exporter = researchHtml.slice(researchStart, researchEnd);
+  vm.runInNewContext('(function(){' + exporter + '})()', {
+    data,
+    b: { dataset: { exportHandoffJson: 'HOF-E2E' } },
+    now: () => '2027-01-02T00:00:00.000Z',
+    download: (name, content, type) => { exported = { name, content, type }; },
+    alert: message => { throw new Error(String(message)); }
+  });
+  assert.ok(exported, 'Research exporter creates the native handoff JSON');
+  const payload = JSON.parse(exported.content);
+
+  const window = { location: { search: '' } };
+  vm.runInNewContext(
+    fs.readFileSync(path.join(root, 'app/creator-research-handoffs.js'), 'utf8'),
+    { window, globalThis: window, module: undefined }
+  );
+  assert.ok(window.CreatorResearchHandoffs, 'Creator handoff module loads');
+
+  const creatorHtml = fs.readFileSync(path.join(root, 'app/creator-intelligence.html'), 'utf8');
+  const creatorStart = creatorHtml.indexOf("$('researchHandoffFile').addEventListener('change',async e=>{");
+  const creatorEnd = creatorHtml.indexOf("\n});\n$('exportResearchHandoffs')", creatorStart);
+  assert.ok(creatorStart >= 0 && creatorEnd > creatorStart, 'Creator native JSON file-change handler exists');
+  const prefix = "$('researchHandoffFile').addEventListener('change',async e=>{";
+  const handlerBody = creatorHtml.slice(creatorStart + prefix.length, creatorEnd);
+
+  const records = new Map();
+  const localStorage = {
+    getItem: key => records.has(key) ? records.get(key) : null,
+    setItem: (key, value) => records.set(key, value),
+    removeItem: key => records.delete(key)
+  };
+  const status = { textContent: '' };
+  window.__status = status;
+  const getElement = id => id === 'researchHandoffStatus' ? status : { value: '' };
+
+  async function importPayload(json) {
+    const file = { size: Buffer.byteLength(json, 'utf8'), async text() { return json; } };
+    const event = { target: { files: [file], value: 'selected' } };
+    const handler = vm.runInNewContext(
+      '(async function(e){' +
+      'const api=window.CreatorResearchHandoffs;' +
+      'const KEY="mystery-lab-creator-research-handoffs-v1";' +
+      'let rows=[];const $=getElement;' +
+      'function refresh(){rows=api.read(localStorage,KEY)};refresh();' +
+      handlerBody +
+      ';return {status:window.__status.textContent,rows:api.read(localStorage,KEY)};})',
+      { window, localStorage, getElement }
+    );
+    return handler(event);
+  }
+
+  const first = await importPayload(exported.content);
+  assert.equal(first.rows.length, 1);
+  assert.equal(first.rows[0].handoff.id, 'HOF-E2E');
+  assert.match(first.status, /読戻しを確認しました/);
+
+  const research = first.rows[0].research;
+  assert.deepEqual(research.sources.map(row => row.id), ['SRC-E2E']);
+  assert.deepEqual(research.customer_insights.map(row => row.id), ['INS-E2E']);
+  assert.deepEqual(research.market_observations.map(row => row.id), ['MKT-E2E']);
+  assert.deepEqual(research.kpi_results.map(row => row.id), ['KPI-E2E']);
+  assert.deepEqual(research.learning_records.map(row => row.id), ['LRN-E2E']);
+  assert.equal(first.rows[0].provenance.case_id, 'CASE-E2E');
+  assert.equal(first.rows[0].strategy.id, 'STR-E2E');
+
+  const duplicate = await importPayload(exported.content);
+  assert.equal(duplicate.rows.length, 1);
+  assert.match(duplicate.status, /同一ID・同一内容/);
+
+  const conflict = JSON.parse(exported.content);
+  conflict.handoff.title = 'Conflicting title';
+  const rejected = await importPayload(JSON.stringify(conflict));
+  assert.equal(rejected.rows.length, 1);
+  assert.match(rejected.status, /同じIDの別内容/);
+});
