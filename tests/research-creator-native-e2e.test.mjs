@@ -254,4 +254,6 @@ test('Research JSON replacement restore validates IDs, case links and evidence r
   const validationIndex = html.indexOf('candidate=validateWorkspaceRestore(imported);');
   const persistenceIndex = html.indexOf('const storageMode=await persistImportedWorkspace(candidate);', validationIndex);
   assert.ok(validationIndex >= 0 && persistenceIndex > validationIndex, 'restore validation runs before the persistence write');
+  const swapIndex = html.indexOf('data=candidate;render();', persistenceIndex);
+  assert.ok(swapIndex > persistenceIndex, 'in-memory workspace switches only after persistence succeeds');
 });
