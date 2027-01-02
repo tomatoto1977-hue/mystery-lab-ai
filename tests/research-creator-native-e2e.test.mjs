@@ -251,4 +251,7 @@ test('Research JSON replacement restore validates IDs, case links and evidence r
   const legacy = { schema_version: 1, cases: [{ id: 'CASE-LEGACY' }], sources: [], claims: [] };
   assert.equal(api.validateWorkspaceRestore(legacy).kpi_results.length, 0, 'legacy backups gain empty optional collections');
   assert.match(html, /candidate=validateWorkspaceRestore\(imported\)/, 'replace-import path uses restore validation');
+  const validationIndex = html.indexOf('candidate=validateWorkspaceRestore(imported);');
+  const persistenceIndex = html.indexOf('const storageMode=await persistImportedWorkspace(candidate);', validationIndex);
+  assert.ok(validationIndex >= 0 && persistenceIndex > validationIndex, 'restore validation runs before the persistence write');
 });
