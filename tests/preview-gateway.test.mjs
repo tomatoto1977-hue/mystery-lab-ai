@@ -11,7 +11,7 @@ const username='preview-test-user',password='test-only-password-that-is-long-eno
 async function freePort(){const s=net.createServer();s.listen(0,'127.0.0.1');await once(s,'listening');const p=s.address().port;await new Promise(r=>s.close(r));return p}
 before(async()=>{
  root=await mkdtemp(path.join(tmpdir(),'mystery-preview-'));await mkdir(path.join(root,'app'));
- await copyFile(new URL('../server.js',import.meta.url),path.join(root,'server.js'));
+ await copyFile(new URL('../server.js',import.meta.url),path.join(root,'server.js'));await copyFile(new URL('../csp-reporting.js',import.meta.url),path.join(root,'csp-reporting.js'));
  await writeFile(path.join(root,'app','index.html'),'<!doctype html><title>preview-test</title>');
  await writeFile(path.join(root,'app','asset.css'),'body{}');await writeFile(path.join(root,'outside-secret.txt'),'must-not-leak');
  await symlink(path.join(root,'outside-secret.txt'),path.join(root,'app','leak.txt'));
@@ -53,15 +53,15 @@ test('valid session serves app and assets without resubmitting credentials',asyn
 test('missing, malformed and tampered cookies do not authorize',async()=>{for(const c of ['', 'ml_preview_session=bad',cookie.replace(/.$/,'x')]){const r=await fetch(base,{headers:c?{Cookie:c}:{}});assert.match(await r.text(),/name="password"/)}});
 test('only GET and HEAD are allowed after authentication',async()=>{const r=await fetch(base,{method:'POST',headers:{Cookie:cookie}});assert.equal(r.status,405);assert.equal(r.headers.get('allow'),'GET, HEAD')});
 test('logout rejects cross-origin and unauthenticated requests',async()=>{const cross=await fetch(base+'/logout',{method:'POST',redirect:'manual',headers:{Cookie:cookie,'x-forwarded-proto':'https',origin:'https://attacker.example'}});assert.equal(cross.status,403);const unauth=await fetch(base+'/logout',{method:'POST',redirect:'manual',headers:{'x-forwarded-proto':'https',origin:'https://preview-test.onrender.com'}});assert.equal(unauth.status,401)});
-test('logout clears cookie and redirects to login',async()=>{const r=await fetch(base+'/logout',{method:'POST',redirect:'manual',headers:{Cookie:cookie,'x-forwarded-proto':'https',origin:'https://preview-test.onrender.com'}});assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/login');assert.match(r.headers.get('set-cookie'),/Max-Age=0/)});
+test('logout clears cookie and serves the cleanup page',async()=>{const r=await fetch(base+'/logout',{method:'POST',redirect:'manual',headers:{Cookie:cookie,'x-forwarded-proto':'https',origin:'https://preview-test.onrender.com'}});assert.equal(r.status,200);assert.match(r.headers.get('set-cookie'),/Max-Age=0/)});
 test('dotfiles, traversal and symlink escapes are blocked',async()=>{const h={Cookie:cookie};assert.equal((await fetch(base+'/.env',{headers:h})).status,404);assert.equal((await fetch(base+'/%2e%2e/server.js',{headers:h})).status,404);assert.equal((await fetch(base+'/%5c..%5cserver.js',{headers:h})).status,404);const r=await fetch(base+'/leak.txt',{headers:h});assert.equal(r.status,404);assert.doesNotMatch(await r.text(),/must-not-leak/)});
 test('malformed percent encoding is rejected',async()=>{const r=await fetch(base+'/%E0%A4%A',{headers:{Cookie:cookie}});assert.equal(r.status,400)});
 test('authenticated HEAD returns headers without body',async()=>{const r=await fetch(base,{method:'HEAD',headers:{Cookie:cookie}});assert.equal(r.status,200);assert.match(r.headers.get('content-type'),/^text\/html/);assert.equal(await r.text(),'')});
 
 
 
-test('Safari logout accepts Origin null with same-origin Referer',async()=>{const r=await fetch(base+'/logout',{method:'POST',redirect:'manual',headers:{Cookie:cookie,'x-forwarded-proto':'https',origin:'null',referer:'https://preview-test.onrender.com/'} });assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/login');assert.match(r.headers.get('set-cookie'),/Max-Age=0/)});
+test('Safari logout accepts Origin null with same-origin Referer',async()=>{const r=await fetch(base+'/logout',{method:'POST',redirect:'manual',headers:{Cookie:cookie,'x-forwarded-proto':'https',origin:'null',referer:'https://preview-test.onrender.com/'} });assert.equal(r.status,200);assert.match(r.headers.get('set-cookie'),/Max-Age=0/)});
 test('Safari logout rejects Origin null with cross-origin Referer',async()=>{const r=await fetch(base+'/logout',{method:'POST',redirect:'manual',headers:{Cookie:cookie,'x-forwarded-proto':'https',origin:'null',referer:'https://attacker.example/'} });assert.equal(r.status,403)});
 
-test('authenticated HTML includes a visible same-origin POST logout control',async()=>{const r=await fetch(base,{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);const html=await r.text();assert.match(html,/<form method="post" action="\/logout"/i);assert.match(html,/aria-label="ログアウト"/);assert.match(html,/ログアウト/)});
+test('authenticated HTML includes a visible same-origin POST logout control',async()=>{const r=await fetch(base,{headers:{Cookie:cookie,'x-forwarded-proto':'https'}});assert.equal(r.status,200);const html=await r.text();assert.match(html,/<form[^>]*method="post" action="\/logout"/i);assert.match(html,/aria-label="ログアウト"/);assert.match(html,/ログアウト/)});
 
