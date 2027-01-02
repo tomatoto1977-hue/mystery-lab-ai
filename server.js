@@ -111,4 +111,4 @@ const server=http.createServer(async(req,res)=>{
  res.writeHead(200,h);if(req.method==='HEAD')return res.end();fs.createReadStream(rf).pipe(res)
  }catch{return send(res,404,'Not found.')}
 });
-server.listen(PORT,'0.0.0.0',()=>process.stdout.write('Mystery Lab AI session-auth preview server listening.\\n'));
+server.listen(PORT,'0.0.0.0',()=>process.stdout.write('Mystery Lab AI session-auth preview server listening.\n'));

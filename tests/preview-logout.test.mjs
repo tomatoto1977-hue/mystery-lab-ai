@@ -146,7 +146,7 @@ test('authenticated Research page visibly exposes exactly one logout control', a
   assert.match(html, /<button type="submit">ログアウト<\/button>/);
   assert.equal((html.match(/action="\/logout"/g) || []).length, 1, 'page should expose exactly one logout form');
   assert.equal((html.match(/\sstyle\s*=/gi) || []).length, 0, 'Research page should not use inline style attributes');
-  assert.match(html, /class="ml-logout-form"/);
+  assert.match(html, /class="logout-form"/);
 });
 
 test('cleanup unregisters only root /sw.js and deletes only app-owned caches', async () => {
@@ -353,8 +353,8 @@ test('CSP endpoint emits at most twenty privacy-normalized log records', async t
   assert.equal(output.includes('account-456'), false);
   assert.equal(output.includes('/page'), false);
   assert.equal(output.includes('/script.js'), false);
-  assert.match(output, /"document":"https:\\/\\/example\.test"/);
-  assert.match(output, /"blocked":"https:\\/\\/cdn\.test"/);
+   assert.ok(output.includes('"document":"https://example.test"'));
+   assert.ok(output.includes('"blocked":"https://cdn.test"'));
 });
 
 test('login page carries a matching per-response CSP nonce and byte length', async t => {

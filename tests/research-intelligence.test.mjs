@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(here, '../app/research-intelligence.html'), 'utf8');
-const script = (html.match(/<script\b[^>]*>([\s\S]*?)<\/script>/i) || [])[1];
+const script = (html.match(/<script\b(?![^>]*\bsrc\s*=)[^>]*>([\s\S]*?)<\/script>/i) || [])[1];
 if (!script) throw new Error('Research Intelligence inline script not found');
 
 function extractFunction(name) {
@@ -351,7 +351,8 @@ test('Marketing brief runtime filters the selected case and normalized segment w
     $: id => elements[id],
     caseName: id => 'Case ' + id,
     esc: value => String(value),
-    alert: message => { throw new Error(message); }
+    alert: message => { throw new Error(message); },
+    window: { DOMPurify: { sanitize: value => value } }
   });
   build();
   const output = elements.marketingBriefOutput.innerHTML;
