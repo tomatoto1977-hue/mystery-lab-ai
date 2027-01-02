@@ -114,11 +114,11 @@ test('Research native JSON export flows through Creator additive import with sam
   assert.match(first.status, /読戻しを確認しました/);
 
   const research = first.rows[0].research;
-  assert.deepEqual(research.sources.map(row => row.id), ['SRC-E2E']);
-  assert.deepEqual(research.customer_insights.map(row => row.id), ['INS-E2E']);
-  assert.deepEqual(research.market_observations.map(row => row.id), ['MKT-E2E']);
-  assert.deepEqual(research.kpi_results.map(row => row.id), ['KPI-E2E']);
-  assert.deepEqual(research.learning_records.map(row => row.id), ['LRN-E2E']);
+  assert.deepEqual(Array.from(research.sources, row => row.id), ['SRC-E2E']);
+  assert.deepEqual(Array.from(research.customer_insights, row => row.id), ['INS-E2E']);
+  assert.deepEqual(Array.from(research.market_observations, row => row.id), ['MKT-E2E']);
+  assert.deepEqual(Array.from(research.kpi_results, row => row.id), ['KPI-E2E']);
+  assert.deepEqual(Array.from(research.learning_records, row => row.id), ['LRN-E2E']);
   assert.equal(first.rows[0].provenance.case_id, 'CASE-E2E');
   assert.equal(first.rows[0].strategy.id, 'STR-E2E');
 
