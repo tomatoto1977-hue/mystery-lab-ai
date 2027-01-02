@@ -132,3 +132,72 @@ test('Research native JSON export flows through Creator additive import with sam
   assert.equal(rejected.rows.length, 1);
   assert.match(rejected.status, /同じIDの別内容/);
 });
+
+
+test('Research KPI result form saves a sourced metric and Learning form preserves its KPI, strategy and case links', async () => {
+  const html = fs.readFileSync(path.join(root, 'app/research-intelligence.html'), 'utf8');
+  const fields = {
+    resultStrategy: { value: 'STR-KPI' }, resultStart: { value: '2027-01-01' },
+    resultEnd: { value: '2027-01-02' }, resultSource: { value: 'SRC-KPI' },
+    resultValue: { value: '4.6' }, resultUnit: { value: 'Checklist use rate (% / users ÷ eligible)' },
+    resultDecision: { value: 'continue' }, resultNotes: { value: 'synthetic QA fixture' },
+    resultRecordId: { value: '' }, learningId: { value: '' }, learningResult: { value: '' },
+    learningObservation: { value: 'Observed measured value 4.6' },
+    learningInterpretation: { value: 'Hypothesis only' },
+    learningAlternatives: { value: 'Seasonality and channel mix' },
+    learningNext: { value: 'Retest' }, learningQuestion: { value: 'Does variant B improve rate?' },
+    learningMetric: { value: 'Checklist use rate (%)' }, learningComparison: { value: 'Variant A' },
+    learningWindow: { value: '7 days' }, learningStopRule: { value: 'Stop if complaint rate rises' },
+    learningDecision: { value: 'iterate' }, learningReview: { value: '2027-01-09' },
+    kpiResultForm: { reset() {} }, learningForm: { reset() {} }
+  };
+  const data = {
+    strategy_items: [{ id: 'STR-KPI', case_id: 'CASE-KPI', title: 'Measured test', kpi: 'Checklist use rate' }],
+    sources: [{ id: 'SRC-KPI', case_id: 'CASE-KPI' }],
+    kpi_results: [], learning_records: []
+  };
+  const $ = id => fields[id] || (fields[id] = { value: '', textContent: '', setAttribute() {}, reset() {} });
+  const extract = (start, end) => {
+    const a = html.indexOf(start);
+    const b = html.indexOf(end, a);
+    assert.ok(a >= 0 && b > a, `source handler exists: ${start}`);
+    return html.slice(a, b);
+  };
+  const helpers = extract('function kpiMetricMatches(strategyKpi,resultMetric){', 'function updateKpiMetricReadiness(){');
+  const kpi = extract("$('kpiResultForm').addEventListener('submit',async e=>{", '\ndocument.addEventListener(\'click\',async e=>{');
+  const learning = extract("$('learningForm').addEventListener('submit',async e=>{", "$('prepareLearning').addEventListener('click'");
+  const registered = {};
+  const eventCapableDollar = id => {
+    const target = $(id);
+    return new Proxy(target, {
+      get(object, key) {
+        if (key === 'addEventListener') return (type, callback) => { registered[`${id}:${type}`] = callback; };
+        return object[key];
+      },
+      set(object, key, value) { object[key] = value; return true; }
+    });
+  };
+  vm.runInNewContext(`(function(){${helpers}${kpi}${learning}})()`, {
+    data, $: eventCapableDollar, now: () => '2027-01-02T00:00:00.000Z',
+    uid: prefix => `${prefix}-1`, persist: async () => true, render() {},
+    alert: message => { throw new Error(String(message)); }
+  });
+
+  await registered['kpiResultForm:submit']({ preventDefault() {} });
+  assert.equal(data.kpi_results.length, 1);
+  const result = data.kpi_results[0];
+  assert.equal(result.strategy_id, 'STR-KPI');
+  assert.equal(result.case_id, 'CASE-KPI');
+  assert.equal(result.source_id, 'SRC-KPI');
+  assert.equal(result.value, '4.6');
+
+  fields.learningResult.value = result.id;
+  await registered['learningForm:submit']({ preventDefault() {} });
+  assert.equal(data.learning_records.length, 1);
+  const learningRecord = data.learning_records[0];
+  assert.equal(learningRecord.kpi_result_id, result.id);
+  assert.equal(learningRecord.strategy_id, result.strategy_id);
+  assert.equal(learningRecord.case_id, result.case_id);
+  assert.equal(learningRecord.kpi_value, result.value);
+  assert.equal(learningRecord.kpi_source_id, result.source_id);
+});
