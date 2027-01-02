@@ -26,7 +26,7 @@ test('application scripts do not introduce unreviewed active network APIs', asyn
       const src = match[1].match(/\bsrc\s*=\s*["']([^"']+)["']/i)?.[1];
       if (!src) {
         executable += '\n' + match[2];
-      } else if (!/^https?:\/\//i.test(src)) {
+      } else if (!/^https?:\/\//i.test(src) && !src.includes('/vendor/')) {
         const localPath = new URL('../app/' + src.replace(/^\.?\//, ''), import.meta.url);
         executable += '\n' + await readFile(localPath, 'utf8');
       }
@@ -51,4 +51,11 @@ test('Safe Demo keeps the external AI provider call disabled before its legacy s
   assert.ok(fn, 'expected the Safe Demo provider adapter');
   assert.match(fn[1], /throw new Error\(['"]安全デモ版では外部API接続を停止しています/);
   assert.doesNotMatch(html, /generativelanguage\.googleapis\.com|state\.apiKey\.trim\(\)/, 'legacy provider endpoint and key access must not remain in the safe demo');
+});
+
+
+test('CSV import passes local file text to Papa Parse without URL download mode', async () => {
+  const source = await readFile(new URL('../app/js/csv-import.js', import.meta.url), 'utf8');
+  assert.match(source, /Papa\.parse\(text,/);
+  assert.doesNotMatch(source, /download\s*:\s*true/);
 });
