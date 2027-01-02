@@ -201,3 +201,54 @@ test('Research KPI result form saves a sourced metric and Learning form preserve
   assert.equal(learningRecord.kpi_value, result.value);
   assert.equal(learningRecord.kpi_source_id, result.source_id);
 });
+
+
+test('Research JSON replacement restore validates IDs, case links and evidence references before persistence', () => {
+  const html = fs.readFileSync(path.join(root, 'app/research-intelligence.html'), 'utf8');
+  const normalizeStart = html.indexOf('function normalizeCollections(v){');
+  const normalizeEnd = html.indexOf('\\nfunction esc(', normalizeStart);
+  const helpersStart = html.indexOf('function stableJson(value){');
+  const helpersEnd = html.indexOf('\\nfunction importFailureMessage', helpersStart);
+  assert.ok(normalizeStart >= 0 && normalizeEnd > normalizeStart, 'collection normalizer exists');
+  assert.ok(helpersStart >= 0 && helpersEnd > helpersStart, 'merge and restore validators exist');
+  const helpers = html.slice(normalizeStart, normalizeEnd) + html.slice(helpersStart, helpersEnd);
+  const api = vm.runInNewContext('(function(){' + helpers + ';return {validateWorkspaceRestore};})()');
+  const backup = () => ({
+    schema_version: 1,
+    cases: [{ id: 'CASE-RESTORE', title: 'Restore fixture' }],
+    sources: [{ id: 'SRC-RESTORE', case_id: 'CASE-RESTORE', title: 'Source' }],
+    claims: [{ id: 'CLM-RESTORE', case_id: 'CASE-RESTORE', evidence_for: 'SRC-RESTORE', evidence_against: '', evidence_qualifying: '', evidence_context: '' }],
+    market_observations: [], customer_insights: [], strategy_items: [],
+    kpi_results: [], handoffs: [], learning_records: []
+  });
+  const valid = api.validateWorkspaceRestore(backup());
+  assert.equal(valid.cases.length, 1);
+  assert.equal(valid.sources.length, 1);
+  assert.equal(valid.claims.length, 1);
+
+  const missingId = backup();
+  delete missingId.sources[0].id;
+  assert.throws(() => api.validateWorkspaceRestore(missingId), /Missing existing record ID/);
+
+  const duplicateId = backup();
+  duplicateId.sources.push({ id: 'SRC-RESTORE', case_id: 'CASE-RESTORE' });
+  assert.throws(() => api.validateWorkspaceRestore(duplicateId), /Duplicate existing ID/);
+
+  const missingCase = backup();
+  missingCase.sources[0].case_id = 'CASE-MISSING';
+  assert.throws(() => api.validateWorkspaceRestore(missingCase), /has missing case/);
+
+  const missingEvidence = backup();
+  missingEvidence.claims[0].evidence_for = 'SRC-MISSING';
+  assert.throws(() => api.validateWorkspaceRestore(missingEvidence), /Invalid claim evidence link/);
+
+  const crossCaseEvidence = backup();
+  crossCaseEvidence.cases.push({ id: 'CASE-OTHER', title: 'Other case' });
+  crossCaseEvidence.sources.push({ id: 'SRC-OTHER', case_id: 'CASE-OTHER' });
+  crossCaseEvidence.claims[0].evidence_for = 'SRC-OTHER';
+  assert.throws(() => api.validateWorkspaceRestore(crossCaseEvidence), /Invalid claim evidence link/);
+
+  const legacy = { schema_version: 1, cases: [{ id: 'CASE-LEGACY' }], sources: [], claims: [] };
+  assert.equal(api.validateWorkspaceRestore(legacy).kpi_results.length, 0, 'legacy backups gain empty optional collections');
+  assert.match(html, /candidate=validateWorkspaceRestore\\(imported\\)/, 'replace-import path uses restore validation');
+});
