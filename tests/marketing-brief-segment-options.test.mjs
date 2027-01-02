@@ -21,6 +21,7 @@ test('Marketing brief segment picker includes same-case segments from insights, 
       { case_id: 'CASE-MKT', segment: '共通セグメント' },
       { case_id: 'CASE-MKT', segment: 'ＡＢＣ' },
       { case_id: 'CASE-MKT', segment: '<img src=x onerror=alert(1)>' },
+      { case_id: 'CASE-MKT', segment: '   ' },
       { case_id: 'CASE-OTHER', segment: '別案件セグメント' }
     ],
     market_observations: [
@@ -52,6 +53,8 @@ test('Marketing brief segment picker includes same-case segments from insights, 
   assert.match(segmentSelect.innerHTML, /戦略カード由来/);
   assert.equal((segmentSelect.innerHTML.match(/<option value="共通セグメント">/g) || []).length, 1);
   assert.doesNotMatch(segmentSelect.innerHTML, /別案件セグメント|他案件の競合セグメント|他案件の戦略セグメント/);
+  assert.equal((segmentSelect.innerHTML.match(/<option value="">/g) || []).length, 1,
+    'blank and whitespace-only labels are excluded; only the placeholder remains empty');
   assert.equal(segmentSelect.value, '共通セグメント');
   assert.equal((segmentSelect.innerHTML.match(/<option value="ＡＢＣ">/g) || []).length, 1,
     'NFKC-equivalent segment values collapse to one option');
